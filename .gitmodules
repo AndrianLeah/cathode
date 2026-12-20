@@ -1,0 +1,3 @@
+[submodule "engine/smarttube"]
+	path = engine/smarttube
+	url = https://github.com/yuliskov/SmartTube.git
