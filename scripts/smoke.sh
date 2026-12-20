@@ -37,7 +37,7 @@ fi
 # The run's lines are streamed to a file from before the start: the engine logs so much that logcat's ring buffer
 # would drop the early ones before the end of the run.
 log=$(mktemp)
-"$adb" -s "$device" logcat -c
+"$adb" -s "$device" logcat -c || true  # hygiene only: lines are told apart by PID
 "$adb" -s "$device" logcat -v brief -s CathodeSmoke:* > "$log" 2>&1 &
 logcat_pid=$!
 trap 'kill "$logcat_pid" 2>/dev/null || true; rm -f "$log"' EXIT

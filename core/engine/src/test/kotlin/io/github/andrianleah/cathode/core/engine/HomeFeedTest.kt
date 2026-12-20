@@ -98,6 +98,19 @@ class HomeFeedTest {
     }
 
     @Test
+    fun `music reads the engine's music section`() = runTest {
+        // The smoke run's check when YouTube sends an empty Home: Music has rows for a visitor who is not signed in.
+        val content = contentService(
+            home = Observable.empty(),
+            music = Observable.just(listOf(group("Top music videos", item("mmmmmmmmmmm", "Song", "Channel M")))),
+        )
+
+        val rows = HomeFeed.music { content }.rows().first()
+
+        assertEquals(listOf(FeedRow("Top music videos", listOf(FeedVideo("mmmmmmmmmmm", "Song", "Channel M", false)))), rows)
+    }
+
+    @Test
     fun `rows surfaces engine errors`() = runTest {
         val feed = feedOf(Observable.error(IOException("offline")))
 

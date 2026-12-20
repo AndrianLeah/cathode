@@ -26,13 +26,19 @@ class EngineConventionPlugin : Plugin<Project> {
 internal data class Engine(val version: String, val rules: EngineRules)
 
 /**
- * Groups Cathode leaves out of every configuration, beyond upstream's rules:
+ * What Cathode leaves out of every configuration, beyond upstream's rules:
  * - `com.android.support` and `com.52inc`: slidableactivity, a phone gesture library, pulls 52Kit and the 2018 Support
  *   Library, which SmartTube converts with Jetifier; the TV player never loads them;
- * - `org.chromium.net`: Cronet's duplicate namespaces are refused by AGP 9, so it does not ship and the player's data
- *   source is kept off it (DataSourceGuard in `:core:engine`).
+ * - Cronet's engine (`cronet-embedded`, `cronet-common`: native code, and namespaces AGP 9 refuses as duplicates), so
+ *   the player's data source is kept off Cronet (DataSourceGuard in `:core:engine`). Its API classes (`cronet-api`)
+ *   stay: the engine checks every connection error against `org.chromium.net.NetworkException`.
  */
-private val CATHODE_EXCLUDED_GROUPS = listOf("com.android.support", "com.52inc", "org.chromium.net")
+private val CATHODE_EXCLUSIONS = listOf(
+    Exclusion("com.android.support", null),
+    Exclusion("com.52inc", null),
+    Exclusion("org.chromium.net", "cronet-embedded"),
+    Exclusion("org.chromium.net", "cronet-common"),
+)
 
 /**
  * Applies upstream's exclusions and forced versions (see [EngineRules]) and Cathode's own exclusions to every
@@ -43,10 +49,9 @@ internal fun Project.applyEngineRules(): Engine {
     val engine = readEngine()
     val pins = engine.rules.pinsToForce()
     configurations.configureEach {
-        engine.rules.exclusions.forEach { exclusion ->
+        (engine.rules.exclusions + CATHODE_EXCLUSIONS).forEach { exclusion ->
             exclude(buildMap { put("group", exclusion.group); exclusion.module?.let { put("module", it) } })
         }
-        CATHODE_EXCLUDED_GROUPS.forEach { group -> exclude(mapOf("group" to group)) }
         pins.forEach { pin -> resolutionStrategy.force("${pin.group}:${pin.name}:${pin.version}") }
     }
     return engine

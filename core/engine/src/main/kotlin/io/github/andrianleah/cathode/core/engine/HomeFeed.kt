@@ -4,6 +4,7 @@ import com.liskovsoft.mediaserviceinterfaces.ContentService
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
+import io.reactivex.Observable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -15,8 +16,12 @@ import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.rx2.asFlow
 
 /** Home's rows, as the engine gives them, with Shorts and anything that is not a video left out. */
-class HomeFeed internal constructor(private val content: () -> ContentService) {
-    constructor() : this({ YouTubeServiceManager.instance().contentService })
+class HomeFeed private constructor(
+    private val content: () -> ContentService,
+    private val section: (ContentService) -> Observable<List<MediaGroup>>,
+) {
+    internal constructor(content: () -> ContentService) : this(content, { it.homeObserve })
+    constructor() : this(ENGINE_CONTENT)
 
     /**
      * Each emission is the whole Home so far: the engine sends it in parts (a page, a section it fetched on its own),
@@ -26,7 +31,7 @@ class HomeFeed internal constructor(private val content: () -> ContentService) {
      */
     fun rows(): Flow<List<FeedRow>> =
         // The service is looked up on collection, off the main thread: its first lookup starts the engine.
-        flow { emitAll(content().homeObserve.asFlow()) }
+        flow { emitAll(section(content()).asFlow()) }
             .map { groups -> groups.mapNotNull(::toRow) }
             .runningReduce { before, part -> before + part }
             .onEmpty { emit(emptyList()) }
@@ -42,4 +47,16 @@ class HomeFeed internal constructor(private val content: () -> ContentService) {
     // Shorts are hidden in every feed (the spec).
     private fun isPlayableVideo(item: MediaItem): Boolean =
         item.type == MediaItem.TYPE_VIDEO && !item.videoId.isNullOrBlank() && !item.isShorts
+
+    companion object {
+        private val ENGINE_CONTENT = { YouTubeServiceManager.instance().contentService }
+
+        /**
+         * YouTube's Music section, rows like Home's. It has rows for a visitor who is not signed in, when Home may
+         * have none: the smoke run reads it then, so an engine that can no longer read YouTube's rows still fails.
+         */
+        fun music(): HomeFeed = music(ENGINE_CONTENT)
+
+        internal fun music(content: () -> ContentService): HomeFeed = HomeFeed(content) { it.musicObserve }
+    }
 }

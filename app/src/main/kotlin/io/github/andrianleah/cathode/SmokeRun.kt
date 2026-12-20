@@ -3,6 +3,7 @@ package io.github.andrianleah.cathode
 import android.content.Context
 import android.util.Log
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
+import io.github.andrianleah.cathode.core.engine.FeedRow
 import io.github.andrianleah.cathode.core.engine.HomeFeed
 import io.github.andrianleah.cathode.core.engine.PlaybackState
 import io.github.andrianleah.cathode.core.engine.PlaybackStatus
@@ -42,20 +43,29 @@ class SmokeRun {
     }
 
     private suspend fun checkHome() {
-        try {
-            val rows = withTimeoutOrNull(HOME_TIMEOUT_MS) { HomeFeed().rows().first() }
-            when {
-                rows == null -> fail("home", "no rows within ${HOME_TIMEOUT_MS / 1000} s")
-                // YouTube sometimes sends a visitor who is not signed in an empty Home (SmartTube's Home is empty
-                // then too), so an empty Home cannot tell whether the engine works, and the check says so.
-                rows.isEmpty() -> Log.w(TAG, "SKIP home: YouTube sent an empty Home, as it sometimes does when not signed in")
-                else -> Log.i(TAG, "PASS home rows=${rows.size}")
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            fail("home", e.toString())
+        val home = checkRows("home", HomeFeed())
+        // YouTube sometimes sends a visitor who is not signed in an empty Home (SmartTube's Home is empty then too), so
+        // an empty Home cannot tell whether the engine still reads YouTube's rows: Music, which has rows then, can.
+        if (home?.isEmpty() == true) {
+            Log.w(TAG, "SKIP home: YouTube sent an empty Home, as it sometimes does when not signed in")
+            val music = checkRows("music", HomeFeed.music())
+            if (music?.isEmpty() == true) fail("music", "no rows either")
         }
+    }
+
+    /** Logs PASS when [feed] has rows, FAIL on an error or a timeout; returns its first rows, or null after a FAIL. */
+    private suspend fun checkRows(step: String, feed: HomeFeed): List<FeedRow>? = try {
+        val rows = withTimeoutOrNull(HOME_TIMEOUT_MS) { feed.rows().first() }
+        when {
+            rows == null -> fail(step, "no rows within ${HOME_TIMEOUT_MS / 1000} s")
+            rows.isNotEmpty() -> Log.i(TAG, "PASS $step rows=${rows.size}")
+        }
+        rows
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        fail(step, e.toString())
+        null
     }
 
     private suspend fun checkPlayback(context: Context) {

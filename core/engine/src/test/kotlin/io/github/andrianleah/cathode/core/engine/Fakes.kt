@@ -40,4 +40,7 @@ internal fun item(
 internal fun group(title: String, vararg items: MediaItem): MediaGroup =
     fake("getTitle" to title, "getMediaItems" to items.toList())
 
-internal fun contentService(home: Observable<List<MediaGroup>>): ContentService = fake("getHomeObserve" to home)
+internal fun contentService(
+    home: Observable<List<MediaGroup>>,
+    music: Observable<List<MediaGroup>> = Observable.empty(),
+): ContentService = fake("getHomeObserve" to home, "getMusicObserve" to music)

@@ -59,7 +59,11 @@ class EnginePlayback(private val activity: ComponentActivity) {
         player?.setVideoSurfaceView(surface)
     }
 
+    /** Whether this screen may talk to the engine's presenter: only the newest player screen may (see [Turn]). */
+    private val hasTurn: Boolean get() = turn.isHeldBy(this)
+
     fun onCreate() {
+        turn.take(this)
         initializer = ExoPlayerInitializer(activity)
         controller = ExoPlayerController(activity, presenter)
         presenter.setView(view) // calls back getVideo(): the controller must exist first
@@ -79,12 +83,12 @@ class EnginePlayback(private val activity: ComponentActivity) {
     }
 
     fun onResume() {
-        presenter.onViewResumed()
+        if (hasTurn) presenter.onViewResumed()
         engineBlocked = false
     }
 
     fun onPause() {
-        presenter.onViewPaused()
+        if (hasTurn) presenter.onViewPaused()
     }
 
     fun onStop() {
@@ -92,24 +96,15 @@ class EnginePlayback(private val activity: ComponentActivity) {
     }
 
     fun onDestroy() {
-        presenter.onViewDestroyed()
+        if (hasTurn) presenter.onViewDestroyed()
+        turn.leave(this)
     }
 
-    /**
-     * Failed while the engine says the video cannot play (removed, private, 18+: it puts the reason in the title and
-     * moves on to a suggestion after a while) or the controller holds an error SmartTube's error fixer has not dealt
-     * with yet. Either can clear: the status then goes back to what the engine last showed.
-     */
     private fun refresh() {
         if (!::controller.isInitialized) return
-        val failed = controller.video?.isUnplayable == true || controller.unthrownError != null
+        val status = playbackStatus(controller.video?.isUnplayable == true, controller.unthrownError, shownStatus)
         val position = if (player != null) controller.positionMs else null
-        _state.update { current ->
-            current.copy(
-                status = if (failed) PlaybackStatus.Failed else shownStatus,
-                positionMs = position ?: current.positionMs,
-            )
-        }
+        _state.update { current -> current.copy(status = status, positionMs = position ?: current.positionMs) }
     }
 
     /** The status the engine last showed through its progress bar. */
@@ -137,13 +132,16 @@ class EnginePlayback(private val activity: ComponentActivity) {
             override fun setQualityInfo(info: String?) = Unit
             override fun setVideo(video: Video?) = setTitle(video?.title)
         })
-        presenter.setView(view)
-        presenter.onEngineInitialized()
+        if (hasTurn) {
+            presenter.setView(view)
+            presenter.onEngineInitialized()
+        }
     }
 
+    /** Releases this screen's player; the presenter hears of it only from the newest screen, whose video it plays. */
     private fun releasePlayer() {
         if (player == null) return
-        presenter.onEngineReleased()
+        if (hasTurn) presenter.onEngineReleased()
         initializer.release()
         controller.release()
         player = null
@@ -265,6 +263,7 @@ class EnginePlayback(private val activity: ComponentActivity) {
 
     companion object {
         private const val REFRESH_MS = 500L
+        private val turn = Turn<EnginePlayback>()
 
         /** Opens a video in the player screen registered with [EngineSetup.install]. */
         fun open(context: Context, videoId: String) {

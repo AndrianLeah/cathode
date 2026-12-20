@@ -37,5 +37,5 @@ data class EngineRules(val pins: List<Pin>, val exclusions: List<Exclusion>) {
 
 /** Groups whose versions Cathode chooses itself, so upstream's pins on them are not forced. */
 val CATHODE_OWNED_GROUPS = setOf(
-    "org.jetbrains.kotlin", "org.jetbrains.kotlinx", "androidx.core", "androidx.annotation", "androidx.multidex", "org.chromium.net",
+    "org.jetbrains.kotlin", "org.jetbrains.kotlinx", "androidx.core", "androidx.annotation", "androidx.multidex",
 )
