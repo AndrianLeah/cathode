@@ -1,0 +1,87 @@
+// Publishes SmartTube's engine (the :common module and every library it depends on) to a local Maven repository,
+// without editing any of SmartTube's build files, and writes the rules its POMs do not carry.
+//
+// Run by scripts/build-engine.sh from engine/smarttube, with SmartTube's own toolchain (Gradle 7.5, JDK 17):
+//   gradlew --init-script <this file> -DengineRepo=<dir> -DengineVersion=<sha8> publishEngine
+//
+// engine-rules.txt: upstream's root build.gradle forces versions and excludes modules on every configuration
+// (resolutionStrategy.force, exclude); a consumer of the published POMs gets neither, so they are written out here,
+// one per line, sorted: "force <group>:<name>:<version>" and "exclude <group>:<module>" ("*" for a whole group).
+
+def required = { String name ->
+    def value = System.getProperty(name)
+    if (!value) throw new GradleException("-D${name} is required (run scripts/build-engine.sh)")
+    value
+}
+def repoDir = new File(required('engineRepo'))
+def engineVersion = required('engineVersion')
+def wantedFlavor = System.getProperty('engineFlavor', 'stbeta')
+
+allprojects { p ->
+    p.group = 'cathode.engine'
+    p.version = engineVersion
+
+    p.pluginManager.withPlugin('com.android.library') {
+        p.pluginManager.apply('maven-publish')
+        def variantName = 'release'
+
+        p.androidComponents.finalizeDsl { ext ->
+            def flavors = ext.productFlavors*.name
+            if (!flavors.isEmpty()) {
+                variantName = (flavors.contains(wantedFlavor) ? wantedFlavor : flavors[0]) + 'Release'
+            }
+            ext.publishing.singleVariant(variantName)
+        }
+
+        p.afterEvaluate {
+            p.publishing {
+                repositories { maven { name = 'engine'; url = repoDir.toURI() } }
+                publications {
+                    engine(MavenPublication) {
+                        from p.components.getByName(variantName)
+                        artifactId = p.name
+                    }
+                }
+            }
+        }
+    }
+}
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    def seen = [] as LinkedHashSet
+    def walk
+    walk = { prj ->
+        if (!seen.add(prj)) return
+        prj.configurations.each { c ->
+            if (c.name.toLowerCase().contains('test')) return
+            c.dependencies.withType(ProjectDependency).each { d -> walk(d.dependencyProject) }
+        }
+    }
+    walk(root.project(':common'))
+
+    def writeRules = root.tasks.register('writeEngineRules') { t ->
+        def rulesFile = new File(repoDir, 'engine-rules.txt')
+        t.outputs.file(rulesFile)
+        t.outputs.upToDateWhen { false }
+        doLast {
+            def configuration = root.project(':common').configurations.getByName("${wantedFlavor}ReleaseRuntimeClasspath")
+            def lines = [] as TreeSet
+            configuration.resolutionStrategy.forcedModules.each { m ->
+                lines << "force ${m.group}:${m.name}:${m.version}"
+            }
+            configuration.excludeRules.each { r ->
+                lines << "exclude ${r.group}:${r.module ?: '*'}"
+            }
+            rulesFile.parentFile.mkdirs()
+            rulesFile.text = lines.join('\n') + '\n'
+            println "Wrote ${lines.size()} engine rules to ${rulesFile}"
+        }
+    }
+
+    root.tasks.register('publishEngine') { t ->
+        seen.each { prj -> t.dependsOn("${prj.path}:publishEnginePublicationToEngineRepository") }
+        t.dependsOn(writeRules)
+        doLast { println "Published ${seen.size()} modules: ${seen*.path.join(', ')}" }
+    }
+}

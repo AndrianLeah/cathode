@@ -1,0 +1,13 @@
+package io.github.andrianleah.cathode
+
+/** Videos the start screen and the smoke run open. */
+object TestVideos {
+    const val BIG_BUCK_BUNNY = "aqz-KE-bpKQ"
+    /**
+     * Lofi Girl's radio, live on 2026-12-20. Its streams end and restart under new ids (jfKfPfyJRdk had ended): the
+     * current one is where https://www.youtube.com/@LofiGirl/live leads.
+     */
+    const val LIVE = "4t4AQ15yj1M"
+    /** An id no video has: the player must fail without taking the app down. */
+    const val MISSING = "aaaaaaaaaaa"
+}

@@ -1,0 +1,20 @@
+# Gradle and build output
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+# The engine, built by scripts/build-engine.sh
+engine/repo/
+
+# Local configuration
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Plan execution scratch and design references
+.superpowers/
