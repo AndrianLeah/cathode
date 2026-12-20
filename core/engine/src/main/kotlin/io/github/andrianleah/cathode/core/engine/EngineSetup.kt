@@ -2,17 +2,27 @@ package io.github.andrianleah.cathode.core.engine
 
 import android.app.Activity
 import android.app.Application
+import com.liskovsoft.sharedutils.prefs.GlobalPreferences
+import com.liskovsoft.sharedutils.rx.RxHelper
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
 
 /**
- * What SmartTube's MainApplication sets up that the player needs. Not ported: the Conscrypt provider for old Android
- * versions, the global exception handler, and the views Cathode does not draw yet.
+ * What SmartTube sets up at start that the player and the feeds need: from SplashPresenter's run-once tasks, RxJava's
+ * global error handler and GlobalPreferences; from MainApplication, the rest. Not ported: the Conscrypt provider for old
+ * Android versions, the global exception handler, the proxy, reminders and backups, and the views Cathode does not draw
+ * yet.
  */
 object EngineSetup {
     /** Call from `Application.onCreate`: [root] is the start screen, [playback] the activity that hosts [EnginePlayback]. */
     fun install(app: Application, root: Class<out Activity>, playback: Class<out Activity>) {
+        // An RxJava error with no subscriber left (a request cancelled by Back, say) would otherwise crash the app.
+        RxHelper.setupGlobalErrorHandler()
+        // Before any media service call (SplashPresenter.initGlobalPrefs): the sign-in storage and the language the
+        // engine asks YouTube for. Without it, the first service call throws.
+        GlobalPreferences.instance(app)
         // As MainApplication: connections are not reused across YouTube's endpoints.
         System.setProperty("http.keepAlive", "false")
         ViewManager.instance(app).apply {
@@ -21,5 +31,8 @@ object EngineSetup {
         }
         ExoMediaSourceFactory.installSabrLiveHead()
         DataSourceGuard.enforce(app)
+        // As SplashPresenter, before any screen asks for content: fetches the app info, the player data and the
+        // PoToken in the background.
+        YouTubeServiceManager.instance().warmUpCacheIfNeeded()
     }
 }

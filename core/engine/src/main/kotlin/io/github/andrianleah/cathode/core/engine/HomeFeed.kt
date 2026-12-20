@@ -10,17 +10,26 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEmpty
+import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.rx2.asFlow
 
 /** Home's rows, as the engine gives them, with Shorts and anything that is not a video left out. */
 class HomeFeed internal constructor(private val content: () -> ContentService) {
     constructor() : this({ YouTubeServiceManager.instance().contentService })
 
-    /** Each emission is the whole Home so far; an engine error (no network, say) ends the flow with it. */
+    /**
+     * Each emission is the whole Home so far: the engine sends it in parts (a page, a section it fetched on its own),
+     * and each part is added to the rows before it. An engine error (no network, say) ends the flow with it. YouTube
+     * sometimes sends a visitor who is not signed in a Home of empty sections, which the engine ends without a single
+     * part: then the flow emits one empty list, so a screen can say so instead of waiting.
+     */
     fun rows(): Flow<List<FeedRow>> =
         // The service is looked up on collection, off the main thread: its first lookup starts the engine.
         flow { emitAll(content().homeObserve.asFlow()) }
             .map { groups -> groups.mapNotNull(::toRow) }
+            .runningReduce { before, part -> before + part }
+            .onEmpty { emit(emptyList()) }
             .flowOn(Dispatchers.IO)
 
     private fun toRow(group: MediaGroup): FeedRow? {

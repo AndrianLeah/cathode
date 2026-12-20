@@ -4,6 +4,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import io.reactivex.Observable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import java.io.IOException
 import kotlin.test.Test
@@ -72,6 +73,28 @@ class HomeFeedTest {
         val rows = feedOf(home).rows().first()
 
         assertEquals(listOf("Recommended"), rows.map { it.title })
+    }
+
+    @Test
+    fun `rows adds each part the engine sends to the rows before it`() = runTest {
+        // The engine sends Home in parts: a list per page, or per section it had to fetch on its own.
+        val home = Observable.just(
+            listOf(group("Recommended", item("aaaaaaaaaaa", "First", "Channel A"))),
+            listOf(group("Music", item("mmmmmmmmmmm", "Song", "Channel M"))),
+        )
+
+        val emissions = feedOf(home).rows().toList()
+
+        assertEquals(listOf(listOf("Recommended"), listOf("Recommended", "Music")), emissions.map { rows -> rows.map { it.title } })
+    }
+
+    @Test
+    fun `rows emits an empty home when the engine sends nothing`() = runTest {
+        // YouTube sometimes sends a visitor who is not signed in a Home of empty sections: the engine then completes
+        // without a single list.
+        val rows = feedOf(Observable.empty()).rows().first()
+
+        assertEquals(emptyList(), rows)
     }
 
     @Test

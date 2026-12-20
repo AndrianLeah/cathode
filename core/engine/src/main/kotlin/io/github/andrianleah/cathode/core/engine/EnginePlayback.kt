@@ -95,22 +95,33 @@ class EnginePlayback(private val activity: ComponentActivity) {
         presenter.onViewDestroyed()
     }
 
+    /**
+     * Failed while the engine says the video cannot play (removed, private, 18+: it puts the reason in the title and
+     * moves on to a suggestion after a while) or the controller holds an error SmartTube's error fixer has not dealt
+     * with yet. Either can clear: the status then goes back to what the engine last showed.
+     */
     private fun refresh() {
-        val error = if (::controller.isInitialized) controller.unthrownError else null
+        if (!::controller.isInitialized) return
+        val failed = controller.video?.isUnplayable == true || controller.unthrownError != null
         val position = if (player != null) controller.positionMs else null
         _state.update { current ->
             current.copy(
-                status = if (error != null) PlaybackStatus.Failed else current.status,
+                status = if (failed) PlaybackStatus.Failed else shownStatus,
                 positionMs = position ?: current.positionMs,
             )
         }
     }
 
+    /** The status the engine last showed through its progress bar. */
+    private var shownStatus = PlaybackStatus.Starting
+
+    /** A blank title never replaces one: the engine sets the reason a video cannot play, then a video with no title. */
     private fun setTitle(title: String?) {
-        _state.update { it.copy(title = title.orEmpty()) }
+        if (!title.isNullOrBlank()) _state.update { it.copy(title = title) }
     }
 
     private fun setStatus(status: PlaybackStatus) {
+        shownStatus = status
         _state.update { if (it.status == PlaybackStatus.Failed) it else it.copy(status = status) }
     }
 
