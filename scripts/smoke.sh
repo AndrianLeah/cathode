@@ -13,6 +13,8 @@ shield_ok=0
 if [ "${1:-}" = "--shield-ok" ]; then shield_ok=1; shift; fi
 apk=${1:?usage: scripts/smoke.sh [--shield-ok] <apk> [extra am-start arguments]}
 shift
+# adb.exe needs a Windows path, and MSYS_NO_PATHCONV (for the device paths below) stops Git Bash converting it.
+if command -v cygpath > /dev/null; then apk=$(cygpath -m "$apk"); fi
 
 device="${CATHODE_DEVICE:-emulator-5580}"
 adb="${ANDROID_HOME:-F:/Android/Sdk}/platform-tools/adb.exe"
