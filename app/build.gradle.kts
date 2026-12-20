@@ -3,11 +3,38 @@ plugins {
     id("cathode.android.compose")
 }
 
+// One release APK per ABI: the two ARM ones by default; -Pcathode.abis=x86 builds one for the emulator.
+val releaseAbis = (findProperty("cathode.abis") as String? ?: "arm64-v8a,armeabi-v7a").split(',').map(String::trim)
+// Splits apply to every variant, so they are on only when a release is built: the debug APK stays one file for
+// every ABI, app-debug.apk, which the emulator and scripts/smoke.sh install.
+val buildingRelease = gradle.startParameter.taskNames.any { it.contains("Release") }
+
 android {
     defaultConfig {
         applicationId = "io.github.andrianleah.cathode"
         versionCode = 1
         versionName = "0.1.0"
+    }
+    splits {
+        abi {
+            isEnable = buildingRelease
+            reset()
+            include(*releaseAbis.toTypedArray())
+            isUniversalApk = false
+        }
+    }
+    // J2V8's native library compressed: 23 MB stored otherwise.
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Local builds only: the release key comes with the releases plan.
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 }
 
