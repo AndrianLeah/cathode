@@ -13,6 +13,9 @@ cd "$(cathode_root)"
 
 scripts/tests/run.sh
 
+# The design-system document against FigCraft's export of its variables (docs/design-system.md, design/tokens.json).
+python3 scripts/check-tokens.py
+
 # The release APKs are rebuilt from scratch, so the APK checks below see only what this run built. The linkage check
 # fails when code on the release classpath calls what its resolved libraries lack (build-logic's Linkage.kt).
 rm -rf app/build/outputs/apk/release
@@ -26,4 +29,6 @@ apks=(app/build/outputs/apk/release/app-*-release.apk)
 for apk in "${apks[@]}"; do scripts/check-apk.sh "$apk"; done
 
 scripts/check-names.sh
+# The debug build's banner is the release banner in greys (design/icon/README.md).
+scripts/check-banner.sh
 echo "Checks: PASS"
