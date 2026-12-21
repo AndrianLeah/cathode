@@ -40,9 +40,14 @@ gradle_wrapper() {
 }
 
 # Ends any failure (also inside a pipeline, a function or a subshell) with one "FAIL <label>: line <n>: <command>"
-# on stderr, so a script never stops without saying why. A failing subshell or $(…) is reported once, by the shell
-# that called fail_on_error, at the line that ran it.
+# on stderr, then the optional hint (what to do next), so a script never stops without saying why. A failing subshell
+# or $(…) is reported once, by the shell that called fail_on_error, at the line that ran it.
+# Usage: fail_on_error <label> [hint]
 fail_on_error() {
   set -E
-  trap "[ \"\$BASH_SUBSHELL\" -gt $BASH_SUBSHELL ] || echo \"FAIL $1: line \$LINENO: \$BASH_COMMAND\" >&2" ERR
+  _cathode_fail_hint=${2:-}
+  trap "[ \"\$BASH_SUBSHELL\" -gt $BASH_SUBSHELL ] || {
+    echo \"FAIL $1: line \$LINENO: \$BASH_COMMAND\" >&2
+    [ -z \"\$_cathode_fail_hint\" ] || echo \"\$_cathode_fail_hint\" >&2
+  }" ERR
 }

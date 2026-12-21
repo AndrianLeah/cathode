@@ -19,6 +19,10 @@ rm -rf "$sdk"
 error=$(bash -c "source '$here/../lib.sh'; set -euo pipefail; fail_on_error demo; false" 2>&1 > /dev/null)
 assert_contains "$error" "FAIL demo: line" "fail_on_error prints a FAIL line"
 
+error=$(bash -c "source '$here/../lib.sh'; set -euo pipefail; fail_on_error demo 'Try again && again.'; false" \
+  2>&1 > /dev/null)
+assert_contains "$error" "Try again && again." "fail_on_error prints its hint after the FAIL line"
+
 error=$(bash -c "source '$here/../lib.sh'; set -euo pipefail; fail_on_error demo; x=\$(false | cat)" 2>&1 > /dev/null)
 assert_eq 1 "$(grep -c FAIL <<<"$error")" "fail_on_error prints one FAIL line for a failing command substitution"
 

@@ -4,7 +4,7 @@
 # commits: a person reads the result, then commits the new engine/smarttube pointer.
 #
 # Usage: scripts/align-engine.sh <commit-or-ref>   (a commit, or origin/master for upstream's latest)
-# Ends with "Aligned to <sha8>: PASS", or exits 1.
+# Ends with "Aligned to <sha8>: PASS", or a FAIL line and how to go back to the committed pin, and exits 1.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
@@ -15,9 +15,8 @@ rules="$root/engine/repo/engine-rules.txt"
 
 old_rules=$(mktemp)
 trap 'rm -f "$old_rules"' EXIT
-set -E
-trap 'echo "Aligned to ${sha:-$ref}: FAIL at line $LINENO: $BASH_COMMAND" >&2
-      echo "To go back to the committed pin: git submodule update --init --recursive && scripts/build-engine.sh" >&2' ERR
+fail_on_error align-engine \
+  "To go back to the committed pin: git submodule update --init --recursive && scripts/build-engine.sh"
 
 git -C "$engine" fetch --quiet origin
 git -C "$engine" checkout --quiet "$ref"
