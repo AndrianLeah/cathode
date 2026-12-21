@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -20,13 +21,20 @@ import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * A check of the whole chain on a device, started by `MainActivity --ez smoke true` (scripts/smoke.sh): Home loads,
- * then a video plays past two seconds. It reports to logcat under [TAG]: `PASS <step> …`, `SKIP <step>: <reason>` or
- * `FAIL <step>: <reason>`, then `DONE`. The same check runs on any APK, shrunk or not.
+ * then a video plays past two seconds, then a second one plays in the same player screen. It reports to logcat under
+ * [TAG]: `PASS <step> …`, `SKIP <step>: <reason>` or `FAIL <step>: <reason>`, then `DONE`. The same check runs on any
+ * APK, shrunk or not.
  */
 class SmokeRun {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val playback = MutableStateFlow<PlaybackState?>(null)
     private var job: Job? = null
+    private var screensOpened = 0
+
+    /** Each player screen says so when it is created. */
+    fun playerScreenOpened() {
+        screensOpened++
+    }
 
     /** The player screen reports here. */
     fun publish(state: PlaybackState) {
@@ -37,7 +45,7 @@ class SmokeRun {
         if (job?.isActive == true) return
         job = scope.launch {
             checkHome()
-            checkPlayback(context)
+            if (checkPlayback(context)) checkNext(context)
             Log.i(TAG, "DONE")
         }
     }
@@ -69,26 +77,49 @@ class SmokeRun {
         null
     }
 
-    private suspend fun checkPlayback(context: Context) {
+    /** Opens Big Buck Bunny from the start screen; true when it played. */
+    private suspend fun checkPlayback(context: Context): Boolean {
         val video = TestVideos.BIG_BUCK_BUNNY
         playback.value = null
         EnginePlayback.open(context, video)
-        val states = playback.filterNotNull()
-        val played = withTimeoutOrNull(PLAYBACK_TIMEOUT_MS) {
-            // The engine resumes a video where the last run left it, so progress counts from the first position it
-            // reports while playing, not from zero.
-            val start = states.first { it.status == PlaybackStatus.Playing && it.positionMs > 0 }.positionMs
-            start to states.first { it.positionMs >= start + PLAYED_MS }.positionMs
+        return reportPlayed("playback", video, playsFor(video))
+    }
+
+    /** Opens Sintel while Big Buck Bunny plays: the engine must play it in the same player screen, not a new one. */
+    private suspend fun checkNext(context: Context) {
+        val video = TestVideos.SINTEL
+        val screensBefore = screensOpened
+        EnginePlayback.open(context, video)
+        val played = playsFor(video)
+        if (screensOpened != screensBefore) {
+            fail("next", "a second player screen opened")
+        } else {
+            reportPlayed("next", video, played)
         }
+    }
+
+    /**
+     * Waits until [video] has played [PLAYED_MS] from the first position it reports while playing (the engine resumes a
+     * video where the last run left it, so not from zero); returns both positions, or null after the timeout.
+     */
+    private suspend fun playsFor(video: String): Pair<Long, Long>? = withTimeoutOrNull(PLAYBACK_TIMEOUT_MS) {
+        val states = playback.filterNotNull().filter { it.videoId == video }
+        val start = states.first { it.status == PlaybackStatus.Playing && it.positionMs > 0 }.positionMs
+        start to states.first { it.positionMs >= start + PLAYED_MS }.positionMs
+    }
+
+    /** Logs PASS for [played], or FAIL with what the player screen last showed; true on PASS. */
+    private fun reportPlayed(step: String, video: String, played: Pair<Long, Long>?): Boolean {
         val last = playback.value
         when {
-            played != null -> Log.i(TAG, "PASS playback $video from=${played.first} at=${played.second}")
-            last?.status == PlaybackStatus.Failed -> fail("playback", "failed: ${last.title}")
+            played != null -> Log.i(TAG, "PASS $step $video from=${played.first} at=${played.second}")
+            last?.status == PlaybackStatus.Failed -> fail(step, "failed: ${last.title}")
             else -> fail(
-                "playback",
+                step,
                 "after ${PLAYBACK_TIMEOUT_MS / 1000} s: ${last?.status ?: "no player screen"} at ${last?.positionMs ?: 0} ms",
             )
         }
+        return played != null
     }
 
     private fun fail(step: String, reason: String) = Log.e(TAG, "FAIL $step: $reason")

@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
+import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.ExoPlayerInitializer
@@ -82,12 +83,18 @@ class EnginePlayback(private val activity: ComponentActivity) {
         initializePlayer()
     }
 
+    // The engine's view stack must know the player is in front, as SmartTube's screens tell it (LeanbackActivity
+    // .onResume): then ViewManager.startView finds it there and a second openVideo plays in this screen instead of
+    // opening another. It must forget it once the player leaves the front, or startView would think a closed player
+    // is still there and open nothing.
     fun onResume() {
+        ViewManager.instance(activity).addTop(activity)
         if (hasTurn) presenter.onViewResumed()
         engineBlocked = false
     }
 
     fun onPause() {
+        ViewManager.instance(activity).removeTop(activity)
         if (hasTurn) presenter.onViewPaused()
     }
 
@@ -95,7 +102,9 @@ class EnginePlayback(private val activity: ComponentActivity) {
         if (!engineBlocked) releasePlayer()
     }
 
+    /** The player goes even if the engine had blocked its release on stop: this screen will not come back. */
     fun onDestroy() {
+        releasePlayer()
         if (hasTurn) presenter.onViewDestroyed()
         turn.leave(this)
     }
@@ -106,7 +115,13 @@ class EnginePlayback(private val activity: ComponentActivity) {
         val status =
             playbackStatus(video?.isUnplayable == true, video?.isUpcoming == true, controller.unthrownError, shownStatus)
         val position = if (player != null) controller.positionMs else null
-        _state.update { current -> current.copy(status = status, positionMs = position ?: current.positionMs) }
+        _state.update { current ->
+            current.copy(
+                videoId = video?.videoId ?: current.videoId,
+                status = status,
+                positionMs = position ?: current.positionMs,
+            )
+        }
     }
 
     /** The status the engine last showed through its progress bar. */
