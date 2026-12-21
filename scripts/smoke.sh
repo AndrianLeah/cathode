@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installs an APK and runs the smoke run (SmokeRun in the app): Home loads, then a video plays past two seconds.
+# Installs an APK and runs the smoke run (SmokeRun in the app): Home loads, then a video plays past two seconds, then a
+# second one plays in the same player screen.
 #
 # Usage: scripts/smoke.sh [--shield-ok] <apk> [extra am-start arguments, e.g. --ei dataSource 2]
 # Device: $CATHODE_DEVICE, default emulator-5580 (Cathode_API30). An emulator must be Cathode_API30 or Cathode_API26;
