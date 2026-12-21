@@ -6,8 +6,8 @@
 #
 # Usage: scripts/check-banner.sh [release] [debug]
 #   (defaults: app/src/main/res/drawable/delta_banner.xml and app/src/debug/res/drawable/delta_banner.xml)
-# Prints "Banner: OK", or a "FAIL banner: …" line for a changed drawing and for each colour that is not grey, and
-# exits 1.
+# Prints "Banner: OK", or a "FAIL banner: …" line for each missing file (then checks nothing else), for a changed
+# drawing and for each colour that is not grey, and exits 1.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 fail_on_error check-banner
@@ -31,6 +31,13 @@ release=${1:-$root/app/src/main/res/drawable/delta_banner.xml}
 debug=${2:-$root/app/src/debug/res/drawable/delta_banner.xml}
 
 problems=()
+for file in "$release" "$debug"; do
+  [ -f "$file" ] || problems+=("there is no file at $file")
+done
+if [ "${#problems[@]}" -gt 0 ]; then
+  printf 'FAIL banner: %s\n' "${problems[@]}"
+  exit 1
+fi
 if [ "$(_banner_shapes "$release")" != "$(_banner_shapes "$debug")" ]; then
   problems+=("the debug banner draws other shapes than the release banner")
 fi

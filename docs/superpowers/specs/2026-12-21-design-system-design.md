@@ -93,8 +93,8 @@ the roles below.
 | `on-error-container` | #FFE3E6 | |
 | `background`, `surface`, `surface-dim`, `surface-container-lowest` | #000000 | pure black: OLED |
 | `surface-container-low` | #121212 | side sheets (comments, description, live chat), the expanded rail |
-| `surface-container` | #1C1C1C | chips and keyboard keys at rest |
-| `surface-container-high` | #272727 | dialogs, a card's tone before its picture has a colour |
+| `surface-container` | #1C1C1C | chips and keyboard keys at rest, a card's tone before its picture has a colour |
+| `surface-container-high` | #272727 | dialogs |
 | `surface-container-highest` | #333333 | placeholders while pictures load |
 | `surface-bright` | #3D3D3D | a switch's track when off |
 | `surface-variant` | = surface-container | M3 needs it |
@@ -120,10 +120,12 @@ the roles below.
 **The card tone:** the picture's colour (the thumbnail's dominant swatch) at 12 % over `surface-container-low`
 (#121212). Xtra TV mixes one dark brand at 16 % over its own near-black; a picture can be far brighter than that
 brand, so Cathode's tone is lower (Andrian chose 12 % after seeing 18 % on the boards, which followed his "non ha più
-senso un 18% tipo xtra?" instead of the 34 % first proposed). Mixed over #121212 rather than black, a dark picture still makes a card that shows
-(a dark blue gives #131518, where over black it would give #030508). White is the brightest picture and still leaves
-`on-surface-variant` at 5.8:1, so no other rule is needed. Before the picture has a colour, the tone is
-`surface-container-high`. Measured: an orange picture gives #2B2017, teal #152121, violet #1D1927, yellow #2C2718,
+senso un 18% tipo xtra?" instead of the 34 % first proposed). Mixed over #121212 rather than black, a dark picture
+still makes a card that shows (a dark blue gives #131518, where over black it would give #030508). White is the
+brightest picture and still leaves `on-surface-variant` at 5.8:1, so no other rule is needed. Before the picture has a colour, the tone is
+`surface-container`, about what a grey picture gives (#1F1F1F), so a focused card does not darken when its picture's
+colour arrives (at 12 % `surface-container-high` was lighter than most tones; Claude's call, after the final review).
+Measured: an orange picture gives #2B2017, teal #152121, violet #1D1927, yellow #2C2718,
 white #2E2E2E.
 
 In FigCraft the tone is a collection of its own, `cathode.color.card-tone`, with one mode for each mockup picture and a
@@ -257,8 +259,8 @@ drawn:
 | `cathode.size.card/width-compact` | 380 | Compact home: four per row and an edge |
 | `cathode.size.card/thumbnail-compact` | 214 | |
 | `cathode.size.rail/item` | 96 | a rail item's height (Compose for TV's drawer item, 48 dp) |
-| `cathode.size.rail/collapsed` | 112 | a rail item collapsed (56 dp) |
-| `cathode.size.rail/expanded` | 512 | a rail item open (256 dp) |
+| `cathode.size.rail/collapsed` | 112 | the rail collapsed (56 dp, Compose for TV's collapsed drawer item width): 48 dp square items in 4 dp of padding |
+| `cathode.size.rail/expanded` | 512 | the rail open (256 dp, Compose for TV's open drawer item width) |
 | `cathode.size.rail/mark` | 6 × 40 | the section mark |
 | `cathode.size.icon/rail` | 48 | rail icons (24 dp) |
 | `cathode.size.avatar/rail` | 64 | the account's avatar on the rail |

@@ -14,7 +14,9 @@ Material has no token, the schema Xtra TV uses. The decisions behind it are in
   (`cathode.size.card/width`), never a dot or an underscore inside the variable path. Code will use camelCase
   (`surface-container-high` → `surfaceContainerHigh`, `cathode.space.page-start` → `space.pageStart`).
 - **The rule:** every colour, size, radius, type style and spring comes from a token. A value that has no token yet
-  gets one here first, then in FigCraft and its export, in the same change.
+  gets one here first, then in FigCraft and its export, in the same change. The one exception is the icon's art (its
+  beams, their gradient stops and the wordmark), which keeps the drawables' own colours, listed in
+  `design/icon/README.md`; where one of them equals a `cathode.light` value it is bound to it.
 - **Units:** screens are drawn at 1920 × 1080, the Shield's drawing size at density 2.0, so **px = dp × 2 = sp × 2**.
   Values are px unless a column says dp or sp.
 
@@ -64,8 +66,8 @@ One scheme, dark: a TV in a dark room, an OLED.
 | `md.sys.color.surface-dim` | = `md.sys.color.surface` | |
 | `md.sys.color.surface-container-lowest` | = `md.sys.color.surface` | |
 | `md.sys.color.surface-container-low` | #121212 | side sheets (comments, description, live chat), the expanded rail |
-| `md.sys.color.surface-container` | #1C1C1C | chips and keyboard keys at rest |
-| `md.sys.color.surface-container-high` | #272727 | dialogs, a card's tone before its picture has a colour |
+| `md.sys.color.surface-container` | #1C1C1C | chips and keyboard keys at rest, a card's tone before its picture has a colour |
+| `md.sys.color.surface-container-high` | #272727 | dialogs |
 | `md.sys.color.surface-container-highest` | #333333 | placeholders while pictures load |
 | `md.sys.color.surface-bright` | #3D3D3D | a switch's track when off |
 | `md.sys.color.surface-variant` | = `md.sys.color.surface-container` | M3 needs it |
@@ -93,12 +95,13 @@ One scheme, dark: a TV in a dark room, an OLED.
 A focused video card sits on a soft tone of its own picture: the thumbnail's dominant colour at 12 % over
 `md.sys.color.surface-container-low` (#121212). Mixed over #121212 rather than black, a dark picture still makes a card
 that shows; white, the brightest picture, still leaves `md.sys.color.on-surface-variant` at 5.8:1. Before the picture
-has a colour, the tone is `md.sys.color.surface-container-high`. In FigCraft each mockup picture is a mode, holding the
-rule's result for it (a `mix` value), and a focused card takes its picture's mode.
+has a colour, the tone is `md.sys.color.surface-container`, about what a grey picture gives (#1F1F1F), so a focused
+card does not darken when its picture's colour arrives. In FigCraft each mockup picture is a mode, holding the rule's
+result for it (a `mix` value), and a focused card takes its picture's mode.
 
 | Token | Value | Picture |
 |---|---|---|
-| `cathode.color.card-tone.container` (Fallback) | = `md.sys.color.surface-container-high` | before the picture has a colour |
+| `cathode.color.card-tone.container` (Fallback) | = `md.sys.color.surface-container` | before the picture has a colour |
 | `cathode.color.card-tone.container` (Orange) | #2B2017 | #E08A3C |
 | `cathode.color.card-tone.container` (Teal) | #152121 | #2C8C8C |
 | `cathode.color.card-tone.container` (Violet) | #1D1927 | #6A4BC4 |
@@ -319,7 +322,7 @@ never copies. Text that changes from copy to copy is a text property.
 | `Button` | `Size=Small, Medium` × `State=Rest, Focused, Pressed, Disabled` × `Icon=None, Leading` | Label | `button/small` or `button/medium` tall; `secondary-container` → `inverse-surface`; `full`, `medium` pressed |
 | `Toggle button` | `On=False, True` × `State=Rest, Focused, Pressed, Disabled` | | `button/small` round, an icon of `icon/button-medium`; on: `primary-container`, icon filled |
 | `Chip` | `State=Rest, Focused, Selected, Selected focused` | Label | `chip` tall, `full`; selected: `secondary-container`, `check`, label emphasized |
-| `List row` | `State=Rest, Focused, Selected` × `Trailing=None, Switch, Value` | Label | `list-row` tall; a `full` pill in `inverse-surface` with the focus; the `primary` mark when selected |
+| `List row` | `State=Rest, Focused, Selected` × `Trailing=None, Switch, Value`, and `State=Disabled, Trailing=Switch` | Label | `list-row` tall; a `full` pill in `inverse-surface` with the focus; the `primary` mark when selected; disabled: the label at `cathode.opacity.disabled`, the `Switch` at `State=Disabled` |
 | `Key` | `State=Rest, Focused, Pressed` | Label | `key` square, `small` corners (`extra-small` pressed) |
 | `Switch` | `Checked=False, True` × `State=Rest, Disabled` | | M3's switch at `switch/*` |
 | `Badge` | `Kind=Live, Duration, 4K, New` | | `badge` tall, `extra-small` corners, label-medium |
@@ -331,6 +334,6 @@ never copies. Text that changes from copy to copy is a text property.
 | `Seek bar` | `State=Rest, Focused` × `Chapters=False, True` | | M3E's wavy progress at `progress/*`: the wave in `primary`, the `track`, a stop dot; chapters as `progress/gap` gaps; focused: a `progress/handle-height` handle in `inverse-surface`; label-large times |
 | `Button group` | | | the player's row: `Toggle button`s around a `Button` (`Size=Medium`) |
 | `Loading indicator` | | | `loading/container`, its first shape (SoftBurst) at `loading/indicator` in `primary` |
-| `Side sheet` | | Title, Body | `side-sheet` wide on `surface-container-low`; `extra-large` corners towards the page, `large` at the screen's edge |
+| `Side sheet` | | Title, Body | `side-sheet` wide on `surface-container-low`; `large` corners towards the page (its inner corners), `extra-large` at the screen's edge |
 | `Dialog` | | Title, Body | `dialog` wide on `surface-container-high`, `extra-large` corners; two `Button`s |
 | `Message` | `Kind=Offline, Error` | Title, Body | an M3E shape (Cookie9Sided, Sunny) at `message-shape` behind an icon at `icon/message`; display-small, body-medium |
