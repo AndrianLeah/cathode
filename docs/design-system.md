@@ -257,6 +257,17 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.switch/handle-on` | 48 | the handle when on (24 dp) |
 | `cathode.size.badge` | 40 | a badge's height |
 | `cathode.size.bar` | 8 | a watched bar along a thumbnail |
+| `cathode.size.progress/thickness` | 8 | the seek bar's wave and track (M3E's wavy progress, 4 dp) |
+| `cathode.size.progress/gap` | 8 | between the wave and the track, and at a chapter's edge (4 dp) |
+| `cathode.size.progress/wavelength` | 80 | the wave's length (M3E's determinate linear wavelength, 40 dp) |
+| `cathode.size.progress/amplitude` | 6 | the wave's height from its centre line (3 dp); flat below 10 % and from 95 % |
+| `cathode.size.progress/handle-height` | 40 | the seek bar's handle with the focus, and the bar's height (20 dp) |
+| `cathode.size.loading/container` | 96 | M3E's loading indicator (48 dp) |
+| `cathode.size.loading/indicator` | 76 | its shape inside (38 dp) |
+| `cathode.size.icon/message` | 96 | the icon of a message (48 dp) |
+| `cathode.size.message-shape` | 320 | the M3E shape behind it (160 dp) |
+| `cathode.size.side-sheet` | 800 | a side sheet's width (M3's widest, 400 dp) |
+| `cathode.size.dialog` | 1120 | a dialog's width (M3's widest, 560 dp) |
 
 ## md.sys.state
 
@@ -295,3 +306,31 @@ become vector drawables of these icons only.
 | Empty and error states | `wifi_off`, `error` |
 
 An icon not in this table is added here first, with its two SVGs, then as a set in FigCraft.
+
+## Components
+
+On the Components page of `design/cathode.figcraft`, one set per component, variants named `Property=Value`; every
+colour, size, radius, gap and padding is bound to a token above. Composite components hold instances of the small ones,
+never copies. Text that changes from copy to copy is a text property.
+
+| Component | Variants | Text properties | Made of |
+|---|---|---|---|
+| `Icon/<name>` | `Fill=Off, On` | | a 48 × 48 Material Symbols Rounded glyph (`## Icons`) |
+| `Button` | `Size=Small, Medium` × `State=Rest, Focused, Pressed, Disabled` × `Icon=None, Leading` | Label | `button/small` or `button/medium` tall; `secondary-container` → `inverse-surface`; `full`, `medium` pressed |
+| `Toggle button` | `On=False, True` × `State=Rest, Focused, Pressed, Disabled` | | `button/small` round, an icon of `icon/button-medium`; on: `primary-container`, icon filled |
+| `Chip` | `State=Rest, Focused, Selected, Selected focused` | Label | `chip` tall, `full`; selected: `secondary-container`, `check`, label emphasized |
+| `List row` | `State=Rest, Focused, Selected` × `Trailing=None, Switch, Value` | Label | `list-row` tall; a `full` pill in `inverse-surface` with the focus; the `primary` mark when selected |
+| `Key` | `State=Rest, Focused, Pressed` | Label | `key` square, `small` corners (`extra-small` pressed) |
+| `Switch` | `Checked=False, True` × `State=Rest, Disabled` | | M3's switch at `switch/*` |
+| `Badge` | `Kind=Live, Duration, 4K, New` | | `badge` tall, `extra-small` corners, label-medium |
+| `Watched bar` | | | `bar` tall: `track` with `primary` |
+| `Avatar` | `Size=Rail, Row, Page` | | a circle in `surface-container-highest` |
+| `Rail item` | `State=Rest, Focused, Selected` × `Expanded=False, True` | Label | `rail/item` tall; `full` pill with the focus; the `rail/mark-*` mark, a filled icon and an emphasized label when selected |
+| `Rail` | `Expanded=False, True` | | an `Avatar` and six `Rail item`s; collapsed `rail/collapsed` wide at `rail-start`; expanded `rail/expanded` on `surface-container-low` beside the `scrim` |
+| `Video card` | `Density=Default, Compact` × `State=Rest, Focused` | Title, Channel line | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; focused: `card-tone.container` at `focus-inset`, `large-increased`, the title emphasized; the lift (`card-lift`) is the instance's scale on screens |
+| `Seek bar` | `State=Rest, Focused` × `Chapters=False, True` | | M3E's wavy progress at `progress/*`: the wave in `primary`, the `track`, a stop dot; chapters as `progress/gap` gaps; focused: a `progress/handle-height` handle in `inverse-surface`; label-large times |
+| `Button group` | | | the player's row: `Toggle button`s around a `Button` (`Size=Medium`) |
+| `Loading indicator` | | | `loading/container`, its first shape (SoftBurst) at `loading/indicator` in `primary` |
+| `Side sheet` | | Title, Body | `side-sheet` wide on `surface-container-low`; `extra-large` corners towards the page, `large` at the screen's edge |
+| `Dialog` | | Title, Body | `dialog` wide on `surface-container-high`, `extra-large` corners; two `Button`s |
+| `Message` | `Kind=Offline, Error` | Title, Body | an M3E shape (Cookie9Sided, Sunny) at `message-shape` behind an icon at `icon/message`; display-small, body-medium |
