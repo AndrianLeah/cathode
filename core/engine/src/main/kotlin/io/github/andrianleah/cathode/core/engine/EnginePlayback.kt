@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
+import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.ExoPlayerInitializer
@@ -48,6 +49,9 @@ class EnginePlayback(private val activity: ComponentActivity) {
     private var player: SimpleExoPlayer? = null
     private var surface: SurfaceView? = null
     private var engineBlocked = false
+
+    /** Whether the engine has opened media for the current video. */
+    private var mediaOpened = false
 
     // The engine keeps a view only if it can find its activity (BasePresenter.checkView): an Activity, a Fragment, or
     // an android.view.View made on the activity. A plain object would be dropped without a word. Lazy: a View needs the
@@ -82,12 +86,18 @@ class EnginePlayback(private val activity: ComponentActivity) {
         initializePlayer()
     }
 
+    // The engine's view stack must know the player is in front, as SmartTube's screens tell it (LeanbackActivity
+    // .onResume): then ViewManager.startView finds it there and a second openVideo plays in this screen instead of
+    // opening another. It must forget it once the player leaves the front, or startView would think a closed player
+    // is still there and open nothing.
     fun onResume() {
+        ViewManager.instance(activity).addTop(activity)
         if (hasTurn) presenter.onViewResumed()
         engineBlocked = false
     }
 
     fun onPause() {
+        ViewManager.instance(activity).removeTop(activity)
         if (hasTurn) presenter.onViewPaused()
     }
 
@@ -95,16 +105,31 @@ class EnginePlayback(private val activity: ComponentActivity) {
         if (!engineBlocked) releasePlayer()
     }
 
+    /** The player goes even if the engine had blocked its release on stop: this screen will not come back. */
     fun onDestroy() {
+        releasePlayer()
         if (hasTurn) presenter.onViewDestroyed()
         turn.leave(this)
     }
 
     private fun refresh() {
         if (!::controller.isInitialized) return
-        val status = playbackStatus(controller.video?.isUnplayable == true, controller.unthrownError, shownStatus)
+        val video = controller.video
+        val status = playbackStatus(
+            video?.isUnplayable == true,
+            video?.isUpcoming == true,
+            mediaOpened,
+            controller.unthrownError,
+            shownStatus,
+        )
         val position = if (player != null) controller.positionMs else null
-        _state.update { current -> current.copy(status = status, positionMs = position ?: current.positionMs) }
+        _state.update { current ->
+            current.copy(
+                videoId = video?.videoId ?: current.videoId,
+                status = status,
+                positionMs = position ?: current.positionMs,
+            )
+        }
     }
 
     /** The status the engine last showed through its progress bar. */
@@ -150,11 +175,23 @@ class EnginePlayback(private val activity: ComponentActivity) {
     /** Called before media opens: SmartTube's ErrorFixerController may have just switched the data source to Cronet. */
     private fun guard() = DataSourceGuard.enforce(activity)
 
+    /** Every way the engine opens media goes through here: guarded, and remembered for the Upcoming status. */
+    private inline fun openMedia(open: () -> Unit) {
+        guard()
+        mediaOpened = true
+        open()
+    }
+
     @SuppressLint("ViewConstructor")
     private inner class EngineView : View(activity), PlaybackView {
         // PlayerManager
 
         override fun setVideo(item: Video?) {
+            // A new video starts over; the same one again (a reload) keeps what it had.
+            if (item?.videoId != controller.video?.videoId) {
+                mediaOpened = false
+                shownStatus = PlaybackStatus.Starting
+            }
             controller.setVideo(item)
             setTitle(item?.title)
         }
@@ -167,22 +204,18 @@ class EnginePlayback(private val activity: ComponentActivity) {
         override fun isEmbed(): Boolean = false
         override fun isEmbedMuted(): Boolean = false
 
-        // PlayerEngine: playback goes to common's controller, always with the data source guarded
+        // PlayerEngine: playback goes to common's controller, every open through openMedia
 
-        override fun openSabr(formatInfo: MediaItemFormatInfo?) { guard(); controller.openSabr(formatInfo) }
-        override fun openDash(formatInfo: MediaItemFormatInfo?) { guard(); controller.openDash(formatInfo) }
-        override fun openDash(dashManifest: InputStream?) { guard(); controller.openDash(dashManifest) }
-        override fun openDashUrl(dashManifestUrl: String?) { guard(); controller.openDashUrl(dashManifestUrl) }
-        override fun openHlsUrl(hlsPlaylistUrl: String?) { guard(); controller.openHlsUrl(hlsPlaylistUrl) }
-        override fun openUrlList(urlList: MutableList<String>?) { guard(); controller.openUrlList(urlList) }
-        override fun openMerged(formatInfo: MediaItemFormatInfo?, hlsPlaylistUrl: String?) {
-            guard()
-            controller.openMerged(formatInfo, hlsPlaylistUrl)
-        }
-        override fun openMerged(dashManifest: InputStream?, hlsPlaylistUrl: String?) {
-            guard()
-            controller.openMerged(dashManifest, hlsPlaylistUrl)
-        }
+        override fun openSabr(formatInfo: MediaItemFormatInfo?) = openMedia { controller.openSabr(formatInfo) }
+        override fun openDash(formatInfo: MediaItemFormatInfo?) = openMedia { controller.openDash(formatInfo) }
+        override fun openDash(dashManifest: InputStream?) = openMedia { controller.openDash(dashManifest) }
+        override fun openDashUrl(dashManifestUrl: String?) = openMedia { controller.openDashUrl(dashManifestUrl) }
+        override fun openHlsUrl(hlsPlaylistUrl: String?) = openMedia { controller.openHlsUrl(hlsPlaylistUrl) }
+        override fun openUrlList(urlList: MutableList<String>?) = openMedia { controller.openUrlList(urlList) }
+        override fun openMerged(formatInfo: MediaItemFormatInfo?, hlsPlaylistUrl: String?) =
+            openMedia { controller.openMerged(formatInfo, hlsPlaylistUrl) }
+        override fun openMerged(dashManifest: InputStream?, hlsPlaylistUrl: String?) =
+            openMedia { controller.openMerged(dashManifest, hlsPlaylistUrl) }
         override fun getPositionMs(): Long = controller.positionMs
         override fun setPositionMs(positionMs: Long) { controller.positionMs = positionMs }
         override fun getDurationMs(): Long = controller.durationMs

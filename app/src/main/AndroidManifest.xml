@@ -2,16 +2,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <!-- Cathode is for TVs, as SmartTube is (its libraries require the TV feature too). -->
+    <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- largeHeap: the engine's buffer sizes and out-of-memory fixes assume the large heap, as in SmartTube. -->
     <application
         android:name=".CathodeApp"
         android:label="Cathode"
         tools:replace="android:label,android:theme"
         android:theme="@style/Theme.Cathode"
         android:icon="@mipmap/ic_launcher"
-        android:banner="@drawable/delta_banner">
+        android:banner="@drawable/delta_banner"
+        android:largeHeap="true">
 
         <activity
             android:name=".MainActivity"

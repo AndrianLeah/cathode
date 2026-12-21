@@ -35,6 +35,7 @@ class PlaybackActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         playback.onCreate()
         val smoke = (application as CathodeApp).smoke
+        smoke.playerScreenOpened()
         lifecycleScope.launch { playback.state.collect(smoke::publish) }
         // SmartTube stays on a video that cannot play and tries a suggestion; this first build goes back to the start
         // screen instead, once the failure has lasted long enough to read and the engine has not recovered from it.

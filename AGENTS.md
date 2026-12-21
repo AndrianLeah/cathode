@@ -7,10 +7,14 @@
   writes `engine/repo/`; Cathode's Gradle build (JDK 21) fails without it.
 - **Only the bridge sees the engine:** `:core:engine` is the one module that compiles against engine types; its public
   API names none of them.
-- **Tests first;** a Kotlin warning fails the build.
+- **Tests first;** a Kotlin warning fails the build. The scripts' tests: `scripts/tests/run.sh`.
+- **Each piece of logic in one place:** shell helpers live in `scripts/lib.sh`, and `scripts/check.sh` is the one list
+  of checks, run both locally and by CI.
+- **Features in their own modules:** a feature module depends only on core modules, never on another feature, so a
+  change to one feature touches only its module.
 - **Devices:** the emulator `Cathode_API30` only, started on port 5580 (`emulator-5580`); `Cathode_API26` on 5582 for
   Android 8. Never `XtraTV_API30` or `ShieldLauncherTV`. The Shield (192.168.1.142:5555) only with Andrian's OK in chat.
 - **No service names:** the code, the docs, the labels, the app's name and its icon name no video service; SmartTube
-  appears only as the engine's source. Only the engine's own package and module names, inside `:core:engine` and its
-  build, carry one.
+  appears only as the engine's source. Only the engine's own package, class and module names, inside `:core:engine`
+  and `build-logic`, carry one (`scripts/check-names.sh` checks).
 - **See also:** the design, `docs/superpowers/specs/2026-12-17-cathode-design.md`.

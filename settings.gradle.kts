@@ -10,11 +10,17 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         // SmartTube's engine, built by scripts/build-engine.sh.
-        maven { url = settingsDir.resolve("engine/repo").toURI() }
+        maven {
+            url = settingsDir.resolve("engine/repo").toURI()
+            content { includeGroup("cathode.engine") }
+        }
         google()
         mavenCentral()
-        // The engine's POMs reach libraries published only there.
-        maven { url = uri("https://jitpack.io") }
+        // The engine's POMs reach libraries published only there, all under com.github.
+        maven {
+            url = uri("https://jitpack.io")
+            content { includeGroupByRegex("com\\.github\\..*") }
+        }
     }
 }
 

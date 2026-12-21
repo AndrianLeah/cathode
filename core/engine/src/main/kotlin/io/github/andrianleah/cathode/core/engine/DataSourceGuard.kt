@@ -5,12 +5,19 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData
 
 /**
  * Keeps the player's data source off Cronet, which Cathode does not ship. SmartTube's ErrorFixerController rotates the
- * data source on playback errors and may pick Cronet; opened without Cronet in the APK, the player would crash on
- * `NoClassDefFoundError`. So the source is rewritten to OkHttp before every open and restart.
+ * data source on playback errors (Cronet, Default, OkHttp) and may pick Cronet; opened without Cronet in the APK, the
+ * player would crash on `NoClassDefFoundError`. So the source is rewritten before every open and restart, to Default:
+ * what upstream's own build without Cronet starts on, and the one choice that keeps the rotation going through both
+ * sources Cathode ships (to OkHttp, Cronet would turn back into OkHttp, and Default would never be tried). The Shield
+ * starts on OkHttp anyway (`Utils.getFasterDataSource`).
  */
 object DataSourceGuard {
     fun safe(source: Int): Int =
-        if (source == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET) PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP else source
+        if (source == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET) {
+            PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT
+        } else {
+            source
+        }
 
     fun enforce(context: Context) {
         val tweaks = PlayerTweaksData.instance(context)

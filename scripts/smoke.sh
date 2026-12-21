@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Installs an APK and runs the smoke run (SmokeRun in the app): Home loads, then a video plays past two seconds.
+# Installs an APK and runs the smoke run (SmokeRun in the app): Home loads, then a video plays past two seconds, then a
+# second one plays in the same player screen.
 #
 # Usage: scripts/smoke.sh [--shield-ok] <apk> [extra am-start arguments, e.g. --ei dataSource 2]
 # Device: $CATHODE_DEVICE, default emulator-5580 (Cathode_API30). An emulator must be Cathode_API30 or Cathode_API26;
 # the Shield (192.168.1.142:5555) only with --shield-ok, given once Andrian has said yes in chat.
-# Prints the run's lines (PASS, SKIP, FAIL, DONE); exits 1 on a FAIL or when no DONE comes within 120 s. Home is
+# Prints the run's lines (PASS, SKIP, FAIL, DONE); exits 1 on a FAIL or when no DONE comes within 180 s. Home is
 # SKIPped when the service sends an empty Home, as it sometimes does when not signed in.
 set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+fail_on_error smoke
 export MSYS_NO_PATHCONV=1
 
 shield_ok=0
@@ -17,7 +20,7 @@ shift
 if command -v cygpath > /dev/null; then apk=$(cygpath -m "$apk"); fi
 
 device="${CATHODE_DEVICE:-emulator-5580}"
-adb="${ANDROID_HOME:-F:/Android/Sdk}/platform-tools/adb.exe"
+adb=$(sdk_tool platform-tools/adb)
 package=io.github.andrianleah.cathode
 
 if [ "$device" = "192.168.1.142:5555" ] && [ "$shield_ok" -ne 1 ]; then
@@ -48,7 +51,7 @@ pid=$("$adb" -s "$device" shell pidof "$package" | tr -d '\r')
 [ -n "$pid" ] || { echo "FAIL smoke: $package is not running after the start" >&2; exit 1; }
 ours() { grep -E "CathodeSmoke\( *$pid\): (PASS|SKIP|FAIL|DONE)" "$log" || true; }
 
-for _ in $(seq 1 60); do
+for _ in $(seq 1 90); do
   if ours | grep -qE 'FAIL|DONE'; then break; fi
   sleep 2
 done
@@ -57,6 +60,6 @@ lines=$(ours | sed -E 's/^.*CathodeSmoke\( *[0-9]+\): //')
 echo "$lines"
 if grep -q FAIL <<<"$lines"; then exit 1; fi
 if ! grep -q DONE <<<"$lines"; then
-  echo "FAIL smoke: no DONE within 120 s"
+  echo "FAIL smoke: no DONE within 180 s"
   exit 1
 fi
