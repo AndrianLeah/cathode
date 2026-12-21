@@ -2,17 +2,17 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Every Cathode screen drawn in FigCraft at 1920 × 1080 from the design system, over original 3D pictures
-whose card tones are measured, in three batches that Andrian approves one by one.
+**Goal:** Every Cathode screen drawn in FigCraft at 1920 × 1080 from the design system, over real photos edited
+into thumbnails, whose card tones are measured, in three batches that Andrian approves one by one.
 
-**Architecture:** The pictures are low-poly scenes described in Python, saved as SolidCraft designs, path-traced, and
-finished in PhotoCraft documents that export `.webp` files: Xtra TV's stream-picture method, copied and adapted to
-daylight. A small, tested palette module measures each picture's dominant colour as Android's Palette does and gives
+**Architecture:** The pictures are photos from Unsplash, edited in PhotoCraft documents that export `.webp` files. (Tasks
+2 and 3 first built them as 3D scenes; Andrian turned those down, and the photos took their place under the same names,
+except `rain-roof`, which became `rain-window`. `design/video-pictures/README.md` describes the method in use.) A small, tested palette module measures each picture's dominant colour as Android's Palette does and gives
 its card tone; `design/video-pictures/tones.json` records the measurements, and a check keeps
 `docs/design-system.md` equal to them. The screens are frames of component instances in `design/cathode.figcraft`.
 Anything a frame needs that the system lacks is added to the system first.
 
-**Tech Stack:** SolidCraft (`solidcraft-cli`) and PhotoCraft (`photocraft-cli` and its MCP server), FigCraft (MCP),
+**Tech Stack:** PhotoCraft (`photocraft-cli` and its MCP server), FigCraft (MCP),
 Python 3: the standard library in anything `scripts/check.sh` runs, and Pillow only in the local picture tools. Bash
 tests in `scripts/tests/`.
 
@@ -21,7 +21,7 @@ spec's "Screens" (`2026-12-17-cathode-design.md`) and on `docs/design-system.md`
 
 ## Global Constraints
 
-- Never name the service: in files, FigCraft text and layer names, PhotoCraft or SolidCraft names, commits, PR text.
+- Never name the service: in files, FigCraft text and layer names, PhotoCraft names, commits, PR text.
   `scripts/check-names.sh` covers tracked text; search FigCraft's text and layer names yourself before each commit
   that changes `design/cathode.figcraft`.
 - Never edit anything under `engine/smarttube`.
@@ -38,7 +38,7 @@ spec's "Screens" (`2026-12-17-cathode-design.md`) and on `docs/design-system.md`
 - Pictures: everyday places by day, at dusk and at night; no close-up faces, logos, lettering, or real game, film or
   show; nothing that looks like a game. People, if any, are small and far away.
 - Copy: English; titles, channels, counts and dates invented and plausible, never a real person, brand or service.
-- `.sc`, `.pcraft` and `.figcraft` go through Git LFS; `.webp` is a plain binary.
+- `.pcraft` and `.figcraft` go through Git LFS; `.webp` is a plain binary.
 - Frames are 1920 × 1080, named `<Screen> — <what it shows>`, built from component instances and text styles only.
 - Save `design/cathode.figcraft` after every step: the engines stop after 30 minutes idle and lose what was not saved.
 

@@ -34,9 +34,9 @@ mockups, they are what the UI code is built to.
 
 ## Anti-goals
 
-- A picture with another app's, a real person's or a brand's content: no faces close up, no logos, no lettering, no
-  real game, film or show. And no picture that looks like a game: Xtra TV's pictures are games, Cathode's are
-  everyday videos.
+- A picture with another app's, a real person's or a brand's content: no faces close up, no makers' names or marks (they
+  are painted out), no real game, film or show. And no picture that looks like a game: Xtra TV's pictures are games,
+  Cathode's are everyday videos.
 - A mockup that shows something Cathode will not do, such as a button the main spec leaves out.
 - The service named anywhere, video titles and channel names included (`scripts/check-names.sh` checks the text files).
 - A value that does not come from a token.
@@ -46,11 +46,9 @@ mockups, they are what the UI code is built to.
 - **Files** (Andrian: "come sempre i file di progetto con git lfs, l'editing delle foto in photocraft ed i file 3d
   con solidcraft"):
   - The screens go in `design/cathode.figcraft`.
-  - The pictures go in `design/video-pictures/`: a SolidCraft design (`.sc`) for each 3D scene, a PhotoCraft
-    document (`.pcraft`) for finishing and retouching, and the exported `.webp`.
-  - `.sc` joins `.figcraft`, `.pcraft` and `.vectorcraft` in `.gitattributes`, so it goes through Git LFS.
-- **Tools:** SolidCraft and PhotoCraft, through the Craft hub or their command lines (`solidcraft-cli`,
-  `photocraft-cli`) for batch renders.
+  - The pictures go in `design/video-pictures/`: a PhotoCraft document (`.pcraft`, through Git LFS) for each, and the
+    `.webp` files exported from it.
+- **Tools:** PhotoCraft, through the Craft hub or its command line (`photocraft-cli`).
 - **Text:** English. Video titles, channel names, counts and dates are invented and plausible, and never name a real
   person, brand or service.
 - **Downloads:** every new icon is a download from Google's `material-design-icons` repository and needs Andrian's
@@ -60,53 +58,44 @@ mockups, they are what the UI code is built to.
 
 ## Approaches
 
-For the pictures, Andrian chose original 3D renders. What was weighed:
+For the pictures, what was weighed, and what was tried once the work had started:
 
-1. **Original pictures, 3D renders (chosen; Andrian: "3D renders").** Simple low-poly scenes, lit like real places
-   and path-traced in SolidCraft, finished in PhotoCraft: the method behind Xtra TV's stream pictures, already
-   installed. Real light and contrast make them an honest test of text over a picture and of the card tone. They are
-   the most work: every scene is modelled, and a render takes 1 to 6 minutes.
-2. **Colour gradients, as on the Focus boards.** The quickest, but no picture to judge text or the tone on. Turned
-   down.
-3. **Free-licensed stock photos.** Real and quick, but each is a download, and their licences enter the repository.
-   Turned down.
-4. **Vector illustrations.** Quicker than 3D, but flat areas of colour do not test readability as a picture does, and
-   they look less like videos. Turned down.
-5. **Painted moods** (skies, silhouettes, blur). Quick, but nothing in them is recognisable, so every card looks the
-   same. Turned down.
+1. **Real photos edited into thumbnails (chosen; Andrian: "Yes, real photos", "foto di qualità non foto orride").**
+   Free photos from Unsplash, each cropped to one clear subject, graded and given its channel's look in PhotoCraft. They
+   look like a real feed, which is what the screens have to be judged with. Their licence enters the repository, so each
+   photo's source is written down.
+2. **Low-poly 3D scenes** (SolidCraft), the first choice. Built and turned down: sad, and more like a game than life.
+3. **Realistic and stylised 3D scenes** (Blender). Tried and turned down: neither gave the idea of a video feed.
+4. **Generated images.** Tried and turned down: consistent, but plainly artificial.
+5. **Colour gradients, vector illustrations, painted moods.** Quick, but nothing in them to judge text or the tone on,
+   or to tell one card from another.
 
 ## The pictures
 
-Twelve scenes, two for each colour family of the current card tones, so every family appears. One is very bright and
-one very dark, to test text at both extremes. All are everyday places, by day, at dusk and at night. People, if any,
-are small and far away.
+Thirty-two pictures, 16:9 at 1920 × 1080, from twelve subjects. One is very bright (`beach-noon`) and one very dark
+(`aurora-lake`), to test text at both extremes. That many, so that a channel has several videos (its page, Subscriptions
+with it chosen), several videos can be live (the Live page), Search finds more than one match, and the player's chapter
+strip shows moments of one video. No picture appears twice on a screen. The table gives each subject's main picture; the
+others are in `design/video-pictures/README.md`, with every photo's source.
 
-Each scene is rendered in several shots, from other cameras or at another time of day, about thirty pictures in all,
-16:9 at 1920 × 1080. That way a channel has several videos (its page, Subscriptions with it chosen), several videos
-can be live (the Live page), Search finds more than one match, and the player's chapter strip shows moments of one
-video. No picture appears twice on a screen. The table gives each scene's main shot and the video it is; the other
-shots get their own titles in the same channel.
+| Name | Main video in the mockups | Channel | The thumbnail |
+|---|---|---|---|
+| `coast-road` | The whole coast road in one day: four hundred kilometres of cliffs | Coastline Diaries | a red car on a cliff road from above, circled, "400 KM IN A DAY" |
+| `autumn-trail` | Riding the ridge trail before the first snow | Two Wheels North | a forest trail from behind the handlebar, no words |
+| `harbour-dawn` | The harbour at dawn (live) | Harbour Cam | masts against the sunrise, a camera's caption |
+| `aurora-lake` | Northern lights over a still lake | Polar Notes | the aurora mirrored in a lake, "I waited 9 nights": the dark extreme |
+| `night-sky` | A beginner's guide to night photography | Long Exposure | the Milky Way through a rock arch, "20 sec" |
+| `synth-studio` | Studio session: a whole track from one loop | Room Tone | hands on a synthesizer in two colours, "1 loop" |
+| `sourdough` | Sourdough from scratch, the slow way | Crumb Club | a cut loaf as a sticker on yellow, "72 HOURS" |
+| `beach-noon` | Ten hours on an empty beach | Quiet Hours | an umbrella on a pale beach, "10 HOURS": the bright extreme |
+| `cabin-roof` | Building a cabin by hand, week twelve: the roof goes on | Slow Timber | bare rafters against the sky, "WEEK 12" on tape |
+| `river-canyon` | What the river carries | Field Notes | a red canoe between canyon walls, framed like a magazine |
+| `rain-window` | Twenty minutes of rain on the window | Quiet Hours | drops on a window at night, "20 MINUTES" |
+| `desk-setup` | I rebuilt my desk around one monitor | Bench Test | a monitor in coloured light, "WORTH IT?" |
 
-| Name | Main video in the mockups | Channel | What the scene shows | Family |
-|---|---|---|---|---|
-| `coast-road` | The whole coast road in one day: four hundred kilometres of cliffs | Coastline Diaries | a road along sea cliffs at golden hour | Orange |
-| `autumn-trail` | Riding the ridge trail before the first snow | Two Wheels North | a bike trail through an autumn forest | Orange |
-| `harbour-dawn` | The harbour at dawn (live) | Harbour Cam | fishing boats moored on still water at dawn | Teal |
-| `aurora-lake` | Northern lights over a frozen lake | Polar Notes | the aurora over a frozen lake, a cabin's window lit: the dark extreme | Teal |
-| `night-sky` | A beginner's guide to night photography | Long Exposure | a tripod on a hill under the Milky Way | Violet |
-| `synth-studio` | Studio session: a whole track from one loop | Room Tone | a dark studio, synthesizers, small coloured lights | Violet |
-| `sourdough` | Sourdough from scratch, the slow way | Crumb Club | a loaf on a floured counter in morning window light | Yellow |
-| `beach-noon` | Ten hours on an empty beach | Quiet Hours | a pale beach at noon, an umbrella, the sea: the bright extreme | Yellow |
-| `cabin-roof` | Building a cabin by hand, week twelve: the roof goes on | Slow Timber | a timber cabin with bare rafters in a pine forest | Green |
-| `river-canyon` | What the river carries | Field Notes | a river through a green canyon | Green |
-| `rain-roof` | Twenty minutes of rain on a tin roof | Quiet Hours | a tin-roofed shed in the rain, at blue dusk | Blue |
-| `desk-setup` | I rebuilt my desk around one monitor | Bench Test | a tidy desk, a monitor and a lamp, in blue evening light | Blue |
-
-- **How they are made:** as Xtra TV's stream pictures are (`F:\Progetti\xtra-tv\design\stream-pictures`, its README).
-  Each scene is described in code, saved as a SolidCraft design and rendered; the render goes into a PhotoCraft
-  document as a smart object, with exposure, colour, a light vignette and a bloom where something shines; the
-  document exports the `.webp`. Xtra TV's code is the starting point, copied and adapted to daylight; the two
-  repositories share none. `design/video-pictures/README.md` says how to rebuild them, as Xtra TV's does.
+- **How they are made:** `design/video-pictures/pictures.py` lists each video and its photo, `thumbnails.py` says how it
+  is edited, and `build.py` makes the PhotoCraft document and exports the `.webp`. The words on a thumbnail are part of
+  the picture, as on a real one, and stay clear of what the card draws over it: the length and the progress bar.
 - **The card tone of each picture** is measured, not chosen. A script finds each `.webp`'s dominant colour the way
   Android's Palette does by default (its dominant swatch, with Palette's default filter), and the design system's
   12 % rule gives the tone. The script has a test, and the app will use the same rule. `cathode.color.card-tone` then

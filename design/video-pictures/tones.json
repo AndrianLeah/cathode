@@ -1,0 +1,130 @@
+{
+  "aurora-lake": {
+    "picture": "#203028",
+    "tone": "#141615"
+  },
+  "aurora-lake-dusk": {
+    "picture": "#001838",
+    "tone": "#101317"
+  },
+  "aurora-lake-ice": {
+    "picture": "#004058",
+    "tone": "#10181A"
+  },
+  "aurora-lake-peak": {
+    "picture": "#082020",
+    "tone": "#111414"
+  },
+  "aurora-lake-shore": {
+    "picture": "#202820",
+    "tone": "#141514"
+  },
+  "autumn-trail": {
+    "picture": "#201818",
+    "tone": "#141313"
+  },
+  "autumn-trail-ridge": {
+    "picture": "#303828",
+    "tone": "#161715"
+  },
+  "beach-noon": {
+    "picture": "#D8D8D8",
+    "tone": "#2A2A2A"
+  },
+  "beach-noon-cam": {
+    "picture": "#283028",
+    "tone": "#151615"
+  },
+  "beach-noon-waves": {
+    "picture": "#082830",
+    "tone": "#111516"
+  },
+  "cabin-roof": {
+    "picture": "#1888D0",
+    "tone": "#132029"
+  },
+  "cabin-roof-boards": {
+    "picture": "#182010",
+    "tone": "#131412"
+  },
+  "cabin-roof-gables": {
+    "picture": "#F8E8B8",
+    "tone": "#2E2C26"
+  },
+  "cabin-roof-walls": {
+    "picture": "#F0E8D0",
+    "tone": "#2D2C29"
+  },
+  "coast-road": {
+    "picture": "#102828",
+    "tone": "#121515"
+  },
+  "coast-road-bend": {
+    "picture": "#E8E8D0",
+    "tone": "#2C2C29"
+  },
+  "desk-setup": {
+    "picture": "#102030",
+    "tone": "#121416"
+  },
+  "desk-setup-live": {
+    "picture": "#E0D8D8",
+    "tone": "#2B2A2A"
+  },
+  "harbour-dawn": {
+    "picture": "#181818",
+    "tone": "#131313"
+  },
+  "harbour-dawn-boats": {
+    "picture": "#C8D0D0",
+    "tone": "#282929"
+  },
+  "harbour-dawn-lamps": {
+    "picture": "#181028",
+    "tone": "#131215"
+  },
+  "night-sky": {
+    "picture": "#201010",
+    "tone": "#141212"
+  },
+  "night-sky-meteors": {
+    "picture": "#380808",
+    "tone": "#171111"
+  },
+  "rain-window": {
+    "picture": "#102020",
+    "tone": "#121414"
+  },
+  "rain-window-live": {
+    "picture": "#202020",
+    "tone": "#141414"
+  },
+  "rain-window-umbrella": {
+    "picture": "#203048",
+    "tone": "#141618"
+  },
+  "river-canyon": {
+    "picture": "#405010",
+    "tone": "#181912"
+  },
+  "river-canyon-falls": {
+    "picture": "#504040",
+    "tone": "#191818"
+  },
+  "sourdough": {
+    "picture": "#F8C010",
+    "tone": "#2E2712"
+  },
+  "sourdough-oven": {
+    "picture": "#302020",
+    "tone": "#161414"
+  },
+  "synth-studio": {
+    "picture": "#400838",
+    "tone": "#181117"
+  },
+  "synth-studio-live": {
+    "picture": "#000828",
+    "tone": "#101115"
+  }
+}
