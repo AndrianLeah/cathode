@@ -11,6 +11,21 @@ junit = "4.13.2"
 rxjava2 = "2.2.21"
 # The engine's WorkManager; the app provides its configuration.
 work = "2.9.1"
+# Security floors: the lowest version Cathode accepts of a library the engine brings in, each past the versions a
+# published advisory names (Dependabot alerts on main). Every module that reaches the engine requires at least these,
+# and upstream's pin on any of them is dropped (applyEngineRules in build-logic). The engine's code was compiled
+# against older versions: a floor must keep every call it makes (OkHttp 4 kept OkHttp 3's API; its other modules follow
+# it), and any change gets a smoke run. OkHttp 3.12 never got the hostname-check fix; upstream holds it for Android 4.
+# Not raised, each for its reason: json-path (its advisory needs attacker-written path expressions, and the engine's
+# are constants; a newer one could change how every response is read) and dnsjava (lookups with the public-DNS option
+# can be fed records for other names, but every connection is TLS-checked, so a forged record only fails it; 3.x is
+# a rewrite).
+floorOkhttp = "4.12.1"
+floorOkio = "3.6.0"
+floorGson = "2.8.9"
+floorGuava = "33.8.0-android"
+floorProtobuf = "3.25.9"
+floorJsonSmart = "2.4.11"
 
 [libraries]
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -32,6 +47,15 @@ lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-com
 junit = { module = "junit:junit", version.ref = "junit" }
 work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+floor-okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "floorOkhttp" }
+floor-okio = { module = "com.squareup.okio:okio", version.ref = "floorOkio" }
+floor-gson = { module = "com.google.code.gson:gson", version.ref = "floorGson" }
+floor-guava = { module = "com.google.guava:guava", version.ref = "floorGuava" }
+floor-protobuf = { module = "com.google.protobuf:protobuf-javalite", version.ref = "floorProtobuf" }
+floor-jsonSmart = { module = "net.minidev:json-smart", version.ref = "floorJsonSmart" }
+
+[bundles]
+engine-floors = ["floor-okhttp", "floor-okio", "floor-gson", "floor-guava", "floor-protobuf", "floor-jsonSmart"]
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

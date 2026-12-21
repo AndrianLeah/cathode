@@ -1,5 +1,8 @@
 /** A version upstream forces on every configuration (`resolutionStrategy.force`). */
-data class Pin(val group: String, val name: String, val version: String)
+data class Pin(val group: String, val name: String, val version: String) {
+    /** `group:name`, as a security floor names the module it holds up. */
+    val module get() = "$group:$name"
+}
 
 /** A module upstream excludes from every configuration; [module] null means the whole group. */
 data class Exclusion(val group: String, val module: String?)
@@ -12,9 +15,12 @@ data class Exclusion(val group: String, val module: String?)
 data class EngineRules(val pins: List<Pin>, val exclusions: List<Exclusion>) {
     /**
      * The pins Cathode applies. Upstream holds some libraries down for its old Kotlin 1.8 toolchain (the stdlib,
-     * coroutines, androidx core); in [cathodeOwned] groups Cathode's newer versions win.
+     * coroutines, androidx core); in [cathodeOwned] groups Cathode's newer versions win. Upstream also holds some down
+     * for Android versions Cathode does not run on; a module in [floored] (`group:name`) has a security floor in the
+     * version catalog, and its pin would hold it below that floor.
      */
-    fun pinsToForce(cathodeOwned: Set<String> = CATHODE_OWNED_GROUPS): List<Pin> = pins.filter { it.group !in cathodeOwned }
+    fun pinsToForce(cathodeOwned: Set<String> = CATHODE_OWNED_GROUPS, floored: Set<String> = emptySet()): List<Pin> =
+        pins.filter { it.group !in cathodeOwned && it.module !in floored }
 
     companion object {
         fun parse(text: String): EngineRules {

@@ -62,8 +62,9 @@ Dependabot: `.github/dependabot.yml` for Gradle and GitHub Actions with version 
 (`open-pull-requests-limit: 0`) and all security updates of an ecosystem in one group, so at most one Dependabot pull
 request per ecosystem is open at a time and a new advisory updates it instead of opening another. Andrian asked for one
 a month; GitHub cannot hold security fixes to a date (they come when an advisory is published), so grouping is how the
-noise stays down, and most months bring none. The engine's forced versions (OkHttp 3.12.13 and the others in
-`engine-rules.txt`) are ignored: they can only move with upstream. The SmartTube submodule is not watched: moving the
+noise stays down, and most months bring none. The engine's forced versions (`engine-rules.txt`) move with upstream,
+except where a security floor in the version catalog raises a library past an advisory and drops upstream's pin on it
+(2026-12-21; the catalog lists them and the advisories left alone). The SmartTube submodule is not watched: moving the
 pin is a deliberate alignment with a smoke run.
 
 ## The loose ends

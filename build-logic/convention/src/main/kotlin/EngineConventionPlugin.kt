@@ -1,6 +1,8 @@
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.ComponentMetadataContext
+import org.gradle.api.artifacts.ComponentMetadataRule
 import org.gradle.kotlin.dsl.dependencies
 import java.util.Properties
 
@@ -42,18 +44,38 @@ private val CATHODE_EXCLUSIONS = listOf(
 )
 
 /**
+ * Groups whose modules only work together at one version: OkHttp's call each other's internals, so the engine's
+ * logging, DNS-over-HTTPS and brotli modules follow its OkHttp floor up instead of breaking against it.
+ */
+private val SAME_VERSION_GROUPS = setOf("com.squareup.okhttp3")
+
+/** Resolves every module of a [SAME_VERSION_GROUPS] group to one version, the highest any of them asks for. */
+internal abstract class SameVersionGroupRule : ComponentMetadataRule {
+    override fun execute(context: ComponentMetadataContext) = with(context.details) {
+        if (id.group in SAME_VERSION_GROUPS) belongsTo("${id.group}:same-version:${id.version}", true)
+    }
+}
+
+/**
  * Applies upstream's exclusions and forced versions (see [EngineRules]) and Cathode's own exclusions to every
- * configuration of this module. Any module whose runtime classpath reaches the engine applies them: the bridge, and
- * the application that packages it.
+ * configuration of this module, and requires the security floors (the catalog's `engine-floors` bundle). Any module
+ * whose runtime classpath reaches the engine applies them: the bridge, and the application that packages it.
  */
 internal fun Project.applyEngineRules(): Engine {
     val engine = readEngine()
-    val pins = engine.rules.pinsToForce()
+    val floors = libs.findBundle("engine-floors").get().get()
+    val pins = engine.rules.pinsToForce(floored = floors.map { it.module.toString() }.toSet())
+    dependencies.components.all(SameVersionGroupRule::class.java)
     configurations.configureEach {
         (engine.rules.exclusions + CATHODE_EXCLUSIONS).forEach { exclusion ->
             exclude(buildMap { put("group", exclusion.group); exclusion.module?.let { put("module", it) } })
         }
         pins.forEach { pin -> resolutionStrategy.force("${pin.group}:${pin.name}:${pin.version}") }
+    }
+    floors.forEach { floor ->
+        dependencies.constraints.add("implementation", "${floor.module}:${floor.versionConstraint.requiredVersion}") {
+            because("security floor: versions below it have a published advisory")
+        }
     }
     return engine
 }

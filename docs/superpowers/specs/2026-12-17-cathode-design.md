@@ -104,7 +104,9 @@ toolchain in 2.5 minutes, and a bare Compose app on the published engine played 
   Android library module, the `stbeta` flavour where a module has flavours.
 - The block must carry upstream's forced versions. Upstream's root `build.gradle` forces them with
   `resolutionStrategy.force` (OkHttp 3.12.13, the Kotlin stdlib, coroutines 1.7.3, androidx core 1.9.0 and others), and
-  the published POMs do not. In the spike, okhttp-brotli lifted OkHttp to 4.1.0 and playback crashed on API 30.
+  the published POMs do not. In the spike, okhttp-brotli lifted OkHttp to 4.1.0 and playback crashed on API 30
+  (OkHttp 4.1's own Android 11 bug, "Expected Android API level 21+"; later 4.x fixed it). Since 2026-12-21 a
+  security floor in the version catalog replaces a pin that holds a library below an advisory's fix (OkHttp's).
 - `common` declares its engine modules as runtime-only, so the bridge declares the ones it compiles against
   (`mediaserviceinterfaces`, `exoplayer-library-core` in the spike).
 - Fixes the spike needed, all in Cathode's build: exclude `com.android.support` and `com.52inc` (slidableactivity, a
