@@ -9,7 +9,45 @@ boards he lowered the card tone to 12 % ("questi mi sembrano esageratamente visi
 final review found the lifted card's tone touching its neighbours and its row's title, he chose, from a comparison, the
 thinner frame: `focus-inset` 8, `row-title` 32 and `large` corners ("Thinner frame"). On the first boards with real
 pictures he found it too thin ("il bordo delle card dovrebbe essere più spesso, vedi in basso che il testo tocca la
-fine?"): `focus-inset` is 12 with 20 under the text, and `card-gap` 40. `docs/design-system.md` has the values in use.
+fine?"): `focus-inset` is 12 with 20 under the text, and `card-gap` 40.
+
+On the first 16 screens he found the whole look half old ("sembra un pochettino un mix tra material 1/2 e M3E"), so the
+system was gone over again, part by part; "The second pass" below has what changed and why. Where the sections after
+it give another value or component, that is how the system began: **`docs/design-system.md` has the values in use.**
+
+## The second pass: M3E on black
+
+Same day, after batch 1's first screens. What made them look old: a grey container behind everything at rest (M2's
+raised surfaces), one corner for every state, a thin red mark for the section, menus and side sheets as floating
+slabs, type too light to carry a page, and progress as a plain bar. The colours were M3's; the character was not.
+
+**What Andrian decided**, over three rounds of trial screens:
+
+- The look must stay OLED first ("è comunque oled focused consideralo quando mi fai la proposta"): the first round's
+  tinted panels were turned down.
+- The player's menu is not a slab over the video ("non mi piace questo menu ma la direzione si è quella che voglio
+  prendere"). From the proposals he chose A ("va bene A"): the video steps aside and the options stand on black.
+- The whole system follows, not only the screens ("controlla tutto il design system, che sia coerente ccon M3E").
+
+**What changed** (Claude's calls, from those):
+
+- **No container at rest.** Rows, keys, options, icons and text buttons are bare on black. The one exception is the
+  player's play button, which has to be seen over any picture.
+- **Two reds with one meaning each.** `primary` is what is happening, or the page's main action; `primary-container`,
+  now #93001F (M3's tone 30 of the key), is what is chosen or on. The section mark goes: the section is M3E's pill, in
+  that deep red.
+- **Shape tells the state too:** round at rest and with the focus, squarer when chosen, as M3E's toggle buttons do.
+- **Size tells where you are:** the row with the focus has the large title, the card with the focus grows (584 for 496)
+  and its neighbours make room instead of being covered. `cathode.motion.card-lift` goes with the scaling it gave.
+- **Type carries the page:** the brand typeface is 600 and 800 (was 400 and 500), and the plain one has Google Sans
+  Flex's round ends (`cathode.font.roundness`).
+- **Waves and shapes where M3E has them:** the wave for what you have watched on the card with the focus and on the
+  seek bar; a twelve-sided cookie for play and pause, a nine-sided one for voice and for a channel with new videos.
+- **The stage and its pane** replace the menu and the side sheet; a question on the scrim replaces the dialog. The
+  search field becomes the words themselves, very large; chips become options.
+
+**Turned down:** M3E's tinted dark surfaces (brown beside pure black, and lit pixels); a white ring for the focus
+(thin from the sofa, and he had chosen the white fill); a third accent (one red is the brand).
 
 ## Why
 

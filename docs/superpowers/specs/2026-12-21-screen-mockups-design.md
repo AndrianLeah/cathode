@@ -130,18 +130,18 @@ The player's controls are drawn over the bright picture, the hardest case for te
 | Subscriptions — All | the channel column with its new-video dots, All chosen, newest first, the last-visit line |
 | Subscriptions — a channel | one channel chosen, its videos |
 | Player — controls | the control row as the spec gives it, title and details, the seek bar with chapters |
-| Player — up next | the grid under the controls |
-| Player — seeking | the controls hidden, the strip of chapter thumbnails |
+| Player — up next | the videos that follow, in a row over the video; the controls step out of the way |
+| Player — seeking | the controls hidden, the strip of chapter thumbnails with the one you are in larger, the time under the seek bar's handle |
 | Player — skip a segment | a sponsor segment's skip button |
-| Player — settings | the settings button's menu: quality, speed, audio track |
-| Player — save | the save button's menu: Watch later and the playlists |
-| Player — captions | the captions button's menu: off and the caption languages |
+| Player — settings | the settings button: the video steps aside (the stage) and keeps playing; quality, speed and audio track in the pane beside it |
+| Player — save | the same, with Watch later and the playlists |
+| Player — captions | the same, with off and the caption languages; the captions stay on the video |
 
 **Batch 2, around a video and the rest of the rail**
 
 | Frame | What it shows |
 |---|---|
-| Player — comments | the side panel: the video shrunk to the left and playing, the comments on the right |
+| Player — comments | the stage and its pane, as the player's settings: the video on the left, the comments on the right |
 | Player — description | the same panel with the description |
 | Player — live chat | a live stream with its chat |
 | Channel card | opened from the player's avatar |
@@ -202,7 +202,7 @@ The player's controls are drawn over the bright picture, the hardest case for te
 - Several shots of each scene, about thirty pictures, so channels, Live, Search and the chapter strip have enough
   different videos and no picture repeats on a screen.
 - The card tone measured from each picture, with a mode per focused picture replacing the six colour modes.
-- The player's three menus in batch 1, since their buttons are on the control row.
+- The player's settings, save and captions in batch 1, since their buttons are on the control row.
 - Linking a phone shown as a Settings row: the main spec puts casting in but gives it no screen, and any setting it
   does not name needs Andrian's approval in the mockups.
 - Avatars as an initial on a colour.

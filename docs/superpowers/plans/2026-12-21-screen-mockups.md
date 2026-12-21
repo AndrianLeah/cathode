@@ -389,6 +389,13 @@ git add design/cathode.figcraft docs/design-system.md design/tokens.json
 git commit -m "Home, Search, Subscriptions and the player are drawn, as Andrian approved them"
 ```
 
+### After Task 8: the second pass
+
+On batch 1's first screens Andrian asked for a look that is M3E throughout ("The second pass" in
+`2026-12-21-design-system-design.md`). The system, the components and the 16 frames were done again. For the tasks
+below: a side panel is a `Stage` with a `Pane`, a dialog is a `Question`, and `docs/design-system.md` has the components
+that exist now.
+
 ### Task 9: Batch 2, around a video and the rest of the rail
 
 **Files:**

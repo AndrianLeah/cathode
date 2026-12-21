@@ -146,11 +146,13 @@ R8 on, with keep rules for every engine package and for what the engine reaches 
 ## The look
 
 - **Design system:** Material 3 Expressive with Xtra TV's token schema and Cathode's own values: every token is in
-  `docs/design-system.md`, and `2026-12-21-design-system-design.md` says why. Pure black, for OLED. What has the
-  focus turns white with black text; a focused video card lifts and takes a soft tone from its own picture. The red
-  (#E11937) marks progress, LIVE and the section you are in, never the focus. Bricolage Grotesque for display and
-  headlines, Google Sans Flex for the rest; a wave says that something is playing (still, not moving, in the
-  player); the main action is larger; things that go together are a group.
+  `docs/design-system.md`, whose "The look" has the rules, and `2026-12-21-design-system-design.md` says why. Pure
+  black, for OLED, and nothing at rest has a container. What has the focus turns white with black text; a focused video
+  card grows, its neighbours make room, and it takes a soft tone from its own picture. Red (#E11937) is what is
+  happening (progress, LIVE, a new video) or a page's main action, a deep red (#93001F) is what is chosen or on, and
+  neither is ever the focus. What is chosen is also squarer. Bricolage Grotesque for display and headlines, Google
+  Sans Flex for the rest; a wave says how far you have watched (still, not moving); the main action is larger. Menus
+  and panels are not slabs over the page: beside a video, the video steps aside (Andrian: "va bene A").
 - **Light** (the beams) belongs to the icon, the splash and the opening only; screens are solid surfaces.
 - **Brand:** the name Cathode comes from the cathode-ray tube that drew the picture on old TVs. The icon is three red
   beams on black that cross; the play triangle is where they cross, brighter where they overlap; the beams reach the
