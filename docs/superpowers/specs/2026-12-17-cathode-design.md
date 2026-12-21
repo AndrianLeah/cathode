@@ -145,11 +145,12 @@ R8 on, with keep rules for every engine package and for what the engine reaches 
 
 ## The look
 
-- **Design system:** Xtra TV's Material 3 Expressive rules and token schema (`docs/design-system.md` and
-  `2026-12-15-material-3-expressive-design.md` in `F:\Progetti\xtra-tv`): Material 3's own tokens with our values; a
-  shape says who and what has the focus; a wave says that something is playing (still, not moving, in the player); the
-  main action is larger; things that go together are a group. Cathode's key colour is its own red (accent and focus) on
-  black.
+- **Design system:** Material 3 Expressive with Xtra TV's token schema and Cathode's own values: every token is in
+  `docs/design-system.md`, and `2026-12-21-design-system-design.md` says why. Pure black, for OLED. What has the
+  focus turns white with black text; a focused video card lifts and takes a soft tone from its own picture. The red
+  (#E11937) marks progress, LIVE and the section you are in, never the focus. Bricolage Grotesque for display and
+  headlines, Google Sans Flex for the rest; a wave says that something is playing (still, not moving, in the
+  player); the main action is larger; things that go together are a group.
 - **Light** (the beams) belongs to the icon, the splash and the opening only; screens are solid surfaces.
 - **Brand:** the name Cathode comes from the cathode-ray tube that drew the picture on old TVs. The icon is three red
   beams on black that cross; the play triangle is where they cross, brighter where they overlap; the beams reach the
