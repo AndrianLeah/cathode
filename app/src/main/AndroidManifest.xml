@@ -29,12 +29,14 @@
     <application
         android:name=".CathodeApp"
         android:label="Cathode"
-        tools:replace="android:label"
-        android:icon="@android:drawable/sym_def_app_icon"
-        android:banner="@android:drawable/sym_def_app_icon">
+        tools:replace="android:label,android:theme"
+        android:theme="@style/Theme.Cathode"
+        android:icon="@mipmap/ic_launcher"
+        android:banner="@drawable/delta_banner">
 
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.Cathode.Opening"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

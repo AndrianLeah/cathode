@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -25,6 +26,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,9 +43,17 @@ import kotlinx.coroutines.flow.catch
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_Cathode)
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handle(intent)
-        setContent { StartScreen(onOpen = ::play) }
+        val showOpening = savedInstanceState == null && !intent.hasExtra(EXTRA_VIDEO_ID) &&
+            !intent.getBooleanExtra(EXTRA_SMOKE, false)
+        setContent {
+            Box(Modifier.fillMaxSize()) {
+                StartScreen(onOpen = ::play)
+                if (showOpening) Opening()
+            }
+        }
     }
 
     private fun handle(intent: Intent) {
@@ -120,7 +130,7 @@ private fun Item(text: String, modifier: Modifier = Modifier, onClick: () -> Uni
         modifier = modifier
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
-            .background(if (focused) Color.White else Color.Transparent, RoundedCornerShape(50))
+            .background(if (focused) colorResource(R.color.delta_accent) else Color.Transparent, RoundedCornerShape(50))
             .padding(horizontal = 24.dp, vertical = 10.dp),
     )
 }
