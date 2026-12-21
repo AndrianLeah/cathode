@@ -6,17 +6,18 @@
 # Usage: scripts/align-engine.sh <commit-or-ref>   (a commit, or origin/master for upstream's latest)
 # Ends with "Aligned to <sha8>: PASS", or exits 1.
 set -euo pipefail
+source "$(dirname "$0")/lib.sh"
 
 ref=${1:?usage: scripts/align-engine.sh <commit-or-ref>}
-root=$(cd "$(dirname "$0")/.." && pwd)
+root=$(cathode_root)
 engine="$root/engine/smarttube"
 rules="$root/engine/repo/engine-rules.txt"
-gradlew=./gradlew
-case "${OSTYPE:-}" in msys* | cygwin*) gradlew=./gradlew.bat ;; esac
 
 old_rules=$(mktemp)
 trap 'rm -f "$old_rules"' EXIT
-trap 'echo "Aligned to ${sha:-$ref}: FAIL" >&2' ERR
+set -E
+trap 'echo "Aligned to ${sha:-$ref}: FAIL at line $LINENO: $BASH_COMMAND" >&2
+      echo "To go back to the committed pin: git submodule update --init --recursive && scripts/build-engine.sh" >&2' ERR
 
 git -C "$engine" fetch --quiet origin
 git -C "$engine" checkout --quiet "$ref"
@@ -32,7 +33,7 @@ if ! cmp -s "$old_rules" "$rules"; then
   diff -u "$old_rules" "$rules" || true
 fi
 
-(cd "$root" && "$gradlew" :app:assembleRelease -Pcathode.abis=x86 --console=plain -q)
+(cd "$root" && "$(gradle_wrapper)" :app:assembleRelease -Pcathode.abis=x86 --console=plain -q)
 apk="$root/app/build/outputs/apk/release/app-x86-release.apk"
 "$root/scripts/check-apk.sh" "$apk"
 "$root/scripts/smoke.sh" "$apk"

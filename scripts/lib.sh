@@ -39,9 +39,10 @@ gradle_wrapper() {
   if _cathode_on_windows; then echo ./gradlew.bat; else echo ./gradlew; fi
 }
 
-# Ends any failure (also inside a pipeline, a function or a subshell) with "FAIL <label>: line <n>: <command>" on
-# stderr, so a script never stops without saying why.
+# Ends any failure (also inside a pipeline, a function or a subshell) with one "FAIL <label>: line <n>: <command>"
+# on stderr, so a script never stops without saying why. A failing subshell or $(…) is reported once, by the shell
+# that called fail_on_error, at the line that ran it.
 fail_on_error() {
   set -E
-  trap "echo \"FAIL $1: line \$LINENO: \$BASH_COMMAND\" >&2" ERR
+  trap "[ \"\$BASH_SUBSHELL\" -gt $BASH_SUBSHELL ] || echo \"FAIL $1: line \$LINENO: \$BASH_COMMAND\" >&2" ERR
 }
