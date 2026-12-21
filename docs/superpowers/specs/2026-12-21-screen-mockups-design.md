@@ -144,9 +144,9 @@ The player's controls are drawn over the bright picture, the hardest case for te
 | Player — comments | the stage and its pane, as the player's settings: the video on the left, the comments on the right |
 | Player — description | the same panel with the description |
 | Player — live chat | a live stream with its chat |
-| Channel card | opened from the player's avatar |
+| Channel card | opened from the player's avatar or the description, beside the stage |
 | Channel page | its header and rows of videos, lives and playlists |
-| Library | history, Watch later, liked videos, playlists |
+| Library | a column of lists (history, Watch later, liked videos, playlists) and the videos of one, as Subscriptions |
 | Live | rows of live streams, viewers instead of views |
 
 **Batch 3, accounts, settings and states**

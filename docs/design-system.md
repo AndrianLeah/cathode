@@ -154,6 +154,8 @@ is measured the way the app will measure it, not chosen (`design/video-pictures/
 | `cathode.color.card-tone.container` (river-canyon) | #181912 | #405010 |
 | `cathode.color.card-tone.container` (synth-studio) | #181117 | #400838 |
 | `cathode.color.card-tone.container` (coast-road-bend) | #2C2C29 | #E8E8D0 |
+| `cathode.color.card-tone.container` (beach-noon) | #2A2A2A | #D8D8D8 |
+| `cathode.color.card-tone.container` (night-sky-meteors) | #171111 | #380808 |
 
 ## md.sys.typescale
 
@@ -166,18 +168,18 @@ change while you look use tabular figures in the app.
 
 | Token | /font | /weight | /weight-emphasized | /size | /line-height | /tracking | Used for |
 |---|---|---|---|---|---|---|---|
-| `md.sys.typescale.display-large` | Bricolage Grotesque | 600 | 800 | 114 | 128 | -0.5 | what you search for; the sign-in code |
-| `md.sys.typescale.display-medium` | Bricolage Grotesque | 600 | 800 | 90 | 104 | 0 | a long search, on one line |
+| `md.sys.typescale.display-large` | Bricolage Grotesque | 600 | 800 | 114 | 128 | -0.5 | emphasized: what you search for; the sign-in code |
+| `md.sys.typescale.display-medium` | Bricolage Grotesque | 600 | 800 | 90 | 104 | 0 | emphasized: a channel page's name; a long search, on one line |
 | `md.sys.typescale.display-small` | Bricolage Grotesque | 600 | 800 | 72 | 88 | 0 | a message's title, Listening; a longer search still |
-| `md.sys.typescale.headline-large` | Bricolage Grotesque | 600 | 800 | 64 | 80 | 0 | emphasized: the title of the row you are on, the player's title, a pane's title, a question, a channel page's name |
+| `md.sys.typescale.headline-large` | Bricolage Grotesque | 600 | 800 | 64 | 80 | 0 | emphasized: the title of the row you are on, the player's title, a pane's title, a question |
 | `md.sys.typescale.headline-medium` | Bricolage Grotesque | 600 | 800 | 56 | 72 | 0 | not used yet |
-| `md.sys.typescale.headline-small` | Bricolage Grotesque | 600 | 800 | 48 | 64 | 0 | emphasized: the video's title under the stage |
+| `md.sys.typescale.headline-small` | Bricolage Grotesque | 600 | 800 | 48 | 64 | 0 | emphasized: the video's title under the stage, a description's numbers |
 | `md.sys.typescale.title-large` | Bricolage Grotesque | 600 | 800 | 44 | 56 | 0 | the titles of the other rows, in `md.sys.color.on-surface-variant`; Subscriptions' last visit; a settings section |
 | `md.sys.typescale.title-medium` | Google Sans Flex | 500 | 700 | 30 | 44 | 0.3 | a card's title, an option, the rail's labels, a row's text, a medium button |
 | `md.sys.typescale.title-small` | Google Sans Flex | 500 | 700 | 28 | 40 | 0.2 | a card's title in Compact home |
 | `md.sys.typescale.body-large` | Google Sans Flex | 400 | 500 | 32 | 48 | 1 | captions over the video |
-| `md.sys.typescale.body-medium` | Google Sans Flex | 400 | 500 | 28 | 40 | 0.5 | the player's channel, views and age; the focused card's; comments, a description, a question's text |
-| `md.sys.typescale.body-small` | Google Sans Flex | 400 | 500 | 24 | 32 | 0.8 | a card's channel, views and age |
+| `md.sys.typescale.body-medium` | Google Sans Flex | 400 | 500 | 28 | 40 | 0.5 | the player's channel, views and age; the focused card's; the other comments, a description, the live chat, a question's text |
+| `md.sys.typescale.body-small` | Google Sans Flex | 400 | 500 | 24 | 32 | 0.8 | a card's channel, views and age; the names in the live chat, a comment's age |
 | `md.sys.typescale.label-large` | Google Sans Flex | 500 | 700 | 28 | 40 | 0.2 | small buttons, the seek bar's times |
 | `md.sys.typescale.label-medium` | Google Sans Flex | 500 | 700 | 24 | 32 | 1 | badges (LIVE, duration, 4K, NEW) |
 | `md.sys.typescale.label-small` | Google Sans Flex | 500 | 700 | 22 | 32 | 1 | not used yet |
@@ -189,7 +191,7 @@ card grows with the focus, and its title with it.
 
 | Token | /font | /weight | /weight-emphasized | /size | /line-height | /tracking | Used for |
 |---|---|---|---|---|---|---|---|
-| `cathode.typescale.title-medium-increased` | Google Sans Flex | 500 | 700 | 36 | 44 | 0 | emphasized: the focused card's title; the keyboard's letters |
+| `cathode.typescale.title-medium-increased` | Google Sans Flex | 500 | 700 | 36 | 44 | 0 | emphasized: the focused card's title; the keyboard's letters; the comment you are on |
 | `cathode.typescale.title-small-increased` | Google Sans Flex | 500 | 700 | 32 | 40 | 0 | emphasized: the focused card's title in Compact home and in a grid; a suggestion, emphasized where it adds to what you typed |
 
 ## Fonts
@@ -221,7 +223,7 @@ step further (`small`, or `medium` for a medium button) on the fast spatial spri
 | `md.sys.shape.corner.extra-small` | 4 | 8 | not used yet |
 | `md.sys.shape.corner.small` | 8 | 16 | a small button, an option or a key while pressed; the box behind a caption |
 | `md.sys.shape.corner.medium` | 12 | 24 | thumbnails; a chosen option, small button or icon button; a medium button while pressed |
-| `md.sys.shape.corner.large` | 16 | 32 | a chosen row or channel |
+| `md.sys.shape.corner.large` | 16 | 32 | a chosen row, channel or list |
 | `md.sys.shape.corner.large-increased` | 20 | 40 | not used yet |
 | `md.sys.shape.corner.extra-large` | 28 | 56 | the focused card; the video on the stage |
 | `md.sys.shape.corner.extra-large-increased` | 32 | 64 | not used yet |
@@ -294,7 +296,7 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.space.row-title` | 24 | a row's title to its cards |
 | `cathode.space.card-gap` | 40 | between cards across: the focused card's tone stays 28 px clear of the next picture |
 | `cathode.space.row-gap` | 56 | a row's last line to the next row's title |
-| `cathode.space.grid-gap` | 48 | between the rows of a grid without row titles, and above the last visit's |
+| `cathode.space.grid-gap` | 48 | between the rows of a grid without row titles, above the last visit's, and under a channel page's header |
 | `cathode.space.player-side` | 96 | the player's title, bar and buttons from the screen's sides (TV's safe area, 5 %) |
 | `cathode.space.stage` | 64 | the stage from the screen's left edge, and from its pane |
 | `cathode.space.stage-top` | 96 | the stage and its pane's title from the top |
@@ -303,6 +305,7 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.space.focus-inset` | 12 | the card tone above and beside a focused card's picture |
 | `cathode.space.focus-inset-bottom` | 20 | the card tone under its last line of text, and the text's inset from its picture's edges, so neither sits on the round corner |
 | `cathode.space.badge-inset` | 12 | a badge from the thumbnail's edges; `step/5` on a focused card, whose corners are rounder |
+| `cathode.space.comment-text` | 88 | a comment's text from the pane's edge: under its author's name, so the avatars hang in the margin |
 
 ## cathode.size
 
@@ -328,12 +331,13 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.icon/button-medium` | 48 | the icon in a medium button and in a small icon button (M3E, 24 dp) |
 | `cathode.size.icon/transport` | 64 | the player's previous, play and next (M3E's large button, 32 dp) |
 | `cathode.size.icon/row` | 48 | a row's chevron (24 dp) |
-| `cathode.size.avatar/rail` | 64 | the account's avatar on the rail |
+| `cathode.size.avatar/rail` | 64 | the account's avatar on the rail; a channel's in Subscriptions' column; a comment's |
+| `cathode.size.avatar/message` | 48 | a person's avatar in the live chat (24 dp) |
 | `cathode.size.avatar/new` | 72 | a scalloped avatar in the channels' column: larger, so its lobes add to the circle instead of cutting it |
-| `cathode.size.avatar/row` | 80 | a channel's avatar in a row (40 dp) |
-| `cathode.size.avatar/page` | 192 | a channel page's avatar (96 dp) |
+| `cathode.size.avatar/row` | 80 | the channel's avatar in the player's controls and in a description (40 dp) |
+| `cathode.size.avatar/page` | 192 | the avatar of the channel card and of a channel's page (96 dp) |
 | `cathode.size.button/small` | 80 | M3E's small button (40 dp): every button, option and icon button |
-| `cathode.size.button/medium` | 112 | M3E's medium button (56 dp): the player's previous and next, skipping a segment |
+| `cathode.size.button/medium` | 112 | M3E's medium button (56 dp): the player's previous and next, skipping a segment; a description's channel |
 | `cathode.size.button/play` | 160 | play and pause, the player's hero (80 dp): between M3E's medium and large, whose 192 would push the seek bar into the picture |
 | `cathode.size.list-row` | 96 | a list row's height (Compose for TV's one-line list item, 48 dp) |
 | `cathode.size.key` | 80 | a keyboard key, square (40 dp) |
@@ -361,13 +365,15 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.dialog` | 1120 | a question's width (M3's widest dialog, 560 dp) |
 | `cathode.size.caret` | 8 | the caret after what you search for |
 | `cathode.size.caret-height` | 96 | its height |
-| `cathode.size.channel-list` | 384 | Subscriptions' column of channels: three Compact cards fit beside it |
+| `cathode.size.column` | 384 | the column of Subscriptions (channels) and of the Library (lists): three Compact cards fit beside it |
 | `cathode.size.new-dot` | 16 | the dot of a channel with new videos (M3's small badge is 6 dp; 8 carries across a room) |
 | `cathode.size.listening` | 224 | the shape behind the microphone while Cathode listens |
 | `cathode.size.player` | 1728 | the player's bar and buttons: the screen less `player-side` on both sides |
 | `cathode.size.stage/width` | 1008 | the video that has stepped aside |
 | `cathode.size.stage/height` | 567 | its height, 16:9 |
 | `cathode.size.pane` | 720 | what stands beside it (M3E's supporting pane, 360 dp) |
+| `cathode.size.pane-height` | 984 | its height (to the screen's bottom edge, where its text fades when it goes on): the screen less `stage-top` |
+| `cathode.size.pane-fade` | 160 | how much of it fades |
 
 ## md.sys.state
 
@@ -385,13 +391,15 @@ but at rest.
 |---|---|---|---|---|
 | Rail item | icon in `md.sys.color.on-surface-variant` | the rail opens; a white pill (`full`) around the icon and its label | a deep red pill, icon filled: behind the icon, or around both when open | white pill, icon filled |
 | Row title | `title-large` in `md.sys.color.on-surface-variant` | the row you are on: `headline-large` emphasized in `md.sys.color.on-surface` | | |
-| Video card | the thumbnail; text on black | grows (`card/width-focused`); its tone around picture and text, `extra-large` corners; what you have watched becomes a wave; title larger and emphasized; at the Default size the cards after it move aside, at Compact the two nearest narrow | | |
+| Video card | the thumbnail; text on black | grows (`card/width-focused`); its tone around picture and text, `extra-large` corners; what you have watched becomes a wave; title larger and emphasized; at the Default size the cards after it move aside, at Compact the two nearest narrow; the row keeps room for two lines of title, so nothing under it moves | | |
 | Option, in a pane or a page | its label | white, round | deep red, `medium` corners; a check when several can be chosen | white, `medium` corners |
 | Button | text: its label; the page's main action: filled in `md.sys.color.primary` | white, round | "Subscribed": deep red, `medium` corners | white, `medium` corners |
 | Icon button | its icon | white, round | deep red, `medium` corners, icon filled | white, `medium` corners, icon filled |
 | Play button | the twelve-sided cookie in `cathode.color.video-button` | the same shape in white | | |
 | List row (settings, languages) | its text | white, round | deep red, `large` corners | white, `large` corners |
-| Channel row | avatar, name in `md.sys.color.on-surface-variant`; new videos: a scalloped avatar, the name emphasized in `md.sys.color.on-surface`, a red dot | white, round, around the avatar and the name; its videos show beside it | deep red, `large` corners, once the focus is among its videos | |
+| Column row (a channel, a list) | avatar or icon, name in `md.sys.color.on-surface-variant`; new videos: a scalloped avatar, the name emphasized in `md.sys.color.on-surface`, a red dot | white, round, around the picture and the name; its videos show beside it | deep red, `large` corners, once the focus is among its videos | |
+| Comment | avatar, author and text in `md.sys.color.on-surface-variant`, three lines at most | the author in a white pill, as in the column; the text whole, larger and in `md.sys.color.on-surface`; its likes and replies show | | |
+| Channel link, in a description | avatar, name, subscribers | white, round, around them | | |
 | Key | its letter or icon; voice: the nine-sided cookie in `md.sys.color.primary` | a white circle; voice: the cookie in white | | |
 | Suggestion | what you typed in `md.sys.color.on-surface-variant`, the rest emphasized in `md.sys.color.on-surface` | white, round | | |
 | Seek bar | the wave and the track | a white handle, the time under it in a white pill | | |
@@ -414,7 +422,7 @@ become vector drawables of these icons only.
 | Search and its keyboard | `mic`, `language` (the next layout), `keyboard` (Android's own), `space_bar`, `backspace`, `history` (a past search) |
 | Library | `history`, `schedule` (Watch later), `playlist_play` |
 | Accounts and Settings | `person_add`, `language`, `cast`, `system_update`, `info` |
-| Options, switches and rows | `check`, `chevron_right` |
+| Options, switches, rows and a comment's replies | `check`, `chevron_right` |
 | Empty and error states | `wifi_off`, `error` |
 
 An icon not in this table is added here first, with its two SVGs, then as a set in FigCraft.
@@ -443,18 +451,23 @@ never copies. Text that changes from copy to copy is a text property.
 | `Badge` | `Kind=Live, Duration, 4K, New` | Label (the length) | `badge` tall, `full`, label-medium |
 | `Watched bar` | | | `bar` tall along the thumbnail's edge: `primary`, a `progress/gap`, the `track` |
 | `Wave` | `Size=Card, Seek` | | M3E's wavy progress at `progress/*` or `seek/*`: the wave in `primary`, a gap, the `track` |
-| `Avatar` | `Size=Rail, Row, Page`; `Size=New` | Initial | a circle, or Cookie9Sided when New: the picture in the app; until it loads, or without one, the initial in `on-surface` on one of `cathode.color.avatar/*` |
+| `Avatar` | `Size=Rail, Row, Page, Message`; `Size=New` | Initial | a circle, or Cookie9Sided when New: the picture in the app; until it loads, or without one, the initial in `on-surface` on one of `cathode.color.avatar/*` |
 | `Rail item` | `Expanded=False` × `State=Rest, Selected`; `Expanded=True` × `State=Rest, Focused, Selected, Selected focused` | Label | `rail/item` tall; the pill at `rail/indicator-*`, or around the icon and the label |
 | `Rail` | `Expanded=False, True` | | an `Avatar` and six `Rail item`s; collapsed `rail/collapsed` wide at `rail-start`; open on `surface`, `rail/expanded` wide, fading into the `scrim` over the page |
 | `Row title` | `Active=False, True` | Label | title-large in `on-surface-variant`, or headline-large emphasized |
 | `Video card` | `Density=Default, Compact` × `State=Rest, Focused`; `Density=Compact, State=Squeezed` | Title, Channel, Details (and Watched, on or off) | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; the title on two lines at most, then the channel, then views and age; focused: `card-tone.container` at `focus-inset`, a `Wave` for what you have watched, the title in `title-*-increased` emphasized |
-| `Channel row` | `State=Rest, Focused, Selected` × `New=False, True` | Name (and Avatar or All) | `list-row` tall; an `Avatar`, or the `subscriptions` icon on All; `new-dot` in `primary` at the column's end |
-| `Seek bar` | `Size=Player` × `State=Rest, Focused` × `Chapters=False, True`; `Size=Stage` | Position, Duration | `player` or `stage/width` wide: the wave and the track at `seek/*`, chapters as `progress/gap` gaps; label-large times |
+| `Column row` | `State=Rest, Focused, Selected` × `New=False, True` | Name (and Avatar or Icon) | `list-row` tall in the `column`: an `Avatar`, or an icon (Subscriptions' All, the Library's lists: `history`, `schedule`, `thumb_up`, `playlist_play`); `new-dot` in `primary` at the column's end |
+| `Seek bar` | `Size=Player` × `State=Rest, Focused` × `Chapters=False, True`; `Size=Stage`; `Size=Player, Stage` × `State=Live` | Position, Duration | `player` or `stage/width` wide: the wave and the track at `seek/*`, chapters as `progress/gap` gaps; label-large times; live: the wave runs the whole bar, with the `Badge` LIVE in place of the length |
 | `Chapter` | `State=Rest, Current` | Title, Start | a picture at the Compact card's sizes, `medium` or `card-picture` corners; title-small, or title-small-increased emphasized |
 | `Player controls` | | | `player` wide: the channel's `Avatar`, Description and Subscribe; the `Transport` in the middle; like, dislike, comments, save, captions, settings; no containers at rest but the play button's |
 | `Video scrim` | `Place=Top, Bottom` | | `cathode.color.video-scrim` fading out over 400 px and 640 px |
 | `Stage` | | Title, Details | the video at `stage/*` with `extra-large` corners, its title in headline-small emphasized, its details, a `Seek bar` (`Size=Stage`): what a menu, the comments, a description or the live chat leaves of the player |
-| `Pane` | `Kind=Settings, Captions, Save` | | beside the stage, `pane` wide: a title in headline-large emphasized, then `Option row`s for settings (up and down change the setting, left and right its value) or a column of `Option`s |
+| `Pane` | `Kind=Settings, Captions, Save, Comments, Description, Chat, Channel` | | beside the stage, `pane` wide: a title in headline-large emphasized, then `Option row`s for settings (up and down change the setting, left and right its value), a column of `Option`s, `Comment`s, the `Stat`s, `Channel link` and text of a description, or `Chat message`s with the newest at the bottom; the channel card is a `Page` avatar, the name, the subscribers and two `Button`s; `pane-height` tall and fading over `pane-fade` where the text goes on |
+| `Comment` | `State=Rest, Focused` | Author, Age, Text, Likes, Replies (on or off) | `pane` wide: a pill with an `Avatar` and the author, the age beside it; the text at `comment-text`, body-medium, or title-medium-increased with the focus; `thumb_up` and the likes, the replies and `chevron_right`: OK opens them |
+| `Stat` | | Value, Label | headline-small emphasized over body-small |
+| `Channel link` | `State=Rest, Focused` | Name, Subscribers | `button/medium` tall: an `Avatar`, title-medium, body-small; OK opens the channel card |
+| `Chat message` | | Name, Text | `pane` wide: a `Message` avatar, the name in body-small, the text in body-medium |
+| `Channel header` | | Name, Subscribers | a `Page` avatar beside the name in display-medium emphasized; under it Subscribe and the subscribers |
 | `Question` | | Title, Body | in place of a dialog, `dialog` wide on the `scrim`: headline-large emphasized, body-medium, a `Button` filled and a text one |
 | `Message` | `Kind=Offline, Error` | Title, Body | an M3E shape (Cookie9Sided, Sunny) at `message-shape` behind an icon at `icon/message`; display-small emphasized, body-medium |
 | `Loading indicator` | | | `loading/container`, its first shape (SoftBurst) at `loading/indicator` in `primary` |

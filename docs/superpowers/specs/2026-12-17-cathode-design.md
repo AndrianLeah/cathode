@@ -162,7 +162,9 @@ R8 on, with keep rules for every engine package and for what the engine reaches 
 
 ## Screens
 
-Sizes are given at 1920 × 1080 (the Shield's drawing size); they scale with density.
+Sizes are given at 1920 × 1080 (the Shield's drawing size); they scale with density. Each screen is drawn in
+`design/cathode.figcraft` before its code. Andrian approved Home, Search, Subscriptions and the player on 2026-12-21
+("Approve them"); where a drawing and this text differ, the approved drawing wins.
 
 ### Side rail
 
@@ -176,8 +178,11 @@ as its TV app has it (Andrian's choice).
 
 - Rows, as in the service's TV app, each with a title ("Recommended", and so on, as the engine gives them).
 - **Default density:** three cards per row plus the edge of a fourth; cards 496 px wide (about 70% of the TV app's),
-  titles 15sp on up to two lines, then the channel, then views and age. About two rows on screen.
-- **"Compact home" setting:** four cards per row plus an edge; cards 380 px, titles 14sp. About two and a half rows.
+  titles 15sp on up to two lines, then the channel, then views and age. The card with the focus is larger (584 px)
+  and the ones after it move aside. On screen: the row you are on and the pictures of the next.
+- **"Compact home" setting:** four cards per row plus an edge; cards 380 px, titles 14sp. About two rows, since a card's
+  text is three lines. The card with the focus is 460 px and its two nearest neighbours narrow, so the row keeps its
+  width.
 - No search bar at the top: search is the first item of the rail.
 - Card badges as the engine gives them (duration, live, 4K, new).
 - Shorts are hidden in every feed, not only on Home.
@@ -187,13 +192,15 @@ as its TV app has it (Andrian's choice).
 Its own keyboard, as in the service's TV app, not the system keyboard: a layout for the app's language (Latin with its
 accented letters, Cyrillic), a key that switches layout, and a key that opens Android's keyboard for Japanese, Korean
 and Chinese, which need an input method. A voice button using the system's speech recogniser, also opened by the
-remote's microphone button; suggestions while typing; results in the same cards as Home.
+remote's microphone button; suggestions beside the keyboard while typing, with the results already under it; results in
+the same cards as Home. What you search for is the page's headline, very large; there is no search box.
 
 ### Subscriptions
 
 - A column of channels on the left (All, then the channels; a dot marks a channel with new videos), the videos on the
   right.
-- Newest first, not the service's "Most relevant", with a line marking where the last visit stopped.
+- Newest first, not the service's "Most relevant", with a heading where the last visit stopped ("Your last visit, 2
+  days ago").
 
 ### Player
 
@@ -203,30 +210,35 @@ remote's microphone button; suggestions while typing; results in the same cards 
   Description, Subscribe; in the centre previous, play/pause (larger), next; on the right like, dislike, comments, save
   (Watch later and playlists), then captions and settings (quality, speed, audio track). Not there: Ask, shopping,
   Thanks, Join.
-- Down from the controls opens the "up next" grid under them. Right or Left with the controls hidden seeks, with a strip
-  of chapter thumbnails.
+- Down from the controls brings up "Up next": the controls step away and the videos that follow stand in one row over
+  the video. Right or Left with the controls hidden seeks, with a strip of chapter thumbnails, the one you are in
+  larger, and the time under the seek bar's handle.
+- Settings, captions and Save to do not open a menu over the video: the video steps aside and keeps playing, and the
+  options stand on black beside it (Andrian: "va bene A").
 - SponsorBlock: on by default, with SmartTube's default categories; each segment shows a skip button; a setting turns on
   automatic skipping.
 - Player behaviour this document does not mention follows SmartTube's defaults.
 
 ### Side panels: comments, description, live chat
 
-- One pattern for all three, as the service's TV app does it: the video shrinks to the left and keeps playing, the panel
-  takes the right third, its content in rounded cards.
-- **Comments:** count at the top, then the comments; read-only, so there is no "Comment as" field and the focus starts
-  on the first comment.
-- **Description:** title; likes, views and date; the channel (opens the channel card); the description text.
+- One pattern for all three, the player's settings': the video steps aside to the left and keeps playing, and the text
+  stands on black beside it, 360 dp wide, with no panel or cards behind it.
+- **Comments:** read-only, so there is no "Comment as" field and the focus starts on the first comment. The comment you
+  are on is larger and whole, with its likes and its replies, which OK opens; the others show three lines at most. No
+  count at the top: the engine does not give one.
+- **Description:** likes, views and date; the channel (opens the channel card); the description text.
 - **Live chat** for live streams: read-only, scrolling as messages arrive.
 
 ### Channel
 
-- The channel card (from the player's avatar or the description): avatar, name, handle, subscribers, Subscribe, Go to
-  channel.
-- The channel page: avatar, name, handle and subscribers, Subscribe, then rows of its videos, lives and playlists.
+- The channel card (from the player's avatar or the description): avatar, name, subscribers, Go to channel, Subscribe.
+  It stands beside the video, as the side panels do. No handle: the engine does not give one.
+- The channel page: avatar, name and subscribers, Subscribe, then rows of its videos, lives and playlists.
 
 ### Library
 
-Watch history, Watch later, liked videos and playlists, as rows or grids of the same cards.
+Watch history, Watch later, liked videos and playlists: a column of lists, with the videos of the one you are on in a
+grid beside it, as in Subscriptions.
 
 ### Sign in and accounts
 
@@ -289,7 +301,7 @@ SmartTube's update addresses.
 - The rail's items (account, Search, Home, Subscriptions, Live, Library, Settings).
 - "Compact home" also applies to every grid of cards (Subscriptions, Search, channel, Library).
 - Subscriptions newest first, with the last-visit line.
-- Join goes with Thanks; the up-next grid and the chapters stay; the comments panel has no "Comment as" field.
+- Join goes with Thanks; "Up next" and the chapters stay; the comments panel has no "Comment as" field.
 - Live chat uses the same side panel as comments.
 - Search's own keyboard (layouts for Latin and Cyrillic, Android's keyboard for Japanese, Korean and Chinese) and voice.
 - The channel page has no video playing in its background (the service's TV app plays one; moving things cost the Shield
