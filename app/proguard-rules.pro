@@ -3,7 +3,13 @@
 # Compose…) and Cathode's own code are shrunk. Each rule says what reaches it by reflection.
 -dontobfuscate
 -keepattributes Signature,Exceptions,*Annotation*,InnerClasses,EnclosingMethod
--dontwarn **
+
+# Optional dependencies that are referenced but never loaded. Cronet's native provider: Cathode does not ship Cronet,
+# and DataSourceGuard keeps the player off it. slf4j's binding: without one, slf4j logs nowhere, as intended. The JDK's
+# old name-service interface, which dnsjava registers a service for: Android has no such interface and never asks.
+-dontwarn org.chromium.net.impl.NativeCronetProvider
+-dontwarn org.slf4j.impl.StaticLoggerBinder
+-dontwarn sun.net.spi.nameservice.NameServiceDescriptor
 
 # The engine, and J2V8, which MediaServiceCore runs the service's JavaScript with.
 -keep class com.liskovsoft.** { *; }
