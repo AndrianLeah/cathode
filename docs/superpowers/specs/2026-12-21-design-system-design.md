@@ -5,7 +5,9 @@ con il testo nero … devi creare tutto il design system a partire dall'idea del
 focus, the typeface and the look himself (below, with his words); every other choice is Claude's, as he leaves the
 technical ones to Claude ("per le scelte tecniche devi scegliere te"). He approved this design the same day, with the
 card tone at 18 % ("il resto ok"); his approval also confirmed the calls Claude made in it. On seeing the
-boards he lowered the card tone to 12 % ("questi mi sembrano esageratamente visibili no?", then "12 %").
+boards he lowered the card tone to 12 % ("questi mi sembrano esageratamente visibili no?", then "12 %"). After the
+final review found the lifted card's tone touching its neighbours and its row's title, he chose, from a comparison, the
+thinner frame: `focus-inset` 8, `row-title` 32 and `large` corners ("Thinner frame").
 
 ## Why
 
@@ -186,8 +188,8 @@ M3E's corner scale (Compose material3 `ShapeTokens`), at 2 px per dp.
 | `extra-small` | 4 | 8 | badges |
 | `small` | 8 | 16 | keyboard keys, chips' inner corners in a group |
 | `medium` | 12 | 24 | thumbnails, a pressed button |
-| `large` | 16 | 32 | placeholders, side sheets' inner corners |
-| `large-increased` | 20 | 40 | the focused card's tone (the thumbnail's 24 plus the 16 inset) |
+| `large` | 16 | 32 | placeholders, side sheets' inner corners, the focused card's tone (the thumbnail's 24 plus the 8 inset) |
+| `large-increased` | 20 | 40 | |
 | `extra-large` | 28 | 56 | dialogs, side sheets |
 | `extra-large-increased` | 32 | 64 | |
 | `extra-extra-large` | 48 | 96 | a message's large shape |
@@ -227,7 +229,7 @@ M3E's corner scale (Compose material3 `ShapeTokens`), at 2 px per dp.
 | Chip | `surface-container`, label `on-surface-variant` | `inverse-surface` | `secondary-container`, a check, label emphasized |
 | List row (settings, a channel in Subscriptions) | no container, text `on-surface` | a `full` pill in `inverse-surface` | a channel you are looking at: the `primary` mark |
 | Keyboard key | `surface-container` | `inverse-surface` | |
-| Video card | the thumbnail; text on black | lifts to 1.06; the card tone around thumbnail and text, `large-increased` corners, `cathode.space.focus-inset` wide; title emphasized | |
+| Video card | the thumbnail; text on black | lifts to 1.06; the card tone around thumbnail and text, `large` corners, `cathode.space.focus-inset` wide; title emphasized | |
 | Switch, in a row | off: `surface-bright` track; on: `primary` track, white handle | the row's pill; the switch keeps its colours (red on white: 4.2:1) | |
 
 ## Space and size
@@ -244,12 +246,12 @@ drawn:
 | `cathode.space.rail-start` | 24 | the rail from the screen's left edge |
 | `cathode.space.page-start` | 176 | where content starts, right of the collapsed rail |
 | `cathode.space.page-top` | 64 | a page's first row title from the top |
-| `cathode.space.row-title` | 24 | a row's title to its cards |
+| `cathode.space.row-title` | 32 | a row's title to its cards, so a lifted card's tone stays clear of the title |
 | `cathode.space.card-gap` | 32 | between cards across |
 | `cathode.space.row-gap` | 56 | a row's last line to the next row's title |
 | `cathode.space.card-text` | 20 | a thumbnail to its title |
 | `cathode.space.card-lines` | 8 | a card's title to its channel line |
-| `cathode.space.focus-inset` | 16 | the card tone around a focused card |
+| `cathode.space.focus-inset` | 8 | the card tone around a focused card: lifted, it leaves about 9 px to the cards beside it |
 | `cathode.space.badge-inset` | 12 | a badge from the thumbnail's edges |
 
 | Token | px | Used for |

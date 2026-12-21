@@ -159,8 +159,8 @@ M3E's shapes (`MaterialShapes`) draw the loading indicator and a message's large
 | `md.sys.shape.corner.extra-small` | 4 | 8 | badges |
 | `md.sys.shape.corner.small` | 8 | 16 | keyboard keys, chips' inner corners in a group |
 | `md.sys.shape.corner.medium` | 12 | 24 | thumbnails, a pressed button |
-| `md.sys.shape.corner.large` | 16 | 32 | placeholders, side sheets' inner corners |
-| `md.sys.shape.corner.large-increased` | 20 | 40 | the focused card's tone (the thumbnail's 24 plus the 16 inset) |
+| `md.sys.shape.corner.large` | 16 | 32 | placeholders, side sheets' inner corners, the focused card's tone (the thumbnail's 24 plus the 8 inset) |
+| `md.sys.shape.corner.large-increased` | 20 | 40 | |
 | `md.sys.shape.corner.extra-large` | 28 | 56 | dialogs, side sheets |
 | `md.sys.shape.corner.extra-large-increased` | 32 | 64 | |
 | `md.sys.shape.corner.extra-extra-large` | 48 | 96 | a message's large shape |
@@ -219,12 +219,12 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.space.rail-start` | 24 | the rail from the screen's left edge |
 | `cathode.space.page-start` | 176 | where content starts, right of the collapsed rail |
 | `cathode.space.page-top` | 64 | a page's first row title from the top |
-| `cathode.space.row-title` | 24 | a row's title to its cards |
+| `cathode.space.row-title` | 32 | a row's title to its cards, so a lifted card's tone stays clear of the title |
 | `cathode.space.card-gap` | 32 | between cards across |
 | `cathode.space.row-gap` | 56 | a row's last line to the next row's title |
 | `cathode.space.card-text` | 20 | a thumbnail to its title |
 | `cathode.space.card-lines` | 8 | a card's title to its channel line |
-| `cathode.space.focus-inset` | 16 | the card tone around a focused card |
+| `cathode.space.focus-inset` | 8 | the card tone around a focused card: lifted, it leaves about 9 px to the cards beside it |
 | `cathode.space.badge-inset` | 12 | a badge from the thumbnail's edges |
 
 ## cathode.size
@@ -288,7 +288,7 @@ card's tone. Disabled is M3's: content at `cathode.opacity.disabled`, its contai
 | Chip | `md.sys.color.surface-container`, label `md.sys.color.on-surface-variant` | `md.sys.color.inverse-surface` | `md.sys.color.secondary-container`, a check, label emphasized |
 | List row (settings, a channel in Subscriptions) | no container, text `md.sys.color.on-surface` | a `md.sys.shape.corner.full` pill in `md.sys.color.inverse-surface` | a channel you are looking at: the `md.sys.color.primary` mark |
 | Keyboard key | `md.sys.color.surface-container` | `md.sys.color.inverse-surface` | |
-| Video card | the thumbnail; text on black | lifts to `cathode.motion.card-lift`; `cathode.color.card-tone.container` around thumbnail and text, `md.sys.shape.corner.large-increased` corners, `cathode.space.focus-inset` wide; title emphasized | |
+| Video card | the thumbnail; text on black | lifts to `cathode.motion.card-lift`; `cathode.color.card-tone.container` around thumbnail and text, `md.sys.shape.corner.large` corners, `cathode.space.focus-inset` wide; title emphasized | |
 | Switch, in a row | off: `md.sys.color.surface-bright` track; on: `md.sys.color.primary` track, white handle | the row's pill; the switch keeps its colours (red on white: 4.2:1) | |
 
 ## Icons
@@ -330,7 +330,7 @@ never copies. Text that changes from copy to copy is a text property.
 | `Avatar` | `Size=Rail, Row, Page` | | a circle in `surface-container-highest` |
 | `Rail item` | `State=Rest, Focused, Selected` × `Expanded=False, True` | Label | `rail/item` tall; `full` pill with the focus; the `rail/mark-*` mark, a filled icon and an emphasized label when selected |
 | `Rail` | `Expanded=False, True` | | an `Avatar` and six `Rail item`s; collapsed `rail/collapsed` wide at `rail-start`; expanded `rail/expanded` on `surface-container-low` beside the `scrim` |
-| `Video card` | `Density=Default, Compact` × `State=Rest, Focused` | Title, Channel line | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; focused: `card-tone.container` at `focus-inset`, `large-increased`, the title emphasized; the lift (`card-lift`) is the instance's scale on screens |
+| `Video card` | `Density=Default, Compact` × `State=Rest, Focused` | Title, Channel line | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; focused: `card-tone.container` at `focus-inset`, `large`, the title emphasized; the lift (`card-lift`) is the instance's scale on screens |
 | `Seek bar` | `State=Rest, Focused` × `Chapters=False, True` | | M3E's wavy progress at `progress/*`: the wave in `primary`, the `track`, a stop dot; chapters as `progress/gap` gaps; focused: a `progress/handle-height` handle in `inverse-surface`; label-large times |
 | `Button group` | | | the player's row: `Toggle button`s around a `Button` (`Size=Medium`) |
 | `Loading indicator` | | | `loading/container`, its first shape (SoftBurst) at `loading/indicator` in `primary` |
