@@ -13,10 +13,12 @@ cd "$(cathode_root)"
 
 scripts/tests/run.sh
 
-# The release APKs are rebuilt from scratch, so the APK checks below see only what this run built.
+# The release APKs are rebuilt from scratch, so the APK checks below see only what this run built. The linkage check
+# fails when code on the release classpath calls what its resolved libraries lack (build-logic's Linkage.kt).
 rm -rf app/build/outputs/apk/release
 "$(gradle_wrapper)" --console=plain \
-  :build-logic:convention:test :core:engine:testDebugUnitTest :app:testDebugUnitTest :app:assembleRelease
+  :build-logic:convention:test :core:engine:testDebugUnitTest :app:testDebugUnitTest :app:checkReleaseLinkage \
+  :app:assembleRelease
 
 shopt -s nullglob
 apks=(app/build/outputs/apk/release/app-*-release.apk)

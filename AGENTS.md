@@ -8,6 +8,10 @@
 - **Only the bridge sees the engine:** `:core:engine` is the one module that compiles against engine types; its public
   API names none of them.
 - **Tests first;** a Kotlin warning fails the build. The scripts' tests: `scripts/tests/run.sh`.
+- **Every call links:** the engine was compiled against older libraries than some it gets, so
+  `:app:checkReleaseLinkage` (in `scripts/check.sh`) fails when code on the release classpath calls a class, method or
+  field that its resolved libraries lack. Fix the versions; only a call that can never run goes in
+  `gradle/linkage-allowed.txt`, under a comment that says why.
 - **Each piece of logic in one place:** shell helpers live in `scripts/lib.sh`, and `scripts/check.sh` is the one list
   of checks, run both locally and by CI.
 - **Features in their own modules:** a feature module depends only on core modules, never on another feature, so a

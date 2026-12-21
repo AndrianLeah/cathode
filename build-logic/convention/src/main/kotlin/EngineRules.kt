@@ -26,7 +26,7 @@ data class EngineRules(val pins: List<Pin>, val exclusions: List<Exclusion>) {
         fun parse(text: String): EngineRules {
             val pins = mutableListOf<Pin>()
             val exclusions = mutableListOf<Exclusion>()
-            text.lineSequence().map(String::trim).filter { it.isNotEmpty() && !it.startsWith("#") }.forEach { line ->
+            text.listEntries().forEach { line ->
                 val words = line.split(Regex("\\s+"))
                 val parts = words.getOrNull(1)?.split(':').orEmpty()
                 when {
