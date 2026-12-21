@@ -1,0 +1,263 @@
+# Cathode design system
+
+Material 3 Expressive, with Material 3's own tokens filled with Cathode's values and a `cathode.*` extension only where
+Material has no token, the schema Xtra TV uses. The decisions behind it are in
+`docs/superpowers/specs/2026-12-21-design-system-design.md`.
+
+- **Where it lives:** `design/cathode.figcraft`: variables and text styles with the names below, on its Foundations
+  page, and the components built on them. FigCraft's export of the variables (`variable.export`, format dtcg) is
+  `design/tokens.json`, rewritten whenever a variable changes. In code it will be a `core:designsystem` module, with
+  the app's skeleton.
+- **This document is the source:** every value is written here first; FigCraft follows it, and
+  `scripts/check-tokens.py` (in `scripts/check.sh`, run by CI) fails when the export and the tables below disagree.
+- **Names match one to one:** a token is `<collection>.<variable path>`, kebab-case, with `/` for groups
+  (`cathode.size.card/width`), never a dot or an underscore inside the variable path. Code will use camelCase
+  (`surface-container-high` → `surfaceContainerHigh`, `cathode.space.page-start` → `space.pageStart`).
+- **The rule:** every colour, size, radius, type style and spring comes from a token. A value that has no token yet
+  gets one here first, then in FigCraft and its export, in the same change.
+- **Units:** screens are drawn at 1920 × 1080, the Shield's drawing size at density 2.0, so **px = dp × 2 = sp × 2**.
+  Values are px unless a column says dp or sp.
+
+## md.ref.palette
+
+| Token | Value | What it is |
+|---|---|---|
+| `md.ref.palette.primary-key` | #FF3046 | the icon's red, the key the UI's red is made from |
+
+## cathode.light
+
+The light of the beams belongs to the icon, the banner, the splash and the opening only; screens use the roles below.
+
+| Token | Value | What it is |
+|---|---|---|
+| `cathode.light.accent` | #FF3046 | the beams' red |
+| `cathode.light.beam` | #FF6136 | the beams' orange |
+| `cathode.light.flare` | #FFB59A | where beams overlap |
+| `cathode.light.core` | #FFF5DA | the play triangle |
+| `cathode.light.hot` | #FFF8ED | the opening's point of light |
+
+## md.sys.color (Dark)
+
+One scheme, dark: a TV in a dark room, an OLED.
+
+| Token | Value | Used for |
+|---|---|---|
+| `md.sys.color.primary` | #E11937 | the UI's one red: progress and watched bars, the seek bar's wave, LIVE, the section mark, a new-videos dot, switches on; the key made deeper so white sits on it |
+| `md.sys.color.on-primary` | #FFFFFF | 4.8:1 on primary |
+| `md.sys.color.primary-container` | #2D050B | a toggle that is on (liked, saved, captions on), at rest |
+| `md.sys.color.on-primary-container` | #FFE3E7 | 15.3:1 on primary-container |
+| `md.sys.color.inverse-primary` | = `md.ref.palette.primary-key` | |
+| `md.sys.color.secondary` | #BDBDBD | not used by itself (M3 needs it) |
+| `md.sys.color.on-secondary` | #0F0F0F | |
+| `md.sys.color.secondary-container` | #272727 | buttons at rest (M3's tonal button), a selected chip |
+| `md.sys.color.on-secondary-container` | #F1F1F1 | 13.2:1 on secondary-container |
+| `md.sys.color.tertiary` | = `md.sys.color.primary` | Cathode has one accent; M3 needs the role |
+| `md.sys.color.on-tertiary` | = `md.sys.color.on-primary` | |
+| `md.sys.color.tertiary-container` | = `md.sys.color.primary-container` | |
+| `md.sys.color.on-tertiary-container` | = `md.sys.color.on-primary-container` | |
+| `md.sys.color.error` | #FF5C6C | an error's icon and text on black, 7.0:1 |
+| `md.sys.color.on-error` | #0F0F0F | |
+| `md.sys.color.error-container` | #3A0D13 | |
+| `md.sys.color.on-error-container` | #FFE3E6 | |
+| `md.sys.color.surface` | #000000 | pure black: OLED |
+| `md.sys.color.background` | = `md.sys.color.surface` | |
+| `md.sys.color.surface-dim` | = `md.sys.color.surface` | |
+| `md.sys.color.surface-container-lowest` | = `md.sys.color.surface` | |
+| `md.sys.color.surface-container-low` | #121212 | side sheets (comments, description, live chat), the expanded rail |
+| `md.sys.color.surface-container` | #1C1C1C | chips and keyboard keys at rest |
+| `md.sys.color.surface-container-high` | #272727 | dialogs, a card's tone before its picture has a colour |
+| `md.sys.color.surface-container-highest` | #333333 | placeholders while pictures load |
+| `md.sys.color.surface-bright` | #3D3D3D | a switch's track when off |
+| `md.sys.color.surface-variant` | = `md.sys.color.surface-container` | M3 needs it |
+| `md.sys.color.on-surface` | #F1F1F1 | text, 18.6:1 on black |
+| `md.sys.color.on-background` | = `md.sys.color.on-surface` | |
+| `md.sys.color.on-surface-variant` | #AAAAAA | secondary text and icons at rest, 9.0:1 on black, 6.4:1 on #272727 |
+| `md.sys.color.outline` | #808080 | a third text level (the time of a comment), 5.3:1 on black |
+| `md.sys.color.outline-variant` | #272727 | dividers |
+| `md.sys.color.inverse-surface` | #F1F1F1 | **focus**: the white of what has the focus |
+| `md.sys.color.inverse-on-surface` | #0F0F0F | text and icons on focus, 17.0:1 |
+| `md.sys.color.scrim` | #000000CC | one scrim, 80 %: under dialogs, beside the expanded rail |
+| `md.sys.color.shadow` | #000000 | |
+| `md.sys.color.surface-tint` | = `md.sys.color.primary` | |
+
+## cathode.color
+
+| Token | Value | Used for |
+|---|---|---|
+| `cathode.color.on-video` | #FFFFFF | text on a badge over a picture |
+| `cathode.color.badge-scrim` | #000000BF | the duration, 4K and NEW badges over a picture |
+| `cathode.color.track` | #FFFFFF40 | the rest of a bar |
+
+## cathode.color.card-tone (one mode per picture)
+
+A focused video card sits on a soft tone of its own picture: the thumbnail's dominant colour at 18 % over
+`md.sys.color.surface-container-low` (#121212). Mixed over #121212 rather than black, a dark picture still makes a card
+that shows; white, the brightest picture, still leaves `md.sys.color.on-surface-variant` at 4.7:1. Before the picture
+has a colour, the tone is `md.sys.color.surface-container-high`. In FigCraft each mockup picture is a mode, holding the
+rule's result for it (a `mix` value), and a focused card takes its picture's mode.
+
+| Token | Value | Picture |
+|---|---|---|
+| `cathode.color.card-tone.container` (Fallback) | = `md.sys.color.surface-container-high` | before the picture has a colour |
+| `cathode.color.card-tone.container` (Orange) | #37281A | #E08A3C |
+| `cathode.color.card-tone.container` (Teal) | #172828 | #2C8C8C |
+| `cathode.color.card-tone.container` (Violet) | #221C32 | #6A4BC4 |
+| `cathode.color.card-tone.container` (Yellow) | #39321C | #E8C547 |
+| `cathode.color.card-tone.container` (Green) | #1D2C1F | #4FA35A |
+| `cathode.color.card-tone.container` (Blue) | #1A2335 | #3D6FD6 |
+
+## md.sys.typescale
+
+M3's baseline sizes, weights and tracking (Compose material3 `TypeScaleTokens`) at 2 px per sp, with one change:
+`title-medium` is 15 sp, not 16, for the card titles the 2026-12-17 design fixes. Every role has its emphasized twin,
+M3E's, one step heavier; it marks what has the focus or is chosen (the focused card's title, the selected rail item's
+label, a selected chip, LIVE). In FigCraft each role is two text styles, `md.sys.typescale/<role>` and
+`md.sys.typescale/<role>-emphasized`, bound to these variables.
+
+| Token | /font | /weight | /weight-emphasized | /size | /line-height | /tracking | Used for |
+|---|---|---|---|---|---|---|---|
+| `md.sys.typescale.display-large` | Bricolage Grotesque | 400 | 500 | 114 | 128 | -0.5 | the sign-in code's letters |
+| `md.sys.typescale.display-medium` | Bricolage Grotesque | 400 | 500 | 90 | 104 | 0 | not used yet |
+| `md.sys.typescale.display-small` | Bricolage Grotesque | 400 | 500 | 72 | 88 | 0 | a message's title |
+| `md.sys.typescale.headline-large` | Bricolage Grotesque | 400 | 500 | 64 | 80 | 0 | a channel page's name |
+| `md.sys.typescale.headline-medium` | Bricolage Grotesque | 400 | 500 | 56 | 72 | 0 | not used yet |
+| `md.sys.typescale.headline-small` | Bricolage Grotesque | 400 | 500 | 48 | 64 | 0 | the player's title, a side sheet's title, a dialog's title |
+| `md.sys.typescale.title-large` | Bricolage Grotesque | 400 | 500 | 44 | 56 | 0 | a row's title on Home, a settings section |
+| `md.sys.typescale.title-medium` | Google Sans Flex | 500 | 700 | 30 | 44 | 0.3 | a card's title, the rail's labels, a row's text |
+| `md.sys.typescale.title-small` | Google Sans Flex | 500 | 700 | 28 | 40 | 0.2 | a card's title in Compact home |
+| `md.sys.typescale.body-large` | Google Sans Flex | 400 | 500 | 32 | 48 | 1 | the search field |
+| `md.sys.typescale.body-medium` | Google Sans Flex | 400 | 500 | 28 | 40 | 0.5 | comments, a description, a dialog's text |
+| `md.sys.typescale.body-small` | Google Sans Flex | 400 | 500 | 24 | 32 | 0.8 | a card's channel, views and age |
+| `md.sys.typescale.label-large` | Google Sans Flex | 500 | 700 | 28 | 40 | 0.2 | buttons, chips, keys, the seek bar's times |
+| `md.sys.typescale.label-medium` | Google Sans Flex | 500 | 700 | 24 | 32 | 1 | badges (LIVE, duration, 4K, NEW) |
+| `md.sys.typescale.label-small` | Google Sans Flex | 500 | 700 | 22 | 32 | 1 | not used yet |
+
+## Fonts
+
+M3E has two typeface slots, and Cathode fills them so:
+
+- **Brand slot (display, headline, title-large): Bricolage Grotesque**, the wordmark's typeface, at wdth 100.
+- **Plain slot (title-medium and below): Google Sans Flex**, M3E's own typeface, at wdth 100, ROND 0 and slnt 0.
+
+The optical size follows the text's size. Both fonts are under the SIL Open Font License. In the app they will ship as
+variable fonts trimmed to the Latin alphabets of Cathode's languages, Polish and Turkish included, keeping only the
+weight and optical size axes: about 0.36 MB together. Neither has Cyrillic: Russian, Ukrainian, Japanese, Korean and
+Chinese show in Android's system font, as in Xtra TV.
+
+## md.sys.shape.corner
+
+M3E's corner scale (Compose material3 `ShapeTokens`) at 2 px per dp. A button is round (`full`) at rest and with the
+focus; pressed, it morphs to `medium` on the fast spatial spring and back, and chips and the rail's pill do the same.
+M3E's shapes (`MaterialShapes`) draw the loading indicator and a message's large shape; avatars stay circles.
+
+| Token | dp | Value | Used for |
+|---|---|---|---|
+| `md.sys.shape.corner.none` | 0 | 0 | |
+| `md.sys.shape.corner.extra-small` | 4 | 8 | badges |
+| `md.sys.shape.corner.small` | 8 | 16 | keyboard keys, chips' inner corners in a group |
+| `md.sys.shape.corner.medium` | 12 | 24 | thumbnails, a pressed button |
+| `md.sys.shape.corner.large` | 16 | 32 | placeholders, side sheets' inner corners |
+| `md.sys.shape.corner.large-increased` | 20 | 40 | the focused card's tone (the thumbnail's 24 plus the 16 inset) |
+| `md.sys.shape.corner.extra-large` | 28 | 56 | dialogs, side sheets |
+| `md.sys.shape.corner.extra-large-increased` | 32 | 64 | |
+| `md.sys.shape.corner.extra-extra-large` | 48 | 96 | a message's large shape |
+| `md.sys.shape.corner.full` | | 9999 | half the height, which FigCraft draws from this value: buttons, chips, the rail's focus pill, avatars |
+
+## md.sys.motion.spring
+
+M3E's expressive springs (Compose material3 `ExpressiveMotionTokens`), unchanged.
+
+| Token | /damping | /stiffness | Used for |
+|---|---|---|---|
+| `md.sys.motion.spring.fast-spatial` | 0.6 | 800 | shape morphs, a switch's handle |
+| `md.sys.motion.spring.default-spatial` | 0.8 | 380 | a card's lift, the rail opening and closing, a side sheet or dialog coming in |
+| `md.sys.motion.spring.slow-spatial` | 0.8 | 200 | not used yet |
+| `md.sys.motion.spring.fast-effects` | 1 | 3800 | the focus's colour moving to the next item |
+| `md.sys.motion.spring.default-effects` | 1 | 1600 | a card's tone, scrims |
+| `md.sys.motion.spring.slow-effects` | 1 | 800 | not used yet |
+
+## cathode.motion
+
+| Token | Value | Used for |
+|---|---|---|
+| `cathode.motion.card-lift` | 1.06 | the focused card's scale; nothing else scales, the white is the focus |
+| `cathode.motion.opening/line` | 185 | ms: the opening's point of light stretched into a line |
+| `cathode.motion.opening/screen` | 520 | ms: the line opened into the first screen |
+
+## cathode.opacity
+
+| Token | Value | Used for |
+|---|---|---|
+| `cathode.opacity.disabled` | 0.38 | disabled content, M3's |
+| `cathode.opacity.disabled-container` | 0.12 | a disabled container, M3's |
+
+## cathode.space
+
+A 4 px grid, with roles named for what they space; components and screens add their own as they are drawn.
+
+| Token | Value | Used for |
+|---|---|---|
+| `cathode.space.step/1` | 4 | |
+| `cathode.space.step/2` | 8 | |
+| `cathode.space.step/3` | 12 | |
+| `cathode.space.step/4` | 16 | |
+| `cathode.space.step/5` | 20 | |
+| `cathode.space.step/6` | 24 | |
+| `cathode.space.step/7` | 28 | |
+| `cathode.space.step/8` | 32 | |
+| `cathode.space.step/10` | 40 | |
+| `cathode.space.step/12` | 48 | |
+| `cathode.space.step/14` | 56 | |
+| `cathode.space.step/16` | 64 | |
+| `cathode.space.step/20` | 80 | |
+| `cathode.space.step/24` | 96 | |
+| `cathode.space.rail-start` | 24 | the rail from the screen's left edge |
+| `cathode.space.page-start` | 176 | where content starts, right of the collapsed rail |
+| `cathode.space.page-top` | 64 | a page's first row title from the top |
+| `cathode.space.row-title` | 24 | a row's title to its cards |
+| `cathode.space.card-gap` | 32 | between cards across |
+| `cathode.space.row-gap` | 56 | a row's last line to the next row's title |
+| `cathode.space.card-text` | 20 | a thumbnail to its title |
+| `cathode.space.card-lines` | 8 | a card's title to its channel line |
+| `cathode.space.focus-inset` | 16 | the card tone around a focused card |
+| `cathode.space.badge-inset` | 12 | a badge from the thumbnail's edges |
+
+## cathode.size
+
+| Token | Value | Used for |
+|---|---|---|
+| `cathode.size.card/width` | 496 | a video card: three per row and the edge of a fourth |
+| `cathode.size.card/thumbnail` | 279 | its thumbnail's height, 16:9 |
+| `cathode.size.card/width-compact` | 380 | Compact home: four per row and an edge |
+| `cathode.size.card/thumbnail-compact` | 214 | its thumbnail's height |
+| `cathode.size.rail/item` | 96 | a rail item's height (Compose for TV's drawer item, 48 dp) |
+| `cathode.size.rail/collapsed` | 112 | the rail collapsed (56 dp) |
+| `cathode.size.rail/expanded` | 512 | the rail open (256 dp) |
+| `cathode.size.rail/mark-width` | 6 | the section mark's width |
+| `cathode.size.rail/mark-height` | 40 | the section mark's height |
+| `cathode.size.icon/rail` | 48 | rail icons (24 dp) |
+| `cathode.size.avatar/rail` | 64 | the account's avatar on the rail |
+| `cathode.size.button/extra-small` | 64 | M3E's extra-small button (32 dp) |
+| `cathode.size.button/small` | 80 | M3E's small button (40 dp): every button |
+| `cathode.size.button/medium` | 112 | M3E's medium button (56 dp): the player's play and pause |
+| `cathode.size.badge` | 40 | a badge's height |
+| `cathode.size.bar` | 8 | a watched bar along a thumbnail |
+
+## md.sys.state
+
+Focus on a TV is drawn by colour roles, never by a state layer: the white of `md.sys.color.inverse-surface`, or a
+card's tone. Disabled is M3's: content at `cathode.opacity.disabled`, its container at
+`cathode.opacity.disabled-container`. Disabled controls are the one place text may sit under 4.5:1.
+
+## Focus
+
+| Component | At rest | With the focus | Chosen |
+|---|---|---|---|
+| Rail item | icon in `md.sys.color.on-surface-variant` | the rail opens; a `md.sys.shape.corner.full` pill in `md.sys.color.inverse-surface`, icon and label in `md.sys.color.inverse-on-surface` | the section you are in: the `md.sys.color.primary` mark at the rail's edge, icon filled in `md.sys.color.on-surface` |
+| Button | `md.sys.color.secondary-container`, label `md.sys.color.on-secondary-container` | `md.sys.color.inverse-surface`, `md.sys.color.inverse-on-surface` | |
+| Toggle button (like, dislike, save, captions) | as a button; on: `md.sys.color.primary-container`, icon filled | `md.sys.color.inverse-surface`; on: icon filled | |
+| Chip | `md.sys.color.surface-container`, label `md.sys.color.on-surface-variant` | `md.sys.color.inverse-surface` | `md.sys.color.secondary-container`, a check, label emphasized |
+| List row (settings, a channel in Subscriptions) | no container, text `md.sys.color.on-surface` | a `md.sys.shape.corner.full` pill in `md.sys.color.inverse-surface` | a channel you are looking at: the `md.sys.color.primary` mark |
+| Keyboard key | `md.sys.color.surface-container` | `md.sys.color.inverse-surface` | |
+| Video card | the thumbnail; text on black | lifts to `cathode.motion.card-lift`; `cathode.color.card-tone.container` around thumbnail and text, `md.sys.shape.corner.large-increased` corners, `cathode.space.focus-inset` wide; title emphasized | |
+| Switch, in a row | off: `md.sys.color.surface-bright` track; on: `md.sys.color.primary` track, white handle | the row's pill; the switch keeps its colours (red on white: 4.2:1) | |
