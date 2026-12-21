@@ -27,6 +27,13 @@ class EngineRulesTest {
     }
 
     @Test
+    fun `pinsToForce skips a module that has a security floor`() {
+        val floored = setOf("com.squareup.okhttp3:okhttp")
+
+        assertEquals(emptyList<Pin>(), EngineRules.parse(text).pinsToForce(floored = floored))
+    }
+
+    @Test
     fun `parse reads a whole-group exclusion`() {
         assertEquals(listOf(Exclusion("com.52inc", null)), EngineRules.parse("exclude com.52inc:*").exclusions)
     }

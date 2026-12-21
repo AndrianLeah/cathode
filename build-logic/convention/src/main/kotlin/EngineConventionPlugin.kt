@@ -43,17 +43,23 @@ private val CATHODE_EXCLUSIONS = listOf(
 
 /**
  * Applies upstream's exclusions and forced versions (see [EngineRules]) and Cathode's own exclusions to every
- * configuration of this module. Any module whose runtime classpath reaches the engine applies them: the bridge, and
- * the application that packages it.
+ * configuration of this module, and requires the security floors (the catalog's `engine-floors` bundle). Any module
+ * whose runtime classpath reaches the engine applies them: the bridge, and the application that packages it.
  */
 internal fun Project.applyEngineRules(): Engine {
     val engine = readEngine()
-    val pins = engine.rules.pinsToForce()
+    val floors = libs.findBundle("engine-floors").get().get()
+    val pins = engine.rules.pinsToForce(floored = floors.map { "${it.module.group}:${it.module.name}" }.toSet())
     configurations.configureEach {
         (engine.rules.exclusions + CATHODE_EXCLUSIONS).forEach { exclusion ->
             exclude(buildMap { put("group", exclusion.group); exclusion.module?.let { put("module", it) } })
         }
         pins.forEach { pin -> resolutionStrategy.force("${pin.group}:${pin.name}:${pin.version}") }
+    }
+    floors.forEach { floor ->
+        dependencies.constraints.add("implementation", "${floor.module}:${floor.versionConstraint.requiredVersion}") {
+            because("security floor: versions below it have a published advisory")
+        }
     }
     return engine
 }

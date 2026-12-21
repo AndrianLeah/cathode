@@ -12,9 +12,12 @@ data class Exclusion(val group: String, val module: String?)
 data class EngineRules(val pins: List<Pin>, val exclusions: List<Exclusion>) {
     /**
      * The pins Cathode applies. Upstream holds some libraries down for its old Kotlin 1.8 toolchain (the stdlib,
-     * coroutines, androidx core); in [cathodeOwned] groups Cathode's newer versions win.
+     * coroutines, androidx core); in [cathodeOwned] groups Cathode's newer versions win. Upstream also holds some down
+     * for Android versions Cathode does not run on; a module in [floored] (`group:name`) has a security floor in the
+     * version catalog, and its pin would hold it below that floor.
      */
-    fun pinsToForce(cathodeOwned: Set<String> = CATHODE_OWNED_GROUPS): List<Pin> = pins.filter { it.group !in cathodeOwned }
+    fun pinsToForce(cathodeOwned: Set<String> = CATHODE_OWNED_GROUPS, floored: Set<String> = emptySet()): List<Pin> =
+        pins.filter { it.group !in cathodeOwned && "${it.group}:${it.name}" !in floored }
 
     companion object {
         fun parse(text: String): EngineRules {
