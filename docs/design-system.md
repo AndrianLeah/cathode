@@ -186,10 +186,12 @@ M3E's expressive springs (Compose material3 `ExpressiveMotionTokens`), unchanged
 
 ## cathode.opacity
 
+In percent, as FigCraft and Figma read an opacity variable; the app divides by 100.
+
 | Token | Value | Used for |
 |---|---|---|
-| `cathode.opacity.disabled` | 0.38 | disabled content, M3's |
-| `cathode.opacity.disabled-container` | 0.12 | a disabled container, M3's |
+| `cathode.opacity.disabled` | 38 | disabled content, M3's |
+| `cathode.opacity.disabled-container` | 12 | a disabled container, M3's |
 
 ## cathode.space
 
@@ -236,10 +238,23 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.rail/mark-width` | 6 | the section mark's width |
 | `cathode.size.rail/mark-height` | 40 | the section mark's height |
 | `cathode.size.icon/rail` | 48 | rail icons (24 dp) |
+| `cathode.size.icon/button-small` | 40 | the icon in a small button (M3E, 20 dp) |
+| `cathode.size.icon/button-medium` | 48 | the icon in a medium button and in a toggle button (M3E, 24 dp) |
+| `cathode.size.icon/chip` | 36 | a chip's check (M3's filter chip, 18 dp) |
+| `cathode.size.icon/row` | 48 | a row's chevron (24 dp) |
 | `cathode.size.avatar/rail` | 64 | the account's avatar on the rail |
+| `cathode.size.avatar/row` | 80 | a channel's avatar in a row (40 dp) |
+| `cathode.size.avatar/page` | 192 | a channel page's avatar (96 dp) |
 | `cathode.size.button/extra-small` | 64 | M3E's extra-small button (32 dp) |
 | `cathode.size.button/small` | 80 | M3E's small button (40 dp): every button |
 | `cathode.size.button/medium` | 112 | M3E's medium button (56 dp): the player's play and pause |
+| `cathode.size.chip` | 64 | a chip's height (M3's filter chip, 32 dp) |
+| `cathode.size.list-row` | 96 | a list row's height (Compose for TV's one-line list item, 48 dp) |
+| `cathode.size.key` | 80 | a keyboard key, square (40 dp) |
+| `cathode.size.switch/track-width` | 104 | M3's switch track (52 dp) |
+| `cathode.size.switch/track-height` | 64 | its height (32 dp) |
+| `cathode.size.switch/handle-off` | 32 | the handle when off (16 dp) |
+| `cathode.size.switch/handle-on` | 48 | the handle when on (24 dp) |
 | `cathode.size.badge` | 40 | a badge's height |
 | `cathode.size.bar` | 8 | a watched bar along a thumbnail |
 
@@ -261,3 +276,22 @@ card's tone. Disabled is M3's: content at `cathode.opacity.disabled`, its contai
 | Keyboard key | `md.sys.color.surface-container` | `md.sys.color.inverse-surface` | |
 | Video card | the thumbnail; text on black | lifts to `cathode.motion.card-lift`; `cathode.color.card-tone.container` around thumbnail and text, `md.sys.shape.corner.large-increased` corners, `cathode.space.focus-inset` wide; title emphasized | |
 | Switch, in a row | off: `md.sys.color.surface-bright` track; on: `md.sys.color.primary` track, white handle | the row's pill; the switch keeps its colours (red on white: 4.2:1) | |
+
+## Icons
+
+**Material Symbols Rounded** (Google, Apache 2.0): weight 400, grade 0, optical size 24, from the SVGs in Google's
+`material-design-icons` repository (`symbols/web/<name>/materialsymbolsrounded/<name>_24px.svg` and
+`<name>_fill1_24px.svg`). Each is one `Icon/<name>` set in FigCraft: `Fill=Off`, outlined, at rest; `Fill=On`, filled,
+when chosen or on, as M3E does. The main is 48 × 48 (24 dp) and its glyph scales with the instance; the glyph takes the
+colour role of what it sits on, and its size is a `cathode.size.icon/*` token. In the app (with the skeleton) they
+become vector drawables of these icons only.
+
+| Where | Icons |
+|---|---|
+| Rail | `search`, `home`, `subscriptions`, `live_tv`, `video_library`, `settings` |
+| Player | `play_arrow`, `pause`, `skip_previous`, `skip_next`, `thumb_up`, `thumb_down`, `bookmark`, `closed_caption` |
+| Keyboard | `backspace`, `space_bar` |
+| Chips and rows | `check`, `chevron_right` |
+| Empty and error states | `wifi_off`, `error` |
+
+An icon not in this table is added here first, with its two SVGs, then as a set in FigCraft.

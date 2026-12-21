@@ -268,9 +268,10 @@ Buttons, chips and the wavy progress take M3E's own paddings, icon sizes and wav
 
 ## Icons
 
-**Material Symbols Rounded**, Google's variable icon font (Apache 2.0): weight 400, grade 0, optical size 24; outlined
-at rest, filled (FILL 1) when chosen or on, as M3E does. In FigCraft from the font, after Andrian's OK to download it; in
-the app (with the skeleton) as vector drawables of only the icons used.
+**Material Symbols Rounded**, Google's icons (Apache 2.0): weight 400, grade 0, optical size 24; outlined at rest,
+filled (FILL 1) when chosen or on, as M3E does. In FigCraft from the SVGs in Google's `material-design-icons`
+repository, downloaded with Andrian's OK (FigCraft's font store has no Material Symbols), one `Icon/<name>` set per
+icon; in the app (with the skeleton) as vector drawables of only the icons used.
 
 ## FigCraft file
 
