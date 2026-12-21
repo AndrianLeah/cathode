@@ -29,4 +29,6 @@ apks=(app/build/outputs/apk/release/app-*-release.apk)
 for apk in "${apks[@]}"; do scripts/check-apk.sh "$apk"; done
 
 scripts/check-names.sh
+# The debug build's banner is the release banner in greys (design/icon/README.md).
+scripts/check-banner.sh
 echo "Checks: PASS"
