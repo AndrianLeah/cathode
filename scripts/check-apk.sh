@@ -1,46 +1,90 @@
 #!/usr/bin/env bash
-# Checks one APK: its manifest keeps none of the engine's components and permissions that would run, ask for access or
-# clash with SmartTube installed next to it, it has exactly one TV launcher entry, and it fits the size limit.
+# Checks one APK: its manifest has none of the engine's components (they would run, ask for access or clash with
+# SmartTube installed next to it), no provider authority outside Cathode's, no required feature but the TV one, none
+# of the permissions SmartTube's extras want, exactly one TV launcher entry; and the APK fits its ABI's size limit.
 #
-# Usage: scripts/check-apk.sh <apk> [maxMegabytes]
-# Prints the size and OK, or what is wrong, and exits 1.
-set -euo pipefail
+# Usage: scripts/check-apk.sh <apk> [maxMegabytes]   (the limit defaults to the one for the ABI in the APK's name)
+# Prints the size and OK, or each problem as a FAIL line, and exits 1. Sourced, it only defines its functions
+# (scripts/tests/check-apk.test.sh).
 
-apk=${1:?usage: scripts/check-apk.sh <apk> [maxMegabytes]}
-max=${2:-}
-[ -f "$apk" ] || { echo "No APK at $apk" >&2; exit 1; }
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-sdk="${ANDROID_HOME:-F:/Android/Sdk}"
-aapt2=$(ls -d "$sdk"/build-tools/*/ | sort -V | tail -1)aapt2
-manifest=$("$aapt2" dump xmltree --file AndroidManifest.xml "$apk")
+# The one list of size limits, in MB: the two release ABIs, and the emulator's.
+APK_LIMITS=("arm64-v8a 17.5" "armeabi-v7a 16" "x86 17.5")
 
-forbidden=(
-  smarttube RemoteControl BackgroundPlaybackService BackupReceiverActivity SearchableActivity VideoContentProvider
-  UpdateChannels FilePickerActivity update_provider SYSTEM_ALERT_WINDOW RECEIVE_BOOT_COMPLETED REQUEST_INSTALL_PACKAGES
-  REQUEST_DELETE_PACKAGES EXTERNAL_STORAGE EPG_DATA
-)
-failed=0
-for word in "${forbidden[@]}"; do
-  if grep -q -- "$word" <<<"$manifest"; then
-    echo "FAIL: the manifest contains $word:"
-    grep -- "$word" <<<"$manifest" | sed 's/^ */  /' | head -3
+# Permissions only SmartTube's extras want (overlay, boot start, updates, storage, TV channels).
+FORBIDDEN_PERMISSIONS="SYSTEM_ALERT_WINDOW RECEIVE_BOOT_COMPLETED REQUEST_INSTALL_PACKAGES REQUEST_DELETE_PACKAGES"
+FORBIDDEN_PERMISSIONS+=" EXTERNAL_STORAGE EPG_DATA"
+
+# The size limit for an APK named app-<abi>-release.apk; nothing for other names.
+apk_size_limit() {
+  local name pair
+  name=$(basename "$1")
+  for pair in "${APK_LIMITS[@]}"; do
+    if [[ "$name" == *"-${pair% *}-"* ]]; then echo "${pair#* }"; return; fi
+  done
+}
+
+# One line per problem in a manifest dumped by `aapt2 dump xmltree`; nothing when it is clean.
+manifest_problems() {
+  awk -v app="$2" -v forbidden="$FORBIDDEN_PERMISSIONS" '
+    function value(line) { sub(/^[^=]*=/, "", line); sub(/ \(Raw:.*$/, "", line); gsub(/"/, "", line); return line }
+    function flush() {
+      if (type ~ /^(activity|activity-alias|service|receiver|provider)$/ &&
+          name ~ /^(com\.liskovsoft\.|arte\.programar\.)/)
+        print "engine component: " type " " name
+      if (type == "provider") {
+        n = split(authorities, list, ";")
+        for (i = 1; i <= n; i++) if (index(list[i], app ".") != 1) print "authority outside the app: " list[i]
+      }
+      # The TV feature may be required (Cathode is for TVs, and an engine library requires it); no other may.
+      if (type == "uses-feature" && required != "false" && name != "android.software.leanback")
+        print "required feature: " name
+      if (type == "uses-permission") {
+        m = split(forbidden, words, " ")
+        for (i = 1; i <= m; i++) if (index(name, words[i])) print "forbidden permission: " name
+      }
+      if (type == "category" && name == "android.intent.category.LEANBACK_LAUNCHER") launchers++
+      type = name = authorities = required = ""
+    }
+    { sub(/\r$/, "") }
+    /^ *E: / { flush(); type = $2; next }
+    /^ *A: .*:name\(/ { name = value($0) }
+    /^ *A: .*:authorities\(/ { authorities = value($0) }
+    /^ *A: .*:required\(/ { required = value($0) }
+    END { flush(); if (launchers != 1) print "LEANBACK_LAUNCHER appears " launchers + 0 " times, not once" }
+  ' "$1"
+}
+
+check_apk() {
+  set -euo pipefail
+  fail_on_error check-apk
+  local apk=${1:?usage: scripts/check-apk.sh <apk> [maxMegabytes]}
+  local max=${2:-$(apk_size_limit "$apk")}
+  [ -f "$apk" ] || { echo "No APK at $apk" >&2; exit 1; }
+
+  local dump problems failed=0
+  dump=$(mktemp)
+  "$(build_tool aapt2)" dump xmltree --file AndroidManifest.xml "$apk" > "$dump"
+  local app
+  app=$(grep -m1 -o 'package="[^"]*"' "$dump" | cut -d'"' -f2)
+  problems=$(manifest_problems "$dump" "$app")
+  rm -f "$dump"
+  if [ -n "$problems" ]; then
+    sed 's/^/FAIL: /' <<<"$problems"
     failed=1
   fi
-done
 
-launchers=$(grep -c 'LEANBACK_LAUNCHER' <<<"$manifest" || true)
-if [ "$launchers" -ne 1 ]; then
-  echo "FAIL: LEANBACK_LAUNCHER appears $launchers times, not once"
-  failed=1
-fi
+  local megabytes
+  megabytes=$(awk -v b="$(wc -c < "$apk")" 'BEGIN { printf "%.1f", b / 1048576 }')
+  echo "$(basename "$apk"): $megabytes MB"
+  if [ -n "$max" ] && awk -v m="$megabytes" -v x="$max" 'BEGIN { exit !(m > x) }'; then
+    echo "FAIL: $megabytes MB is over the limit of $max MB"
+    failed=1
+  fi
 
-bytes=$(wc -c < "$apk")
-megabytes=$(awk -v b="$bytes" 'BEGIN { printf "%.1f", b / 1048576 }')
-echo "$(basename "$apk"): $megabytes MB"
-if [ -n "$max" ] && awk -v m="$megabytes" -v x="$max" 'BEGIN { exit !(m > x) }'; then
-  echo "FAIL: $megabytes MB is over the limit of $max MB"
-  failed=1
-fi
+  [ "$failed" -eq 0 ] || exit 1
+  echo OK
+}
 
-[ "$failed" -eq 0 ] || exit 1
-echo OK
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then check_apk "$@"; fi

@@ -25,6 +25,12 @@
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" tools:node="remove" />
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" tools:node="remove" />
 
+    <!--
+        The engine's package queries serve SmartTube's launcher and bridge features, which Cathode does not use, and name
+        other apps. Cathode declares its own queries when a feature of its own needs one.
+    -->
+    <queries tools:node="removeAll" />
+
     <application>
         <receiver android:name="com.liskovsoft.smartyoutubetv2.common.misc.RemoteControlReceiver" tools:node="remove" />
         <receiver android:name="com.liskovsoft.leanbackassistant.channels.UpdateChannelsReceiver" tools:node="remove" />
