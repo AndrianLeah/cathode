@@ -102,7 +102,9 @@ class EnginePlayback(private val activity: ComponentActivity) {
 
     private fun refresh() {
         if (!::controller.isInitialized) return
-        val status = playbackStatus(controller.video?.isUnplayable == true, controller.unthrownError, shownStatus)
+        val video = controller.video
+        val status =
+            playbackStatus(video?.isUnplayable == true, video?.isUpcoming == true, controller.unthrownError, shownStatus)
         val position = if (player != null) controller.positionMs else null
         _state.update { current -> current.copy(status = status, positionMs = position ?: current.positionMs) }
     }

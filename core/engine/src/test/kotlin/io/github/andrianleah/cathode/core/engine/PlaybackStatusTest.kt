@@ -6,18 +6,29 @@ import kotlin.test.assertEquals
 class PlaybackStatusTest {
     @Test
     fun `a video the engine marks unplayable has failed`() {
-        assertEquals(PlaybackStatus.Failed, playbackStatus(true, null, PlaybackStatus.Playing))
+        assertEquals(PlaybackStatus.Failed, playbackStatus(true, false, null, PlaybackStatus.Playing))
     }
 
     @Test
     fun `an error SmartTube's fixer is still working on does not fail playback`() {
         // SABR holds a PoToken error while attestation is pending, and the fixer leaves it alone for the first 58 s
         // (ErrorFixerController.handleUnthrownErrors): the video keeps playing meanwhile.
-        assertEquals(PlaybackStatus.Playing, playbackStatus(false, IllegalStateException("PoToken pending"), PlaybackStatus.Playing))
+        val pending = IllegalStateException("PoToken pending")
+        assertEquals(PlaybackStatus.Playing, playbackStatus(false, false, pending, PlaybackStatus.Playing))
     }
 
     @Test
     fun `otherwise the status is what the engine last showed`() {
-        assertEquals(PlaybackStatus.Loading, playbackStatus(false, null, PlaybackStatus.Loading))
+        assertEquals(PlaybackStatus.Loading, playbackStatus(false, false, null, PlaybackStatus.Loading))
+    }
+
+    @Test
+    fun `an upcoming video is upcoming, not playing`() {
+        assertEquals(PlaybackStatus.Upcoming, playbackStatus(false, true, null, PlaybackStatus.Playing))
+    }
+
+    @Test
+    fun `an unplayable video has failed even when it is upcoming`() {
+        assertEquals(PlaybackStatus.Failed, playbackStatus(true, true, null, PlaybackStatus.Playing))
     }
 }
