@@ -3,7 +3,8 @@
 2026-12-21. Andrian asked for it after seeing the first mockups: "l'icona sì ci sta, il problema è il colore di accent
 con il testo nero … devi creare tutto il design system a partire dall'idea dell'icona". He chose the background, the
 focus, the typeface and the look himself (below, with his words); every other choice is Claude's, as he leaves the
-technical ones to Claude ("per le scelte tecniche devi scegliere te").
+technical ones to Claude ("per le scelte tecniche devi scegliere te"). He approved this design the same day, with the
+card tone at 18 % ("il resto ok"); his approval also confirmed the calls Claude made in it.
 
 ## Why
 
@@ -115,10 +116,13 @@ the roles below.
 | `cathode.color.track` | #FFFFFF40 | the rest of a bar |
 | `cathode.color.card-tone` | a rule, below | the focused video card's container |
 
-**The card tone:** the picture's colour (the thumbnail's dominant swatch) at 34 % over black, made darker still while
-`on-surface-variant` would have less than 4.5:1 on it. Before the picture has a colour, and for a grey picture, the
-tone is `surface-container-high`. Measured: an orange picture gives #4C2F14, yellow #404000, white #3D3D3D; titles stay
-above 9:1 on every tone.
+**The card tone:** the picture's colour (the thumbnail's dominant swatch) at 18 % over `surface-container-low`
+(#121212), as Xtra TV mixes a brand at 16 % over its own near-black (Andrian: "non ha più senso un 18% tipo xtra?",
+instead of the 34 % first proposed). Mixed over #121212 rather than black, a dark picture still makes a card that shows
+(a dark blue gives #13161A, where over black it would give #05080C). White is the brightest picture and still leaves
+`on-surface-variant` at 4.7:1, so no other rule is needed. Before the picture has a colour, the tone is
+`surface-container-high`. Measured: an orange picture gives #37281A, teal #172828, violet #221C32, yellow #3D3D0F,
+white #3D3D3D.
 
 In FigCraft the tone is a collection of its own, `cathode.color.card-tone`, with one mode for each mockup picture and a
 `Fallback` mode (= `surface-container-high`), as Xtra TV keeps one mode per brand in `xtra.color.focus`: each mode holds
