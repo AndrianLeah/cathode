@@ -46,8 +46,8 @@ draws everything the user sees itself.
 - A busy or dated interface, or one so large that it shows little.
 - Any edit to upstream SmartTube code, or a fork that drifts from it and lags behind its fixes for the service.
 - Naming a video service: the code, the docs, the app's name, its labels and its icon name none, and Cathode uses no
-  other app's logo, wordmark, typeface or red (Andrian, 2026-12-21). Only the engine's own package and module names,
-  inside the bridge and its build, carry one.
+  other app's logo, wordmark, typeface or red (Andrian, 2026-12-21). Only the engine's own package and class names,
+  inside the bridge, carry one; its modules are published under neutral names.
 - A crash or a stall caused by one of the engine's fallback paths (see Cronet under Engine).
 - An always-running background process that makes the TV slower (see Casting).
 

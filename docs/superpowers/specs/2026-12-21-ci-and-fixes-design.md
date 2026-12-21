@@ -18,7 +18,7 @@ findings for later. Both need no design, and checks on every pull request also c
   security patches… sennò spamma troppo").
 - The eleven loose ends are closed, each with a check that fails without its fix where one can be written.
 - Nothing Cathode writes names a video service, and a check keeps it so (Andrian, 2026-12-21): only the engine's own
-  package, class and module names, inside the bridge and its build, may carry one.
+  package and class names, inside the bridge, may carry one; its modules are published under neutral names.
 
 ## Non-goals
 
@@ -51,7 +51,7 @@ One workflow, `.github/workflows/ci.yml`, on pull requests and pushes to `main`,
 3. Restore `engine/repo` from the cache; on a miss, run `build-engine.sh` with `ENGINE_JAVA_HOME` set to the JDK 17.
 4. `./gradlew` the unit tests (`:core:engine` and `build-logic`) and `:app:assembleRelease`.
 5. `check-apk.sh` on both release APKs, and `check-names.sh`, which fails when a tracked file outside
-   `engine/smarttube` names a video service anywhere but in the engine's own package, class and module names.
+   `engine/smarttube` names a video service anywhere but in the engine's own package and class names, inside the bridge.
 
 `build-engine.sh` and `check-apk.sh` must work on Linux as well as Git Bash on Windows (today they call `gradlew.bat`
 and look for `aapt2` without thinking of Linux). The size limits live in one place: `check-apk.sh` reads the APK's ABI

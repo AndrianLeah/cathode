@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Fails when Cathode names the video service anywhere it is tracked (Andrian, 2026-12-21: Cathode never names it), in
 # a file's text or in its path: the name, spaced or not, its short link, or its two-letter short form. Only the
-# engine's own identifiers may carry it, since the engine cannot be edited, and only inside the bridge (core/engine/)
-# and the build logic (build-logic/): its package paths, its service-manager class and its API module's name.
-# engine/smarttube itself is upstream's and is not read.
+# engine's own identifiers may carry it, since the engine cannot be edited, and only inside the bridge (core/engine/),
+# the one module that sees the engine: its package paths and its service-manager class. Its modules are published
+# under names that carry none (engine/publish-engine.gradle). engine/smarttube itself is upstream's and is not read.
 #
 # Usage: scripts/check-names.sh
 # Prints "Names: OK", or "FAIL names: <file>[:<line>]" for each hit, and exits 1. Sourced, it only defines name_hits
@@ -17,13 +17,11 @@ _NAMES_AWK='
     word = "you" "tube"; short = "you" "tu.be"; spaced = "you[ ._-]+tube"; two = "Y" "T"
     edge = "[^A-Za-z0-9_]"
     class_name = "(^|" edge ")" "You" "Tube" "ServiceManager" "(" edge "|$)"
-    module_name = "\"" word "api\""
   }
   # The engine identifiers that may carry the name, removed first where they are allowed.
   function without_engine_names(text) {
     gsub(/(^|[^A-Za-z0-9_.])com\.liskovsoft\.[A-Za-z0-9_.]*/, " ", text)
     gsub(class_name, " ", text)
-    gsub(module_name, " ", text)
     return text
   }
   function names_service(text,    lower) {
@@ -36,7 +34,7 @@ _NAMES_AWK='
 # Prints <file>:<line> for each line of the given files that names the service.
 name_hits() {
   awk "$_NAMES_AWK"'
-    FNR == 1 { exempt = FILENAME ~ /^(core\/engine|build-logic)\// }
+    FNR == 1 { exempt = FILENAME ~ /^core\/engine\// }
     names_service(exempt ? without_engine_names($0) : $0) { print FILENAME ":" FNR }
   ' "$@"
 }

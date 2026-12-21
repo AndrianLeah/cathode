@@ -26,9 +26,10 @@ assert_eq "" "$(hits_in docs/e.md "Counts BYTES.")" "the two letters inside a wo
 
 engine_import="import com.liskovsoft.${lower}api.service.${name}ServiceManager"
 assert_eq "" "$(hits_in core/engine/f.kt "$engine_import")" "an engine import in the bridge is not a hit"
-assert_eq "" "$(hits_in build-logic/g.kts "val modules = listOf(\"common\", \"${lower}api\")")" \
-  "the engine's module name in the build logic is not a hit"
+assert_eq "build-logic/g.kts:1" "$(hits_in build-logic/g.kts "val modules = listOf(\"common\", \"${lower}api\")")" \
+  "a module name is a hit, even in the build logic (the engine's is published under a neutral one)"
 assert_eq "app/h.kt:1" "$(hits_in app/h.kt "$engine_import")" "an engine import outside the bridge is a hit"
+assert_eq "build-logic/k.kt:1" "$(hits_in build-logic/k.kt "$engine_import")" "an engine import in the build logic is a hit"
 assert_eq "core/engine/i.kt:1" "$(hits_in core/engine/i.kt "import com.liskovsoft.smart${lower}tv2.Video // a $name client")" \
   "a mention next to an engine name is a hit"
 assert_eq "core/engine/j.kt:1" "$(hits_in core/engine/j.kt "class My${name}ServiceManager")" \
