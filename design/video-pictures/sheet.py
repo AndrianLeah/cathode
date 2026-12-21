@@ -16,7 +16,7 @@ COLUMNS, PAD, CELL_W = 4, 24, 456
 CELL_H = CELL_W * 9 // 16
 LABEL = 64
 BACKGROUND, TEXT, MUTED = (0, 0, 0), (241, 241, 241), (170, 170, 170)
-FALLBACK = "#1F1F1F"   # md.sys.color.surface-container
+FALLBACK = "#1C1C1C"   # md.sys.color.surface-container
 
 
 def font(size):

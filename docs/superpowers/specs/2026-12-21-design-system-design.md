@@ -7,7 +7,9 @@ technical ones to Claude ("per le scelte tecniche devi scegliere te"). He approv
 card tone at 18 % ("il resto ok"); his approval also confirmed the calls Claude made in it. On seeing the
 boards he lowered the card tone to 12 % ("questi mi sembrano esageratamente visibili no?", then "12 %"). After the
 final review found the lifted card's tone touching its neighbours and its row's title, he chose, from a comparison, the
-thinner frame: `focus-inset` 8, `row-title` 32 and `large` corners ("Thinner frame").
+thinner frame: `focus-inset` 8, `row-title` 32 and `large` corners ("Thinner frame"). On the first boards with real
+pictures he found it too thin ("il bordo delle card dovrebbe essere più spesso, vedi in basso che il testo tocca la
+fine?"): `focus-inset` is 12 with 20 under the text, and `card-gap` 40. `docs/design-system.md` has the values in use.
 
 ## Why
 

@@ -89,6 +89,12 @@ One scheme, dark: a TV in a dark room, an OLED.
 | `cathode.color.on-video` | #FFFFFF | text on a badge over a picture |
 | `cathode.color.badge-scrim` | #000000BF | the duration, 4K and NEW badges over a picture |
 | `cathode.color.track` | #FFFFFF40 | the rest of a bar |
+| `cathode.color.avatar/1` | #35608F | an avatar's initial sits on one of these six, a channel always on the same one; `md.sys.color.on-surface` is 5.3:1 or more on each |
+| `cathode.color.avatar/2` | #2B6E5D | |
+| `cathode.color.avatar/3` | #8F4E27 | |
+| `cathode.color.avatar/4` | #6A4FA3 | |
+| `cathode.color.avatar/5` | #92406D | |
+| `cathode.color.avatar/6` | #6B6224 | |
 
 ## cathode.color.card-tone (one mode per picture)
 
@@ -96,18 +102,19 @@ A focused video card sits on a soft tone of its own picture: the thumbnail's dom
 `md.sys.color.surface-container-low` (#121212). Mixed over #121212 rather than black, a dark picture still makes a card
 that shows; white, the brightest picture, still leaves `md.sys.color.on-surface-variant` at 5.8:1. Before the picture
 has a colour, the tone is `md.sys.color.surface-container`, about what a grey picture gives (#1F1F1F), so a focused
-card does not darken when its picture's colour arrives. In FigCraft each mockup picture is a mode, holding the rule's
-result for it (a `mix` value), and a focused card takes its picture's mode.
+card does not darken when its picture's colour arrives. In FigCraft each picture a mockup shows with the focus is a
+mode named after it, holding the rule's result for it (a `mix` value), and its card takes that mode. The Picture column
+is measured the way the app will measure it, not chosen (`design/video-pictures/tones.json`);
+`scripts/check-tones.py` fails when a row disagrees with it.
 
 | Token | Value | Picture |
 |---|---|---|
 | `cathode.color.card-tone.container` (Fallback) | = `md.sys.color.surface-container` | before the picture has a colour |
-| `cathode.color.card-tone.container` (Orange) | #2B2017 | #E08A3C |
-| `cathode.color.card-tone.container` (Teal) | #152121 | #2C8C8C |
-| `cathode.color.card-tone.container` (Violet) | #1D1927 | #6A4BC4 |
-| `cathode.color.card-tone.container` (Yellow) | #2C2718 | #E8C547 |
-| `cathode.color.card-tone.container` (Green) | #19231B | #4FA35A |
-| `cathode.color.card-tone.container` (Blue) | #171D2A | #3D6FD6 |
+| `cathode.color.card-tone.container` (sourdough) | #2E2712 | #F8C010 |
+| `cathode.color.card-tone.container` (cabin-roof) | #132029 | #1888D0 |
+| `cathode.color.card-tone.container` (river-canyon) | #181912 | #405010 |
+| `cathode.color.card-tone.container` (synth-studio) | #181117 | #400838 |
+| `cathode.color.card-tone.container` (coast-road-bend) | #2C2C29 | #E8E8D0 |
 
 ## md.sys.typescale
 
@@ -159,7 +166,7 @@ M3E's shapes (`MaterialShapes`) draw the loading indicator and a message's large
 | `md.sys.shape.corner.extra-small` | 4 | 8 | badges |
 | `md.sys.shape.corner.small` | 8 | 16 | keyboard keys, chips' inner corners in a group |
 | `md.sys.shape.corner.medium` | 12 | 24 | thumbnails, a pressed button |
-| `md.sys.shape.corner.large` | 16 | 32 | placeholders, side sheets' inner corners, the focused card's tone (the thumbnail's 24 plus the 8 inset) |
+| `md.sys.shape.corner.large` | 16 | 32 | placeholders, side sheets' inner corners, the focused card's tone |
 | `md.sys.shape.corner.large-increased` | 20 | 40 | |
 | `md.sys.shape.corner.extra-large` | 28 | 56 | dialogs, side sheets |
 | `md.sys.shape.corner.extra-large-increased` | 32 | 64 | |
@@ -220,11 +227,12 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.space.page-start` | 176 | where content starts, right of the collapsed rail |
 | `cathode.space.page-top` | 64 | a page's first row title from the top |
 | `cathode.space.row-title` | 32 | a row's title to its cards, so a lifted card's tone stays clear of the title |
-| `cathode.space.card-gap` | 32 | between cards across |
+| `cathode.space.card-gap` | 40 | between cards across: a lifted card's tone stays 12 px clear of the next picture |
 | `cathode.space.row-gap` | 56 | a row's last line to the next row's title |
 | `cathode.space.card-text` | 20 | a thumbnail to its title |
 | `cathode.space.card-lines` | 8 | a card's title to its channel line |
-| `cathode.space.focus-inset` | 8 | the card tone around a focused card: lifted, it leaves about 9 px to the cards beside it |
+| `cathode.space.focus-inset` | 12 | the card tone above and beside a focused card |
+| `cathode.space.focus-inset-bottom` | 20 | the card tone under its last line of text, so the text does not sit on the edge |
 | `cathode.space.badge-inset` | 12 | a badge from the thumbnail's edges |
 
 ## cathode.size
@@ -288,7 +296,7 @@ card's tone. Disabled is M3's: content at `cathode.opacity.disabled`, its contai
 | Chip | `md.sys.color.surface-container`, label `md.sys.color.on-surface-variant` | `md.sys.color.inverse-surface` | `md.sys.color.secondary-container`, a check, label emphasized |
 | List row (settings, a channel in Subscriptions) | no container, text `md.sys.color.on-surface` | a `md.sys.shape.corner.full` pill in `md.sys.color.inverse-surface` | a channel you are looking at: the `md.sys.color.primary` mark |
 | Keyboard key | `md.sys.color.surface-container` | `md.sys.color.inverse-surface` | |
-| Video card | the thumbnail; text on black | lifts to `cathode.motion.card-lift`; `cathode.color.card-tone.container` around thumbnail and text, `md.sys.shape.corner.large` corners, `cathode.space.focus-inset` wide; title emphasized | |
+| Video card | the thumbnail; text on black | lifts to `cathode.motion.card-lift`; `cathode.color.card-tone.container` around thumbnail and text, `md.sys.shape.corner.large` corners, `cathode.space.focus-inset` wide and `focus-inset-bottom` under the text; title emphasized | |
 | Switch, in a row | off: `md.sys.color.surface-bright` track; on: `md.sys.color.primary` track, white handle | the row's pill; the switch keeps its colours (red on white: 4.2:1) | |
 
 ## Icons
@@ -303,8 +311,10 @@ become vector drawables of these icons only.
 | Where | Icons |
 |---|---|
 | Rail | `search`, `home`, `subscriptions`, `live_tv`, `video_library`, `settings` |
-| Player | `play_arrow`, `pause`, `skip_previous`, `skip_next`, `thumb_up`, `thumb_down`, `bookmark`, `closed_caption` |
-| Keyboard | `backspace`, `space_bar` |
+| Player | `play_arrow`, `pause`, `skip_previous`, `skip_next`, `thumb_up`, `thumb_down`, `comment`, `forum` (live chat), `bookmark`, `closed_caption`, `fast_forward` (skip a segment) |
+| Search and its keyboard | `mic`, `language` (the next layout), `keyboard` (Android's own), `space_bar`, `backspace`, `history` (a past search) |
+| Library | `history`, `schedule` (Watch later), `playlist_play` |
+| Accounts and Settings | `person_add`, `language`, `cast`, `system_update`, `info` |
 | Chips and rows | `check`, `chevron_right` |
 | Empty and error states | `wifi_off`, `error` |
 
@@ -325,12 +335,12 @@ never copies. Text that changes from copy to copy is a text property.
 | `List row` | `State=Rest, Focused, Selected` × `Trailing=None, Switch, Value`, and `State=Disabled, Trailing=Switch` | Label | `list-row` tall; a `full` pill in `inverse-surface` with the focus; the `primary` mark when selected; disabled: the label at `cathode.opacity.disabled`, the `Switch` at `State=Disabled` |
 | `Key` | `State=Rest, Focused, Pressed` | Label | `key` square, `small` corners (`extra-small` pressed) |
 | `Switch` | `Checked=False, True` × `State=Rest, Disabled` | | M3's switch at `switch/*` |
-| `Badge` | `Kind=Live, Duration, 4K, New` | | `badge` tall, `extra-small` corners, label-medium |
+| `Badge` | `Kind=Live, Duration, 4K, New` | Label (the length) | `badge` tall, `extra-small` corners, label-medium |
 | `Watched bar` | | | `bar` tall: `track` with `primary` |
-| `Avatar` | `Size=Rail, Row, Page` | | a circle in `surface-container-highest` |
+| `Avatar` | `Size=Rail, Row, Page` | Initial | a circle: the picture in the app; until it loads, or without one, the initial in `on-surface` on one of `cathode.color.avatar/*` |
 | `Rail item` | `State=Rest, Focused, Selected` × `Expanded=False, True` | Label | `rail/item` tall; `full` pill with the focus; the `rail/mark-*` mark, a filled icon and an emphasized label when selected |
 | `Rail` | `Expanded=False, True` | | an `Avatar` and six `Rail item`s; collapsed `rail/collapsed` wide at `rail-start`; expanded `rail/expanded` on `surface-container-low` beside the `scrim` |
-| `Video card` | `Density=Default, Compact` × `State=Rest, Focused` | Title, Channel line | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; focused: `card-tone.container` at `focus-inset`, `large`, the title emphasized; the lift (`card-lift`) is the instance's scale on screens |
+| `Video card` | `Density=Default, Compact` × `State=Rest, Focused` | Title, Channel, Details (and Watched, on or off) | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; the title on two lines at most, then the channel, then views and age; focused: `card-tone.container` at `focus-inset` and `focus-inset-bottom`, `large`, the title emphasized; the lift (`card-lift`) is the instance's scale on screens |
 | `Seek bar` | `State=Rest, Focused` × `Chapters=False, True` | | M3E's wavy progress at `progress/*`: the wave in `primary`, the `track`, a stop dot; chapters as `progress/gap` gaps; focused: a `progress/handle-height` handle in `inverse-surface`; label-large times |
 | `Button group` | | | the player's row: `Toggle button`s around a `Button` (`Size=Medium`) |
 | `Loading indicator` | | | `loading/container`, its first shape (SoftBurst) at `loading/indicator` in `primary` |
