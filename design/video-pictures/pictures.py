@@ -64,6 +64,10 @@ PICTURES = [
               ("desk-setup-live", "Fixing the old desk lamp", "Ou6MDRwsFOY", "Svitlanka Dlinnaya", "live")),
 ]
 
+# The videos the mockups' player plays: the bright one and the dark one, to judge text over both. A video does not have
+# its thumbnail's words on it, so each has a frame without them in playing/.
+PLAYING = ("beach-noon", "aurora-lake")
+
 
 def table():
     """README.md's table, as its lines."""

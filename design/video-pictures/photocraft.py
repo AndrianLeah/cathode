@@ -34,6 +34,13 @@ def make(pcraft, steps):
     photocraft("run", "--new", json.dumps(new), *arguments(steps), "--out", pcraft)
 
 
+def export_without(pcraft, layers, out):
+    """The document at full size with the layers of those names hidden; the document keeps them."""
+    hide = [step for name in layers for step in (("layer.select", {"name": name}),
+                                                 ("layer.setProps", {"visible": False}))]
+    photocraft("run", pcraft, *arguments(hide), "--out", out, "--quality", "90")
+
+
 def export(pcraft, name, folder):
     """<name>.webp (full size) and <name>-card.webp (960 x 540) into folder."""
     photocraft("convert", pcraft, os.path.join(folder, name + ".webp"), "--quality", "90")

@@ -9,6 +9,7 @@ feed has: loud words next to plain photos, very dark next to very bright. Why th
 |---|---|
 | `<picture>.pcraft` | PhotoCraft: the photo as a smart object, its retouching and grading, and the words on it |
 | `<picture>.webp`, `<picture>-card.webp` | Exported from the `.pcraft`: 1920 × 1080 for the player, 960 × 540 for the cards |
+| `playing/<picture>.webp` | The same picture without the words, for the two videos the mockups' player plays |
 | `pictures.py` | The one list: each picture's video, channel and photo |
 | `thumbnails.py`, `layers.py` | How each photo is edited, channel by channel, and the kinds of layer it is made with |
 | `build.py`, `photocraft.py` | The command that builds them, and the PhotoCraft step |

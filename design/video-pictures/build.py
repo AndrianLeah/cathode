@@ -6,7 +6,8 @@
 
 The photo (pictures.py) is downloaded once into .superpowers/video-pictures/photos and cut to the part the picture
 shows; with the layers around it (thumbnails.py) it becomes <picture>.pcraft, and <picture>.webp and
-<picture>-card.webp are exported from that, all next to this file. Then README.md's table is written again. A build
+<picture>-card.webp are exported from that, all next to this file, and playing/<picture>.webp, a frame without the
+thumbnail's words, for the videos the player plays. Then README.md's table is written again. A build
 makes the .pcraft anew: work done in it by hand is lost, unless only exported.
 """
 import os
@@ -76,6 +77,9 @@ def build(picture, export_only):
             cut(download(picture), crop, seen)
             photocraft.make(pcraft, under + layers.photo(seen) + over)
     photocraft.export(pcraft, picture.name, HERE)
+    if picture.name in pictures.PLAYING:
+        words = [p["name"] for command, p in thumbnails.THUMBNAILS[picture.name].over if command == "type.create"]
+        photocraft.export_without(pcraft, words, os.path.join(HERE, "playing", picture.name + ".webp"))
     return picture.name
 
 

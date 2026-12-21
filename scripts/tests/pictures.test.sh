@@ -20,6 +20,9 @@ for ending in .pcraft .webp -card.webp; do
   if [ "$ending" = .webp ]; then files=$(grep -v -- '-card$' <<<"$files"); fi
   assert_eq "$names" "$(LC_ALL=C sort <<<"$files")" "every picture has its $ending, and no other is there"
 done
+assert_eq "$(py 'print("\n".join(sorted(pictures.PLAYING)))')" \
+  "$(cd "$folder/playing" 2>/dev/null && for file in *; do echo "${file%.webp}"; done | LC_ALL=C sort)" \
+  "every video the player plays has its frame without words, and no other is there"
 assert_eq "$(py 'print("\n".join(pictures.table()))')" \
   "$(sed -n '/^<!-- pictures.py writes this table -->$/,/^<!-- end of the table -->$/p' "$folder/README.md" \
     | sed '1d;$d')" "the README's table is the one pictures.py writes"

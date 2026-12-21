@@ -89,6 +89,8 @@ One scheme, dark: a TV in a dark room, an OLED.
 | `cathode.color.on-video` | #FFFFFF | text on a badge over a picture |
 | `cathode.color.badge-scrim` | #000000BF | the duration, 4K and NEW badges over a picture |
 | `cathode.color.track` | #FFFFFF40 | the rest of a bar |
+| `cathode.color.video-scrim` | #000000E0 | black that fades into the video behind the player's text, which keeps 6.5:1 or more over a white picture; flat over the whole video under Up next |
+| `cathode.color.video-button` | #FFFFFF29 | the player's buttons at rest: lighter than whatever the scrim leaves behind them, so they keep their shape over any video |
 | `cathode.color.avatar/1` | #35608F | an avatar's initial sits on one of these six, a channel always on the same one; `md.sys.color.on-surface` is 5.3:1 or more on each |
 | `cathode.color.avatar/2` | #2B6E5D | |
 | `cathode.color.avatar/3` | #8F4E27 | |
@@ -229,6 +231,8 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.space.row-title` | 32 | a row's title to its cards, so a lifted card's tone stays clear of the title |
 | `cathode.space.card-gap` | 40 | between cards across: a lifted card's tone stays 12 px clear of the next picture |
 | `cathode.space.row-gap` | 56 | a row's last line to the next row's title |
+| `cathode.space.grid-gap` | 48 | between the rows of a grid without row titles, and around the last-visit line: a lifted card's tone stays 12 px clear of what is under it |
+| `cathode.space.player-side` | 96 | the player's title, bar and buttons from the screen's sides (TV's safe area, 5 %) |
 | `cathode.space.card-text` | 20 | a thumbnail to its title |
 | `cathode.space.card-lines` | 8 | a card's title to its channel line |
 | `cathode.space.focus-inset` | 12 | the card tone above and beside a focused card |
@@ -279,6 +283,14 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.message-shape` | 320 | the M3E shape behind it (160 dp) |
 | `cathode.size.side-sheet` | 800 | a side sheet's width (M3's widest, 400 dp) |
 | `cathode.size.dialog` | 1120 | a dialog's width (M3's widest, 560 dp) |
+| `cathode.size.search-field` | 112 | M3E's search bar (56 dp) |
+| `cathode.size.suggestion` | 80 | a suggestion's height: a key's, so the two line up |
+| `cathode.size.caret` | 4 | the search field's caret |
+| `cathode.size.channel-list` | 384 | Subscriptions' column of channels: three Compact cards fit beside it |
+| `cathode.size.new-dot` | 16 | the dot of a channel with new videos |
+| `cathode.size.menu` | 672 | a player's menu: list rows of 640 and 16 around them |
+| `cathode.size.listening` | 224 | the shape behind the microphone while Cathode listens |
+| `cathode.size.player` | 1728 | the player's bar and buttons: the screen less `player-side` on both sides |
 
 ## md.sys.state
 
@@ -292,10 +304,13 @@ card's tone. Disabled is M3's: content at `cathode.opacity.disabled`, its contai
 |---|---|---|---|
 | Rail item | icon in `md.sys.color.on-surface-variant` | the rail opens; a `md.sys.shape.corner.full` pill in `md.sys.color.inverse-surface`, icon and label in `md.sys.color.inverse-on-surface` | the section you are in: the `md.sys.color.primary` mark at the rail's edge, icon filled in `md.sys.color.on-surface` |
 | Button | `md.sys.color.secondary-container`, label `md.sys.color.on-secondary-container` | `md.sys.color.inverse-surface`, `md.sys.color.inverse-on-surface` | |
+| Button on the player | `cathode.color.video-button`, label `md.sys.color.on-surface` | as a button | |
 | Toggle button (like, dislike, save, captions) | as a button; on: `md.sys.color.primary-container`, icon filled | `md.sys.color.inverse-surface`; on: icon filled | |
 | Chip | `md.sys.color.surface-container`, label `md.sys.color.on-surface-variant` | `md.sys.color.inverse-surface` | `md.sys.color.secondary-container`, a check, label emphasized |
-| List row (settings, a channel in Subscriptions) | no container, text `md.sys.color.on-surface` | a `md.sys.shape.corner.full` pill in `md.sys.color.inverse-surface` | a channel you are looking at: the `md.sys.color.primary` mark |
+| List row (settings, a player's menu, a channel in Subscriptions) | no container, text `md.sys.color.on-surface` | a `md.sys.shape.corner.full` pill in `md.sys.color.inverse-surface` | a channel you are looking at: the `md.sys.color.primary` mark |
 | Keyboard key | `md.sys.color.surface-container` | `md.sys.color.inverse-surface` | |
+| Suggestion | no container, text `md.sys.color.on-surface` | a `md.sys.shape.corner.full` pill in `md.sys.color.inverse-surface` | |
+| Chapter thumbnail, while seeking | the picture and its text on the scrim | the chapter you are in: `md.sys.color.inverse-surface` around both, spaced as a video card's tone | |
 | Video card | the thumbnail; text on black | lifts to `cathode.motion.card-lift`; `cathode.color.card-tone.container` around thumbnail and text, `md.sys.shape.corner.large` corners, `cathode.space.focus-inset` wide and `focus-inset-bottom` under the text; title emphasized | |
 | Switch, in a row | off: `md.sys.color.surface-bright` track; on: `md.sys.color.primary` track, white handle | the row's pill; the switch keeps its colours (red on white: 4.2:1) | |
 
@@ -332,8 +347,8 @@ never copies. Text that changes from copy to copy is a text property.
 | `Button` | `Size=Small, Medium` × `State=Rest, Focused, Pressed, Disabled` × `Icon=None, Leading` | Label | `button/small` or `button/medium` tall; `secondary-container` → `inverse-surface`; `full`, `medium` pressed |
 | `Toggle button` | `On=False, True` × `State=Rest, Focused, Pressed, Disabled` | | `button/small` round, an icon of `icon/button-medium`; on: `primary-container`, icon filled |
 | `Chip` | `State=Rest, Focused, Selected, Selected focused` | Label | `chip` tall, `full`; selected: `secondary-container`, `check`, label emphasized |
-| `List row` | `State=Rest, Focused, Selected` × `Trailing=None, Switch, Value`, and `State=Disabled, Trailing=Switch` | Label | `list-row` tall; a `full` pill in `inverse-surface` with the focus; the `primary` mark when selected; disabled: the label at `cathode.opacity.disabled`, the `Switch` at `State=Disabled` |
-| `Key` | `State=Rest, Focused, Pressed` | Label | `key` square, `small` corners (`extra-small` pressed) |
+| `List row` | `State=Rest, Focused, Selected` × `Trailing=None, Switch, Value`, `Trailing=Check` at rest and focused, and `State=Disabled, Trailing=Switch` | Label, Value | `list-row` tall; a `full` pill in `inverse-surface` with the focus; the `primary` mark when selected; disabled: the label at `cathode.opacity.disabled`, the `Switch` at `State=Disabled` |
+| `Key` | `State=Rest, Focused, Pressed` × `Content=Label, Icon` | Label | `key` square, `small` corners (`extra-small` pressed); a letter, or an icon at `icon/button-small` |
 | `Switch` | `Checked=False, True` × `State=Rest, Disabled` | | M3's switch at `switch/*` |
 | `Badge` | `Kind=Live, Duration, 4K, New` | Label (the length) | `badge` tall, `extra-small` corners, label-medium |
 | `Watched bar` | | | `bar` tall: `track` with `primary` |
@@ -341,9 +356,19 @@ never copies. Text that changes from copy to copy is a text property.
 | `Rail item` | `State=Rest, Focused, Selected` × `Expanded=False, True` | Label | `rail/item` tall; `full` pill with the focus; the `rail/mark-*` mark, a filled icon and an emphasized label when selected |
 | `Rail` | `Expanded=False, True` | | an `Avatar` and six `Rail item`s; collapsed `rail/collapsed` wide at `rail-start`; expanded `rail/expanded` on `surface-container-low` beside the `scrim` |
 | `Video card` | `Density=Default, Compact` × `State=Rest, Focused` | Title, Channel, Details (and Watched, on or off) | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; the title on two lines at most, then the channel, then views and age; focused: `card-tone.container` at `focus-inset` and `focus-inset-bottom`, `large`, the title emphasized; the lift (`card-lift`) is the instance's scale on screens |
-| `Seek bar` | `State=Rest, Focused` × `Chapters=False, True` | | M3E's wavy progress at `progress/*`: the wave in `primary`, the `track`, a stop dot; chapters as `progress/gap` gaps; focused: a `progress/handle-height` handle in `inverse-surface`; label-large times |
-| `Button group` | | | the player's row: `Toggle button`s around a `Button` (`Size=Medium`) |
+| `Seek bar` | `State=Rest, Focused` × `Chapters=False, True` | Position, Duration | `player` wide: M3E's wavy progress at `progress/*`: the wave in `primary`, the `track`, a stop dot; chapters as `progress/gap` gaps; focused: a `progress/handle-height` handle in `inverse-surface`; label-large times |
+| `Button group` | | | the player's transport: a `Button` (`Size=Medium`), play and pause, between the `Toggle button`s for previous and next |
 | `Loading indicator` | | | `loading/container`, its first shape (SoftBurst) at `loading/indicator` in `primary` |
 | `Side sheet` | | Title, Body | `side-sheet` wide on `surface-container-low`; `large` corners towards the page (its inner corners), `extra-large` at the screen's edge |
 | `Dialog` | | Title, Body | `dialog` wide on `surface-container-high`, `extra-large` corners; two `Button`s |
 | `Message` | `Kind=Offline, Error` | Title, Body | an M3E shape (Cookie9Sided, Sunny) at `message-shape` behind an icon at `icon/message`; display-small, body-medium |
+| `Keyboard` | `Layout=Latin, Cyrillic` | | four rows of eleven `Key`s at `step/2`; the last: voice, the next layout, Android's keyboard, space, accents (Latin), digits and signs, backspace |
+| `Search field` | | Query (and Caret, on or off) | `search-field` tall on `surface-container`, `full`; `search`, the query in body-large, the `caret` in `primary` |
+| `Suggestion` | `State=Rest, Focused` | Label | `suggestion` tall; `search`, or `history` for a past search, at `icon/button-small` |
+| `Channel row` | `State=Rest, Focused, Selected` × `New=False, True` | Name (and Avatar or All) | `list-row` tall, `channel-list` wide; an `Avatar`, or the `subscriptions` icon on All; `new-dot` in `primary`; the `primary` mark and an emphasized name when selected |
+| `Last-visit line` | | Label | label-large and a line in `outline-variant` |
+| `Listening` | | Title | `mic` at `icon/message` on M3E's twelve-sided cookie in `primary`, `listening` wide, inside another in `primary-container` that swells with the voice |
+| `Chapter thumbnail` | `State=Rest, Focused` | Title, Start | a picture at the Compact card's size, `focus-inset` around it and `focus-inset-bottom` under its text |
+| `Menu` | `Kind=Settings, Save, Captions` | | `menu` wide on `surface-container`, `extra-large-increased`; a title and `List row`s with `step/4` around them |
+| `Player controls` | | | `player` wide: the channel's `Avatar`, Description and Subscribe; the `Button group` in the middle; like, dislike, comments, save, captions, settings; at rest every button on `cathode.color.video-button` |
+| `Video scrim` | `Place=Top, Bottom` | | `cathode.color.video-scrim` fading out over 400 px and 640 px |

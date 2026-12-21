@@ -114,7 +114,7 @@ others are in `design/video-pictures/README.md`, with every photo's source.
 - The **Focus** page stays as the design system's. Its Player boards get the spec's control row, which they lack today.
 
 The player's controls are drawn over the bright picture, the hardest case for text. The other player frames use
-`aurora-lake`.
+`aurora-lake`. Both are shown without their thumbnail's words, as the video itself (`design/video-pictures/playing/`).
 
 **Batch 1, the daily path**
 
