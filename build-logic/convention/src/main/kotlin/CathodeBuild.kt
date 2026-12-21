@@ -30,6 +30,9 @@ internal fun Project.configureKotlin() {
     }
 }
 
+/** A list file's entries (engine-rules.txt, the linkage allow-list): its trimmed lines but blanks and `#` comments. */
+internal fun String.listEntries() = lineSequence().map(String::trim).filter { it.isNotEmpty() && !it.startsWith("#") }
+
 /** Namespace from the module path: `:core:engine` → `io.github.andrianleah.cathode.core.engine`, `:app` → the root. */
 internal fun Project.cathodeNamespace(): String =
     "io.github.andrianleah.cathode" + path.replace(':', '.').let { if (it == ".app") "" else it }

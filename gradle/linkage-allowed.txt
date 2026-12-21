@@ -1,0 +1,3 @@
+# What the linkage check (:app:checkReleaseLinkage, run by scripts/check.sh) lets code on the release classpath name
+# although its resolved libraries lack it, because that code can never run. One line of the check's report a line
+# ("<caller> -> <missing>"), under a comment that says why; an entry that matches nothing any more fails the check.

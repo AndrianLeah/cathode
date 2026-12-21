@@ -20,6 +20,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         configureKotlin()
         // The application packages the engine through :core:engine, so its classpath needs upstream's rules too.
         applyEngineRules()
+        // The engine and its libraries were compiled against older versions than some it gets: check every call.
+        registerLinkageChecks()
         dependencies {
             add("testImplementation", libs.findLibrary("junit").get())
         }
