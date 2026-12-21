@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A transparent 288dp canvas keeps the point at the same size in the Android 12 splash icon slot. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="288dp" android:height="288dp" android:drawable="@android:color/transparent" />
+    <item android:width="64dp" android:height="64dp" android:gravity="center">
+        <bitmap android:src="@drawable/phosphor" android:alpha="0.71" android:filter="true" android:gravity="fill" />
+    </item>
+    <item android:width="10dp" android:height="10dp" android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/delta_light" />
+        </shape>
+    </item>
+</layer-list>

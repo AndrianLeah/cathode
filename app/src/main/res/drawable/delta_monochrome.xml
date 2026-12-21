@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Delta. The middle 432 units of the adaptive icon are the visible tile. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="648" android:viewportHeight="648">
+    <group android:translateX="108" android:translateY="108">
+        <path android:fillColor="#66FFFFFF" android:pathData="M170.208,-82.08L170.208,864L605.016,864L170.765,-82.08Z" />
+        <path android:fillColor="#66FFFFFF" android:pathData="M497.042,325.382L-322.289,-147.658L-539.693,228.899L496.761,325.866Z" />
+        <path android:fillColor="#66FFFFFF" android:pathData="M-19.25,404.697L800.082,-68.343L582.678,-444.9L-19.526,404.213Z" />
+        <path android:fillColor="#55FFFFFF" android:pathData="M170.208,136.685L170.208,295.315L351.787,312.303L307.584,215.998Z" />
+        <path android:fillColor="#55FFFFFF" android:pathData="M307.585,215.999L170.209,136.685L64.706,285.445L170.206,295.315Z" />
+        <path android:fillColor="#55FFFFFF" android:pathData="M170.208,295.315L307.584,216.001L231.507,50.255L170.208,136.687Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M170.208,136.685L170.208,295.315L307.584,216Z" />
+    </group>
+</vector>

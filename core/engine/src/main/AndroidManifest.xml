@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    What the engine's libraries declare for parts of SmartTube that Cathode does not use: the permissions (boot start,
+    the overlay, updates, backups, TV channels) and the components behind them. Removed here, in the bridge, so the
+    engine's names stay out of the app; the merge applies these removals to every library below this module. Cathode
+    installs next to SmartTube and must not run, ask for or clash with any of them (scripts/check-apk.sh checks).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="android.permission.QUICKBOOT_POWERON" tools:node="remove" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACTION_MANAGE_OVERLAY_PERMISSION" tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" tools:node="remove" />
+    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" tools:node="remove" />
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" tools:node="remove" />
+
+    <application>
+        <receiver android:name="com.liskovsoft.smartyoutubetv2.common.misc.RemoteControlReceiver" tools:node="remove" />
+        <receiver android:name="com.liskovsoft.leanbackassistant.channels.UpdateChannelsReceiver" tools:node="remove" />
+        <service android:name="com.liskovsoft.smartyoutubetv2.common.misc.RemoteControlService" tools:node="remove" />
+        <service android:name="com.liskovsoft.smartyoutubetv2.common.misc.BackgroundPlaybackService" tools:node="remove" />
+        <service android:name="com.liskovsoft.leanbackassistant.channels.UpdateChannelsJobService" tools:node="remove" />
+        <activity android:name="com.liskovsoft.smartyoutubetv2.common.misc.BackupReceiverActivity" tools:node="remove" />
+        <!-- A second launcher entry. -->
+        <activity android:name="com.liskovsoft.leanbackassistant.search.SearchableActivity" tools:node="remove" />
+        <activity android:name="arte.programar.materialfile.ui.FilePickerActivity" tools:node="remove" />
+        <!-- Its authority, org.smarttube, would clash with SmartTube's. -->
+        <provider android:name="com.liskovsoft.leanbackassistant.search.VideoContentProvider" tools:node="remove" />
+        <!-- appupdatechecker2's update_provider: Cathode never uses SmartTube's updates. -->
+        <provider android:name="androidx.core.content.FileProvider" tools:node="remove" />
+    </application>
+</manifest>
