@@ -22,7 +22,22 @@ problems_with() {
   rm -f "$copy"
 }
 
+# Prints the problems found in the fixture without its lines that match the given pattern.
+problems_without() {
+  local copy
+  copy=$(mktemp)
+  grep -v -- "$1" "$fixture" > "$copy"
+  manifest_problems "$copy" "$app"
+  rm -f "$copy"
+}
+
 assert_eq "" "$(manifest_problems "$fixture" "$app")" "a clean manifest has no problems"
+
+assert_contains "$(problems_without ':largeHeap(')" largeHeap "an application without the large heap is a problem"
+
+assert_contains "$(problems_with "      E: application (line=1)" \
+  "            A: http://schemas.android.com/apk/res/android:usesCleartextTraffic(0x010104ec)=true")" \
+  usesCleartextTraffic "an application that allows cleartext traffic is a problem"
 
 engine_activity=com.liskovsoft.leanbackassistant.search.SearchableActivity
 assert_contains "$(problems_with "          E: activity (line=1)" "$(attr name "$engine_activity")")" \
