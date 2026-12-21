@@ -1,5 +1,8 @@
 /** A version upstream forces on every configuration (`resolutionStrategy.force`). */
-data class Pin(val group: String, val name: String, val version: String)
+data class Pin(val group: String, val name: String, val version: String) {
+    /** `group:name`, as a security floor names the module it holds up. */
+    val module get() = "$group:$name"
+}
 
 /** A module upstream excludes from every configuration; [module] null means the whole group. */
 data class Exclusion(val group: String, val module: String?)
@@ -17,7 +20,7 @@ data class EngineRules(val pins: List<Pin>, val exclusions: List<Exclusion>) {
      * version catalog, and its pin would hold it below that floor.
      */
     fun pinsToForce(cathodeOwned: Set<String> = CATHODE_OWNED_GROUPS, floored: Set<String> = emptySet()): List<Pin> =
-        pins.filter { it.group !in cathodeOwned && "${it.group}:${it.name}" !in floored }
+        pins.filter { it.group !in cathodeOwned && it.module !in floored }
 
     companion object {
         fun parse(text: String): EngineRules {
