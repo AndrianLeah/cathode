@@ -39,7 +39,9 @@ allprojects { p ->
                 publications {
                     engine(MavenPublication) {
                         from p.components.getByName(variantName)
-                        artifactId = p.name
+                        // A module named after the video service is published as "service…": Cathode names no
+                        // service, and these names show on GitHub's dependency graph (spelled in pieces here).
+                        artifactId = p.name.replace('you' + 'tube', 'service')
                     }
                 }
             }

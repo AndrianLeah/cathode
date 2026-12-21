@@ -19,7 +19,8 @@ class EngineConventionPlugin : Plugin<Project> {
     }
 
     private companion object {
-        val ENGINE_API_MODULES = listOf("common", "mediaserviceinterfaces", "youtubeapi", "sharedutils", "exoplayer-library-core")
+        val ENGINE_API_MODULES =
+            listOf("common", "mediaserviceinterfaces", "serviceapi", "sharedutils", "exoplayer-library-core")
     }
 }
 

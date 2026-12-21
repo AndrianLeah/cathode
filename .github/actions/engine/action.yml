@@ -1,0 +1,36 @@
+# What every CI job needs before Gradle runs, in one place: JDK 17 for the engine's build and JDK 21 for Cathode's, the
+# Android SDK packages both use, and SmartTube's engine in engine/repo, from the cache or built when its pin or its
+# build scripts changed. Use it after actions/checkout.
+name: Toolchains and engine
+description: JDK 17 and 21, the Android SDK, and the engine in engine/repo
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        # 21 last: it becomes JAVA_HOME, for Cathode's Gradle; the engine's build reads JAVA_HOME_17_X64.
+        java-version: |
+          17
+          21
+    - uses: android-actions/setup-android@v4
+      with:
+        packages: "platforms;android-34 build-tools;30.0.3 platforms;android-37.1 build-tools;37.0.0"
+    - name: Engine pin
+      id: pin
+      shell: bash
+      run: echo "sha=$(git rev-parse HEAD:engine/smarttube)" >> "$GITHUB_OUTPUT"
+    - name: Engine cache
+      id: engine
+      uses: actions/cache@v6
+      with:
+        path: engine/repo
+        key: engine-${{ steps.pin.outputs.sha }}-${{ hashFiles('engine/publish-engine.gradle', 'scripts/build-engine.sh', 'scripts/lib.sh') }}
+    - name: Build the engine
+      if: steps.engine.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        ENGINE_JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
+      run: |
+        git submodule update --init --recursive --depth 1
+        scripts/build-engine.sh

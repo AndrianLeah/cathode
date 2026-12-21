@@ -15,6 +15,6 @@
 - **Devices:** the emulator `Cathode_API30` only, started on port 5580 (`emulator-5580`); `Cathode_API26` on 5582 for
   Android 8. Never `XtraTV_API30` or `ShieldLauncherTV`. The Shield (192.168.1.142:5555) only with Andrian's OK in chat.
 - **No service names:** the code, the docs, the labels, the app's name and its icon name no video service; SmartTube
-  appears only as the engine's source. Only the engine's own package, class and module names, inside `:core:engine`
-  and `build-logic`, carry one (`scripts/check-names.sh` checks).
+  appears only as the engine's source. Only the engine's own package and class names, inside `:core:engine`, carry
+  one; its modules are published under neutral names (`scripts/check-names.sh` checks).
 - **See also:** the design, `docs/superpowers/specs/2026-12-17-cathode-design.md`.

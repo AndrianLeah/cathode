@@ -2,6 +2,7 @@
 # (on in the repository's settings) open one grouped pull request per ecosystem as soon as GitHub publishes an
 # advisory; version updates are off (a limit of 0). The schedule is required by the format and otherwise unused. There
 # is no ignore list: the engine's forced versions live in engine/repo/engine-rules.txt, which Dependabot does not read.
+# GitHub learns the Gradle libraries from CI's dependency submission on main (.github/workflows/ci.yml).
 version: 2
 updates:
   - package-ecosystem: gradle
@@ -15,7 +16,7 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: github-actions
-    directory: /
+    directories: ["/", "/.github/actions/engine"]
     schedule:
       interval: monthly
     open-pull-requests-limit: 0
