@@ -1,0 +1,25 @@
+# Security fixes only (Andrian, 2026-12-21: no stream of version-bump pull requests). Dependabot security updates
+# (on in the repository's settings) open one grouped pull request per ecosystem as soon as GitHub publishes an
+# advisory; version updates are off (a limit of 0). The schedule is required by the format and otherwise unused. There
+# is no ignore list: the engine's forced versions live in engine/repo/engine-rules.txt, which Dependabot does not read.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
