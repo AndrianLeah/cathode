@@ -31,6 +31,9 @@
     -->
     <queries tools:node="removeAll" />
 
+    <!-- An engine library declares USB host, which Cathode does not use: required, it would hide Cathode from TVs. -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" tools:replace="android:required" />
+
     <application>
         <receiver android:name="com.liskovsoft.smartyoutubetv2.common.misc.RemoteControlReceiver" tools:node="remove" />
         <receiver android:name="com.liskovsoft.leanbackassistant.channels.UpdateChannelsReceiver" tools:node="remove" />
