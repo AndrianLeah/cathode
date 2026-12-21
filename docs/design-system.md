@@ -90,21 +90,21 @@ One scheme, dark: a TV in a dark room, an OLED.
 
 ## cathode.color.card-tone (one mode per picture)
 
-A focused video card sits on a soft tone of its own picture: the thumbnail's dominant colour at 18 % over
+A focused video card sits on a soft tone of its own picture: the thumbnail's dominant colour at 12 % over
 `md.sys.color.surface-container-low` (#121212). Mixed over #121212 rather than black, a dark picture still makes a card
-that shows; white, the brightest picture, still leaves `md.sys.color.on-surface-variant` at 4.7:1. Before the picture
+that shows; white, the brightest picture, still leaves `md.sys.color.on-surface-variant` at 5.8:1. Before the picture
 has a colour, the tone is `md.sys.color.surface-container-high`. In FigCraft each mockup picture is a mode, holding the
 rule's result for it (a `mix` value), and a focused card takes its picture's mode.
 
 | Token | Value | Picture |
 |---|---|---|
 | `cathode.color.card-tone.container` (Fallback) | = `md.sys.color.surface-container-high` | before the picture has a colour |
-| `cathode.color.card-tone.container` (Orange) | #37281A | #E08A3C |
-| `cathode.color.card-tone.container` (Teal) | #172828 | #2C8C8C |
-| `cathode.color.card-tone.container` (Violet) | #221C32 | #6A4BC4 |
-| `cathode.color.card-tone.container` (Yellow) | #39321C | #E8C547 |
-| `cathode.color.card-tone.container` (Green) | #1D2C1F | #4FA35A |
-| `cathode.color.card-tone.container` (Blue) | #1A2335 | #3D6FD6 |
+| `cathode.color.card-tone.container` (Orange) | #2B2017 | #E08A3C |
+| `cathode.color.card-tone.container` (Teal) | #152121 | #2C8C8C |
+| `cathode.color.card-tone.container` (Violet) | #1D1927 | #6A4BC4 |
+| `cathode.color.card-tone.container` (Yellow) | #2C2718 | #E8C547 |
+| `cathode.color.card-tone.container` (Green) | #19231B | #4FA35A |
+| `cathode.color.card-tone.container` (Blue) | #171D2A | #3D6FD6 |
 
 ## md.sys.typescale
 
