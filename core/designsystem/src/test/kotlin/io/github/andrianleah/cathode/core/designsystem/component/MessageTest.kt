@@ -2,11 +2,18 @@ package io.github.andrianleah.cathode.core.designsystem.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
@@ -74,6 +81,27 @@ class MessageTest {
     fun `the button with the focus is white`() {
         showOffline()
 
+        assertNear(tv.bounds("action"), tv.drawn(tv.bounds("action")) { it == SysColor.inverseSurface })
+    }
+
+    /** As on a device, where nothing listens yet when the focus lands. */
+    @Test
+    fun `a button that has the focus as it appears is white`() {
+        val button = FocusRequester()
+        var there by mutableStateOf(false)
+        tv.show {
+            if (there) {
+                DisposableEffect(Unit) { // Before the button's own effects.
+                    button.requestFocus()
+                    onDispose {}
+                }
+                CathodeTheme { ActionButton("Try again", {}, Modifier.focusRequester(button)) }
+            }
+        }
+
+        there = true
+
+        tv.compose.onNodeWithTag("action").assertIsFocused()
         assertNear(tv.bounds("action"), tv.drawn(tv.bounds("action")) { it == SysColor.inverseSurface })
     }
 

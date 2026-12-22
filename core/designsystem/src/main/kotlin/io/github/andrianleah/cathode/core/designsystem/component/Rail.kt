@@ -3,8 +3,6 @@ package io.github.andrianleah.cathode.core.designsystem.component
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -27,6 +27,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -95,8 +96,7 @@ private fun Item(
     modifier: Modifier,
     onSelect: () -> Unit,
 ) {
-    val source = remember { MutableInteractionSource() }
-    val focused by source.collectIsFocusedAsState()
+    var focused by remember { mutableStateOf(false) }
     val white = animateFloatAsState(if (focused) 1f else 0f, Springs.fastEffects(), label = "rail item's focus")
     val content = when {
         focused -> SysColor.inverseOnSurface
@@ -105,7 +105,8 @@ private fun Item(
     }
     Row(
         modifier = modifier
-            .selectable(chosen, source, indication = null, role = Role.Tab, onClick = onSelect)
+            .onFocusChanged { focused = it.isFocused }
+            .selectable(chosen, interactionSource = null, indication = null, role = Role.Tab, onClick = onSelect)
             .widthIn(max = Size.railExpanded - Space.railStart)
             .height(Size.railItem)
             .drawBehind {
