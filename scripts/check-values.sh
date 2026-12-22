@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fails when app code outside :core:designsystem writes a size or a colour by hand instead of taking the token
 # (docs/design-system.md): a number in dp or sp, Color(0x…) or a named Color. What a file draws then follows
-# design/tokens.json.
+# design/tokens.json. :core:testing is not read either: it is for tests and never ships.
 #
 # Usage: scripts/check-values.sh
 # Prints "Values: OK", or "FAIL values: <file>:<line>" for each hit, and exits 1. Sourced, it only defines value_hits
@@ -23,7 +23,7 @@ value_hits() {
       n = split(ENVIRON["VALUES_EXEMPT"], lines, "\n")
       for (i = 1; i <= n; i++) { split(lines[i], word, " "); exempt[word[1]] = 1 }
     }
-    FNR == 1 { skip = FILENAME ~ /^core\/designsystem\// || FILENAME in exempt }
+    FNR == 1 { skip = FILENAME ~ /^core\/(designsystem|testing)\// || FILENAME in exempt }
     skip { next }
     /[0-9)]\.(dp|sp)([^A-Za-z0-9_]|$)/ ||
     /Color\(0x/ ||

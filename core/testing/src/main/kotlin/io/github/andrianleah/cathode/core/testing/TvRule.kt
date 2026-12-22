@@ -2,10 +2,16 @@ package io.github.andrianleah.cathode.core.testing
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
@@ -28,6 +34,7 @@ import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
 import java.io.File
+import kotlin.math.abs
 
 /**
  * The TV of a test: a 1920 × 1080 screen (robolectric.properties beside this), driven by a remote. Everything it
@@ -47,11 +54,12 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
         }
     }
 
+    /** Draws [content] on the black every page of Cathode stands on. */
     fun show(content: @Composable () -> Unit) = compose.setContent {
         // Robolectric starts as if a finger were on the screen, and then nothing takes the focus.
         val inputMode = LocalInputModeManager.current
         SideEffect { inputMode.requestInputMode(InputMode.Keyboard) }
-        content()
+        Box(Modifier.fillMaxSize().background(Color.Black)) { content() }
     }
 
     /** Presses and releases [key], [times] times. */
@@ -64,6 +72,23 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
         return Rect(node.positionInRoot, node.size.toSize())
     }
 
+    /** The smallest rectangle around the pixels of [within] whose colour is [wanted], in px of the screen. */
+    fun drawn(within: Rect, wanted: (Color) -> Boolean): Rect {
+        val screen = compose.onRoot().captureToImage().toPixelMap()
+        val area = within.intersect(Rect(0f, 0f, screen.width.toFloat(), screen.height.toFloat()))
+        var found: Rect? = null
+        for (y in area.top.toInt() until area.bottom.toInt()) {
+            for (x in area.left.toInt() until area.right.toInt()) {
+                if (!wanted(screen[x, y])) continue
+                val pixel = Rect(x.toFloat(), y.toFloat(), x + 1f, y + 1f)
+                found = found?.run {
+                    Rect(minOf(left, pixel.left), top, maxOf(right, pixel.right), pixel.bottom)
+                } ?: pixel
+            }
+        }
+        return checkNotNull(found) { "Nothing of that colour is drawn in $within" }
+    }
+
     /** Writes the screen as `build/pictures/<name>.png`, to set beside the drawing of that name. */
     fun savePicture(name: String) {
         val picture = File("build/pictures/$name.png").apply { parentFile!!.mkdirs() }
@@ -71,4 +96,12 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
             compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
+}
+
+/** Fails unless each side of [actual] is within [px] of [expected]'s: a drawn edge fades over a pixel. */
+fun assertNear(expected: Rect, actual: Rect, px: Float = 1f) {
+    val furthest = listOf(
+        expected.left - actual.left, expected.top - actual.top, expected.right - actual.right, expected.bottom - actual.bottom,
+    ).maxOf(::abs)
+    if (furthest > px) throw AssertionError("Expected $expected within $px px, got $actual")
 }

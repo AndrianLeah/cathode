@@ -1,0 +1,92 @@
+package io.github.andrianleah.cathode.core.designsystem.component
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.onNodeWithText
+import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.token.SysColor
+import io.github.andrianleah.cathode.core.testing.TvRule
+import io.github.andrianleah.cathode.core.testing.assertNear
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertEquals
+
+@RunWith(RobolectricTestRunner::class)
+class MessageTest {
+    @get:Rule val tv = TvRule()
+
+    private fun show(kind: MessageKind, title: String, body: String, onAction: () -> Unit = {}) = tv.show {
+        CathodeTheme { Message(kind, title, body, "Try again", onAction) }
+    }
+
+    private fun showOffline(onAction: () -> Unit = {}) = show(
+        MessageKind.Offline,
+        "You're offline",
+        "Cathode picks up where you left off when the connection is back.",
+        onAction,
+    )
+
+    @Test
+    fun `everything stands where the drawing has it`() {
+        showOffline()
+
+        assertEquals(Rect(840f, 220f, 1160f, 540f), tv.bounds("message shape"))
+        assertEquals(588f to 676f, tv.bounds("message title").run { top to bottom })
+        assertEquals(692f to 732f, tv.bounds("message body").run { top to bottom })
+        val button = tv.bounds("action")
+        assertEquals(780f to 860f, button.top to button.bottom)
+        assertEquals(1000f, button.center.x, 0.5f)
+        assertEquals(192f, button.width, 2f)
+        assertEquals(1000f, tv.bounds("message title").center.x, 0.5f)
+        tv.savePicture("34-offline")
+    }
+
+    @Test
+    fun `an error has its own shape and colours`() {
+        show(MessageKind.Error, "Something went wrong", "Try again in a moment. If it keeps happening, restart Cathode.")
+
+        val shape = tv.bounds("message shape")
+        val sunny = tv.drawn(shape) { it == SysColor.errorContainer }
+        assertEquals(316f, sunny.width, 4f)
+        assertEquals(80f, tv.drawn(shape) { it == SysColor.error }.width, 4f)
+        tv.savePicture("35-error")
+    }
+
+    @Test
+    fun `its button has the focus at once, and OK presses it once`() {
+        var pressed = 0
+        showOffline { pressed++ }
+
+        tv.compose.onNodeWithText("Try again").assertIsFocused()
+        tv.press(Key.DirectionCenter)
+
+        tv.compose.runOnIdle { assertEquals(1, pressed) }
+    }
+
+    @Test
+    fun `the button with the focus is white`() {
+        showOffline()
+
+        assertNear(tv.bounds("action"), tv.drawn(tv.bounds("action")) { it == SysColor.inverseSurface })
+    }
+
+    @Test
+    fun `waiting shows Material's indicator in the middle of the page`() {
+        tv.compose.mainClock.autoAdvance = false
+        tv.show { CathodeTheme { Loading() } }
+        tv.compose.mainClock.advanceTimeByFrame()
+
+        assertEquals(Rect(952f, 492f, 1048f, 588f), tv.bounds("loading"))
+        val shape = tv.drawn(tv.bounds("loading")) { it == SysColor.primary }
+        assertEquals(1000f, shape.center.x, 2f)
+        assertEquals(68f, shape.width, 8f) // It turns and changes shape inside 76.
+        tv.savePicture("33-loading")
+    }
+}

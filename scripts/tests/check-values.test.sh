@@ -26,5 +26,7 @@ assert_eq "" "$(hits_in $page 'background(Color.Transparent)')" "no colour at al
 assert_eq "" "$(hits_in $page 'import androidx.compose.ui.unit.dp')" "an import is not a hit"
 assert_eq "" "$(hits_in core/designsystem/src/main/kotlin/Card.kt 'Color(0xFF93001F)')" "the design system itself is not read"
 
+assert_eq "" "$(hits_in core/testing/src/main/kotlin/TvRule.kt 'background(Color.Black)')" "nor is what only tests use"
+
 exempt=$(sed -n 's/^\([^ ]*\) .*/\1/p' <<<"$VALUES_EXEMPT" | head -1)
 assert_eq "" "$(hits_in "$exempt" '48.dp')" "an exempt file is not a hit"
