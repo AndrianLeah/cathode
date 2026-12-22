@@ -13,6 +13,11 @@ cathode_root() {
   (cd "$_cathode_scripts/.." && (pwd -W 2>/dev/null || pwd))
 }
 
+# The files git tracks and those it would, given the patterns: a new file is read before it is committed, too.
+repository_files() {
+  git ls-files --cached --others --exclude-standard -- "$@"
+}
+
 android_sdk() {
   echo "${ANDROID_HOME:-F:/Android/Sdk}"
 }
@@ -52,14 +57,25 @@ fail_on_error() {
   }" ERR
 }
 
-# The spoken name of the video card with the focus, from a uiautomator dump on stdin; nothing when there is none. In
-# Cathode only cards have such a name: what else takes the focus shows its text. Compose puts it on the first node inside
-# the one with the focus.
-focused_card() {
+# The spoken name of the video card or the icon with the focus, from a uiautomator dump on stdin; nothing when there is
+# none: what else takes the focus shows its text. A button has it on itself, a card on the first node inside.
+focused_name() {
   tr '\n' ' ' | grep -oE '<node [^>]*>' | awk '
-    inside && match($0, /content-desc="[^"]+"/) { print substr($0, RSTART + 14, RLENGTH - 15); exit }
+    (inside || /focused="true"/) && match($0, /content-desc="[^"]+"/) { print substr($0, RSTART + 14, RLENGTH - 15); exit }
     { inside = /focused="true"/ && !/\/>$/ }
   '
+}
+
+# Waits until what has the focus on a device's screen has a spoken name, or the one given; fails after that many
+# seconds. Usage: await_focus <device> <seconds> [name]
+await_focus() {
+  local adb name= deadline=$((SECONDS + $2))
+  adb=$(sdk_tool platform-tools/adb)
+  until [ -n "$name" ] && [ "$name" = "${3:-$name}" ]; do
+    [ "$SECONDS" -lt "$deadline" ] || return 1
+    # It answers with an error, not a dump, while the screen moves.
+    name=$("$adb" -s "$1" exec-out uiautomator dump /dev/tty 2>/dev/null | focused_name) || true
+  done
 }
 
 cathode_package=io.github.andrianleah.cathode
@@ -107,12 +123,6 @@ install_apk() {
 
 # Starts Cathode and waits up to 60 s for a video card with the focus; fails when none comes. Usage: start_cathode <device>
 start_cathode() {
-  local adb card= deadline=$((SECONDS + 60))
-  adb=$(sdk_tool platform-tools/adb)
-  "$adb" -s "$1" shell am start -S -W -n "$cathode_package/.MainActivity" > /dev/null
-  until [ -n "$card" ]; do
-    [ "$SECONDS" -lt "$deadline" ] || return 1
-    # It answers with an error, not a dump, while the screen moves.
-    card=$("$adb" -s "$1" exec-out uiautomator dump /dev/tty 2>/dev/null | focused_card) || true
-  done
+  "$(sdk_tool platform-tools/adb)" -s "$1" shell am start -S -W -n "$cathode_package/.MainActivity" > /dev/null
+  await_focus "$1" 60
 }

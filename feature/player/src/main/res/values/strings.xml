@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the player's buttons do, read aloud: they show only an icon. -->
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_next">Next</string>
+    <string name="player_captions">Captions</string>
+    <string name="player_settings">Settings</string>
+
+    <!-- The button that goes past a part of the video that its viewers marked. -->
+    <string name="player_skip_sponsor">Skip sponsor</string>
+    <string name="player_skip_self_promotion">Skip self-promotion</string>
+    <string name="player_skip_reminder">Skip reminder</string>
+    <string name="player_skip_intro">Skip intro</string>
+    <string name="player_skip_outro">Skip outro</string>
+    <string name="player_skip_recap">Skip recap</string>
+    <string name="player_skip_not_music">Skip to the music</string>
+
+    <!-- The settings beside the video, and their values. -->
+    <string name="player_quality">Quality</string>
+    <string name="player_quality_auto">Auto</string>
+    <string name="player_quality_auto_height">Auto (%1$dp)</string>
+    <string name="player_quality_height">%1$dp</string>
+    <string name="player_speed">Speed</string>
+    <string name="player_speed_normal">Normal</string>
+    <string name="player_speed_times">%1$s×</string>
+    <string name="player_audio">Audio track</string>
+    <string name="player_captions_off">Off</string>
+    <!-- A language that a machine spoke, wrote or translated. -->
+    <string name="player_track_automatic">%1$s (automatic)</string>
+
+    <!-- Over the videos that follow. -->
+    <string name="player_up_next">Up next</string>
+
+    <!-- The parts of a video that its viewers marked, beside the time you aim at: "11:06 · Sponsor". -->
+    <string name="player_part_sponsor">Sponsor</string>
+    <string name="player_part_self_promotion">Self-promotion</string>
+    <string name="player_part_reminder">Reminder</string>
+    <string name="player_part_intro">Intro</string>
+    <string name="player_part_outro">Outro</string>
+    <string name="player_part_recap">Recap</string>
+    <string name="player_part_not_music">Not music</string>
+
+    <!-- Under a message's title stands the service's reason; the body is for when it gives none. -->
+    <string name="player_failed_title">This video can\'t play</string>
+    <string name="player_failed_body">Try another one, or come back later.</string>
+    <string name="player_upcoming_title">This video hasn\'t started yet</string>
+    <string name="player_upcoming_body">Cathode starts it as soon as it can.</string>
+    <string name="player_go_back">Go back</string>
+</resources>

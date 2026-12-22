@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fails when Cathode names the video service anywhere it is tracked (Andrian, 2026-12-21: Cathode never names it), in
+# Fails when Cathode names the video service anywhere in the repository (Andrian, 2026-12-21: Cathode never names it), in
 # a file's text or in its path: the name, spaced or not, its short link, or its two-letter short form. Only the
 # engine's own identifiers may carry it, since the engine cannot be edited, and only inside the bridge (core/engine/),
 # the one module that sees the engine: its package paths and its service-manager class. Its modules are published
@@ -49,13 +49,13 @@ check_names() {
   fail_on_error check-names
   cd "$(cathode_root)"
   local files rc=0 hits
-  # Every tracked text file (git grep does not enter the engine's submodule); 1 means none, more is an error.
-  files=$(git grep -I -l -e '' -- .) || rc=$?
+  # Every text file, new ones too (git grep does not enter the engine's submodule); 1 means none, more is an error.
+  files=$(git grep --untracked -I -l -e '' -- .) || rc=$?
   if [ "$rc" -gt 1 ]; then
     echo "FAIL names: git grep exited $rc" >&2
     exit 1
   fi
-  hits=$(git ls-files | path_hits)
+  hits=$(repository_files | path_hits)
   if [ -n "$files" ]; then
     mapfile -t files <<<"$files"
     hits+=$'\n'$(name_hits "${files[@]}")

@@ -1,0 +1,130 @@
+package io.github.andrianleah.cathode.core.feed
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import io.github.andrianleah.cathode.core.designsystem.token.Space
+import kotlinx.coroutines.CoroutineScope
+import kotlin.math.roundToInt
+
+/** Two cards on each side are ready before they come on screen, and stay: see ROWS_READY in [VideoRows]. */
+private fun ready(sizes: StripSizes) =
+    ((sizes.card + sizes.gap) * 2).let { LazyLayoutCacheWindow(it, it, isNonScrollCachingEnabled = true) }
+
+/**
+ * A row of [count] cards that nothing takes the focus in: the [active] one is larger, and stands in the second place as
+ * long as the row does not end. Each [card] is told how much of the active one it is, from 0 to 1, to read as it draws.
+ */
+@Composable
+fun CardStrip(
+    count: Int,
+    active: Int,
+    sizes: StripSizes,
+    height: Dp,
+    modifier: Modifier = Modifier,
+    card: @Composable (index: Int, current: () -> Float, modifier: Modifier) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val strip = remember(count, sizes, density) { Strip(active, count, sizes, density) }
+    LaunchedEffect(strip, active) { strip.moveTo(active, scope, density) { strip.showFocus(1f) } }
+    StripRow(strip, count, height, modifier) { index ->
+        val look = remember(strip, index) { strip.look(index) { 1f } }
+        card(index, { look.focus }, Modifier.graphicsLayer { translationX = sizes.growth.toPx() * look.aside })
+    }
+}
+
+/** The [count] cards of [strip], where it says. The row begins where the active card's tone does: what has gone by is cut there. */
+@Composable
+internal fun StripRow(
+    strip: Strip, count: Int, height: Dp, modifier: Modifier = Modifier, card: @Composable (index: Int) -> Unit,
+) = LazyRow(
+    state = strip.list,
+    modifier = modifier
+        .padding(start = strip.sizes.start - Space.focusInset)
+        .fillMaxWidth()
+        .height(height),
+    contentPadding = PaddingValues(start = Space.focusInset, end = strip.sizes.end),
+    horizontalArrangement = Arrangement.spacedBy(strip.sizes.gap),
+    userScrollEnabled = false,
+    cacheWindow = remember(strip.sizes) { ready(strip.sizes) },
+) {
+    items(count) { card(it) }
+}
+
+/**
+ * How a card looks while the focus moves. Each has its own, written at every step but heard only when it changes: read
+ * from the moving focus itself, a step would draw every card of the page again.
+ */
+@Stable
+internal class CardLook {
+    var focus by mutableFloatStateOf(0f)
+        private set
+    var aside by mutableFloatStateOf(0f)
+        private set
+
+    /** For the item [card] of a row that has [share] of the focus, which stands at [cursor]. */
+    fun show(card: Int, cursor: Cursor, share: Float) {
+        focus = share * cursor.nearness(card)
+        aside = share * (card - cursor.value).coerceIn(0f, 1f)
+    }
+}
+
+/** A row of cards: the one you are on in it, how far it is scrolled, and how each of them looks. */
+@Stable
+internal open class Strip(active: Int, var count: Int, val sizes: StripSizes, density: Density) {
+    var active by mutableIntStateOf(active.coerceIn(0, (count - 1).coerceAtLeast(0)))
+        private set
+    val cursor = Cursor(this.active)
+    val list: LazyListState = with(density) {
+        val scroll = rowScroll(this@Strip.active, count, sizes)
+        LazyListState((scroll / cardStep(sizes)).toInt(), (scroll % cardStep(sizes)).roundToInt())
+    }
+    private val looks = mutableMapOf<Int, CardLook>()
+
+    /** The look of [card], which the first to ask for it makes; [share] is how much of the focus this row has. */
+    fun look(card: Int, share: () -> Float): CardLook = looks.getOrPut(card) {
+        Snapshot.withoutReadObservation { CardLook().apply { show(card, cursor, share()) } }
+    }
+
+    fun showFocus(share: Float) = looks.forEach { (card, look) -> look.show(card, cursor, share) }
+
+    /** Moves the focus to [card]; [onMove] runs at each step, once the row is scrolled. */
+    fun moveTo(card: Int, scope: CoroutineScope, density: Density, onMove: () -> Unit) {
+        if (card == active) return
+        active = card
+        cursor.go(card, scope) {
+            with(density) {
+                val before = list.firstVisibleItemIndex * cardStep(sizes)
+                list.scrollTo(between(cursor.value, count) { rowScroll(it, count, sizes) }, before)
+            }
+            onMove()
+        }
+    }
+}
+
+/** Scrolls to [target] px from the start, now; [before] is where the first item on screen begins. */
+internal fun LazyListState.scrollTo(target: Float, before: Float) {
+    val now = before + firstVisibleItemScrollOffset
+    dispatchRawDelta((target - now).roundToInt().toFloat()) // Whole px: the list keeps the fractions it cannot scroll.
+}

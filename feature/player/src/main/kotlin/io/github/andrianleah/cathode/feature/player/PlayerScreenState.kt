@@ -1,0 +1,205 @@
+package io.github.andrianleah.cathode.feature.player
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
+import io.github.andrianleah.cathode.core.model.Phase
+import io.github.andrianleah.cathode.core.model.Player
+import io.github.andrianleah.cathode.core.model.Segment
+import io.github.andrianleah.cathode.core.model.Video
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+/** What stands over the video. */
+internal enum class Showing { Video, Controls, Seeking, UpNext, Settings, Captions }
+
+/** How long the controls stay without a key, while the video plays. */
+private const val ALONE_MS = 3_000L
+
+/** A marked part that ends this near the video's end runs to it: where that is was marked by hand. */
+private const val TO_THE_END_MS = 1_000L
+
+private val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
+private val ARROWS = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
+private val BACKWARD = setOf(Key.DirectionLeft, Key.MediaRewind)
+private val FORWARD = setOf(Key.DirectionRight, Key.MediaFastForward)
+
+/**
+ * What shows over the video, and what each key of the remote does there. It hears every key before what is on the screen
+ * does, so that none is lost while things come and go; those it has no use for go on to the button with the focus.
+ */
+@Stable
+internal class PlayerScreenState(private val player: Player, private val scope: CoroutineScope) {
+    var showing by mutableStateOf(Showing.Video)
+        private set
+
+    /** What showed before the controls: the focus comes back to the button that opened it. */
+    var before = Showing.Video
+        private set
+
+    val notices = Notices(player, scope, onMessage = { show(Showing.Video) })
+    val seek = SeekState(
+        player, scope,
+        onSent = { if (showing == Showing.Seeking && before != Showing.Controls) show(before) },
+        onDropped = { if (showing == Showing.Seeking) show(Showing.Video) },
+    )
+
+    /** The marked part the video is in. */
+    private var part by mutableStateOf<Segment?>(null)
+
+    /** The marked part there is a button to skip, which has the focus: only over the video alone. */
+    val offered: Segment? get() = part?.takeIf { showing == Showing.Video && notices.message == null }
+
+    /** The keys that are down and did something here: what they do next, and that they come up, is no button's. */
+    private val used = mutableSetOf<Key>()
+    private var alone: Job? = null
+
+    init {
+        scope.launch {
+            combine(player.state.map { it.segments }, player.progress) { parts, progress -> parts.at(progress.positionMs) }
+                .distinctUntilChanged().collect { part = it }
+        }
+        scope.launch {
+            player.state.map { it.phase }.distinctUntilChanged().collect { phase ->
+                if (phase == Phase.Paused && showing == Showing.Video) show(Showing.Controls) else stayAWhile()
+            }
+        }
+    }
+
+    fun onKey(event: KeyEvent): Boolean {
+        stayAWhile()
+        val key = event.key
+        return when (event.type) {
+            KeyEventType.KeyUp -> used.remove(key)
+            // Held, a key goes on seeking; anything else it does once, whatever has come to show meanwhile.
+            KeyEventType.KeyDown if event.isRepeated && key in used -> {
+                if (showing == Showing.Seeking) seek(key, event.nativeKeyEvent.run { eventTime - downTime })
+                true
+            }
+            KeyEventType.KeyDown -> press(key).also { if (it) used += key }
+            else -> false
+        }
+    }
+
+    /** False when there is nothing left to go back from but the player. */
+    fun onBack(): Boolean {
+        when (showing) {
+            Showing.Video -> return false
+            Showing.Controls -> show(Showing.Video)
+            Showing.Seeking -> { seek.cancel(); show(before) }
+            Showing.UpNext, Showing.Settings, Showing.Captions -> show(Showing.Controls)
+        }
+        return true
+    }
+
+    fun toggle() = if (player.state.value.phase == Phase.Paused) player.play() else player.pause()
+
+    /** Goes past the part the video is in, or to the next video when nothing comes after it. */
+    fun skip() {
+        val end = offered?.endMs ?: return
+        val duration = player.progress.value.durationMs
+        if (duration > 0 && end >= duration - TO_THE_END_MS) player.next() else player.seekTo(end)
+    }
+
+    /** Plays one of the videos that follow; the engine still has their row to find it in, until it hears it is closed. */
+    fun open(video: Video) {
+        player.open(video)
+        show(Showing.Video)
+    }
+
+    fun openSettings() = show(Showing.Settings)
+
+    fun openCaptions() = show(Showing.Captions)
+
+    /** Says whether [key] did something. */
+    private fun press(key: Key): Boolean {
+        when (key) {
+            Key.MediaPlayPause -> if (player.state.value.phase == Phase.Paused) play() else pause()
+            Key.MediaPlay -> play()
+            Key.MediaPause, Key.MediaStop -> pause()
+            Key.MediaPrevious -> player.previous()
+            Key.MediaNext -> player.next()
+            Key.MediaRewind, Key.MediaFastForward -> if (notices.message == null) seek(key)
+            // Over the video there is only the message's button to go to.
+            else -> return if (notices.message != null) key in ARROWS else pressHere(key)
+        }
+        return true
+    }
+
+    private fun pressHere(key: Key): Boolean {
+        when (showing) {
+            Showing.Video -> when (key) {
+                in OK -> if (offered != null) return false else show(Showing.Controls)
+                Key.DirectionUp, Key.DirectionDown -> show(Showing.Controls)
+                else -> return seek(key)
+            }
+            Showing.Controls -> when (key) {
+                Key.DirectionUp -> show(Showing.Seeking)
+                Key.DirectionDown -> if (!player.state.value.upNext?.videos.isNullOrEmpty()) show(Showing.UpNext)
+                else -> return false
+            }
+            Showing.Seeking -> when (key) {
+                Key.DirectionDown -> { seek.confirm(); show(Showing.Controls) }
+                in OK -> { seek.confirm(); show(before) }
+                Key.DirectionUp -> Unit
+                else -> return seek(key)
+            }
+            Showing.UpNext -> when (key) {
+                Key.DirectionUp -> show(Showing.Controls)
+                else -> return false
+            }
+            Showing.Settings, Showing.Captions -> return false
+        }
+        return true
+    }
+
+    /** One step, once the video's length is known; says whether [key] is one that seeks. */
+    private fun seek(key: Key, heldMs: Long = 0): Boolean {
+        if (key !in FORWARD && key !in BACKWARD) return false
+        if (seek.step(forward = key in FORWARD, heldMs)) show(Showing.Seeking)
+        return true
+    }
+
+    private fun play() {
+        player.play()
+        if (showing == Showing.Controls) show(Showing.Video)
+    }
+
+    private fun pause() {
+        player.pause()
+        if (showing == Showing.Video && notices.message == null) show(Showing.Controls)
+    }
+
+    private fun show(next: Showing) {
+        val last = showing
+        if (next == last) return
+        if (last == Showing.UpNext) player.browsing(false)
+        if (next == Showing.UpNext) player.browsing(true)
+        if (next == Showing.Controls || next == Showing.Seeking) before = last
+        showing = next
+        stayAWhile()
+    }
+
+    /** What nobody uses goes by itself, but not while the video is paused or waits. */
+    private fun stayAWhile() {
+        alone?.cancel()
+        if (showing != Showing.Controls && showing != Showing.Seeking) return
+        if (player.state.value.phase != Phase.Playing) return
+        alone = scope.launch {
+            delay(ALONE_MS)
+            show(Showing.Video)
+        }
+    }
+}

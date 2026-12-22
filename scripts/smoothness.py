@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """What scripts/smoothness.sh asks of a device, and what it makes of the answer.
 
-Usage: smoothness.py keys      prints the script to run on the device: it presses a remote's keys, in ten ways of moving
-                               through a page of rows, and prints what Android says of the frames of each
-       smoothness.py report    reads that on stdin and prints a table; exits 1 past the limits below
+Usage: smoothness.py keys [--player]     prints the script to run on the device: it presses a remote's keys, in many ways
+                                         of moving through a page of rows, or over a video that plays, and prints what
+                                         Android says of the frames of each
+       smoothness.py report [--player]   reads that on stdin and prints a table; exits 1 past the limits below
 """
 import json
 import re
@@ -15,8 +16,8 @@ MOST_SLOW, LONGEST = 0.03, 50  # The share of frames that may take longer than F
 
 # A USB keyboard, which Android takes for a remote; a key held on it repeats as a remote's does.
 KEYBOARD = [5, 1, 9, 6, 161, 1, 5, 7, 25, 224, 41, 231, 21, 0, 37, 1, 117, 1, 149, 8, 129, 2, 149, 1, 117, 8, 129, 1,
-            149, 6, 117, 8, 21, 0, 37, 101, 5, 7, 25, 0, 41, 101, 129, 0, 192]
-RIGHT, LEFT, DOWN, UP = 0x4F, 0x50, 0x51, 0x52
+            149, 6, 117, 8, 21, 0, 38, 241, 0, 5, 7, 25, 0, 41, 241, 129, 0, 192]
+RIGHT, LEFT, DOWN, UP, OK, BACK = 0x4F, 0x50, 0x51, 0x52, 0x28, 0xF1
 
 
 def say(**command):
@@ -32,8 +33,8 @@ def tap(key, times, pause=0.3):
     return (hold(key, 0.04) + f"sleep {pause}; ") * times
 
 
-# Each way of moving, and how to come back from it uncounted.
-MOVES = {
+# Each way of moving, and how to come back from it uncounted. Android keeps the last 120 frames, two seconds of them.
+PAGE = {
     "taps right": (tap(RIGHT, 5), ""),
     "hold right": (hold(RIGHT, 1.5), ""),
     "hold left": (hold(LEFT, 1.8), ""),
@@ -45,13 +46,28 @@ MOVES = {
     "menu": (tap(LEFT, 1, 0.7) + tap(RIGHT, 1, 0.7), ""),
     "quick mix": (tap(DOWN, 3, 0.08) + tap(RIGHT, 4, 0.08) + tap(UP, 3, 0.08) + tap(LEFT, 3, 0.08), ""),
 }
+JUMP = "sleep 3; "  # The video goes where you aimed, and loads there.
+PLAYER = {
+    "controls come": (tap(UP, 1, 0.6), ""),
+    "controls go": (tap(BACK, 1, 0.6), ""),
+    "aim": (tap(RIGHT, 4, 0.25), JUMP),
+    "hold right": (hold(RIGHT, 1.3), JUMP),
+    "hold left": (hold(LEFT, 1.4), JUMP + tap(UP, 1, 1)),
+    "up next": (tap(DOWN, 1, 0.7), ""),
+    "its row": (tap(RIGHT, 5), ""),
+    "its row held": (hold(LEFT, 1.4), ""),
+    "controls again": (tap(UP, 1, 0.7), tap(RIGHT, 3)),
+    "step aside": (tap(OK, 1, 1), ""),
+    "settings": (tap(RIGHT, 2) + tap(DOWN, 2) + tap(UP, 2), ""),
+    "step back": (tap(BACK, 1, 1), ""),
+}
 
 
-def keys():
+def keys(moves):
     frames = f"dumpsys gfxinfo {PACKAGE}"
     steps = say(command="register", name="Cathode remote", vid=0x18D1, pid=0x2C42, bus="usb", descriptor=KEYBOARD)
     steps += "sleep 3; "
-    for move, back in MOVES.values():
+    for move, back in moves.values():
         steps += f"{frames} reset > /dev/null; {move}sleep 0.5; echo @@ >&3; {frames} framestats >&3; {back}sleep 0.4; "
     # Only what Android says of the frames goes to the answer: the rest is for the keyboard.
     return f"{{ {{ {steps}}} | hid -; }} 3>&1 > /dev/null 2>&1"
@@ -70,14 +86,14 @@ def frames(part):
             yield (took("IntendedVsync", "FrameCompleted"), took("Vsync", "SyncQueued"), took("SyncStart", "FrameCompleted"))
 
 
-def report(answer):
+def report(moves, answer):
     parts = answer.split("@@")[1:]
-    if len(parts) != len(MOVES):
-        print(f"FAIL smoothness: {len(parts)} of {len(MOVES)} ways of moving were measured")
+    if len(parts) != len(moves):
+        print(f"FAIL smoothness: {len(parts)} of {len(moves)} ways of moving were measured")
         return 1
     print(f"{'':14}{'frames':>6}{'missed':>8}{'slow':>8}{'longest':>9}   main thread, drawing: the longest")
     all_frames, all_missed = [], 0
-    for name, part in zip(MOVES, parts):
+    for name, part in zip(moves, parts):
         took = list(frames(part))
         if not took:
             print(f"FAIL smoothness: nothing moved with \"{name}\"")
@@ -98,9 +114,11 @@ def report(answer):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["keys"]:
-        print(keys())
-    elif sys.argv[1:] == ["report"]:
-        sys.exit(report(sys.stdin.read()))
+    asked, *of = sys.argv[1:] or [""]
+    ways = {(): PAGE, ("--player",): PLAYER}.get(tuple(of))
+    if asked == "keys" and ways:
+        print(keys(ways))
+    elif asked == "report" and ways:
+        sys.exit(report(ways, sys.stdin.read()))
     else:
         sys.exit(__doc__)

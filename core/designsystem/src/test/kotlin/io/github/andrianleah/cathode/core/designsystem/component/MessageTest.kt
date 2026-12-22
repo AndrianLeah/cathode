@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
@@ -64,6 +65,19 @@ class MessageTest {
         assertEquals(316f, sunny.width, 4f)
         assertEquals(80f, tv.drawn(shape) { it == SysColor.error }.width, 4f)
         tv.savePicture("35-error")
+    }
+
+    @Test
+    fun `what has not begun is quiet, and stands in the middle of a screen without a rail`() {
+        tv.show {
+            CathodeTheme { Message(MessageKind.Upcoming, "Not yet", "Live in 5 minutes", "Go back", {}, start = Space.playerSide) }
+        }
+
+        val shape = tv.bounds("message shape")
+        assertEquals(960f, shape.center.x, 0.5f)
+        assertEquals(960f, tv.bounds("action").center.x, 0.5f)
+        assertEquals(960f, tv.drawn(shape) { it == SysColor.surfaceContainerHigh }.center.x, 2f)
+        tv.drawn(shape) { it == SysColor.onSurfaceVariant }
     }
 
     @Test

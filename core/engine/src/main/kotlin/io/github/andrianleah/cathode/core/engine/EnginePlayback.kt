@@ -1,81 +1,91 @@
 package io.github.andrianleah.cathode.core.engine
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.view.SurfaceView
-import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.exoplayer2.PlaybackParameters
 import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.source.TrackGroupArray
+import com.google.android.exoplayer2.text.Cue
+import com.google.android.exoplayer2.text.TextOutput
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
-import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup
-import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
-import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
+import com.google.android.exoplayer2.trackselection.TrackSelectionArray
+import com.google.android.exoplayer2.video.VideoListener
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
-import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.ExoPlayerInitializer
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomOverridesRenderersFactory
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
+import io.github.andrianleah.cathode.core.model.Player
+import io.github.andrianleah.cathode.core.model.PlayerState
+import io.github.andrianleah.cathode.core.model.Preview
+import io.github.andrianleah.cathode.core.model.Progress
+import io.github.andrianleah.cathode.core.model.Track
+import io.github.andrianleah.cathode.core.model.Video
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.InputStream
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
+import com.google.android.exoplayer2.Player as Exo
 
 /**
- * SmartTube's player behind a Kotlin class. The activity that hosts it forwards its lifecycle calls here and gives it
- * the surface to draw on; the engine's PlaybackPresenter drives everything else.
- *
- * Playback (the engine's PlayerEngine) goes to `common`'s ExoPlayerController, as SmartTube's PlaybackFragment does;
- * the screen part (PlayerUI) only updates [state] or does nothing.
+ * SmartTube's player behind Cathode's [Player]. The activity that hosts it forwards its lifecycle calls here and gives
+ * it the surface to draw on; the engine's PlaybackPresenter drives everything else, through an [EngineScreen].
  */
-class EnginePlayback(private val activity: ComponentActivity) {
-    private val _state = MutableStateFlow(PlaybackState())
-    val state: StateFlow<PlaybackState> = _state.asStateFlow()
+class EnginePlayback(private val activity: ComponentActivity) : Player {
+    private val suggestions = Suggestions(askMore = { presenter.onScrollEnd(it) })
+    private val shown = Shown(Now(), suggestions)
+    override val state: StateFlow<PlayerState> get() = shown.state
+    override val progress: StateFlow<Progress> get() = shown.progress
+    override val caption: StateFlow<String> get() = shown.caption
 
     private val presenter: PlaybackPresenter by lazy { PlaybackPresenter.instance(activity) }
     private lateinit var initializer: ExoPlayerInitializer
     private lateinit var controller: ExoPlayerController
+    private lateinit var tracks: TrackChoices
+    private val channels = ChannelChoices(activity)
+    private lateinit var screen: EngineScreen
     private var player: SimpleExoPlayer? = null
     private var surface: SurfaceView? = null
-    private var engineBlocked = false
 
-    /** Whether the engine has opened media for the current video. */
-    private var mediaOpened = false
+    private val storyboards = Storyboards(activity.lifecycleScope) { id ->
+        withContext(Dispatchers.IO) { service.getStoryboard(id) }
+    }
+    private var segments: Job? = null
 
-    // The engine keeps a view only if it can find its activity (BasePresenter.checkView): an Activity, a Fragment, or
-    // an android.view.View made on the activity. A plain object would be dropped without a word. Lazy: a View needs the
-    // activity's context, which it has only from onCreate.
-    private val view by lazy { EngineView() }
+    private val service get() = YouTubeServiceManager.instance().mediaItemService
+
+    /** Whether this screen may talk to the engine's presenter: only the newest player screen may (see [Turn]). */
+    private val hasTurn: Boolean get() = turn.isHeldBy(this)
+
+    // The screen's life
 
     fun attachSurface(surface: SurfaceView) {
         this.surface = surface
         player?.setVideoSurfaceView(surface)
     }
 
-    /** Whether this screen may talk to the engine's presenter: only the newest player screen may (see [Turn]). */
-    private val hasTurn: Boolean get() = turn.isHeldBy(this)
-
     fun onCreate() {
         turn.take(this)
         initializer = ExoPlayerInitializer(activity)
         controller = ExoPlayerController(activity, presenter)
-        presenter.setView(view) // calls back getVideo(): the controller must exist first
+        tracks = TrackChoices(activity, controller, channels)
+        screen = EngineScreen(activity, controller, suggestions, Host())
+        presenter.setView(screen) // calls back getVideo(): the controller must exist first
         presenter.onViewInitialized()
         activity.lifecycleScope.launch {
             activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
-                    refresh()
+                    showProgress()
                     delay(REFRESH_MS)
                 }
             }
@@ -93,7 +103,7 @@ class EnginePlayback(private val activity: ComponentActivity) {
     fun onResume() {
         ViewManager.instance(activity).addTop(activity)
         if (hasTurn) presenter.onViewResumed()
-        engineBlocked = false
+        blocked = false
     }
 
     fun onPause() {
@@ -102,7 +112,7 @@ class EnginePlayback(private val activity: ComponentActivity) {
     }
 
     fun onStop() {
-        if (!engineBlocked) releasePlayer()
+        if (!blocked) releasePlayer()
     }
 
     /** The player goes even if the engine had blocked its release on stop: this screen will not come back. */
@@ -112,53 +122,29 @@ class EnginePlayback(private val activity: ComponentActivity) {
         turn.leave(this)
     }
 
-    private fun refresh() {
-        if (!::controller.isInitialized) return
-        val video = controller.video
-        val status = playbackStatus(
-            video?.isUnplayable == true,
-            video?.isUpcoming == true,
-            mediaOpened,
-            controller.unthrownError,
-            shownStatus,
-        )
-        val position = if (player != null) controller.positionMs else null
-        _state.update { current ->
-            current.copy(
-                videoId = video?.videoId ?: current.videoId,
-                status = status,
-                positionMs = position ?: current.positionMs,
-            )
-        }
-    }
-
-    /** The status the engine last showed through its progress bar. */
-    private var shownStatus = PlaybackStatus.Starting
-
-    /** A blank title never replaces one: the engine sets the reason a video cannot play, then a video with no title. */
-    private fun setTitle(title: String?) {
-        if (!title.isNullOrBlank()) _state.update { it.copy(title = title) }
-    }
-
-    private fun setStatus(status: PlaybackStatus) {
-        shownStatus = status
-        _state.update { if (it.status == PlaybackStatus.Failed) it else it.copy(status = status) }
-    }
+    private var blocked = false
 
     private fun initializePlayer() {
         if (player != null) return
-        val trackSelector = RestoreTrackSelector(AdaptiveTrackSelection.Factory())
-        controller.setTrackSelector(trackSelector)
-        val created = initializer.createPlayer(activity, CustomOverridesRenderersFactory(activity), trackSelector)
+        val selector = RestoreTrackSelector(AdaptiveTrackSelection.Factory())
+        controller.setTrackSelector(selector)
+        tracks.selector = selector
+        val created = initializer.createPlayer(activity, CustomOverridesRenderersFactory(activity), selector)
         surface?.let(created::setVideoSurfaceView)
         player = created
         controller.setPlayer(created)
         controller.setPlayerView(object : PlayerView {
             override fun setQualityInfo(info: String?) = Unit
-            override fun setVideo(video: Video?) = setTitle(video?.title)
+            override fun setVideo(video: EngineVideo?) = Unit
         })
+        // After the controller's own listener, so that what is read from the controller is already new.
+        Listener().let {
+            created.addListener(it)
+            created.addVideoListener(it)
+            created.addTextOutput(it)
+        }
         if (hasTurn) {
-            presenter.setView(view)
+            presenter.setView(screen)
             presenter.onEngineInitialized()
         }
     }
@@ -170,128 +156,168 @@ class EnginePlayback(private val activity: ComponentActivity) {
         initializer.release()
         controller.release()
         player = null
+        tracks.selector = null
+        shown.onPlayer()
     }
 
-    /** Called before media opens: SmartTube's ErrorFixerController may have just switched the data source to Cronet. */
-    private fun guard() = DataSourceGuard.enforce(activity)
+    // What is asked of it
 
-    /** Every way the engine opens media goes through here: guarded, and remembered for the Upcoming status. */
-    private inline fun openMedia(open: () -> Unit) {
-        guard()
-        mediaOpened = true
-        open()
+    override fun play() {
+        if (!hasTurn) return
+        if (player?.playbackState == Exo.STATE_ENDED) controller.positionMs = 0
+        presenter.onPlayClicked()
+        controller.playWhenReady = true
     }
 
-    @SuppressLint("ViewConstructor")
-    private inner class EngineView : View(activity), PlaybackView {
-        // PlayerManager
+    override fun pause() {
+        if (!hasTurn) return
+        presenter.onPauseClicked()
+        controller.playWhenReady = false
+    }
 
-        override fun setVideo(item: Video?) {
-            // A new video starts over; the same one again (a reload) keeps what it had.
-            if (item?.videoId != controller.video?.videoId) {
-                mediaOpened = false
-                shownStatus = PlaybackStatus.Starting
+    override fun seekTo(positionMs: Long) {
+        controller.positionMs = positionMs
+        showProgress()
+    }
+
+    override fun previous() {
+        if (hasTurn) presenter.onPreviousClicked()
+        showProgress()
+    }
+
+    override fun next() {
+        if (hasTurn) presenter.onNextClicked()
+        showProgress()
+    }
+
+    /** The engine's own video knows its row, so that a playlist goes on. */
+    override fun open(video: Video) {
+        if (!hasTurn) return
+        suggestions.find(video.id)?.let(presenter::onSuggestionItemClicked) ?: presenter.openVideo(video.id)
+    }
+
+    override fun browsing(upNext: Boolean) = shown.browsing(upNext)
+
+    override fun setQuality(height: Int?) {
+        tracks.setQuality(height)
+        showTracks()
+    }
+
+    /** The engine keeps it for the channel. */
+    override fun setSpeed(speed: Float) {
+        controller.speed = speed
+        channels.setSpeed(controller.video, speed)
+    }
+
+    override fun setAudio(track: Track) {
+        tracks.setAudio(track)
+        showTracks()
+    }
+
+    override fun setCaptions(track: Track?) {
+        tracks.setCaptions(track)
+        shown.clearCaption()
+        showTracks()
+    }
+
+    override suspend fun preview(positionMs: Long): Preview? {
+        val video = state.value.video ?: return null
+        if (state.value.live) return null
+        return storyboards.of(video.id)?.previewAt(positionMs, progress.value.durationMs)
+    }
+
+    // What it shows
+
+    private fun showProgress() {
+        val player = player ?: return
+        shown.onProgress(controller.positionMs, controller.durationMs, player.bufferedPosition)
+    }
+
+    private fun showTracks() = shown.onTracks(tracks.quality, tracks.audio, tracks.captions)
+
+    /** Asked for only once the media opens: before, nobody knows whether the video is live, which has none. */
+    private fun loadSegments() {
+        val video = controller.video?.takeUnless { it.isLive } ?: return
+        if (segments != null) return
+        segments = activity.lifecycleScope.launch {
+            val found = try {
+                withContext(Dispatchers.IO) { service.getSponsorSegments(video.videoId, MARKED_CATEGORIES) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null // no parts marked, or no answer: the video plays all the same
             }
-            controller.setVideo(item)
-            setTitle(item?.title)
+            shown.onSegments(found.orEmpty().toSegments())
         }
-        override fun getVideo(): Video? = controller.video
-        override fun finish() = activity.finish()
-        override fun finishReally() = activity.finish()
-        override fun showBackground(url: String?) = Unit
-        override fun showBackgroundColor(colorResId: Int) = Unit
-        override fun resetPlayerState() = controller.resetPlayerState()
-        override fun isEmbed(): Boolean = false
-        override fun isEmbedMuted(): Boolean = false
+    }
 
-        // PlayerEngine: playback goes to common's controller, every open through openMedia
+    private inner class Now : Playing {
+        override val video: EngineVideo? get() = controller.video
+        override val playbackState: Int get() = player?.playbackState ?: Exo.STATE_IDLE
+        override val playWhenReady: Boolean get() = player?.playWhenReady == true
+    }
 
-        override fun openSabr(formatInfo: MediaItemFormatInfo?) = openMedia { controller.openSabr(formatInfo) }
-        override fun openDash(formatInfo: MediaItemFormatInfo?) = openMedia { controller.openDash(formatInfo) }
-        override fun openDash(dashManifest: InputStream?) = openMedia { controller.openDash(dashManifest) }
-        override fun openDashUrl(dashManifestUrl: String?) = openMedia { controller.openDashUrl(dashManifestUrl) }
-        override fun openHlsUrl(hlsPlaylistUrl: String?) = openMedia { controller.openHlsUrl(hlsPlaylistUrl) }
-        override fun openUrlList(urlList: MutableList<String>?) = openMedia { controller.openUrlList(urlList) }
-        override fun openMerged(formatInfo: MediaItemFormatInfo?, hlsPlaylistUrl: String?) =
-            openMedia { controller.openMerged(formatInfo, hlsPlaylistUrl) }
-        override fun openMerged(dashManifest: InputStream?, hlsPlaylistUrl: String?) =
-            openMedia { controller.openMerged(dashManifest, hlsPlaylistUrl) }
-        override fun getPositionMs(): Long = controller.positionMs
-        override fun setPositionMs(positionMs: Long) { controller.positionMs = positionMs }
-        override fun getDurationMs(): Long = controller.durationMs
-        override fun setPlayWhenReady(play: Boolean) { controller.playWhenReady = play }
-        override fun getPlayWhenReady(): Boolean = controller.playWhenReady
-        override fun isPlaying(): Boolean = controller.isPlaying
-        override fun isLoading(): Boolean = controller.isLoading
-        override fun getVideoFormats(): MutableList<FormatItem>? = controller.videoFormats
-        override fun getAudioFormats(): MutableList<FormatItem>? = controller.audioFormats
-        override fun getSubtitleFormats(): MutableList<FormatItem>? = controller.subtitleFormats
-        override fun setFormat(option: FormatItem?) = controller.selectFormat(option)
-        override fun getVideoFormat(): FormatItem? = controller.videoFormat
-        override fun getAudioFormat(): FormatItem? = controller.audioFormat
-        override fun getSubtitleFormat(): FormatItem? = controller.subtitleFormat
-        override fun isEngineInitialized(): Boolean = player != null
-        override fun restartEngine() {
-            guard()
+    private inner class Host : ScreenHost {
+        override val isReady: Boolean get() = player != null
+        override var isBlocked: Boolean by ::blocked
+
+        override fun onNewVideo() {
+            segments?.cancel()
+            segments = null
+            shown.onNewVideo()
+        }
+
+        /** What waits for the channel is kept here: next, the engine puts back what it has for it. */
+        override fun onVideo() {
+            channels.onVideo(controller.video)
+            shown.onVideo()
+        }
+
+        /** SmartTube's ErrorFixerController may have just switched the data source to Cronet: guarded at every open. */
+        override fun onOpen() {
+            DataSourceGuard.enforce(activity)
+            shown.onOpen()
+            loadSegments()
+        }
+
+        override fun onSuggestions() = shown.onSuggestions()
+
+        override fun onTitle(title: String?) = shown.onTitle(title)
+
+        override fun onAspect(ratio: Float) = shown.onAspect(ratio)
+
+        override fun restart() {
+            DataSourceGuard.enforce(activity)
             releasePlayer()
             initializePlayer()
         }
-        override fun reloadPlayback() {
-            guard()
+
+        override fun reload() {
+            DataSourceGuard.enforce(activity)
             if (player != null) {
                 presenter.onEngineReleased()
                 presenter.onEngineInitialized()
             }
         }
-        override fun blockEngine(block: Boolean) { engineBlocked = block }
-        override fun isEngineBlocked(): Boolean = engineBlocked
-        override fun isInPIPMode(): Boolean = false
-        override fun containsMedia(): Boolean = controller.containsMedia()
-        override fun setSpeed(speed: Float) { controller.speed = speed }
-        override fun getSpeed(): Float = controller.speed
-        override fun setPitch(pitch: Float) { controller.pitch = pitch }
-        override fun getPitch(): Float = controller.pitch
-        override fun setVolume(volume: Float) { controller.volume = volume }
-        override fun getVolume(): Float = controller.volume
-        override fun setResizeMode(mode: Int) = Unit
-        override fun getResizeMode(): Int = 0
-        override fun setZoomPercents(percents: Int) = Unit
-        override fun setAspectRatio(ratio: Float) = Unit
-        override fun setRotationAngle(angle: Int) = Unit
-        override fun setVideoFlipEnabled(enabled: Boolean) = Unit
-        override fun setVideoGravity(gravity: Int) = Unit
-        override fun getUnthrownError(): Throwable? = controller.unthrownError
+    }
 
-        // PlayerUI: what a real screen will draw; for now only the title and the status
+    private inner class Listener : Exo.EventListener, VideoListener, TextOutput {
+        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+            shown.onPlayer()
+            showProgress()
+        }
 
-        override fun updateSuggestions(group: VideoGroup?) = Unit
-        override fun removeSuggestions(group: VideoGroup?) = Unit
-        override fun getSuggestionsIndex(group: VideoGroup?): Int = -1
-        override fun getSuggestionsByIndex(index: Int): VideoGroup? = null
-        override fun focusSuggestedItem(index: Int) = Unit
-        override fun focusSuggestedItem(video: Video?) = Unit
-        override fun resetSuggestedPosition() = Unit
-        override fun isSuggestionsEmpty(): Boolean = true
-        override fun clearSuggestions() = Unit
-        override fun showOverlay(show: Boolean) = Unit
-        override fun isOverlayShown(): Boolean = false
-        override fun showSuggestions(show: Boolean) = Unit
-        override fun isSuggestionsShown(): Boolean = false
-        override fun showControls(show: Boolean) = Unit
-        override fun isControlsShown(): Boolean = false
-        override fun getButtonState(buttonId: Int): Int = 0
-        override fun setButtonState(buttonId: Int, buttonState: Int) = Unit
-        override fun setChannelIcon(iconUrl: String?) = Unit
-        override fun setSeekPreviewTitle(title: String?) = Unit
-        override fun setNextTitle(nextVideo: Video?) = Unit
-        override fun showDebugInfo(show: Boolean) = Unit
-        override fun showSubtitles(show: Boolean) = Unit
-        override fun loadStoryboard() = Unit
-        override fun setTitle(title: String?) = this@EnginePlayback.setTitle(title)
-        override fun showProgressBar(show: Boolean) = setStatus(if (show) PlaybackStatus.Loading else PlaybackStatus.Playing)
-        override fun setSeekBarSegments(segments: MutableList<SeekBarSegment>?) = Unit
-        override fun updateEndingTime() = Unit
-        override fun setChatReceiver(chatReceiver: ChatReceiver?) = Unit
+        override fun onTracksChanged(trackGroups: TrackGroupArray, trackSelections: TrackSelectionArray) = showTracks()
+
+        override fun onPlaybackParametersChanged(parameters: PlaybackParameters) = shown.onSpeed(parameters.speed)
+
+        override fun onVideoSizeChanged(width: Int, height: Int, rotation: Int, pixelRatio: Float) {
+            if (height > 0) shown.onAspect(width * pixelRatio / height)
+        }
+
+        override fun onRenderedFirstFrame() = shown.onPicture()
+
+        override fun onCues(cues: List<Cue>) = shown.onCues(cues.mapNotNull { it.text?.toString() })
     }
 
     companion object {
@@ -299,8 +325,9 @@ class EnginePlayback(private val activity: ComponentActivity) {
         private val turn = Turn<EnginePlayback>()
 
         /** Opens a video in the player screen registered with [EngineSetup.install]. */
-        fun open(context: Context, videoId: String) {
-            PlaybackPresenter.instance(context).openVideo(videoId)
-        }
+        fun open(context: Context, video: Video) = PlaybackPresenter.instance(context).openVideo(video.toEngine())
+
+        /** Opens a video of which only the id is known. */
+        fun open(context: Context, videoId: String) = PlaybackPresenter.instance(context).openVideo(videoId)
     }
 }

@@ -210,19 +210,23 @@ the same cards as Home. What you search for is the page's headline, very large; 
 
 ### Player
 
-- Title, channel, views and age at the top left when the controls show. A seek bar with the chapters as segments and
-  the time on both sides.
+- Title, channel, views and age at the top left when the controls show. A seek bar with the chapters as segments,
+  what is loaded, the marked parts in colour (below) and the time on both sides.
 - **Control row** (Andrian marked it on a screenshot of the service's TV app): on the left the channel's avatar,
   Description, Subscribe; in the centre previous, play/pause (larger), next; on the right like, dislike, comments, save
   (Watch later and playlists), then captions and settings (quality, speed, audio track). On a live stream the button
-  for comments opens the live chat instead. Not there: Ask, shopping, Thanks, Join.
+  for comments opens the live chat instead. Not there: Ask, shopping, Thanks, Join. A button comes with the plan that
+  makes it work: what needs an account (Subscribe, like, dislike) with sign-in, what opens beside the video with those
+  panes.
 - Down from the controls brings up "Up next": the controls step away and the videos that follow stand in one row over
   the video. Right or Left with the controls hidden seeks, with a strip of chapter thumbnails, the one you are in
-  larger, and the time under the seek bar's handle.
+  larger, and the time under the seek bar's handle. A video without chapters shows one picture of the moment, over the
+  handle, 320 × 180: the service gives 160 × 90, and larger showed its pixels (Andrian: "tutte pixellate", then "A").
 - Settings, captions and Save to do not open a menu over the video: the video steps aside and keeps playing, and the
   options stand on black beside it (Andrian: "va bene A").
 - SponsorBlock: on by default, with SmartTube's default categories; each segment shows a skip button; a setting turns on
-  automatic skipping.
+  automatic skipping. The seek bar colours them (Andrian chose three colours, by what the part is: promotion, intro or
+  outro, not music), and seeking into one says its name.
 - Player behaviour this document does not mention follows SmartTube's defaults.
 
 ### Side panels: comments, description, live chat

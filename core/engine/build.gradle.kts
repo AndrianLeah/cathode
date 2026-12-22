@@ -4,10 +4,15 @@ plugins {
     id("cathode.engine")
 }
 
+// Some of the engine's plain classes call Android's (TextUtils, the languages' names).
+android.testOptions.unitTests.isIncludeAndroidResources = true
+
 dependencies {
     api(project(":core:model"))
     api(libs.coroutines.core)
     api(libs.activity)
     implementation(libs.lifecycle.runtime)
     implementation(libs.coroutines.rx2)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }

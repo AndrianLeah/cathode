@@ -1,17 +1,28 @@
 package io.github.andrianleah.cathode.core.feed
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isFocused
@@ -19,6 +30,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.model.Badge
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoRow
@@ -41,6 +53,10 @@ class VideoRowsTest {
     private val opened = mutableListOf<Video>()
     private val nearEnds = mutableStateListOf<Int>()
 
+    /** The keys the rows had no use for. */
+    private val passed = mutableListOf<Key>()
+    private var resting by mutableStateOf(true)
+
     private fun video(id: String, watched: Float? = null) =
         Video(id, "Video $id", "Channel", "1K views", Badge.Text("1:00"), watched, null)
 
@@ -56,6 +72,28 @@ class VideoRowsTest {
             }
         }
     }
+
+    /** The rows as the player has them, on a page with a button of its own that has the focus while they rest. */
+    private fun showResting(rows: List<VideoRow>) {
+        this.rows = rows
+        tv.show {
+            CathodeTheme {
+                state = rememberRowsState()
+                Box(Modifier.onKeyEvent { event -> event.type == KeyEventType.KeyDown && passed.add(event.key) }) {
+                    val button = remember { FocusRequester() }
+                    Box(Modifier.testTag("button").size(1.dp).focusRequester(button).focusable())
+                    LaunchedEffect(resting) { if (resting) button.requestFocus() }
+                    VideoRows(
+                        this@VideoRowsTest.rows, state, onOpen = { opened += it }, onNearEnd = { nearEnds += it },
+                        Modifier.padding(top = 200.dp - Space.pageTop), start = Space.playerSide, resting = resting,
+                    )
+                }
+            }
+        }
+    }
+
+    /** How tall the first row's title is drawn on that page; null when it does not show. */
+    private fun titleHeight(): Float? = runCatching { tv.drawn(Rect(96f, 400f, 400f, 480f)) { it.red > 0.4f }.height }.getOrNull()
 
     private fun picture(row: Int, card: Int) = tv.bounds("picture", inside = card(row, card))
 
@@ -248,6 +286,88 @@ class VideoRowsTest {
     }
 
     @Test
+    fun `Up on the first row is for the page around`() {
+        showResting(listOf(row("a", 4), row("b", 4)))
+        tv.compose.runOnIdle { resting = false }
+
+        tv.press(Key.DirectionDown)
+        tv.press(Key.DirectionUp)
+        assertFocused(0, 0)
+        assertEquals(emptyList(), passed)
+
+        tv.press(Key.DirectionUp)
+
+        assertFocused(0, 0)
+        assertEquals(listOf(Key.DirectionUp), passed)
+    }
+
+    @Test
+    fun `rows that rest stand where they are told, all alike, and take no focus`() {
+        showResting(listOf(row("a", 5)))
+
+        listOf(96f, 632f, 1168f, 1704f).forEachIndexed { card, x ->
+            assertNear(Rect(x, 504f, x + 496f, 783f), picture(0, card))
+        }
+        assertEquals(null, titleHeight()) // It would stand over what the page has there.
+        tv.compose.onNodeWithTag("button").assertIsFocused()
+        // However it is asked for.
+        tv.press(Key.DirectionDown)
+        tv.press(Key.DirectionRight)
+        tv.compose.onNodeWithTag("button").assertIsFocused()
+        tv.compose.runOnIdle { state.requestFocus() }
+        tv.compose.onNodeWithTag("button").assertIsFocused()
+        tv.compose.runOnIdle { assertEquals(emptyList(), nearEnds.toList()) }
+    }
+
+    @Test
+    fun `rows that wake take the focus, and the card you were on grows in its place`() {
+        showResting(listOf(row("a", 5)))
+        tv.compose.runOnIdle { resting = false }
+
+        assertFocused(0, 0)
+        assertNear(Rect(96f, 504f, 680f, 833f), picture(0, 0))
+        assertEquals(720f, picture(0, 1).left, 1f)
+        assertEquals(36f, titleHeight()!!, 4f) // The large one.
+
+        tv.press(Key.DirectionRight, times = 4)
+        assertFocused(0, 4)
+        assertEquals(1824f, picture(0, 4).right, 1f)
+
+        tv.compose.runOnIdle { resting = true }
+        assertEquals(496f, picture(0, 4).width, 1f)
+        tv.compose.onNodeWithTag("button").assertIsFocused()
+
+        tv.compose.runOnIdle { resting = false }
+        assertFocused(0, 4)
+        assertEquals(1824f, picture(0, 4).right, 1f)
+    }
+
+    @Test
+    fun `half way awake a card is half grown`() {
+        showResting(listOf(row("a", 5)))
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.runOnUiThread { resting = false }
+        val widths = List(20) {
+            tv.compose.mainClock.advanceTimeByFrame()
+            picture(0, 0).width
+        }
+
+        assertTrue(widths.any { it in 510f..570f }, "$widths")
+        assertEquals(584f, widths.max(), 1f)
+    }
+
+    @Test
+    fun `videos that come while the rows rest take no focus`() {
+        showResting(listOf(row("a", 5)))
+
+        tv.compose.runOnIdle { rows = listOf(row("a", 9), row("b", 4)) }
+        tv.compose.runOnIdle { rows = listOf(row("c", 3)) }
+
+        tv.compose.onNodeWithTag("button").assertIsFocused()
+        assertEquals(496f, picture(0, 0).width, 1f)
+    }
+
+    @Test
     fun `a row says when its end is near, and again after a page that added too few`() {
         show(listOf(row("a", 10), row("b", 10)))
         tv.press(Key.DirectionRight, times = 4)
@@ -300,6 +420,20 @@ class VideoRowsTest {
         assertFocused(0, 0)
         assertEquals(true, state.atStart)
         assertNear(Rect(176f, 152f, 760f, 481f), picture(0, 0))
+    }
+
+    @Test
+    fun `sent back to the start while they rest, the rows take no focus`() {
+        showResting(listOf(row("a", 5)))
+        tv.compose.runOnIdle { resting = false }
+        tv.press(Key.DirectionRight, times = 2)
+        assertFocused(0, 2)
+        tv.compose.runOnIdle { resting = true }
+        tv.compose.runOnIdle { state.toStart() }
+
+        tv.compose.onNodeWithTag("button").assertIsFocused()
+        tv.compose.runOnIdle { resting = false }
+        assertFocused(0, 0)
     }
 
     @Test

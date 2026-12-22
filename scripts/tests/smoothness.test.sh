@@ -24,6 +24,9 @@ assert_contains "$out" "$(printf '%-14s%6d%8d%8d%9d' "quick mix" 5 0 0 14)" "and
 assert_contains "$({ smooth; part 1 10 10 10 10 60; } | report)" "Smoothness: FAIL" "one long frame fails"
 assert_contains "$({ smooth; part 0 10 10 10 18 18; } | report)" "Smoothness: FAIL" "so do too many slightly slow ones"
 assert_contains "$(smooth | report)" "FAIL smoothness: 9 of 10" "an answer cut short is no result"
+assert_contains "$({ smooth; part 0 10; } | python3 "$here/../smoothness.py" report --player)" "FAIL smoothness: 10 of" "the player has its own ways of moving"
 keys=$(python3 "$here/../smoothness.py" keys | tr -d '\r')
 assert_contains "$keys" "hid -" "it presses the keys of a remote"
 assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "with a script that a shell can read"
+keys=$(python3 "$here/../smoothness.py" keys --player | tr -d '\r')
+assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "and so is the player's"
