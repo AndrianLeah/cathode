@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -50,7 +50,10 @@ private val UNDER_CONTROLS = Size.peek + Space.step6
 
 /** From the screen's bottom to the seek bar's times, under the controls' and while seeking. */
 private val UNDER_BAR = UNDER_CONTROLS + Size.buttonPlay
-private val UNDER_SEEKING = Space.step12
+internal val UNDER_SEEKING = Space.step12
+
+/** The seek bar with its times under it. */
+internal val BAR_HEIGHT = Size.seekHandleHeight + Space.step1 + Space.step12
 
 /** Where the focus goes on the screen. */
 internal class Places {
@@ -63,7 +66,7 @@ internal class Places {
 /** What plays, and who made it. */
 @Composable
 internal fun Title(video: Video?) = Column(Modifier.padding(start = Space.playerSide, top = Space.pageTop, end = Space.playerSide)) {
-    ExactText(video?.title.orEmpty(), Type.headlineLargeEmphasized, SysColor.onSurface, Modifier.testTag("title"))
+    ExactText(video?.title.orEmpty(), Type.headlineLargeEmphasized, SysColor.onSurface, Modifier.testTag("video title"))
     Spacer(Modifier.height(Space.step1))
     val details = listOfNotNull(video?.channel, video?.details).filter(String::isNotEmpty).joinToString(" · ")
     ExactText(details, Type.bodyMedium, SysColor.onSurface, Modifier.testTag("details"))
@@ -71,15 +74,16 @@ internal fun Title(video: Video?) = Column(Modifier.padding(start = Space.player
 
 /**
  * The seek bar with its times, over the controls or, while [seeking], where they were. Only what draws it reads
- * [progress]: twice a second nothing else hears of it.
+ * [progress], which changes twice a second and with every step you aim: nothing else hears of it.
  */
 @Composable
-internal fun BoxScope.Bar(state: PlayerState, progress: State<Progress>, seeking: Boolean) {
+internal fun BoxScope.Bar(state: PlayerState, progress: () -> Progress, seeking: Boolean) {
+    val at by rememberUpdatedState(progress)
     val low = remember { Animatable(if (seeking) 1f else 0f) }
     LaunchedEffect(seeking) { low.animateTo(if (seeking) 1f else 0f, Springs.defaultSpatial()) }
 
     // The length of a live stream grows all the time, and is shown by nothing but the handle.
-    val known by remember { derivedStateOf { progress.value.durationMs } }
+    val known by remember { derivedStateOf { at().durationMs } }
     val length = if (state.live && !seeking) 0L else known
     val edges = remember(state.chapters, length) { state.chapters.map { it.startMs.partOf(length) }.filterNot(Float::isNaN) }
     val marks = remember(state.segments, length) {
@@ -93,16 +97,23 @@ internal fun BoxScope.Bar(state: PlayerState, progress: State<Progress>, seeking
         verticalArrangement = Arrangement.spacedBy(Space.step1),
     ) {
         SeekBar(
-            position = { progress.value.run { if (state.live && !seeking && isNow) 1f else positionMs.partOf(durationMs) } },
-            loaded = { progress.value.run { bufferedMs.partOf(durationMs) } },
+            position = { at().run { if (state.live && !seeking && isNow) 1f else part } },
+            loaded = { at().run { bufferedMs.partOf(durationMs) } },
             edges = edges,
             marks = marks,
             handle = seeking,
             modifier = Modifier.fillMaxWidth().testTag("bar"),
         )
-        SeekTimes({ progress.value.positionMs }, length, handle = seeking, live = state.live)
+        val part = if (seeking && state.segments.isNotEmpty()) {
+            val here by remember(state.segments) { derivedStateOf { state.segments.at(at().positionMs) } }
+            here?.let { stringResource(it.kind.partName) }
+        } else null
+        SeekTimes({ at().positionMs }, length, handle = seeking, live = state.live, part = part)
     }
 }
+
+/** Where the video is along its length, 0 to 1. */
+internal val Progress.part: Float get() = positionMs.partOf(durationMs)
 
 private val Progress.isNow: Boolean get() = durationMs - positionMs <= LIVE_EDGE_MS
 

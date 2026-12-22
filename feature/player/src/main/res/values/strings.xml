@@ -8,6 +8,15 @@
     <string name="player_captions">Captions</string>
     <string name="player_settings">Settings</string>
 
+    <!-- The parts of a video that its viewers marked, beside the time you aim at: "11:06 · Sponsor". -->
+    <string name="player_part_sponsor">Sponsor</string>
+    <string name="player_part_self_promotion">Self-promotion</string>
+    <string name="player_part_reminder">Reminder</string>
+    <string name="player_part_intro">Intro</string>
+    <string name="player_part_outro">Outro</string>
+    <string name="player_part_recap">Recap</string>
+    <string name="player_part_not_music">Not music</string>
+
     <!-- Under a message's title stands the service's reason; the body is for when it gives none. -->
     <string name="player_failed_title">This video can\'t play</string>
     <string name="player_failed_body">Try another one, or come back later.</string>

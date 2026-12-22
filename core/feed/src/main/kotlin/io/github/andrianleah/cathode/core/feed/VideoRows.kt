@@ -3,16 +3,13 @@ package io.github.andrianleah.cathode.core.feed
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -39,7 +36,6 @@ import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
 import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
 import io.github.andrianleah.cathode.core.designsystem.component.cardHeight
-import io.github.andrianleah.cathode.core.designsystem.component.cardWidth
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.model.Video
@@ -49,12 +45,10 @@ import io.github.andrianleah.cathode.core.model.VideoRow
 private const val FEW_LEFT = 4
 
 /*
- * What the lists make ready past the screen's edges while nothing moves, and keep there: a screen of rows below and less
- * above, and two cards on each side. A row takes longer to make than a frame lasts: made as it comes on screen, it would
- * hold the page still.
+ * What the list makes ready past the screen's edges while nothing moves, and keeps there: a screen of rows below and less
+ * above. A row takes longer to make than a frame lasts: made as it comes on screen, it would hold the page still.
  */
 private val ROWS_READY = LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.66f, isNonScrollCachingEnabled = true)
-private val CARDS_READY = ((cardWidth + Space.cardGap) * 2).let { LazyLayoutCacheWindow(it, it, isNonScrollCachingEnabled = true) }
 
 /**
  * Rows of videos, moved by the remote alone. The row you are on stands at the top of the page and its card in the first
@@ -137,20 +131,7 @@ private fun Row(row: VideoRow, index: Int, state: RowsState, start: Dp, resting:
     Column(Modifier.height(with(density) { own.height.toDp() })) {
         RowTitle(row.title, active && !resting, Modifier.padding(start = start, end = Space.playerSide))
         Spacer(Modifier.height(Space.rowTitle))
-        // The row begins where the focused card's tone does: what has gone by is cut there, clear of the rail.
-        LazyRow(
-            state = own.list,
-            modifier = Modifier
-                .padding(start = start - Space.focusInset)
-                .fillMaxWidth()
-                .height(cardHeight(own.hasWave)),
-            contentPadding = PaddingValues(start = Space.focusInset, end = rowEnd),
-            horizontalArrangement = Arrangement.spacedBy(Space.cardGap),
-            userScrollEnabled = false,
-            cacheWindow = CARDS_READY,
-        ) {
-            items(row.videos.size) { card -> Card(row.videos[card], index, card, state, onOpen) }
-        }
+        StripRow(own, row.videos.size, cardHeight(own.hasWave)) { card -> Card(row.videos[card], index, card, state, onOpen) }
     }
 }
 

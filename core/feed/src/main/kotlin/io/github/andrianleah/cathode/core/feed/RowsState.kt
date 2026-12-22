@@ -4,7 +4,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -18,7 +17,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.model.VideoRow
 import kotlinx.coroutines.CoroutineScope
-import kotlin.math.roundToInt
 
 /** The state of a page of rows, kept while the page is away and when the app has to stop. */
 @Composable
@@ -183,67 +181,14 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
     private fun look(row: Int, card: Int): CardLook? = rows.getOrNull(row)?.look(card) { share(row) }
 }
 
-/**
- * How a card looks while the focus moves. Each has its own, written at every step but heard only when it changes: read
- * from the moving focus itself, a step would draw every card of the page again.
- */
+/** A row of the page. */
 @Stable
-internal class CardLook {
-    var focus by mutableFloatStateOf(0f)
-        private set
-    var aside by mutableFloatStateOf(0f)
-        private set
-
-    /** For the item [card] of a row that has [share] of the focus, which stands at [cursor]. */
-    fun show(card: Int, cursor: Cursor, share: Float) {
-        focus = share * cursor.nearness(card)
-        aside = share * (card - cursor.value).coerceIn(0f, 1f)
-    }
-}
-
-/** A row of the page: the card you are on in it, and how far it is scrolled. */
-@Stable
-internal class RowState(active: Int, row: VideoRow, density: Density, private val start: Dp) {
-    var count = row.videos.size
-    var active by mutableIntStateOf(active.coerceIn(0, (count - 1).coerceAtLeast(0)))
-        private set
-    val cursor = Cursor(this.active)
-
+internal class RowState(active: Int, row: VideoRow, density: Density, start: Dp) :
+    Strip(active, row.videos.size, videoSizes(start), density) {
     /** Whether there is room for the wave under a picture, decided by the videos the row starts with. */
     val hasWave = row.videos.any { it.watched != null }
     val height = density.rowHeight(hasWave)
-    val list: LazyListState = with(density) {
-        val scroll = rowScroll(this@RowState.active, count, start)
-        LazyListState((scroll / cardStep()).toInt(), (scroll % cardStep()).roundToInt())
-    }
     private val requesters = mutableMapOf<Int, FocusRequester>()
-    private val looks = mutableMapOf<Int, CardLook>()
 
     fun requester(card: Int): FocusRequester = requesters.getOrPut(card) { FocusRequester() }
-
-    /** The look of [card], which the first to ask for it makes; [share] is how much of the focus this row has. */
-    fun look(card: Int, share: () -> Float): CardLook = looks.getOrPut(card) {
-        Snapshot.withoutReadObservation { CardLook().apply { show(card, cursor, share()) } }
-    }
-
-    fun showFocus(share: Float) = looks.forEach { (card, look) -> look.show(card, cursor, share) }
-
-    /** Moves the focus to [card]; [onMove] runs at each step, once the row is scrolled. */
-    fun moveTo(card: Int, scope: CoroutineScope, density: Density, onMove: () -> Unit) {
-        if (card == active) return
-        active = card
-        cursor.go(card, scope) {
-            with(density) {
-                val before = list.firstVisibleItemIndex * cardStep()
-                list.scrollTo(between(cursor.value, count) { rowScroll(it, count, start) }, before)
-            }
-            onMove()
-        }
-    }
-}
-
-/** Scrolls to [target] px from the start, now; [before] is where the first item on screen begins. */
-private fun LazyListState.scrollTo(target: Float, before: Float) {
-    val now = before + firstVisibleItemScrollOffset
-    dispatchRawDelta((target - now).roundToInt().toFloat()) // Whole px: the list keeps the fractions it cannot scroll.
 }

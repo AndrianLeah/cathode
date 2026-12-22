@@ -22,7 +22,7 @@ import kotlin.time.Duration.Companion.seconds
  * it comes by itself once the connection is back.
  */
 @Composable
-internal fun CardPicture(address: String?, modifier: Modifier = Modifier) {
+fun CardPicture(address: String?, modifier: Modifier = Modifier) {
     var tries by remember(address) { mutableIntStateOf(1) }
     var failed by remember(address) { mutableStateOf(false) }
     if (failed) {

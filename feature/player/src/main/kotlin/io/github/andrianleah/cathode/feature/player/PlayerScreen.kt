@@ -32,6 +32,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
     val screen = remember(player) { PlayerScreenState(player, scope) }
     val state by player.state.collectAsStateWithLifecycle()
     val progress = player.progress.collectAsStateWithLifecycle()
+    val aim = remember(screen) { { progress.value.run { copy(positionMs = screen.seek.targetMs ?: positionMs) } } }
     val showing = screen.showing
     BackHandler { if (!screen.onBack()) onLeave() }
 
@@ -66,8 +67,9 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
 
         Fading(titled) { Title(state.video) }
         Fading(showing.takeIf { it == Showing.Controls || it == Showing.Seeking }, Modifier.fillMaxSize()) {
-            Bar(state, progress, seeking = it == Showing.Seeking)
+            Bar(state, aim, seeking = it == Showing.Seeking)
         }
+        Fading(showing == Showing.Seeking, Modifier.fillMaxSize()) { Aim(player, state.chapters, aim) }
         Fading(showing == Showing.Controls, Modifier.fillMaxSize()) { Buttons(state, player, screen, places) }
         NoticeMessage(screen.notices, onLeave)
     }

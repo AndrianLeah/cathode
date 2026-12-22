@@ -248,7 +248,7 @@ class ControlsTest : PlayerScreenTest() {
         change { it.copy(video = PlayerSamples.upNext.videos[0], phase = Phase.Loading, segments = emptyList()) }
 
         assertControls(focus = "next")
-        tv.compose.onNodeWithTag("title").assertTextEquals("The lookout at the last bend, an hour before sunset")
+        tv.compose.onNodeWithTag("video title").assertTextEquals("The lookout at the last bend, an hour before sunset")
     }
 
     // Where they stand
@@ -258,8 +258,8 @@ class ControlsTest : PlayerScreenTest() {
         show()
         pressOk()
 
-        assertEquals(96f to 48f, tv.bounds("title").run { left to top })
-        assertEquals(80f, tv.bounds("title").height)
+        assertEquals(96f to 48f, tv.bounds("video title").run { left to top })
+        assertEquals(80f, tv.bounds("video title").height)
         assertEquals(96f to 132f, tv.bounds("details").run { left to top })
         assertNear(Rect(96f, 740f, 1824f, 796f), tv.bounds("bar"))
         assertEquals(800f to 848f, tv.bounds("position").center.y.let { it - 24f to it + 24f })

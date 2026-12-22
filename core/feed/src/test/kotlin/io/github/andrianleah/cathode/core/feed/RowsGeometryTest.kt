@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode.core.feed
 
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -9,7 +10,8 @@ import kotlin.test.assertEquals
 class RowsGeometryTest {
     private val drawings = Density(2f)
 
-    private fun rowScrolls(count: Int, focused: IntRange) = with(drawings) { focused.map { rowScroll(it, count) } }
+    private fun rowScrolls(count: Int, focused: IntRange, start: Dp = Space.pageStart) =
+        with(drawings) { focused.map { rowScroll(it, count, videoSizes(start)) } }
 
     @Test
     fun `from the third card on a row brings the focus to the second place`() {
@@ -25,8 +27,7 @@ class RowsGeometryTest {
 
     @Test
     fun `a row that starts nearer to the edge has room for more, and ends at the same margin`() {
-        val scrolls = with(drawings) { (0..4).map { rowScroll(it, 5, Space.playerSide) } }
-        assertEquals(listOf(0f, 0f, 536f, 1000f, 1000f), scrolls)
+        assertEquals(listOf(0f, 0f, 536f, 1000f, 1000f), rowScrolls(5, 0..4, Space.playerSide))
     }
 
     @Test

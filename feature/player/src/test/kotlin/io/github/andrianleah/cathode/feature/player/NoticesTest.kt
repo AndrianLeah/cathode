@@ -74,7 +74,7 @@ class NoticesTest : PlayerScreenTest() {
         phase(Phase.Failed("This video is private"))
         later(1_100)
 
-        assertGone("title", "bar", "play")
+        assertGone("video title", "bar", "play")
         tv.compose.onNodeWithTag("message title").assertTextEquals("This video can't play")
         tv.compose.onNodeWithTag("message body").assertTextEquals("This video is private")
         assertEquals(960f, tv.bounds("message shape").center.x, 0.5f)

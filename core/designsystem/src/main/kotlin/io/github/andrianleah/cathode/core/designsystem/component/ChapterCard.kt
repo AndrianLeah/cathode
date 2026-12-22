@@ -24,6 +24,9 @@ private val PICTURE = PictureSizes(
 
 /** What a chapter takes in its strip, whichever is the current one: the width of one at rest, the height of the large one. */
 val chapterWidth: Dp = Size.cardWidthCompact
+
+/** How much wider the current one is. */
+val chapterGrowth: Dp = Size.cardWidthCompactFocused - Size.cardWidthCompact
 val chapterHeight: Dp = Size.cardThumbnailCompactFocused + Space.step4 +
     Type.titleSmallIncreasedEmphasized.line + Type.bodyMedium.line
 

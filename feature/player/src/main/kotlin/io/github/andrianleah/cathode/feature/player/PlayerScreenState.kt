@@ -43,6 +43,11 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
         private set
 
     val notices = Notices(player, scope, onMessage = { show(Showing.Video) })
+    val seek = SeekState(
+        player, scope,
+        onSent = { if (showing == Showing.Seeking && before != Showing.Controls) show(Showing.Video) },
+        onDropped = { if (showing == Showing.Seeking) show(Showing.Video) },
+    )
 
     /** The keys that are down and did something here: what they do next, and that they come up, is no button's. */
     private val used = mutableSetOf<Key>()
@@ -62,7 +67,10 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
         return when (event.type) {
             KeyEventType.KeyUp -> used.remove(key)
             // Held, a key goes on seeking; anything else it does once, whatever has come to show meanwhile.
-            KeyEventType.KeyDown if event.isRepeated && key in used -> { if (showing == Showing.Seeking) seek(key, held = true); true }
+            KeyEventType.KeyDown if event.isRepeated && key in used -> {
+                if (showing == Showing.Seeking) seek(key, event.nativeKeyEvent.run { eventTime - downTime })
+                true
+            }
             KeyEventType.KeyDown -> press(key).also { if (it) used += key }
             else -> false
         }
@@ -73,7 +81,7 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
         when (showing) {
             Showing.Video -> return false
             Showing.Controls -> show(Showing.Video)
-            Showing.Seeking -> show(before)
+            Showing.Seeking -> { seek.cancel(); show(before) }
             Showing.UpNext, Showing.Settings, Showing.Captions -> show(Showing.Controls)
         }
         return true
@@ -102,18 +110,19 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
         when (showing) {
             Showing.Video -> when (key) {
                 in OK, Key.DirectionUp, Key.DirectionDown -> show(Showing.Controls)
-                else -> return seek(key, held = false)
+                else -> return seek(key)
             }
             Showing.Controls -> when (key) {
                 Key.DirectionUp -> show(Showing.Seeking)
                 Key.DirectionDown -> if (!player.state.value.upNext?.videos.isNullOrEmpty()) show(Showing.UpNext)
-                Key.MediaRewind, Key.MediaFastForward -> seek(key, held = false)
+                Key.MediaRewind, Key.MediaFastForward -> seek(key)
                 else -> return false
             }
             Showing.Seeking -> when (key) {
-                Key.DirectionDown -> show(Showing.Controls)
-                Key.DirectionUp, in OK -> Unit
-                else -> return seek(key, held = false)
+                Key.DirectionDown -> { seek.confirm(); show(Showing.Controls) }
+                in OK -> { seek.confirm(); show(before) }
+                Key.DirectionUp -> Unit
+                else -> return seek(key)
             }
             Showing.UpNext -> when (key) {
                 Key.DirectionUp -> show(Showing.Controls)
@@ -124,9 +133,10 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
         return true
     }
 
-    private fun seek(key: Key, held: Boolean): Boolean {
+    /** One step, once the video's length is known; says whether [key] is one that seeks. */
+    private fun seek(key: Key, heldMs: Long = 0): Boolean {
         if (key !in FORWARD && key !in BACKWARD) return false
-        show(Showing.Seeking)
+        if (seek.step(forward = key in FORWARD, heldMs)) show(Showing.Seeking)
         return true
     }
 

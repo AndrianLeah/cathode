@@ -66,21 +66,21 @@ abstract class PlayerScreenTest {
 
     // What shows, by what only that has.
 
-    protected fun assertVideo() = assertGone("title", "bar", "play", "captions", "settings", "message title")
+    protected fun assertVideo() = assertGone("video title", "bar", "play", "captions", "settings", "message title")
 
     protected fun assertControls(focus: String = "play") {
-        assertThere("title", "bar", "previous", "play", "next", "captions", "settings")
+        assertThere("video title", "bar", "previous", "play", "next", "captions", "settings")
         assertFocused(focus)
     }
 
     protected fun assertSeeking() {
         assertThere("bar")
-        assertGone("title", "play")
+        assertGone("video title", "play")
         assertEquals(924f, tv.bounds("bar").top, 1f)
     }
 
     protected fun assertUpNext() {
-        assertThere("title")
+        assertThere("video title")
         assertGone("bar", "play")
     }
 

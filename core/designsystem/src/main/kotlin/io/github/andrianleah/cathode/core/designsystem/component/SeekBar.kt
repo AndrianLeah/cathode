@@ -60,7 +60,7 @@ fun SeekBar(
 }
 
 /** Where the handle's middle is on a bar [width] wide: on whole pixels, and never past the bar's ends. */
-internal fun Density.handleMiddle(position: Float, width: Float): Float {
+fun Density.handleMiddle(position: Float, width: Float): Float {
     val half = Size.seekHandleWidth.toPx() / 2
     return round(position.fraction() * width).coerceIn(half, width - half)
 }

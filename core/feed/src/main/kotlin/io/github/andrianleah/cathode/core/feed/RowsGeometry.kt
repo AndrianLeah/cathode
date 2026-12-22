@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode.core.feed
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.lerp
@@ -13,11 +14,21 @@ import kotlin.math.floor
 // Where the rows of a page and the cards of a row stand, in px. Each length is rounded as the lists round it, so what is
 // worked out here and what they lay out never drift apart.
 
-/** How much wider the card with the focus is: the ones after it move aside by this. */
+/**
+ * The cards of a row, across: each [card] wide and [gap] from the next, the first one [start] from the screen's side. The
+ * one you are on is wider by [growth], and those after it move aside by as much.
+ */
+@Immutable
+data class StripSizes(val card: Dp, val growth: Dp, val gap: Dp, val start: Dp) {
+    /** What the row keeps free after its last card at rest: the page's margin, and room for that card to grow. */
+    internal val end: Dp get() = Space.playerSide + growth
+}
+
+/** How much wider a video's card is with the focus. */
 internal val growth: Dp = Size.cardWidthFocused - Size.cardWidth
 
-/** What the row keeps free after its last card at rest: the page's margin, and room for that card to grow. */
-internal val rowEnd: Dp = Space.playerSide + growth
+/** The sizes of a row of videos, on a page that starts at [start]. */
+internal fun videoSizes(start: Dp) = StripSizes(cardWidth, growth, Space.cardGap, start)
 
 /** What a title takes when its row has the focus. */
 internal val titleHeight: Dp = Dp(Type.headlineLargeEmphasized.lineHeight.value)
@@ -27,17 +38,16 @@ private val underCard: Dp =
     Space.rowGap - Space.focusInsetBottom - (titleHeight - Dp(Type.titleLarge.lineHeight.value))
 
 /** From one card of a row to the next. */
-internal fun Density.cardStep(): Float = (cardWidth.roundToPx() + Space.cardGap.roundToPx()).toFloat()
+internal fun Density.cardStep(sizes: StripSizes): Float = (sizes.card.roundToPx() + sizes.gap.roundToPx()).toFloat()
 
 /**
  * How far a row of [count] cards is scrolled when the focus is on the card at [focused]: not at all for the first two,
- * then so that the card stands in the second place, but never further than its last card needs. The first card stands
- * [start] from the screen's side.
+ * then so that the card stands in the second place, but never further than its last card needs.
  */
-internal fun Density.rowScroll(focused: Int, count: Int, start: Dp = Space.pageStart): Float {
-    val room = PAGE_WIDTH.roundToPx() - start.roundToPx()
-    val furthest = (count - 1) * cardStep() + cardWidth.roundToPx() + rowEnd.roundToPx() - room
-    return ((focused - 1) * cardStep()).coerceAtMost(furthest).coerceAtLeast(0f)
+internal fun Density.rowScroll(focused: Int, count: Int, sizes: StripSizes): Float {
+    val room = PAGE_WIDTH.roundToPx() - sizes.start.roundToPx()
+    val furthest = (count - 1) * cardStep(sizes) + sizes.card.roundToPx() + sizes.end.roundToPx() - room
+    return ((focused - 1) * cardStep(sizes)).coerceAtMost(furthest).coerceAtLeast(0f)
 }
 
 /** From one row to the next: the title, the cards and what is between them. */
