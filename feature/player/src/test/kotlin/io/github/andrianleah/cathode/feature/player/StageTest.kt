@@ -2,7 +2,10 @@ package io.github.andrianleah.cathode.feature.player
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
@@ -88,6 +91,19 @@ class StageTest : PlayerScreenTest() {
         assertNear(Rect(190f, 96f, 946f, 663f), tv.bounds("video"))
         assertEquals(Color.Black, at(192f, 98f))
         assertEquals(Color.Green, at(208f, 114f))
+    }
+
+    @Test
+    fun `a surface goes by whole pixels, and what it has past the video's edge does not show beside the corners`() {
+        player.state.value = player.state.value.copy(aspect = 9f / 16f)
+        show { Box(it.drawBehind { drawRect(Color.Green, Offset(-0.75f, 0f), Size(size.width + 1.5f, size.height)) }) }
+        openSettings()
+
+        val video = tv.bounds("video")
+        assertEquals(408.5f, video.left, 0.2f)
+        listOf(100f, 655f).forEach { y ->
+            (-3..3).flatMap { listOf(video.left + it, video.right + it) }.forEach { x -> assertEquals(0f, at(x, y).green, 0.05f, "$x, $y") }
+        }
     }
 
     @Test

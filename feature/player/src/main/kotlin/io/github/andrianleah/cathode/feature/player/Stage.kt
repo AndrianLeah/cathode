@@ -70,7 +70,10 @@ internal fun <T : Any> Stage(
 
 private fun Density.stageScale(screen: Float, away: Float) = lerp(1f, Size.stageWidth.toPx() / screen, away)
 
-/** Black over the video's corners, rounder the further it is [away]: a surface of its own cannot be clipped. */
+/**
+ * Black over the video's corners, rounder the further it is [away]: a surface of its own cannot be clipped. It goes by
+ * whole pixels, so the black begins one before its edge.
+ */
 @Composable
 private fun RoundCorners(modifier: Modifier, away: () -> Float) = Spacer(
     modifier.drawWithCache {
@@ -79,9 +82,10 @@ private fun RoundCorners(modifier: Modifier, away: () -> Float) = Spacer(
         onDrawBehind {
             val at = away().coerceIn(0f, 1f)
             if (at == 0f) return@onDrawBehind
-            val round = Corner.extraLarge.toPx() * at / stageScale(screen, at)
+            val pixel = 1 / stageScale(screen, at)
+            val round = Corner.extraLarge.toPx() * at * pixel
             corners.reset() // Not rewind(), which forgets how it is filled.
-            corners.addRect(size.toRect())
+            corners.addRect(size.toRect().inflate(pixel))
             corners.addRoundRect(RoundRect(size.toRect(), CornerRadius(round)))
             drawPath(corners, SysColor.surface)
         }
