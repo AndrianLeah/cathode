@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Symbols Rounded (Apache 2.0), exported from design/cathode.figcraft; drawn in its place's own colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M22.1,29 L30.4,23.7 C31,23.3 31.3,22.733 31.3,22 C31.3,21.267 31,20.7 30.4,20.3 L22.1,15 C21.433,14.567 20.75,14.533 20.05,14.9 C19.35,15.267 19,15.85 19,16.65 L19,27.35 C19,28.15 19.35,28.733 20.05,29.1 C20.75,29.467 21.433,29.433 22.1,29 Z M8,38 C6.9,38 5.958,37.608 5.175,36.825 C4.392,36.042 4,35.1 4,34 L4,10 C4,8.9 4.392,7.958 5.175,7.175 C5.958,6.392 6.9,6 8,6 L40,6 C41.1,6 42.042,6.392 42.825,7.175 C43.608,7.958 44,8.9 44,10 L44,34 C44,35.1 43.608,36.042 42.825,36.825 C42.042,37.608 41.1,38 40,38 L32,38 L32,40 C32,40.567 31.808,41.042 31.425,41.425 C31.042,41.808 30.567,42 30,42 L18,42 C17.433,42 16.958,41.808 16.575,41.425 C16.192,41.042 16,40.567 16,40 L16,38 L8,38 Z M8,34 L40,34 L40,10 L8,10 L8,34 Z M8,10 L8,34 L8,10 Z" />
+</vector>

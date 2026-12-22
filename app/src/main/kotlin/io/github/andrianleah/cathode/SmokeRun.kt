@@ -2,15 +2,17 @@ package io.github.andrianleah.cathode
 
 import android.content.Context
 import android.util.Log
+import io.github.andrianleah.cathode.core.engine.EngineFeeds
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
-import io.github.andrianleah.cathode.core.engine.FeedRow
-import io.github.andrianleah.cathode.core.engine.HomeFeed
 import io.github.andrianleah.cathode.core.engine.PlaybackState
 import io.github.andrianleah.cathode.core.engine.PlaybackStatus
+import io.github.andrianleah.cathode.core.model.Feeds
+import io.github.andrianleah.cathode.core.model.VideoRow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
@@ -25,7 +27,7 @@ import kotlin.coroutines.cancellation.CancellationException
  * [TAG]: `PASS <step> …`, `SKIP <step>: <reason>` or `FAIL <step>: <reason>`, then `DONE`. The same check runs on any
  * APK, shrunk or not.
  */
-class SmokeRun {
+class SmokeRun(private val feeds: Feeds = EngineFeeds()) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val playback = MutableStateFlow<PlaybackState?>(null)
     private var job: Job? = null
@@ -51,20 +53,20 @@ class SmokeRun {
     }
 
     private suspend fun checkHome() {
-        val home = checkRows("home", HomeFeed())
+        val home = checkRows("home", feeds.home())
         // The service sometimes sends a visitor who is not signed in an empty Home (SmartTube's Home is empty then
-        // too), so an empty Home cannot tell whether the engine still reads the service's rows: Music, which has rows
+        // too), so an empty Home cannot tell whether the engine still reads the service's rows: Live, which has rows
         // then, can.
         if (home?.isEmpty() == true) {
             Log.w(TAG, "SKIP home: the service sent an empty Home, as it sometimes does when not signed in")
-            val music = checkRows("music", HomeFeed.music())
-            if (music?.isEmpty() == true) fail("music", "no rows either")
+            val live = checkRows("live", feeds.live())
+            if (live?.isEmpty() == true) fail("live", "no rows either")
         }
     }
 
     /** Logs PASS when [feed] has rows, FAIL on an error or a timeout; returns its first rows, or null after a FAIL. */
-    private suspend fun checkRows(step: String, feed: HomeFeed): List<FeedRow>? = try {
-        val rows = withTimeoutOrNull(HOME_TIMEOUT_MS) { feed.rows().first() }
+    private suspend fun checkRows(step: String, feed: Flow<List<VideoRow>>): List<VideoRow>? = try {
+        val rows = withTimeoutOrNull(HOME_TIMEOUT_MS) { feed.first() }
         when {
             rows == null -> fail(step, "no rows within ${HOME_TIMEOUT_MS / 1000} s")
             rows.isNotEmpty() -> Log.i(TAG, "PASS $step rows=${rows.size}")
@@ -77,7 +79,7 @@ class SmokeRun {
         null
     }
 
-    /** Opens Big Buck Bunny from the start screen; true when it played. */
+    /** Opens Big Buck Bunny over the first page; true when it played. */
     private suspend fun checkPlayback(context: Context): Boolean {
         val video = TestVideos.BIG_BUCK_BUNNY
         playback.value = null

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- On the corner of a stream's picture. -->
+    <string name="card_badge_live">LIVE</string>
+</resources>

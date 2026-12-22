@@ -320,10 +320,20 @@ Two APKs per release, arm64-v8a and armeabi-v7a; the 32-bit one also runs on 64-
 `AndrianLeah/cathode`; an in-app updater offers new versions and picks the APK for the TV's ABI. Cathode never uses
 SmartTube's update addresses.
 
+## How the interface is built
+
+- **Modules:** one per page, over shared core modules; `AGENTS.md` lists them and says how a page is added.
+- **Navigation:** one activity. The rail stands beside a Navigation Compose host with typed routes. Each section keeps
+  its place while you are in another. Back closes the rail, then leaves a section for Home; on Home it goes to the first
+  card, then leaves the app. The player is a screen of its own over it.
+- **Dependency injection:** Hilt. Features ask for `:core:model`'s interfaces, which `:app` binds to the bridge, and
+  give the shell their entry through a set.
+- **A page's data** lives in its `ViewModel` and stays for an hour; then it loads again when the page shows.
+
 ## Checks
 
 - **Engine alignment:** a script moves the pointer, publishes the engine and builds Cathode; then a smoke check on the
-  emulator: Home loads, a video plays with SABR, a signed-in feed loads.
+  emulator: Home shows with the focus on a video, a video plays with SABR, a signed-in feed loads.
 - **Minimum version:** an Android 8.0 TV emulator runs a shrunk release build (to be created; `Cathode_API30` is Android
   11).
 - **On the Shield** (with Andrian's OK): playback, focus moving and rows scrolling without visible stutter, the casting
@@ -343,7 +353,6 @@ the channel page, Library's contents) was approved with the mockups. Still to co
 
 ## Left to the builder
 
-- Cathode's module layout, navigation and dependency injection.
 - Where the engine repository lives (built locally, in CI, or both) and how its version is named.
 - How Cathode carries upstream's forced versions.
 - Which way the Cronet requirement is met.

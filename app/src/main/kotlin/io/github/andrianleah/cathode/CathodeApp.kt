@@ -2,8 +2,10 @@ package io.github.andrianleah.cathode
 
 import android.app.Application
 import androidx.work.Configuration
+import dagger.hilt.android.HiltAndroidApp
 import io.github.andrianleah.cathode.core.engine.EngineSetup
 
+@HiltAndroidApp
 class CathodeApp : Application(), Configuration.Provider {
     val smoke = SmokeRun()
 

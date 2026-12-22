@@ -2,7 +2,6 @@ import com.android.build.api.dsl.ApplicationExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
-import org.gradle.kotlin.dsl.dependencies
 
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
@@ -18,12 +17,11 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             }
         }
         configureKotlin()
+        enforceModuleRules()
         // The application packages the engine through :core:engine, so its classpath needs upstream's rules too.
         applyEngineRules()
         // The engine and its libraries were compiled against older versions than some it gets: check every call.
         registerLinkageChecks()
-        dependencies {
-            add("testImplementation", libs.findLibrary("junit").get())
-        }
+        addTestLibraries()
     }
 }

@@ -28,6 +28,22 @@ gradlePlugin {
             id = "cathode.android.compose"
             implementationClass = "AndroidComposeConventionPlugin"
         }
+        register("androidFeature") {
+            id = "cathode.android.feature"
+            implementationClass = "AndroidFeatureConventionPlugin"
+        }
+        register("jvmLibrary") {
+            id = "cathode.jvm.library"
+            implementationClass = "JvmLibraryConventionPlugin"
+        }
+        register("hilt") {
+            id = "cathode.hilt"
+            implementationClass = "HiltConventionPlugin"
+        }
+        register("designTokens") {
+            id = "cathode.design.tokens"
+            implementationClass = "DesignTokensConventionPlugin"
+        }
         register("engine") {
             id = "cathode.engine"
             implementationClass = "EngineConventionPlugin"

@@ -19,12 +19,17 @@ python3 scripts/check-tokens.py
 # Its card tones against the colours measured from the mockups' pictures (design/video-pictures/tones.json).
 python3 scripts/check-tones.py
 
+# No size or colour written by hand outside the design system.
+scripts/check-values.sh
+
+# No name shared with the engine's resources, which could then show in place of ours.
+python3 scripts/check-resources.py
+
 # The release APKs are rebuilt from scratch, so the APK checks below see only what this run built. The linkage check
 # fails when code on the release classpath calls what its resolved libraries lack (build-logic's Linkage.kt).
 rm -rf app/build/outputs/apk/release
 "$(gradle_wrapper)" --console=plain \
-  :build-logic:convention:test :core:engine:testDebugUnitTest :app:testDebugUnitTest :app:checkReleaseLinkage \
-  :app:assembleRelease
+  :build-logic:convention:test :core:model:test testDebugUnitTest :app:checkReleaseLinkage :app:assembleRelease
 
 shopt -s nullglob
 apks=(app/build/outputs/apk/release/app-*-release.apk)
