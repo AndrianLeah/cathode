@@ -27,6 +27,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
@@ -36,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
 import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
 import io.github.andrianleah.cathode.core.designsystem.component.cardHeight
+import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoRow
@@ -82,7 +84,7 @@ fun VideoRows(
                 .onFocusChanged { state.hasFocus = it.hasFocus }
                 .focusProperties { onEnter = { state.requestFocus() } }
                 .focusGroup()
-                .onKeyEvent { it.type == KeyEventType.KeyDown && state.press(it.key, currentNearEnd) },
+                .onKeyEvent { it.type == KeyEventType.KeyDown && state.press(it, currentNearEnd) },
             contentPadding = PaddingValues(top = Space.pageTop),
             userScrollEnabled = false,
         ) {
@@ -95,11 +97,11 @@ fun VideoRows(
 
 /**
  * What a key does. Left on the first card does nothing here, so that the page around can open its rail; Right on the last
- * one asks for more, should those already asked for have failed to come.
+ * one asks for more, should those already asked for have failed to come: once, however long it is held.
  */
-private fun RowsState.press(key: Key, onEnd: (row: Int) -> Unit): Boolean = when (key) {
+private fun RowsState.press(event: KeyEvent, onEnd: (row: Int) -> Unit): Boolean = when (event.key) {
     Key.DirectionLeft -> move(cardsRight = -1)
-    Key.DirectionRight -> { if (!move(cardsRight = 1)) onEnd(activeRow); true }
+    Key.DirectionRight -> { if (!move(cardsRight = 1) && !event.isRepeated) onEnd(activeRow); true }
     Key.DirectionUp -> { move(rowsDown = -1); true }
     Key.DirectionDown -> { move(rowsDown = 1); true }
     else -> false

@@ -27,6 +27,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.component.RailItem
+import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
@@ -89,5 +90,3 @@ fun Shell(features: Set<FeatureEntry>) {
 }
 
 private fun KeyEvent.isPress(wanted: Key) = type == KeyEventType.KeyDown && key == wanted
-
-private val KeyEvent.isRepeated get() = nativeKeyEvent.repeatCount > 0

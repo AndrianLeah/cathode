@@ -253,6 +253,17 @@ class VideoRowsTest {
     }
 
     @Test
+    fun `a held Right asks once`() {
+        show(listOf(row("a", 3)))
+        tv.press(Key.DirectionRight, times = 2)
+        val asked = tv.compose.runOnIdle { nearEnds.size }
+
+        tv.hold(Key.DirectionRight, ms = 3_000)
+
+        tv.compose.runOnIdle { assertEquals(asked + 1, nearEnds.size) }
+    }
+
+    @Test
     fun `back to the start goes to the first card of the first row`() {
         show(List(8) { row("row $it", 10) })
         tv.press(Key.DirectionDown, times = 6)
