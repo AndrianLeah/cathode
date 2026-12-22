@@ -6,8 +6,10 @@ plugins {
 
 dependencies {
     api(project(":core:model"))
+    api(project(":core:designsystem"))
     api(platform(libs.compose.bom))
     api(libs.compose.ui.test.junit4)
+    implementation(libs.activity)
     implementation(libs.androidx.test.core)
     implementation(libs.coil.compose)
 }

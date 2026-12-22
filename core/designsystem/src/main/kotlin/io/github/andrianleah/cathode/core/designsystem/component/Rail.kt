@@ -1,0 +1,163 @@
+package io.github.andrianleah.cathode.core.designsystem.component
+
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size as PxSize
+import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.util.lerp
+import io.github.andrianleah.cathode.core.designsystem.token.Size
+import io.github.andrianleah.cathode.core.designsystem.token.Space
+import io.github.andrianleah.cathode.core.designsystem.token.Springs
+import io.github.andrianleah.cathode.core.designsystem.token.SysColor
+import io.github.andrianleah.cathode.core.designsystem.token.Type
+
+/** A place the rail leads to: its name, and its icon as a line and, when it is the chosen one, filled. */
+data class RailItem(val label: String, @param:DrawableRes val icon: Int, @param:DrawableRes val iconFilled: Int)
+
+/**
+ * The rail at the left of the screen, over the page. Closed, it is a column of icons that no key reaches. Open, it has
+ * the focus, first on the item at [selected], and the names beside the icons; the page stays as it was under the scrim.
+ * The focus leaves it only when someone asks for it elsewhere.
+ */
+@Composable
+fun Rail(items: List<RailItem>, selected: Int, open: Boolean, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val target = if (open) 1f else 0f
+    val opening = animateFloatAsState(target, Springs.defaultSpatial(), FINE, "rail")
+    val showing = animateFloatAsState(target, Springs.defaultEffects(), FINE, "rail's scrim and labels")
+    val requesters = remember(items.size) { List(items.size) { FocusRequester() } }
+    LaunchedEffect(open) { if (open) requesters[selected].requestFocus() }
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .drawBehind { drawGround(opening.value, showing.value) }
+            .padding(start = Space.railStart, top = Space.step12)
+            .focusProperties { onExit = { if (requestedFocusDirection in BY_KEY) cancelFocusChange() } }
+            .focusGroup(),
+        verticalArrangement = Arrangement.spacedBy(Space.step2),
+    ) {
+        items.forEachIndexed { index, item ->
+            Item(
+                item = item,
+                chosen = index == selected,
+                opening = opening,
+                showing = showing,
+                modifier = Modifier
+                    .testTag("rail item $index")
+                    .focusRequester(requesters[index])
+                    .focusProperties { canFocus = open },
+                onSelect = { onSelect(index) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun Item(
+    item: RailItem,
+    chosen: Boolean,
+    opening: State<Float>,
+    showing: State<Float>,
+    modifier: Modifier,
+    onSelect: () -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val white = animateFloatAsState(if (focused) 1f else 0f, Springs.fastEffects(), label = "rail item's focus")
+    val content = when {
+        focused -> SysColor.inverseOnSurface
+        chosen -> SysColor.onPrimaryContainer
+        else -> SysColor.onSurfaceVariant
+    }
+    Row(
+        modifier = modifier
+            .selectable(chosen, source, indication = null, role = Role.Tab, onClick = onSelect)
+            .widthIn(max = Size.railExpanded - Space.railStart)
+            .height(Size.railItem)
+            .drawBehind {
+                if (chosen) drawPill(SysColor.primaryContainer, opening.value)
+                if (white.value > 0f) drawPill(SysColor.inverseSurface.copy(alpha = white.value), opening.value)
+            }
+            .padding(horizontal = Space.step8),
+        horizontalArrangement = Arrangement.spacedBy(Space.step6),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(if (chosen) item.iconFilled else item.icon),
+            contentDescription = null,
+            modifier = Modifier.size(Size.iconRail).testTag("icon"),
+            tint = content,
+        )
+        ExactText(
+            text = item.label,
+            style = if (chosen || focused) Type.titleMediumEmphasized else Type.titleMedium,
+            color = content,
+            modifier = Modifier.graphicsLayer { alpha = showing.value }.testTag("label"),
+        )
+    }
+}
+
+/** What the open rail stands on: the scrim over the whole page, and from the left a black that fades into it. */
+private fun DrawScope.drawGround(opening: Float, showing: Float) {
+    if (showing > 0f) drawRect(SysColor.scrim, alpha = showing.coerceAtMost(1f))
+    val fade = Size.railFade.toPx()
+    val edge = lerp(-fade, Size.railExpanded.toPx(), opening)
+    if (edge > 0f) drawRect(SysColor.surface, size = PxSize(edge, size.height))
+    if (edge > -fade) {
+        val brush = Brush.horizontalGradient(
+            0f to SysColor.surface,
+            0.5f to SysColor.surface.copy(alpha = 0.6f),
+            1f to SysColor.surface.copy(alpha = 0f),
+            startX = edge,
+            endX = edge + fade,
+        )
+        drawRect(brush, Offset(edge, 0f), PxSize(fade, size.height))
+    }
+}
+
+/** Closed, M3's indicator behind the icon; open, around the icon and the label. */
+private fun DrawScope.drawPill(color: Color, opening: Float) {
+    val height = Size.railIndicatorHeight.toPx()
+    val closed = Rect(Offset(0f, (size.height - height) / 2), PxSize(Size.railIndicatorWidth.toPx(), height))
+    val pill = lerp(closed, Rect(Offset.Zero, size), opening)
+    drawRoundRect(color, pill.topLeft, pill.size, CornerRadius(pill.height / 2))
+}
+
+private val BY_KEY = setOf(FocusDirection.Left, FocusDirection.Right, FocusDirection.Up, FocusDirection.Down)
+
+/** Animations that cross the screen end within a px of where they go. */
+private const val FINE = 0.001f

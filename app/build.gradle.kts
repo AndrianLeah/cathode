@@ -2,6 +2,7 @@ plugins {
     id("cathode.android.application")
     id("cathode.android.compose")
     id("cathode.hilt")
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // One release APK per ABI: the two ARM ones by default; -Pcathode.abis=x86 builds one for the emulator.
@@ -49,4 +50,5 @@ dependencies {
     implementation(libs.coroutines.android)
     // The engine's version: CathodeApp provides WorkManager's configuration, so WorkManager starts lazily.
     implementation(libs.work.runtime)
+    testImplementation(project(":core:testing"))
 }

@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.core.testing
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +17,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.platform.InspectableValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
@@ -45,6 +47,7 @@ import kotlin.math.abs
  */
 class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRule {
     private val restorer = StateRestorationTester(compose)
+    private lateinit var activity: ComponentActivity
 
     override fun apply(base: Statement, description: Description): Statement =
         RuleChain.outerRule { inner, _ -> picturesAtOnce(inner) }.around(compose).apply(base, description)
@@ -63,6 +66,7 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
     fun show(content: @Composable () -> Unit) = restorer.setContent {
         // Robolectric starts as if a finger were on the screen, and then nothing takes the focus.
         val inputMode = LocalInputModeManager.current
+        activity = LocalContext.current as ComponentActivity
         SideEffect { inputMode.requestInputMode(InputMode.Keyboard) }
         Box(Modifier.fillMaxSize().background(Color.Black)) { content() }
     }
@@ -73,6 +77,20 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
     /** Presses and releases [key], [times] times. */
     @OptIn(ExperimentalTestApi::class)
     fun press(key: Key, times: Int = 1) = repeat(times) { compose.onRoot().performKeyInput { pressKey(key) } }
+
+    /** Holds [key] down for [ms], which repeats it as a remote does. */
+    @OptIn(ExperimentalTestApi::class)
+    fun hold(key: Key, ms: Long) = compose.onRoot().performKeyInput {
+        keyDown(key)
+        advanceEventTime(ms)
+        keyUp(key)
+    }
+
+    /** Presses Back, which reaches an app as a request and not as a key. */
+    fun back() = compose.runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
+
+    /** Whether Back has left the app. */
+    val left: Boolean get() = activity.isFinishing
 
     /**
      * Where the node tagged [tag] is drawn, in px of the screen, even past its edges; [inside] says which one when
