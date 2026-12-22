@@ -11,8 +11,8 @@ import io.github.andrianleah.cathode.core.model.VideoRow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** The engine puts this between the parts of a second title and of an author. */
-private const val SEPARATOR = '•'
+/** What stands between the parts of a second title and of an author: a dot, or in some answers a wide gap. */
+private val SEPARATOR = Regex("•|[\\s\u00A0]{3,}")
 
 /** Invisible marks the service wraps names in, to keep their direction in a sentence of another one. */
 private val DIRECTION_MARKS = Regex("[\u200E\u200F\u202A-\u202E\u2066-\u2069]")

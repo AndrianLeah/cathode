@@ -57,6 +57,14 @@ class VideoMappingTest {
     }
 
     @Test
+    fun `a wide gap parts them too, as the service sometimes sends it, and a space in a number does not`() {
+        val video = map(item("a", second = "Polar Notes  \u00A0  2\u00A0300 watching  \u00A0  3 min ago"))
+
+        assertEquals("Polar Notes", video.channel)
+        assertEquals("2\u00A0300 watching · 3 min ago", video.details)
+    }
+
+    @Test
     fun `empty parts of the second title are dropped`() {
         val video = map(item("a", second = " • Polar Notes •  • 1 view • "))
 
