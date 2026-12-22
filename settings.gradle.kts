@@ -37,4 +37,5 @@ include(
     ":feature:home",
     ":feature:live",
     ":feature:player",
+    ":feature:subscriptions",
 )

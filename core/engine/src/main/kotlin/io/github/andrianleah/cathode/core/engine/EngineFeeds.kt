@@ -72,7 +72,7 @@ class EngineFeeds internal constructor(
             Kind.History -> service.historyObserve.map(::listOf)
             Kind.WatchLater, Kind.Liked, Kind.Playlist -> service.getChannelObserve(list.id)
         }
-    }.map { it.take(1) }
+    }.map { rows -> rows.take(1).map { it.copy(title = "") } } // The column names it already.
 
     /**
      * The engine sends a page in parts (a page, a section it fetched on its own): each is added to the rows before it.

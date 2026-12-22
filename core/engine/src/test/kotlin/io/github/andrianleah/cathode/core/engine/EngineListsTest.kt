@@ -108,6 +108,8 @@ class EngineListsTest {
             wanted.values.map { listOf(listOf(listOf(it))) },
             wanted.keys.map { list -> feeds(service).videos(list).toList().map { rows -> rows.map { row -> row.videos.map { it.id } } } },
         )
+        // The column names them already.
+        assertEquals("", feeds(service).videos(VideoList("history", Kind.History)).toList().single().single().title)
     }
 
     @Test
