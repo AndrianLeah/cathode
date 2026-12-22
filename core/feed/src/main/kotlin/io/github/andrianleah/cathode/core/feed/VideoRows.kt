@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +38,7 @@ import androidx.compose.ui.platform.testTag
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
 import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
 import io.github.andrianleah.cathode.core.designsystem.component.cardHeight
+import io.github.andrianleah.cathode.core.designsystem.component.cardWidth
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.model.Video
@@ -44,6 +46,14 @@ import io.github.andrianleah.cathode.core.model.VideoRow
 
 /** A row asks for more videos when this many or fewer are left after the one you are on. */
 private const val FEW_LEFT = 4
+
+/*
+ * What the lists make ready past the screen's edges while nothing moves, and keep there: a screen of rows below and less
+ * above, and two cards on each side. A row takes longer to make than a frame lasts: made as it comes on screen, it would
+ * hold the page still.
+ */
+private val ROWS_READY = LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.66f, isNonScrollCachingEnabled = true)
+private val CARDS_READY = ((cardWidth + Space.cardGap) * 2).let { LazyLayoutCacheWindow(it, it, isNonScrollCachingEnabled = true) }
 
 /**
  * Rows of videos, moved by the remote alone. The row you are on stands at the top of the page and its card in the first
@@ -87,6 +97,7 @@ fun VideoRows(
                 .onKeyEvent { it.type == KeyEventType.KeyDown && state.press(it, currentNearEnd) },
             contentPadding = PaddingValues(top = Space.pageTop),
             userScrollEnabled = false,
+            cacheWindow = ROWS_READY,
         ) {
             items(rows.size) { index -> Row(rows[index], index, state, open) }
             // So that the last row, too, can stand at the top.
@@ -125,6 +136,7 @@ private fun Row(row: VideoRow, index: Int, state: RowsState, onOpen: () -> Unit)
             contentPadding = PaddingValues(start = Space.focusInset, end = rowEnd),
             horizontalArrangement = Arrangement.spacedBy(Space.cardGap),
             userScrollEnabled = false,
+            cacheWindow = CARDS_READY,
         ) {
             items(row.videos.size) { card -> Card(row.videos[card], index, card, state, onOpen) }
         }

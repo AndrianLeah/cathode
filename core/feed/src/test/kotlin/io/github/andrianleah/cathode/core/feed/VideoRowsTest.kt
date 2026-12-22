@@ -210,6 +210,29 @@ class VideoRowsTest {
     }
 
     @Test
+    fun `a step is drawn again only by the cards it changes`() {
+        val drawn = mutableSetOf<Pair<Int, Int>>()
+        val cards = (0..1).flatMap { row -> (0..5).map { row to it } }
+        rows = listOf(row("a", 6), row("b", 6))
+        tv.show {
+            CathodeTheme {
+                state = rememberRowsState()
+                VideoRows(rows, state, onOpen = {}, onNearEnd = {})
+                cards.forEach { (row, card) ->
+                    Box(Modifier.size(1.dp).graphicsLayer { translationX = state.focusOf(row, card) + state.asideOf(row, card); drawn += row to card })
+                }
+            }
+        }
+        tv.compose.waitForIdle()
+        drawn.clear()
+
+        tv.press(Key.DirectionRight)
+        tv.compose.waitForIdle()
+
+        assertEquals(setOf(0 to 0, 0 to 1, 0 to 2), drawn) // The third as the spring runs a little past its end.
+    }
+
+    @Test
     fun `what arrives after the focus moves nothing`() {
         show(listOf(row("a", 5)))
         tv.press(Key.DirectionRight, times = 4)
