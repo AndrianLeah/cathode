@@ -32,6 +32,8 @@ class ButtonsTest {
                 TextButton("Remove", {}, Modifier.testTag("text"))
                 ActionButton("Subscribed", {}, Modifier.testTag("chosen"), chosen = true)
                 IconButton(R.drawable.symbol_thumb_up_filled, "Like", {}, Modifier.testTag("on"), on = true)
+                ActionButton("Subscribe", {}, Modifier.testTag("red"))
+                PillButton(R.drawable.symbol_thumb_up_filled, "Skip sponsor", {}, Modifier.testTag("red pill"))
             }
         }
     }
@@ -78,5 +80,15 @@ class ButtonsTest {
         focus("text")
         assertNear(button, tv.drawn(button) { it == SysColor.inverseSurface })
         assertEquals(Color.Black, inCorner("text"))
+    }
+
+    @Test
+    fun `the words of a red one are bold, with the focus or not`() {
+        show()
+        focus("text")
+        val atRest = listOf("red", "red pill").map { tv.bounds(it).width }
+        assertEquals(204f, atRest[0], 2f) // As drawn.
+
+        assertEquals(atRest, listOf("red", "red pill").map { focus(it); tv.bounds(it).width })
     }
 }

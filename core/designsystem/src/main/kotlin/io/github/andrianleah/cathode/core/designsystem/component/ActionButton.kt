@@ -34,15 +34,15 @@ fun TextButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier
 @Composable
 private fun Small(label: String, look: ButtonLook, onClick: () -> Unit, modifier: Modifier) =
     Button(look, Size.buttonSmall, Space.step8, Corner.small, onClick, modifier) { focused, color ->
-        ExactText(label, if (focused || look == ButtonLook.Chosen) Type.labelLargeEmphasized else Type.labelLarge, color)
+        ExactText(label, if (focused || look != ButtonLook.Text) Type.labelLargeEmphasized else Type.labelLarge, color)
     }
 
 /** The one thing to do over a video: larger, with an icon. */
 @Composable
 fun PillButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
-    Button(ButtonLook.Filled, Size.buttonMedium, Space.step12, Corner.medium, onClick, modifier) { focused, color ->
+    Button(ButtonLook.Filled, Size.buttonMedium, Space.step12, Corner.medium, onClick, modifier) { _, color ->
         Icon(painterResource(icon), contentDescription = null, Modifier.size(Size.iconButtonMedium), color)
-        ExactText(label, if (focused) Type.titleMediumEmphasized else Type.titleMedium, color)
+        ExactText(label, Type.titleMediumEmphasized, color)
     }
 
 /** What a button has behind it without the focus, and the colour of its words. */
