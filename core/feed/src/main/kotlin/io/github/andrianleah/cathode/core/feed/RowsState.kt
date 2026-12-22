@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
@@ -43,10 +44,16 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
     internal var focusOwed by mutableStateOf(false)
         private set
 
+    /** Whether Android's focus is in the rows. */
+    internal var hasFocus = false
+
     private var savedCards by mutableStateOf(saved.drop(1))
-    private val rows = mutableListOf<RowState>()
+
+    /** The row to come back to: the active one, unless it is still on its way. */
+    private var wantedRow = activeRow
+    private val rows = mutableStateListOf<RowState>() // Those who ask where you are hear when the rows come and go.
     private lateinit var density: Density
-    private var vertical = Cursor(activeRow)
+    private var vertical by mutableStateOf(Cursor(activeRow))
     internal var list = LazyListState()
         private set
 
@@ -67,10 +74,11 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         savedCards = emptyList()
         rows.clear()
         activeRow = 0
+        wantedRow = 0
         focusOwed = false
     }
 
-    internal fun save(): List<Int> = listOf(activeRow) + rows.map { it.active }
+    internal fun save(): List<Int> = listOf(wantedRow) + rows.map { it.active } + savedCards.drop(rows.size)
 
     internal fun row(row: Int): RowState = rows[row]
 
@@ -90,10 +98,13 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
             if (known != null) known.count = row.videos.size
             else rows += RowState(savedCards.getOrElse(index) { 0 }, row, density)
         }
-        if (!starts) return
-        activeRow = activeRow.coerceIn(0, rows.lastIndex.coerceAtLeast(0))
-        vertical = Cursor(activeRow)
-        list = LazyListState(firstVisibleItemIndex = activeRow)
+        val nearest = wantedRow.coerceIn(0, rows.lastIndex.coerceAtLeast(0))
+        if (starts) list = LazyListState(firstVisibleItemIndex = nearest)
+        else if (nearest != activeRow) list.requestScrollToItem(nearest)
+        else return
+        activeRow = nearest
+        vertical = Cursor(nearest)
+        if (hasFocus) focusOwed = true
     }
 
     /** Moves by one place; false when there is none that way. */
@@ -114,6 +125,7 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
     private fun moveTo(row: Int, card: Int) {
         if (row !in rows.indices) return
         activeRow = row
+        wantedRow = row
         focusOwed = true
         rows[row].moveTo(card, scope, density)
         vertical.go(row, scope) {

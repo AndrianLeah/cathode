@@ -79,6 +79,7 @@ fun VideoRows(
             state = state.list,
             modifier = modifier
                 .fillMaxSize()
+                .onFocusChanged { state.hasFocus = it.hasFocus }
                 .focusProperties { onEnter = { state.requestFocus() } }
                 .focusGroup()
                 .onKeyEvent { it.type == KeyEventType.KeyDown && state.press(it.key, currentNearEnd) },

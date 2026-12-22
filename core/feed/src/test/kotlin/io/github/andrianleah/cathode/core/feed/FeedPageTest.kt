@@ -171,6 +171,55 @@ class FeedPageTest {
         }
     }
 
+    /** The fifth row, and in it the third card. */
+    private val fifthRow = listOf(4, 0, 0, 0, 0, 2)
+    private val six = List(6) { row -> rows[0].copy(title = "row $row") }
+
+    private fun comingBack(block: () -> Unit) =
+        waiting(state = { rememberCoroutineScope().let { remember { RowsState(it, fifthRow) } }.also { state = it } }, block)
+
+    private lateinit var state: RowsState
+
+    @Test
+    fun `it does so when that card's row comes later than the first`() = comingBack {
+        send(six.take(2))
+        tv.compose.onNodeWithTag("card 1 0").assertIsFocused()
+        send(six.take(4))
+        send(six)
+
+        tv.compose.onNodeWithTag("card 4 2").assertIsFocused()
+        assertEquals(152f, tv.bounds("picture", inside = "card 4 2").top, 1f)
+        tv.press(Key.DirectionUp)
+        tv.compose.mainClock.advanceTimeBy(1_000)
+        tv.compose.onNodeWithTag("card 3 0").assertIsFocused()
+    }
+
+    @Test
+    fun `unless you have moved meanwhile`() = comingBack {
+        send(six.take(2))
+        tv.press(Key.DirectionRight)
+        send(six)
+
+        tv.compose.onNodeWithTag("card 1 1").assertIsFocused()
+    }
+
+    @Test
+    fun `and it leaves the focus where it is, if that is elsewhere`() = comingBack {
+        send(six.take(2))
+        tv.compose.runOnUiThread { aside.requestFocus() }
+        send(six)
+
+        tv.compose.onNodeWithTag("aside").assertIsFocused()
+        assertEquals(4, state.activeRow)
+    }
+
+    @Test
+    fun `stopped again before its rows are there, it still knows the card`() = comingBack {
+        assertEquals(fifthRow, state.save())
+        send(six.take(2))
+        assertEquals(fifthRow, state.save())
+    }
+
     @Test
     fun `a page on its way can go back to its start, from where it was`() {
         lateinit var state: RowsState
