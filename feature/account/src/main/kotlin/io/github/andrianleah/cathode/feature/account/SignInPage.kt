@@ -37,13 +37,19 @@ import io.github.andrianleah.cathode.core.model.SignInCode
 internal fun SignInPage(state: SignInState, onTryAgain: () -> Unit, onLeave: () -> Unit) {
     LaunchedEffect(state is SignInState.Done) { if (state is SignInState.Done) onLeave() }
     when (state) {
-        SignInState.Asking -> Code(null, onLeave)
-        is SignInState.Code -> Code(state.code, onLeave)
-        is SignInState.Done -> Code(state.last, onLeave)
+        // One place for the three, so that the code comes into the page that is already there.
+        SignInState.Asking, is SignInState.Code, is SignInState.Done -> Code(state.code, onLeave)
         SignInState.Offline -> CouldNotRead(offline = true, onTryAgain, start = Space.playerSide)
         SignInState.Failed -> CouldNotRead(offline = false, onTryAgain, start = Space.playerSide)
     }
 }
+
+private val SignInState.code: SignInCode?
+    get() = when (this) {
+        is SignInState.Code -> code
+        is SignInState.Done -> last
+        else -> null
+    }
 
 /** The code and what to do with it, or, until it comes, the same page without them. */
 @Composable

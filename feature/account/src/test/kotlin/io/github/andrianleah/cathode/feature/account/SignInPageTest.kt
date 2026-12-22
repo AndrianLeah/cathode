@@ -129,6 +129,19 @@ class SignInPageTest {
     }
 
     @Test
+    fun `the code fades in where it stands, and Cancel is not made anew`() {
+        show()
+        accounts.give(AccountSamples.code)
+        tv.compose.mainClock.advanceTimeBy(48)
+        assertShown("KVQ-TMB-RWX")
+        assertTrue(runCatching { letters(Rect(180f, 470f, 1190f, 610f)) }.isFailure, "the code is there at once")
+
+        settle()
+        assertNear(Rect(247f, 497f, 1071f, 594f), letters(Rect(180f, 470f, 1190f, 610f)), 4f)
+        assertFrame()
+    }
+
+    @Test
     fun `a new code takes the place of the old one, and Cancel keeps the focus`() {
         show()
         give()
