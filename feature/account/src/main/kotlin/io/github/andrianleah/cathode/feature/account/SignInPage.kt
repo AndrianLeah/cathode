@@ -62,7 +62,7 @@ private fun Code(code: SignInCode?, onCancel: () -> Unit) {
             ExactText(stringResource(R.string.sign_in_name), Type.headlineLargeEmphasized, SysColor.onSurface)
             Steps(code, if (code == null) appearing.clearAndSetSemantics {} else appearing)
             WaitingLine(stringResource(if (code == null) R.string.sign_in_getting_code else R.string.sign_in_waiting))
-            TextButton(stringResource(R.string.sign_in_cancel), onCancel, Modifier.focusRequester(cancel))
+            TextButton(stringResource(R.string.account_cancel), onCancel, Modifier.focusRequester(cancel))
         }
         if (code != null) QrCode(code.link, appearing) else Spacer(Modifier.size(Size.qr))
     }

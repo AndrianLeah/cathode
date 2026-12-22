@@ -11,3 +11,7 @@ data object HomeRoute
 /** Signs in with a phone, then goes back to the page that opened it. */
 @Serializable
 data object SignInRoute
+
+/** The accounts of this TV. */
+@Serializable
+data object AccountsRoute

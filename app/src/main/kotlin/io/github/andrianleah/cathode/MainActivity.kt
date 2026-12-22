@@ -8,6 +8,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.engine.DataSourceGuard
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
+import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.shell.Shell
 import javax.inject.Inject
@@ -20,6 +21,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var features: Set<@JvmSuppressWildcards FeatureEntry>
+    @Inject lateinit var accounts: Accounts
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_Cathode)
@@ -29,7 +31,7 @@ class MainActivity : ComponentActivity() {
             !intent.getBooleanExtra(EXTRA_SMOKE, false)
         setContent {
             CathodeTheme {
-                Shell(features)
+                Shell(features, accounts)
                 if (showOpening) Opening()
             }
         }

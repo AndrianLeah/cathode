@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import kotlin.reflect.KClass
 
 /**
  * What a feature gives the shell. Each feature binds its own into the app's set (`@Provides @IntoSet`), so adding a page
@@ -13,9 +12,6 @@ import kotlin.reflect.KClass
 interface FeatureEntry {
     /** The feature's place on the rail; null when it is only reached from another page. */
     val railEntry: RailEntry? get() = null
-
-    /** The routes of those of its pages that take the whole screen: the rail neither stands beside them nor opens. */
-    val fullScreen: Set<KClass<*>> get() = emptySet()
 
     /** Adds the feature's pages to the app's navigation. */
     fun NavGraphBuilder.register(navController: NavController)
