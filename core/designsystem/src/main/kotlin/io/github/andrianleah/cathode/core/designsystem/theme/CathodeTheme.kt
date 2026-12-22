@@ -10,7 +10,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
@@ -18,11 +20,15 @@ import io.github.andrianleah.cathode.core.designsystem.token.Type
 /**
  * Cathode's look for Material's components: the tokens' colours, shapes and type, with the Expressive springs. Text keeps
  * the drawings' size whatever the TV's text scale is: they are made for a room's distance, and every line has its place.
+ * Everything runs from left to right on every TV, as the remote's keys do: no language of Cathode's runs the other way.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CathodeTheme(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f)) {
+    CompositionLocalProvider(
+        LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f),
+        LocalLayoutDirection provides LayoutDirection.Ltr,
+    ) {
         MaterialTheme(
             colorScheme = COLOURS,
             motionScheme = MotionScheme.expressive(),

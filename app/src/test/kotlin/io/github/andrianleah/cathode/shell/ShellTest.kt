@@ -45,6 +45,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
@@ -117,6 +118,20 @@ class ShellTest {
         tv.press(Key.DirectionLeft)
         assertFocused("rail item 0")
         assertEquals(48f, tv.bounds("rail item 0").top)
+    }
+
+    @Test
+    @Config(qualifiers = "+ar-ldrtl")
+    fun `on a TV in a right-to-left language everything stays where the remote expects it`() {
+        show()
+        assertEquals(200f, tv.bounds("home 0").left)
+        tv.press(Key.DirectionRight)
+        assertFocused("home 1")
+        assertEquals(400f, tv.bounds("home 1").left)
+
+        tv.press(Key.DirectionLeft, times = 2)
+        assertFocused("rail item 0")
+        assertEquals(24f, tv.bounds("rail item 0").left)
     }
 
     @Test
