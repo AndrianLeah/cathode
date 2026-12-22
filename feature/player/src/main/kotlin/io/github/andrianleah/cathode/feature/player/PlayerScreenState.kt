@@ -12,10 +12,12 @@ import androidx.compose.ui.input.key.type
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
+import io.github.andrianleah.cathode.core.model.Segment
 import io.github.andrianleah.cathode.core.model.Video
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -25,6 +27,9 @@ internal enum class Showing { Video, Controls, Seeking, UpNext, Settings, Captio
 
 /** How long the controls stay without a key, while the video plays. */
 private const val ALONE_MS = 3_000L
+
+/** A marked part that ends this near the video's end runs to it: where that is was marked by hand. */
+private const val TO_THE_END_MS = 1_000L
 
 private val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 private val BACKWARD = setOf(Key.DirectionLeft, Key.MediaRewind)
@@ -50,11 +55,21 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
         onDropped = { if (showing == Showing.Seeking) show(Showing.Video) },
     )
 
+    /** The marked part the video is in. */
+    private var part by mutableStateOf<Segment?>(null)
+
+    /** The marked part there is a button to skip, which has the focus: only over the video alone. */
+    val offered: Segment? get() = part?.takeIf { showing == Showing.Video && notices.message == null }
+
     /** The keys that are down and did something here: what they do next, and that they come up, is no button's. */
     private val used = mutableSetOf<Key>()
     private var alone: Job? = null
 
     init {
+        scope.launch {
+            combine(player.state.map { it.segments }, player.progress) { parts, progress -> parts.at(progress.positionMs) }
+                .distinctUntilChanged().collect { part = it }
+        }
         scope.launch {
             player.state.map { it.phase }.distinctUntilChanged().collect { phase ->
                 if (phase == Phase.Paused && showing == Showing.Video) show(Showing.Controls) else stayAWhile()
@@ -90,6 +105,13 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
 
     fun toggle() = if (player.state.value.phase == Phase.Paused) player.play() else player.pause()
 
+    /** Goes past the part the video is in, or to the next video when nothing comes after it. */
+    fun skip() {
+        val end = offered?.endMs ?: return
+        val duration = player.progress.value.durationMs
+        if (duration > 0 && end >= duration - TO_THE_END_MS) player.next() else player.seekTo(end)
+    }
+
     /** Plays one of the videos that follow; the engine still has their row to find it in, until it hears it is closed. */
     fun open(video: Video) {
         player.open(video)
@@ -117,7 +139,8 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
     private fun pressHere(key: Key): Boolean {
         when (showing) {
             Showing.Video -> when (key) {
-                in OK, Key.DirectionUp, Key.DirectionDown -> show(Showing.Controls)
+                in OK -> if (offered != null) return false else show(Showing.Controls)
+                Key.DirectionUp, Key.DirectionDown -> show(Showing.Controls)
                 else -> return seek(key)
             }
             Showing.Controls -> when (key) {

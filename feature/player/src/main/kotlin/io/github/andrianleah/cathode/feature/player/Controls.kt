@@ -59,6 +59,7 @@ internal val BAR_HEIGHT = Size.seekHandleHeight + Space.step1 + Space.step12
 /** Where the focus goes on the screen. */
 internal class Places {
     val screen = FocusRequester()
+    val skip = FocusRequester()
     val play = FocusRequester()
     val captions = FocusRequester()
     val settings = FocusRequester()

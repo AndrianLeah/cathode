@@ -8,6 +8,15 @@
     <string name="player_captions">Captions</string>
     <string name="player_settings">Settings</string>
 
+    <!-- The button that goes past a part of the video that its viewers marked. -->
+    <string name="player_skip_sponsor">Skip sponsor</string>
+    <string name="player_skip_self_promotion">Skip self-promotion</string>
+    <string name="player_skip_reminder">Skip reminder</string>
+    <string name="player_skip_intro">Skip intro</string>
+    <string name="player_skip_outro">Skip outro</string>
+    <string name="player_skip_recap">Skip recap</string>
+    <string name="player_skip_not_music">Skip to the music</string>
+
     <!-- The settings beside the video, and their values. -->
     <string name="player_quality">Quality</string>
     <string name="player_quality_auto">Auto</string>

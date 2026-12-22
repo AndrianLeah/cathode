@@ -43,9 +43,10 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
 
     val places = remember { Places() }
     var lost by remember { mutableIntStateOf(0) }
-    LaunchedEffect(showing, screen.notices.message == null, lost) {
+    LaunchedEffect(showing, screen.offered != null, screen.notices.message == null, lost) {
         when {
             screen.notices.message != null -> Unit // Its button takes the focus.
+            screen.offered != null -> places.skip.requestFocus()
             showing == Showing.Video || showing == Showing.Seeking -> places.screen.requestFocus()
             showing == Showing.Settings || showing == Showing.Captions -> places.pane.requestFocus()
             showing != Showing.Controls -> Unit
@@ -95,9 +96,14 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
         Fading(showing == Showing.Controls, Modifier.fillMaxSize()) { Buttons(state, player, screen, places) }
         // Seeking and Up next need the room, and are there for a moment.
         Fading(showing == Showing.Video || showing == Showing.Controls, Modifier.fillMaxSize()) {
-            val clear = if (showing == Showing.Controls) UNDER_BAR + BAR_HEIGHT + Space.step6 else Space.playerSide
+            val clear = when {
+                showing == Showing.Controls -> UNDER_BAR + BAR_HEIGHT + Space.step6
+                screen.offered != null -> OVER_SKIP + Space.step6
+                else -> Space.playerSide
+            }
             Caption(player, Type.caption, bottom = clear)
         }
+        Fading(screen.offered, Modifier.fillMaxSize()) { SkipButton(it, screen::skip, places.skip) }
         val following = state.upNext?.takeIf { it.videos.isNotEmpty() && titled }
         Fading(following?.let { UpNext(it, open = showing == Showing.UpNext) }, Modifier.fillMaxSize()) { UpNextRow(it, screen::open) }
         NoticeMessage(screen.notices, onLeave)
