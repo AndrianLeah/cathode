@@ -14,7 +14,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.Density
 import io.github.andrianleah.cathode.core.model.VideoRow
 import kotlinx.coroutines.CoroutineScope
-import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** The state of a page of rows, kept while the page is away and when the app has to stop. */
@@ -125,15 +124,17 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
 
     private fun heights(): List<Float> = rows.map { it.height }
 
-    /** How much of the focus the card at [row], [card] shows, from 0 to 1. */
+    /**
+     * How much of the focus the card at [row], [card] shows, from 0 to 1. Layers read this and [asideOf] as they are,
+     * never through a `derivedStateOf`: working one out there tells every waiting layer to change, and Compose UI (1.13)
+     * fills them all through one shared scope, so the layer being filled would keep the look of the last one told.
+     */
     internal fun focusOf(row: Int, card: Int): Float = vertical.nearness(row) * (rows.getOrNull(row)?.cursor?.nearness(card) ?: 0f)
 
     /** How much of a focused card's growth the card at [row], [card] has moved aside for, from 0 to 1. */
     internal fun asideOf(row: Int, card: Int): Float {
         val cursor = rows.getOrNull(row)?.cursor ?: return 0f
-        val near = floor(cursor.value).toInt()
-        val before = (near..near + 1).filter { it < card }.sumOf { cursor.nearness(it).toDouble() }.toFloat()
-        return vertical.nearness(row) * before
+        return vertical.nearness(row) * (card - cursor.value).coerceIn(0f, 1f)
     }
 }
 

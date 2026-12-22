@@ -63,7 +63,7 @@ fun cardHeight(hasWave: Boolean): Dp =
  * A video: its picture, title, channel and details. As [focus] goes from 0 to 1 the picture grows from its corner, the
  * card's tone comes up around it and the words give way to larger ones. [focus] is read only while drawing, and the card
  * keeps the size of [cardWidth] and [cardHeight], so nothing is composed or measured again while it moves; what grows
- * past that is drawn over what is beside it.
+ * past that is drawn over what is beside it. Its layers read [focus]: it must not read a `derivedStateOf`.
  */
 @Composable
 fun VideoCard(video: Video, focus: () -> Float, onOpen: () -> Unit, modifier: Modifier = Modifier) {
@@ -81,8 +81,8 @@ fun VideoCard(video: Video, focus: () -> Float, onOpen: () -> Unit, modifier: Mo
             .semantics { contentDescription = spoken }
             .size(cardWidth, cardHeight(video.watched != null))
             .drawBehind {
+                if (!growing) return@drawBehind // Read first, so that a card at rest is not drawn again at every step.
                 val grown = focus()
-                if (grown <= 0f) return@drawBehind
                 val around = Space.focusInset.toPx() * grown
                 val words = Space.cardText.toPx() + wordsHeight + Space.focusInsetBottom.toPx() * grown
                 drawRoundRect(

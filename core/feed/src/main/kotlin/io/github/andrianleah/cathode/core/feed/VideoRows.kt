@@ -130,18 +130,15 @@ private fun Row(row: VideoRow, index: Int, state: RowsState, onOpen: () -> Unit)
 
 @Composable
 private fun Card(video: Video, row: Int, card: Int, state: RowsState, onOpen: () -> Unit) {
-    // Each card is drawn again only when what it shows of the focus changes, not at every step of its row.
-    val focus by remember(state, row, card) { derivedStateOf { state.focusOf(row, card) } }
-    val aside by remember(state, row, card) { derivedStateOf { state.asideOf(row, card) } }
     val requester = remember(state, row, card) { state.row(row).requester(card) }
     val awaited by remember(state, row, card) { derivedStateOf { state.focusOwed && state.isActive(row, card) } }
     if (awaited) LaunchedEffect(requester) { requester.requestFocus() }
     VideoCard(
         video = video,
-        focus = { focus },
+        focus = { state.focusOf(row, card) },
         onOpen = onOpen,
         modifier = Modifier
-            .graphicsLayer { translationX = growth.toPx() * aside }
+            .graphicsLayer { translationX = growth.toPx() * state.asideOf(row, card) }
             .testTag("card $row $card")
             .focusRequester(requester)
             .onFocusChanged { if (it.isFocused) state.onFocused(row, card) }

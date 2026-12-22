@@ -1,15 +1,23 @@
 package io.github.andrianleah.cathode.core.feed
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.model.Badge
 import io.github.andrianleah.cathode.core.model.Video
@@ -17,12 +25,12 @@ import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class VideoRowsTest {
@@ -164,6 +172,41 @@ class VideoRowsTest {
         assertFocused(1, 0)
         tv.press(Key.DirectionUp)
         assertFocused(0, 2)
+    }
+
+    /** As rows prepared ahead do: they come on screen in the middle of a move, just as something else is told to move. */
+    @Test
+    fun `cards that come on screen take nothing from what moves`() {
+        var shown by mutableStateOf(false)
+        var moved by mutableFloatStateOf(0f)
+        tv.show {
+            state = rememberRowsState()
+            CathodeTheme {
+                Layout({
+                    Box(Modifier.size(1.dp).graphicsLayer { translationY = moved; scaleX = 1f - moved / 100f })
+                    VideoRows(rows, state, onOpen = {}, onNearEnd = {}, takesFocus = false)
+                }) { (moving, page), room ->
+                    val placed = listOf(moving.measure(Constraints()), page.measure(room))
+                    layout(room.maxWidth, room.maxHeight) {
+                        placed[0].place(0, 0)
+                        if (shown) {
+                            moved = 50f
+                            placed[1].place(0, 0)
+                        }
+                    }
+                }
+            }
+        }
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.runOnUiThread { state.move(cardsRight = 1) }
+        tv.compose.mainClock.advanceTimeBy(100)
+
+        shown = true
+        tv.compose.mainClock.autoAdvance = true
+
+        assertNear(Rect(176f, 152f, 672f, 431f), picture(0, 0))
+        assertNear(Rect(712f, 152f, 1296f, 481f), picture(0, 1))
+        assertNear(Rect(176f, 841f, 672f, 1120f), picture(1, 0))
     }
 
     @Test
