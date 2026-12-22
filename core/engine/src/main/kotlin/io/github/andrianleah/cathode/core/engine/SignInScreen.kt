@@ -20,9 +20,12 @@ internal class SignInScreen(
     /** For an error, which the engine puts in place of the code. It holds secrets: it stops here. */
     override fun showCode(userCode: String?, signInUrl: String?) = onFailure()
 
-    /** The engine puts spaces in the code, where the service's page and the link have dashes. */
+    /**
+     * The engine puts spaces in the code, where the service's page and the link have dashes; and the address is to be read
+     * and typed, so it goes without its scheme.
+     */
     override fun showCode(userCode: String, signInUrl: String, fullSignInUrl: String) =
-        onCode(SignInCode(userCode.replace(' ', '-'), signInUrl, fullSignInUrl))
+        onCode(SignInCode(userCode.replace(' ', '-'), signInUrl.substringAfter("://"), fullSignInUrl))
 
     override fun close() = onDone()
 }

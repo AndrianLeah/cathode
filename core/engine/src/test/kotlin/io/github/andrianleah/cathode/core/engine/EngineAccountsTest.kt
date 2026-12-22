@@ -325,7 +325,7 @@ class EngineAccountsTest {
 
         presenter.code("KVQ TMB RWX")
         assertEquals(
-            SignInCode("KVQ-TMB-RWX", "https://service.example/activate", "https://service.example/qr/KVQ-TMB-RWX"),
+            SignInCode("KVQ-TMB-RWX", "service.example/activate", "https://service.example/qr/KVQ-TMB-RWX"),
             signingIn.codes.single(),
         )
         engine.put(account("Maya"))
