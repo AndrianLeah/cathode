@@ -18,17 +18,18 @@ import androidx.compose.ui.unit.constrainHeight
  */
 @Composable
 fun ExactText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, maxLines: Int = 1) {
-    val laidOut = remember { LaidOut() }
+    // Asking for the layout makes Compose take the slower of its two ways to a text: only one of several lines needs it.
+    val laidOut = if (maxLines > 1) remember { LaidOut() } else null
     BasicText(
         text = text,
         modifier = modifier.layout { measurable, constraints ->
             val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-            val height = constraints.constrainHeight(laidOut.lines * style.lineHeight.roundToPx())
+            val height = constraints.constrainHeight((laidOut?.lines ?: 1) * style.lineHeight.roundToPx())
             layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
         },
         style = style,
         color = { color },
-        onTextLayout = { laidOut.lines = it.lineCount },
+        onTextLayout = laidOut?.let { { result -> it.lines = result.lineCount } },
         overflow = TextOverflow.Ellipsis,
         maxLines = maxLines,
     )

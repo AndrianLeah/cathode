@@ -1,6 +1,5 @@
 package io.github.andrianleah.cathode.core.designsystem.picture
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import coil3.BitmapImage
 import coil3.compose.AsyncImage
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import kotlinx.coroutines.delay
@@ -21,10 +19,10 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * A video's picture, decoded once at the size this is laid out in and cropped to it. Until it is there its place is a
  * plain surface; one that cannot be loaded is asked for again while the card is on the page, less and less often, so that
- * it comes by itself once the connection is back. [onShown] gets the picture, to measure its colour.
+ * it comes by itself once the connection is back.
  */
 @Composable
-internal fun CardPicture(address: String?, onShown: (Bitmap) -> Unit, modifier: Modifier = Modifier) {
+internal fun CardPicture(address: String?, modifier: Modifier = Modifier) {
     var tries by remember(address) { mutableIntStateOf(1) }
     var failed by remember(address) { mutableStateOf(false) }
     if (failed) {
@@ -39,7 +37,6 @@ internal fun CardPicture(address: String?, onShown: (Bitmap) -> Unit, modifier: 
             model = address,
             contentDescription = null,
             modifier = modifier.background(SysColor.surfaceContainerHighest),
-            onSuccess = { success -> (success.result.image as? BitmapImage)?.let { onShown(it.bitmap) } },
             onError = { failed = address != null },
             contentScale = ContentScale.Crop,
         )

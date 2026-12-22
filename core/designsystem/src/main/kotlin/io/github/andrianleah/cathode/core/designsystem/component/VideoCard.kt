@@ -1,8 +1,8 @@
 package io.github.andrianleah.cathode.core.designsystem.component
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -61,83 +60,103 @@ fun cardHeight(hasWave: Boolean): Dp =
 
 /**
  * A video: its picture, title, channel and details. As [focus] goes from 0 to 1 the picture grows from its corner, the
- * card's tone comes up around it and the words give way to larger ones. [focus] is read only while drawing, and the card
- * keeps the size of [cardWidth] and [cardHeight], so nothing is composed or measured again while it moves; what grows
- * past that is drawn over what is beside it. Its layers read [focus]: it must not read a `derivedStateOf`.
+ * card's tone comes up around it and the words give way to larger ones, which only a card with some focus has. [focus]
+ * is read only while drawing, and the card keeps the size of [cardWidth] and [cardHeight], so nothing is composed or
+ * measured again while it moves; what grows past that is drawn over what is beside it. Its layers read [focus]: it must
+ * not read a `derivedStateOf`.
  */
 @Composable
 fun VideoCard(video: Video, focus: () -> Float, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val spoken = listOfNotNull(video.title, video.channel, video.details, video.badge?.label())
         .filter(String::isNotBlank).joinToString()
     val currentFocus by rememberUpdatedState(focus)
-    val growing by remember { derivedStateOf { currentFocus() > 0f } }
-    var picture by remember(video.pictureUrl) { mutableStateOf<Bitmap?>(null) }
-    val tone = rememberCardTone(video.pictureUrl, picture, wanted = growing)
-    var wordsHeight by remember { mutableIntStateOf(0) }
+    val growing by remember { derivedStateOf { currentFocus() > PASSING } }
 
     Box(
         modifier
             .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onOpen)
             .semantics { contentDescription = spoken }
-            .size(cardWidth, cardHeight(video.watched != null))
-            .drawBehind {
-                if (!growing) return@drawBehind // Read first, so that a card at rest is not drawn again at every step.
-                val grown = focus()
-                val around = Space.focusInset.toPx() * grown
-                val words = Space.cardText.toPx() + wordsHeight + Space.focusInsetBottom.toPx() * grown
-                drawRoundRect(
-                    color = tone.value,
-                    topLeft = Offset(-around, -around),
-                    size = Area(
-                        width = pictureWidth(grown) + 2 * around,
-                        height = pictureHeight(grown) + words + around,
-                    ),
-                    cornerRadius = CornerRadius(Corner.extraLarge.toPx()),
-                    alpha = grown.coerceAtMost(1f),
-                )
-            },
+            .size(cardWidth, cardHeight(video.watched != null)),
     ) {
-        CardPicture(
-            address = video.pictureUrl,
-            onShown = { picture = it },
-            modifier = Modifier
-                .free(Size.cardWidthFocused, Size.cardThumbnailFocused)
-                .graphicsLayer {
-                    val grown = focus()
-                    scaleX = pictureWidth(grown) / size.width
-                    scaleY = pictureHeight(grown) / size.height
-                    transformOrigin = TransformOrigin(0f, 0f)
-                    clip = true
-                    // Drawn larger than it shows, so that the corners come out right once scaled.
-                    shape = RoundedCornerShape(lerp(Corner.medium.toPx(), Corner.cardPicture.toPx(), grown) / scaleX)
+        // The card says it all: with a service on that reads the screen, or only the remote's keys, Android goes through
+        // everything on it many times a second, and must not find each card's parts.
+        Box(Modifier.matchParentSize().clearAndSetSemantics {}) {
+            var wordsHeight by remember { mutableIntStateOf(0) }
+            if (growing) Tone(video.pictureUrl, focus, wordsHeight = { wordsHeight })
+            Picture(video, focus)
+            Words(video, AT_REST, alpha = { 1f - focus() / HANDOVER }, focus)
+            if (growing) {
+                Words(video, FOCUSED, alpha = { (focus() - HANDOVER) / (1f - HANDOVER) }, focus, Modifier.onSizeChanged { wordsHeight = it.height }) {
+                    video.watched?.let {
+                        WatchedWave(it)
+                        Spacer(Modifier.height(Space.cardLines))
+                    }
                 }
-                .testTag("picture"),
-        )
-        video.watched?.let { WatchedAtRest(it, focus) }
-        video.badge?.let { badge ->
-            Box(Modifier.free(Size.cardWidthFocused, Size.cardThumbnailFocused), Alignment.BottomEnd) {
-                BadgePill(
-                    badge,
-                    Modifier
-                        .graphicsLayer {
-                            val inset = lerp(Space.badgeInset.toPx(), Space.step5.toPx(), focus())
-                            translationX = pictureWidth(focus()) - inset - Size.cardWidthFocused.toPx()
-                            translationY = pictureHeight(focus()) - inset - Size.cardThumbnailFocused.toPx()
-                        }
-                        .testTag("badge")
-                        .clearAndSetSemantics {},
-                )
-            }
-        }
-        Words(video, AT_REST, alpha = { 1f - focus() / HANDOVER }, focus)
-        Words(video, FOCUSED, alpha = { (focus() - HANDOVER) / (1f - HANDOVER) }, focus, Modifier.onSizeChanged { wordsHeight = it.height }) {
-            video.watched?.let {
-                WatchedWave(it, Modifier.clearAndSetSemantics {})
-                Spacer(Modifier.height(Space.cardLines))
             }
         }
     }
 }
+
+/** What comes up around the card's picture and its words. */
+@Composable
+private fun BoxScope.Tone(picture: String?, focus: () -> Float, wordsHeight: () -> Int) {
+    val tone by rememberCardTone(picture)
+    Spacer(
+        Modifier.matchParentSize().drawBehind {
+            val grown = focus()
+            val around = Space.focusInset.toPx() * grown
+            val words = Space.cardText.toPx() + wordsHeight() + Space.focusInsetBottom.toPx() * grown
+            drawRoundRect(
+                color = tone,
+                topLeft = Offset(-around, -around),
+                size = Area(
+                    width = pictureWidth(grown) + 2 * around,
+                    height = pictureHeight(grown) + words + around,
+                ),
+                cornerRadius = CornerRadius(Corner.extraLarge.toPx()),
+                alpha = grown.coerceIn(0f, 1f),
+            )
+        },
+    )
+}
+
+/** The picture with what lies on it: how much was watched, and the badge. */
+@Composable
+private fun Picture(video: Video, focus: () -> Float) {
+    CardPicture(
+        address = video.pictureUrl,
+        modifier = Modifier
+            .free(Size.cardWidthFocused, Size.cardThumbnailFocused)
+            .graphicsLayer {
+                val grown = focus()
+                scaleX = pictureWidth(grown) / size.width
+                scaleY = pictureHeight(grown) / size.height
+                transformOrigin = TransformOrigin(0f, 0f)
+                clip = true
+                // Drawn larger than it shows, so that the corners come out right once scaled.
+                shape = RoundedCornerShape(lerp(Corner.medium.toPx(), Corner.cardPicture.toPx(), grown) / scaleX)
+            }
+            .testTag("picture"),
+    )
+    video.watched?.let { WatchedAtRest(it, focus) }
+    video.badge?.let { badge ->
+        Box(Modifier.free(Size.cardWidthFocused, Size.cardThumbnailFocused), Alignment.BottomEnd) {
+            BadgePill(
+                badge,
+                Modifier
+                    .graphicsLayer {
+                        val inset = lerp(Space.badgeInset.toPx(), Space.step5.toPx(), focus())
+                        translationX = pictureWidth(focus()) - inset - Size.cardWidthFocused.toPx()
+                        translationY = pictureHeight(focus()) - inset - Size.cardThumbnailFocused.toPx()
+                    }
+                    .testTag("badge"),
+            )
+        }
+    }
+}
+
+/** The most a card gets of the focus as it comes to rest beside it, a little past its place: too little to dress up for. */
+private const val PASSING = 0.05f
 
 /** Where the words at rest are gone and the larger ones begin to show, so that the two are never read together. */
 private const val HANDOVER = 0.4f
@@ -205,10 +224,9 @@ private fun Words(
     }
 }
 
-/** A line of the card, which the card itself reads out. */
 @Composable
 private fun Line(text: String, tag: String, style: TextStyle, color: Color, maxLines: Int = 1) =
-    ExactText(text, style, color, Modifier.fillMaxWidth().testTag(tag).clearAndSetSemantics {}, maxLines)
+    ExactText(text, style, color, Modifier.fillMaxWidth().testTag(tag), maxLines)
 
 /** What was watched, along the picture's bottom edge and inside its corners. */
 @Composable

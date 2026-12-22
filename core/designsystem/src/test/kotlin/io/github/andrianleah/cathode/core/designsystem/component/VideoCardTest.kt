@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -155,6 +156,25 @@ class VideoCardTest {
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
         tv.compose.runOnIdle { video = Video("id", "", "", "", Badge.Live, null, null) }
         tv.compose.onNodeWithTag("card").assertContentDescriptionEquals("LIVE")
+    }
+
+    @Test
+    fun `a service that reads the screen meets one node, not each of its parts`() {
+        show(focus = 1f)
+
+        fun SemanticsNode.met(): Int = 1 + if (config.isClearingSemantics) 0 else children.sumOf { it.met() }
+        val card = tv.compose.onNodeWithTag("card", useUnmergedTree = true).fetchSemanticsNode()
+        assertEquals(2, card.met()) // The card, and the one in it that hides its parts.
+    }
+
+    @Test
+    fun `at rest it has none of what comes with the focus`() {
+        show()
+        move(0.03f) // The spring of the card beside it, a little past its end.
+        tv.compose.onNodeWithTag("with the focus", useUnmergedTree = true).assertDoesNotExist()
+
+        move(0.06f)
+        tv.compose.onNodeWithTag("with the focus", useUnmergedTree = true).assertExists()
     }
 
     @Test
