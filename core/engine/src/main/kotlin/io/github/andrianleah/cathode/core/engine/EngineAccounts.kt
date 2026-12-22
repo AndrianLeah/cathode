@@ -11,12 +11,14 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.Presenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
+import com.liskovsoft.youtubeapi.service.YouTubeSignInService as EngineSignIn
 import io.github.andrianleah.cathode.core.model.Account
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.model.SignInCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -38,8 +40,12 @@ internal typealias EngineAccount = com.liskovsoft.mediaserviceinterfaces.oauth.A
 
 /** What the feeds must know of who is signed in. */
 internal interface Session {
-    /** Waits until the engine has read its accounts: before, the service would answer as to nobody. */
-    suspend fun awaitRead()
+    /**
+     * To call off the main thread before each request. Waits until the engine has read its accounts, since before the
+     * service would answer as to nobody, and renews the sign-in in use if it has run out, as it does after an hour: the
+     * engine does so by itself before most of its requests, but not before those for a channel's videos or a mix.
+     */
+    suspend fun ready()
 
     /**
      * Whether [error] says that the service no longer takes the sign-in in use. That one is then put aside, so that what
@@ -63,6 +69,7 @@ class EngineAccounts internal constructor(
     private val service: () -> SignInService,
     private val stored: () -> String?,
     private val presenter: (Context) -> Presenter<SignInView>,
+    private val renew: () -> Unit,
     scope: CoroutineScope,
 ) : Accounts {
     constructor(app: Application) : this(
@@ -70,6 +77,7 @@ class EngineAccounts internal constructor(
         { YouTubeServiceManager.instance().signInService },
         { GlobalPreferences.instance(app).mediaServiceAccountData },
         YTSignInPresenter::instance,
+        { EngineSignIn.instance().checkAuth() },
         CoroutineScope(SupervisorJob() + Dispatchers.IO),
     )
 
@@ -113,17 +121,29 @@ class EngineAccounts internal constructor(
         val asking = presenter(front.filterNotNull().first())
         var shown = false
         var screen: SignInScreen? = null
+        var renewal: Job? = null
+        fun askAgain() {
+            shown = false
+            renewal = null
+            asking.onViewInitialized()
+        }
         launch {
             front.filterNotNull().collect { activity ->
                 val first = screen == null
                 screen = SignInScreen(
                     activity,
-                    onCode = { shown = true; trySend(it) },
+                    onCode = {
+                        shown = true
+                        trySend(it)
+                        renewal?.cancel()
+                        renewal = launch { delay(CODE_LASTS_MS); askAgain() }
+                    },
                     onFailure = {
-                        // The engine waits ten minutes for the phone, then ends with an error: a new code goes on.
+                        // The connection failed while the code waited for the phone: a new one goes on.
                         if (shown) {
                             shown = false
-                            launch { asking.onViewInitialized() }
+                            renewal?.cancel()
+                            launch { askAgain() }
                         } else {
                             close(IllegalStateException("no code came"))
                         }
@@ -148,7 +168,7 @@ class EngineAccounts internal constructor(
         val removed = engine.find(account) ?: return@change
         val current = (state.value as? AccountsState.Known)?.current
         // First, so that nobody is ever signed out in between.
-        if (current?.id == account.id) engine.accounts.firstOrNull { it !== removed }?.let(engine::selectAccount)
+        if (current?.id == account.id) engine.accounts.firstOrNull { it !== removed && it?.toAccount() != null }?.let(engine::selectAccount)
         engine.removeAccount(removed)
     }
 
@@ -161,8 +181,9 @@ class EngineAccounts internal constructor(
         accounts.orEmpty().find { it?.toAccount()?.id == account.id }
 
     internal val session = object : Session {
-        override suspend fun awaitRead() {
+        override suspend fun ready() {
             state.first { it is AccountsState.Known }
+            renew()
         }
 
         override suspend fun putAside(error: Throwable): Boolean {
@@ -186,13 +207,20 @@ class EngineAccounts internal constructor(
         const val READ_TIMEOUT_MS = 2_000L
         const val READ_STEP_MS = 20L
 
+        /** The engine gives a code up after ten minutes, and then writes it in the log: a new one is asked for before. */
+        const val CODE_LASTS_MS = 590_000L
+
         /** What OAuth calls a sign-in that was taken back or has run out (RFC 6749, 5.2). */
         const val REFUSED = "invalid_grant"
     }
 }
 
-/** The account, or null when the engine knows neither its name nor its address, as for a moment while it signs in. */
+/**
+ * The account, or null when the engine knows neither its name nor its address, as for a moment while it signs in, or has
+ * no sign-in for it: once a start it adds back all that the service names, those removed here too.
+ */
 private fun EngineAccount.toAccount(): Account? {
+    if (this is StoredAccount && refreshToken == null) return null
     val address = email?.trim()?.takeIf(String::isNotEmpty)
     val shown = name?.trim()?.takeIf(String::isNotEmpty) ?: address ?: return null
     // An address can have several accounts, one for each channel it runs, which the engine tells apart by a page's key.

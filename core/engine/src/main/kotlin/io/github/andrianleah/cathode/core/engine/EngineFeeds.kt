@@ -39,9 +39,9 @@ class EngineFeeds internal constructor(
 ) : Feeds, Lists {
     constructor(accounts: EngineAccounts) : this({ YouTubeServiceManager.instance().contentService }, accounts.session)
 
-    override fun home(): Flow<List<VideoRow>> = rows(ContentService::getHomeObserve)
+    override fun home(): Flow<List<VideoRow>> = rows(section = ContentService::getHomeObserve)
 
-    override fun live(): Flow<List<VideoRow>> = rows(ContentService::getLiveObserve)
+    override fun live(): Flow<List<VideoRow>> = rows(section = ContentService::getLiveObserve)
 
     override val outdated: SharedFlow<Kind> = changed.asSharedFlow()
 
@@ -75,7 +75,7 @@ class EngineFeeds internal constructor(
         return found.values
     }
 
-    override fun videos(list: VideoList): Flow<List<VideoRow>> = rows { service ->
+    override fun videos(list: VideoList): Flow<List<VideoRow>> = rows(pages = MOST_PAGES) { service ->
         when (list.kind) {
             Kind.All -> service.subscriptionsObserve.map(::listOf)
             Kind.Channel -> service.getGroupObserve(list.id).map(::listOf)
@@ -93,11 +93,12 @@ class EngineFeeds internal constructor(
     /**
      * The engine sends a page in parts (a page, a section it fetched on its own): each is added to the rows before it.
      * The service sometimes sends a visitor who is not signed in a Home of empty sections, which the engine ends without
-     * a single part: then the page is one empty list, so a screen can say so instead of waiting.
+     * a single part: then the page is one empty list, so a screen can say so instead of waiting. A row without a video in
+     * its first [pages] is left out.
      */
-    private fun rows(section: (ContentService) -> Observable<List<MediaGroup>>): Flow<List<VideoRow>> = asked { service ->
+    private fun rows(pages: Int = 1, section: (ContentService) -> Observable<List<MediaGroup>>): Flow<List<VideoRow>> = asked { service ->
         section(service).asFlow()
-            .map { groups -> groups.mapNotNull { it.toRow(service) } }
+            .map { groups -> groups.mapNotNull { it.toRow(service, pages) } }
             .runningReduce { before, part -> before + part }
             .onEmpty { emit(emptyList()) }
     }
@@ -109,7 +110,7 @@ class EngineFeeds internal constructor(
     private fun <T> asked(answer: (ContentService) -> Flow<T>): Flow<T> =
         // Off the main thread: the first lookup starts the engine.
         flow {
-            session.awaitRead()
+            session.ready()
             emitAll(answer(content()))
         }
             .onEach { session.onAnswer() }
@@ -117,6 +118,9 @@ class EngineFeeds internal constructor(
             .flowOn(Dispatchers.IO)
 
     private companion object {
+        /** Of a list that begins with Shorts alone: a page has some 15, and who watches them watches many. */
+        const val MOST_PAGES = 10
+
         /** As the service calls them. */
         const val WATCH_LATER = "VLWL"
         const val LIKED = "VLLL"

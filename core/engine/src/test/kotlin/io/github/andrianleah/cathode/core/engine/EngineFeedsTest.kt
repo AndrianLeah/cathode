@@ -141,7 +141,7 @@ class EngineFeedsTest {
     fun `nothing is asked for before it is known who is signed in`() = runTest {
         val reading = object : Session by session {
             val read = CompletableDeferred<Unit>()
-            override suspend fun awaitRead() = read.await()
+            override suspend fun ready() = read.await()
         }
         var asked = 0
         val service = fake<ContentService>("getHomeObserve" to Observable.just(part(group("One", item("a")))))

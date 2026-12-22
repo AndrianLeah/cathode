@@ -41,6 +41,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -49,6 +50,7 @@ class EngineAccountsTest {
     private val engine = FakeEngine()
     private val presenter = FakePresenter(app)
     private var stored: String? = null
+    private var renewed = 0
 
     /** The engine's own service, as far as accounts go: it listens weakly, and one of its accounts at most is in use. */
     private class FakeEngine : SignInService {
@@ -118,7 +120,7 @@ class EngineAccountsTest {
     ): EngineAccount =
         StoredAccount.from(Helpers.mergeData(0, name, picture, false, "token $name $page", email, true, page, name))
 
-    private fun TestScope.accounts() = EngineAccounts(app, { engine }, { stored }, { presenter }, backgroundScope)
+    private fun TestScope.accounts() = EngineAccounts(app, { engine }, { stored }, { presenter }, { renewed++ }, backgroundScope)
     private fun known(accounts: EngineAccounts) = assertIs<AccountsState.Known>(accounts.state.value)
     private fun AccountsState.Known.names() = all.map(Account::name)
 
@@ -187,6 +189,34 @@ class EngineAccountsTest {
         assertEquals(listOf(maya.id, channel.id), known(accounts).all.map { it.id })
         assertNotEquals(maya.id, channel.id)
         assertTrue(Regex("[0-9a-f]{16}").matches(maya.id))
+    }
+
+    @Test
+    fun `an account whose sign-in is not here any more neither shows nor comes into use`() = runTest {
+        // Once a start, the engine adds back every account that the service has for a sign-in, the removed ones too.
+        val removed = (account("Maya's channel", page = "77") as StoredAccount).apply { setRefreshToken(null) }
+        engine.put(account("Maya"), removed, account("Guest", "guest@example.com"))
+        val accounts = accounts()
+        runCurrent()
+        assertEquals(listOf("Maya", "Guest"), known(accounts).names())
+
+        accounts.remove(known(accounts).all[0])
+
+        assertEquals("Guest", known(accounts).current?.name)
+    }
+
+    @Test
+    fun `before anything is asked for, the accounts are read and the sign-in is renewed should it have run out`() = runTest {
+        stored = "an account"
+        val accounts = accounts()
+        val ready = async { accounts.session.ready() }
+        runCurrent()
+        assertEquals(0, renewed)
+
+        engine.put(account("Maya"))
+        ready.await()
+
+        assertEquals(1, renewed)
     }
 
     @Test
@@ -373,6 +403,26 @@ class EngineAccountsTest {
         presenter.fail()
         presenter.fail()
         assertTrue(signingIn.result.await().isFailure)
+        assertEquals(3, presenter.asked)
+    }
+
+    @Test
+    fun `a new code comes before the engine gives the old one up, which it would write in the log`() = runTest {
+        val accounts = accounts()
+        screen()
+        SigningIn(this, accounts)
+        presenter.code("KVQ TMB RWX")
+
+        advanceTimeBy(9.minutes)
+        assertEquals(1, presenter.asked)
+        advanceTimeBy(1.minutes)
+        assertEquals(2, presenter.asked)
+
+        // None is asked for on top of one that is on its way.
+        advanceTimeBy(20.minutes)
+        assertEquals(2, presenter.asked)
+        presenter.code("AAA BBB CCC")
+        advanceTimeBy(10.minutes)
         assertEquals(3, presenter.asked)
     }
 

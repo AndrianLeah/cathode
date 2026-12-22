@@ -15,6 +15,7 @@ import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 
 class EngineListsTest {
     private val session = FakeSession()
@@ -142,6 +143,32 @@ class EngineListsTest {
 
         assertEquals("", row.title)
         assertEquals(listOf("first" to PlaylistPlace("RDabc", 0), "second" to PlaylistPlace("RDabc", 1)), row.videos.map { it.id to it.place })
+    }
+
+    @Test
+    fun `a list that begins with pages of Shorts alone begins with the first video after them`() = runTest {
+        val shorts = List(3) { group(null, item("short $it", shorts = true), nextPage = "$it") }
+        val service = object : ContentService by fake<ContentService>("getHistoryObserve" to Observable.just(shorts[0])) {
+            override fun continueGroup(group: MediaGroup?) =
+                shorts.getOrNull(shorts.indexOf(group) + 1) ?: group(null, item("a"), nextPage = "more")
+        }
+
+        val row = feeds(service).videos(VideoList("history", Kind.History)).toList().single().single()
+
+        assertEquals(listOf("a"), row.videos.map { it.id })
+        assertNotNull(row.next)
+    }
+
+    @Test
+    fun `a list of nothing but Shorts is not read for ever`() = runTest {
+        var asked = 0
+        fun page() = group(null, item("short", shorts = true), nextPage = "${asked++}")
+        val service = object : ContentService by fake<ContentService>("getHistoryObserve" to Observable.just(page())) {
+            override fun continueGroup(group: MediaGroup?) = page()
+        }
+
+        assertEquals(listOf(emptyList<VideoRow>()), feeds(service).videos(VideoList("history", Kind.History)).toList())
+        assertEquals(10, asked)
     }
 
     @Test
