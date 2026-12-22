@@ -35,6 +35,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The places are those of drawings 9 and 10, in their px. */
 @RunWith(RobolectricTestRunner::class)
@@ -116,6 +117,28 @@ class VideoGridTest {
         tv.press(Key.DirectionRight)
         assertFocused(0, 2)
         assertAcross(0, 600f to 940f, 980f to 1320f, 1360f to 1820f)
+    }
+
+    @Test
+    fun `far down a list of thousands, a step tells no more cards how they look than at its start`() {
+        show(section(0..4_999))
+        repeat(40) { tv.press(Key.DirectionDown) }
+        assertFocused(40, 0)
+        assertTrue(state.cardLooks.size <= 30, "${state.cardLooks.size} cards are told")
+    }
+
+    @Test
+    fun `the line of a video among thousands is found in a few looks`() {
+        var looks = 0
+        val lines = gridLines(listOf(section(0..4_999)))
+        val counted = object : AbstractList<GridLine>() {
+            override val size get() = lines.size
+            override fun get(index: Int) = lines[index].also { looks++ }
+        }
+
+        assertEquals(listOf(0, 0, 1, 1_000, 1_666), listOf(0, 2, 3, 3_002, 4_999).map { counted.lineOf(it) })
+        assertTrue(looks < 100, "$looks looks")
+        assertEquals(0, emptyList<GridLine>().lineOf(0))
     }
 
     @Test

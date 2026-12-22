@@ -85,7 +85,7 @@ fun VideoGrid(
 /** A line: its title, and its cards where they stand at rest, as large as they get. What moves, moves in its layers. */
 @Composable
 private fun Line(line: GridLine, index: Int, state: GridState, onOpen: () -> Unit) {
-    val look = remember(state, index) { state.lineLook(index) }
+    val look = state.lineLook(index)
     val active by remember(state, index) { derivedStateOf { state.attentive && state.activeLine == index } }
     Layout(
         content = {
@@ -109,7 +109,7 @@ private fun Line(line: GridLine, index: Int, state: GridState, onOpen: () -> Uni
 private fun Card(video: Video, index: Int, tag: String, lineActive: Boolean, state: GridState, onOpen: () -> Unit) {
     val requester = remember(state, index) { state.requester(index) }
     val awaited by remember(state, index) { derivedStateOf { state.focusOwed && state.active == index } }
-    val look = remember(state, index) { state.lookOf(index) }
+    val look = state.cardLook(index)
     VideoCard(
         video = video,
         focus = { look.focus },

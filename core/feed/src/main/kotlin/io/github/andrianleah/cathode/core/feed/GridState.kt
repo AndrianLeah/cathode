@@ -2,11 +2,13 @@ package io.github.andrianleah.cathode.core.feed
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -66,8 +68,10 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
     private var across = Cursor(0)
     private var attention = Cursor(0)
     private val requesters = mutableMapOf<Int, FocusRequester>()
-    private val cardLooks = mutableMapOf<Int, GridCardLook>()
-    private val lineLooks = mutableMapOf<Int, LineLook>()
+
+    /** Those of the cards and lines that are composed, the only ones told: a list may have thousands. */
+    internal val cardLooks = mutableSetOf<GridCardLook>()
+    internal val lineLooks = mutableSetOf<LineLook>()
 
     internal val video: Video? get() = lines.getOrNull(activeLine)?.run { videos.getOrNull(active - first) }
 
@@ -146,13 +150,25 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
 
     internal fun height(line: Int): Int = (tops[line + 1] - tops[line]).toInt()
 
-    internal fun lookOf(index: Int): GridCardLook =
-        cardLooks.getOrPut(index) { Snapshot.withoutReadObservation { GridCardLook().also { show(index, it) } } }
+    /** How the card at [index] looks, for as long as it is composed. */
+    @Composable
+    internal fun cardLook(index: Int): GridCardLook = told(remember(this, index) { GridCardLook(index) }, cardLooks, ::show)
 
-    internal fun lineLook(line: Int): LineLook =
-        lineLooks.getOrPut(line) { Snapshot.withoutReadObservation { LineLook().also { it.lower = lower(line) } } }
+    /** How the line at [line] stands, for as long as it is composed. */
+    @Composable
+    internal fun lineLook(line: Int): LineLook = told(remember(this, line) { LineLook(line) }, lineLooks, ::show)
 
-    private fun lineOf(index: Int): Int = lines.indexOfLast { it.first <= index }.coerceAtLeast(0)
+    @Composable
+    private fun <T : Any> told(look: T, looks: MutableSet<T>, show: (T) -> Unit): T {
+        DisposableEffect(look) {
+            Snapshot.withoutReadObservation { show(look) }
+            looks += look
+            onDispose { looks -= look }
+        }
+        return look
+    }
+
+    private fun lineOf(index: Int): Int = lines.lineOf(index)
 
     private fun columnOf(index: Int): Int = index - (lines.getOrNull(lineOf(index))?.first ?: 0)
 
@@ -181,15 +197,19 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
     /** Tells the lines and the cards how they look, now that the focus has moved. */
     private fun show() = Snapshot.withoutReadObservation {
         cardLooks.forEach(::show)
-        lineLooks.forEach { (line, look) -> look.lower = lower(line) }
+        lineLooks.forEach(::show)
     }
 
-    private fun show(index: Int, look: GridCardLook) {
-        val share = down.nearness(lineOf(index)) * attention.nearness(1)
+    private fun show(look: LineLook) {
+        look.lower = lower(look.line)
+    }
+
+    private fun show(look: GridCardLook) {
+        val share = down.nearness(lineOf(look.index)) * attention.nearness(1)
         // Never past the ends, where the three would no longer add up to the same width.
         val place = across.value.coerceIn(0f, COLUMNS - 1f)
         fun focus(column: Int) = share * (1f - abs(place - column)).coerceAtLeast(0f)
-        val column = columnOf(index)
+        val column = columnOf(look.index)
         look.focus = focus(column)
         look.squeeze = share - look.focus
         var aside = 0f
@@ -212,18 +232,18 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
 }
 
 /**
- * How a card of a grid looks while the focus moves, each heard only when it changes, as with [CardLook]: how much of the
+ * How the card at [index] of a grid looks while the focus moves, each heard only when it changes, as with [CardLook]: how much of the
  * focus it has, how much of its width it gives to the one that has it, both from 0 to 1, and how far aside it stands.
  */
 @Stable
-internal class GridCardLook {
+internal class GridCardLook(val index: Int) {
     var focus by mutableFloatStateOf(0f)
     var squeeze by mutableFloatStateOf(0f)
     var aside by mutableFloatStateOf(0f)
 }
 
-/** How much lower than at rest a line stands, in px. */
+/** How much lower than at rest the line at [line] stands, in px. */
 @Stable
-internal class LineLook {
+internal class LineLook(val line: Int) {
     var lower by mutableFloatStateOf(0f)
 }
