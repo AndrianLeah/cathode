@@ -1,0 +1,243 @@
+package io.github.andrianleah.cathode.core.feed
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onNodeWithTag
+import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.model.Badge
+import io.github.andrianleah.cathode.core.model.Video
+import io.github.andrianleah.cathode.core.model.VideoRow
+import io.github.andrianleah.cathode.core.testing.Samples
+import io.github.andrianleah.cathode.core.testing.TvRule
+import io.github.andrianleah.cathode.core.testing.assertNear
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+class VideoRowsTest {
+    @get:Rule val tv = TvRule()
+
+    private var rows by mutableStateOf(Samples.home)
+    private lateinit var state: RowsState
+    private val opened = mutableListOf<Video>()
+    private val nearEnds = mutableStateListOf<Int>()
+
+    private fun video(id: String, watched: Float? = null) =
+        Video(id, "Video $id", "Channel", "1K views", Badge.Text("1:00"), watched, null)
+
+    private fun row(title: String, count: Int, from: Int = 0) =
+        VideoRow(title, List(count) { video("$title ${it + from}") })
+
+    private fun show(rows: List<VideoRow> = this.rows) {
+        this.rows = rows
+        tv.show {
+            CathodeTheme {
+                state = rememberRowsState()
+                VideoRows(this.rows, state, onOpen = { opened += it }, onNearEnd = { nearEnds += it })
+            }
+        }
+    }
+
+    private fun picture(row: Int, card: Int) = tv.bounds("picture", inside = card(row, card))
+
+    private fun card(row: Int, card: Int) = "card $row $card"
+
+    private fun assertFocused(row: Int, card: Int) {
+        tv.compose.onNodeWithTag(card(row, card)).assertIsFocused()
+        assertEquals(row to card, tv.compose.runOnIdle { state.activeRow to state.activeCard(state.activeRow) })
+    }
+
+    @Test
+    fun `the first card takes the focus, and Right moves it as drawn`() {
+        show()
+        assertFocused(0, 0)
+        assertNear(Rect(176f, 152f, 760f, 481f), picture(0, 0))
+
+        tv.press(Key.DirectionRight)
+
+        assertFocused(0, 1)
+        assertNear(Rect(176f, 152f, 672f, 431f), picture(0, 0))
+        assertNear(Rect(712f, 152f, 1296f, 481f), picture(0, 1))
+        assertEquals(1336f, picture(0, 2).left, 1f)
+        assertEquals(1872f, picture(0, 3).left, 1f)
+        assertEquals(841f, picture(1, 0).top, 1f)
+        assertEquals(712f, picture(1, 1).left, 1f)
+    }
+
+    @Test
+    fun `a row nobody has started is nearer to the next one`() {
+        show(listOf(row("a", 4), row("b", 4)))
+
+        assertEquals(813f, picture(1, 0).top, 1f)
+    }
+
+    @Test
+    fun `from the third card on the focus stays in the second place, until the row ends`() {
+        show(listOf(row("a", 6)))
+        tv.press(Key.DirectionRight, times = 2)
+        assertEquals(712f, picture(0, 2).left, 1f)
+        tv.press(Key.DirectionRight, times = 2)
+        assertEquals(712f, picture(0, 4).left, 1f)
+        // Nothing shows beside the rail: not the cards that went by.
+        assertTrue(runCatching { tv.drawn(Rect(0f, 130f, 164f, 760f)) { it.red > 0.05f } }.isFailure)
+
+        tv.press(Key.DirectionRight)
+
+        assertFocused(0, 5)
+        assertEquals(1824f, picture(0, 5).right, 1f)
+    }
+
+    @Test
+    fun `Right and Left never leave their row`() {
+        show(listOf(row("a", 2), row("b", 4)))
+        tv.press(Key.DirectionRight, times = 5)
+        assertFocused(0, 1)
+
+        tv.press(Key.DirectionLeft, times = 5)
+        assertFocused(0, 0)
+    }
+
+    @Test
+    fun `each row remembers its card`() {
+        show(listOf(row("a", 5), row("b", 5), row("c", 5)))
+        tv.press(Key.DirectionRight, times = 3)
+        tv.press(Key.DirectionDown)
+        assertFocused(1, 0)
+        assertEquals(152f, picture(1, 0).top, 1f)
+
+        tv.press(Key.DirectionRight)
+        tv.press(Key.DirectionUp)
+        assertFocused(0, 3)
+
+        tv.press(Key.DirectionDown)
+        assertFocused(1, 1)
+        tv.press(Key.DirectionDown, times = 4)
+        assertFocused(2, 0)
+        assertEquals(152f, picture(2, 0).top, 1f)
+    }
+
+    @Test
+    fun `a held key never loses the focus`() {
+        show(listOf(row("a", 40), row("b", 4)))
+        tv.compose.mainClock.autoAdvance = false
+        repeat(20) {
+            tv.press(Key.DirectionRight)
+            tv.compose.onAllNodes(isFocused()).assertCountEquals(1)
+        }
+        tv.compose.mainClock.autoAdvance = true
+
+        assertFocused(0, 20)
+        assertNear(Rect(712f, 152f, 1296f, 481f), picture(0, 20))
+    }
+
+    @Test
+    fun `OK opens the card that shows the focus, even before it has it`() {
+        show(listOf(row("a", 40)))
+        tv.compose.mainClock.autoAdvance = false
+        tv.press(Key.DirectionRight, times = 10)
+        tv.press(Key.DirectionCenter)
+        tv.compose.mainClock.autoAdvance = true
+
+        tv.compose.runOnIdle { assertEquals(listOf("a 10"), opened.map { it.id }) }
+    }
+
+    @Test
+    fun `the same title and the same video twice keep their own places`() {
+        val twice = listOf(row("Snow and more", 5), row("Snow and more", 5))
+        show(twice)
+        tv.press(Key.DirectionRight, times = 2)
+        tv.press(Key.DirectionDown)
+        assertFocused(1, 0)
+
+        tv.compose.runOnIdle { rows = listOf(twice[0], twice[1].copy(videos = twice[1].videos + twice[0].videos)) }
+        assertFocused(1, 0)
+        tv.press(Key.DirectionUp)
+        assertFocused(0, 2)
+    }
+
+    @Test
+    fun `what arrives after the focus moves nothing`() {
+        show(listOf(row("a", 5)))
+        tv.press(Key.DirectionRight, times = 4)
+        val before = picture(0, 4)
+
+        tv.compose.runOnIdle { rows = listOf(row("a", 20), row("b", 5), row("c", 5)) }
+
+        assertFocused(0, 4)
+        assertEquals(before, picture(0, 4))
+        tv.press(Key.DirectionRight)
+        assertFocused(0, 5)
+        assertEquals(712f, picture(0, 5).left, 1f)
+    }
+
+    @Test
+    fun `a row says when its end is near, and again after a page that added too few`() {
+        show(listOf(row("a", 10), row("b", 10)))
+        tv.press(Key.DirectionRight, times = 4)
+        tv.compose.runOnIdle { assertEquals(emptyList(), nearEnds.toList()) }
+
+        tv.press(Key.DirectionRight)
+        tv.compose.runOnIdle { assertEquals(listOf(0), nearEnds.toList()) }
+
+        tv.compose.runOnIdle { rows = listOf(row("a", 11), rows[1]) }
+        tv.compose.runOnIdle { assertEquals(listOf(0), nearEnds.toList()) }
+
+        tv.press(Key.DirectionRight)
+        tv.compose.runOnIdle { rows = listOf(row("a", 11), rows[1]) }
+        tv.compose.runOnIdle { assertEquals(listOf(0, 0), nearEnds.toList()) }
+    }
+
+    @Test
+    fun `back to the start goes to the first card of the first row`() {
+        show(List(8) { row("row $it", 10) })
+        tv.press(Key.DirectionDown, times = 6)
+        tv.press(Key.DirectionRight, times = 5)
+        assertFocused(6, 5)
+        tv.compose.runOnIdle {
+            assertEquals(false, state.atStart)
+            state.toStart()
+        }
+
+        assertFocused(0, 0)
+        assertEquals(true, state.atStart)
+        assertNear(Rect(176f, 152f, 760f, 481f), picture(0, 0))
+    }
+
+    @Test
+    fun `an app that had to stop comes back on the same card`() {
+        show(List(5) { row("row $it", 10) })
+        tv.press(Key.DirectionDown, times = 3)
+        tv.press(Key.DirectionRight, times = 5)
+
+        tv.restore()
+
+        assertFocused(3, 5)
+        assertNear(Rect(712f, 152f, 1296f, 481f), picture(3, 5))
+        tv.press(Key.DirectionUp)
+        assertFocused(2, 0)
+    }
+
+    @Test
+    fun `with less to show than before it comes back on the last card`() {
+        show(List(5) { row("row $it", 10) })
+        tv.press(Key.DirectionDown, times = 4)
+        tv.press(Key.DirectionRight, times = 5)
+        rows = List(2) { row("row $it", 3) }
+
+        tv.restore()
+
+        assertFocused(1, 0)
+        assertEquals(152f, picture(1, 0).top, 1f)
+    }
+}

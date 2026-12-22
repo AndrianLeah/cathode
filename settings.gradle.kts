@@ -25,4 +25,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "cathode"
-include(":app", ":core:designsystem", ":core:engine", ":core:model", ":core:navigation", ":core:testing")
+include(":app", ":core:designsystem", ":core:engine", ":core:feed", ":core:model", ":core:navigation", ":core:testing")

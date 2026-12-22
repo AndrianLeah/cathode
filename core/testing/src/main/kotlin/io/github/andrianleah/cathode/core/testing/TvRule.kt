@@ -22,6 +22,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -43,6 +44,8 @@ import kotlin.math.abs
  * measures is in the drawings' px. [compose] does the rest: the clock, finding nodes, asserting.
  */
 class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRule {
+    private val restorer = StateRestorationTester(compose)
+
     override fun apply(base: Statement, description: Description): Statement =
         RuleChain.outerRule { inner, _ -> picturesAtOnce(inner) }.around(compose).apply(base, description)
 
@@ -57,12 +60,15 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
     }
 
     /** Draws [content] on the black every page of Cathode stands on. */
-    fun show(content: @Composable () -> Unit) = compose.setContent {
+    fun show(content: @Composable () -> Unit) = restorer.setContent {
         // Robolectric starts as if a finger were on the screen, and then nothing takes the focus.
         val inputMode = LocalInputModeManager.current
         SideEffect { inputMode.requestInputMode(InputMode.Keyboard) }
         Box(Modifier.fillMaxSize().background(Color.Black)) { content() }
     }
+
+    /** Ends what is shown and starts it again from what it saved, as Android does to an app it had to stop. */
+    fun restore() = restorer.emulateSavedInstanceStateRestore()
 
     /** Presses and releases [key], [times] times. */
     @OptIn(ExperimentalTestApi::class)
