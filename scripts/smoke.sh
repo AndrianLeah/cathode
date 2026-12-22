@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs an APK, starts it and waits for a video card with the focus on its screen, then runs the smoke run (SmokeRun
 # in the app): Home loads, then a video plays past two seconds, then a second one plays in the same player screen. Last,
-# Up on the remote brings the controls over that one, with the focus on the play button.
+# the remote's pause key stops that one and brings the controls, with the focus on the play button.
 #
 # Usage: scripts/smoke.sh [--shield-ok] <apk> [extra am-start arguments, e.g. --ei dataSource 2]
 # Device: $CATHODE_DEVICE, default emulator-5580 (Cathode_API30). An emulator must be Cathode_API30 or Cathode_API26;
@@ -57,6 +57,7 @@ if ! grep -q DONE <<<"$lines"; then
   exit 1
 fi
 
-"$adb" -s "$device" shell input keyevent KEYCODE_DPAD_UP
-await_focus "$device" 5 Pause || { echo "FAIL controls: the play button does not have the focus within 5 s"; exit 1; }
+# Paused, the controls stay: over a video that plays they are gone after 3 s, and one look at the screen can take longer.
+"$adb" -s "$device" shell input keyevent KEYCODE_MEDIA_PAUSE
+await_focus "$device" 10 Play || { echo "FAIL controls: the play button does not have the focus within 10 s"; exit 1; }
 echo "PASS controls"
