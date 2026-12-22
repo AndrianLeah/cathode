@@ -76,7 +76,7 @@ private fun MomentPicture(player: Player, aim: () -> Progress, modifier: Modifie
                     translationX = (handleMiddle(aimed().part, bar) - size.width / 2).coerceIn(0f, bar - size.width)
                 }
                 .testTag("preview")
-                .size(Size.cardWidthCompactFocused, Size.cardThumbnailCompactFocused),
+                .size(Size.momentWidth, Size.momentHeight),
         )
     }
 }

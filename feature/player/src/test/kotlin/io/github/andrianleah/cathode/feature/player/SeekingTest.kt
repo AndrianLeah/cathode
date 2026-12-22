@@ -264,9 +264,9 @@ class SeekingTest : PlayerScreenTest() {
         at(656_000)
         tv.press(Key.DirectionRight)
 
-        assertNear(Rect(502f, 625f, 962f, 884f), tv.bounds("preview"), px = 2f)
-        // Its edge runs into the next picture by half a pixel of the sheet, which is 14 px here.
-        assertNear(tv.bounds("preview"), tv.drawn(tv.bounds("preview")) { it.isAbout(Color.Magenta) }, px = 8f)
+        assertNear(Rect(572f, 704f, 892f, 884f), tv.bounds("preview"), px = 2f)
+        // Up to its very edge: nothing of the pictures beside it on the sheet.
+        assertNear(tv.bounds("preview"), tv.drawn(tv.bounds("preview")) { it.isAbout(Color.Magenta) }, px = 1f)
     }
 
     @Test

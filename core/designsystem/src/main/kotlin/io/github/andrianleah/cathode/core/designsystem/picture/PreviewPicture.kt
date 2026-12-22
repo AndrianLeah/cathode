@@ -46,7 +46,13 @@ fun PreviewPicture(preview: Preview?, modifier: Modifier = Modifier) {
     val on = last.on ?: return
     Canvas(modifier.clip(RoundedCornerShape(Corner.cardPicture))) {
         val part = IntSize(on.width / place.columns, on.height / place.rows)
-        drawImage(on, IntOffset(place.column * part.width, place.row * part.height), part, dstSize = size.toIntSize())
+        // Less its outermost pixels: enlarged, they would mix with those of the pictures beside it.
+        drawImage(
+            on,
+            IntOffset(place.column * part.width + 1, place.row * part.height + 1),
+            IntSize(part.width - 2, part.height - 2),
+            dstSize = size.toIntSize(),
+        )
     }
 }
 

@@ -385,6 +385,8 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.qr` | 592 | the square a phone scans: 29 modules of 16 and a margin of four on each side |
 | `cathode.size.preview/width` | 720 | a small screen that shows what a setting does, as wide as the pane |
 | `cathode.size.preview/height` | 405 | 16:9 |
+| `cathode.size.moment/width` | 320 | the picture of the moment you seek to, in a video without chapters: twice what the service gives (160 × 90), and larger shows its pixels |
+| `cathode.size.moment/height` | 180 | 16:9 |
 | `cathode.size.caret` | 8 | the caret after what you search for |
 | `cathode.size.caret-height` | 96 | its height |
 | `cathode.size.column` | 384 | the column of Subscriptions (channels) and of the Library (lists): three Compact cards fit beside it |

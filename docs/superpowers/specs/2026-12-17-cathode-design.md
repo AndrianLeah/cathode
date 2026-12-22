@@ -221,7 +221,7 @@ the same cards as Home. What you search for is the page's headline, very large; 
 - Down from the controls brings up "Up next": the controls step away and the videos that follow stand in one row over
   the video. Right or Left with the controls hidden seeks, with a strip of chapter thumbnails, the one you are in
   larger, and the time under the seek bar's handle. A video without chapters shows one picture of the moment, over the
-  handle.
+  handle, 320 × 180: the service gives 160 × 90, and larger showed its pixels (Andrian: "tutte pixellate", then "A").
 - Settings, captions and Save to do not open a menu over the video: the video steps aside and keeps playing, and the
   options stand on black beside it (Andrian: "va bene A").
 - SponsorBlock: on by default, with SmartTube's default categories; each segment shows a skip button; a setting turns on
