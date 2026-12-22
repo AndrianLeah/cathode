@@ -35,6 +35,7 @@ include(
     ":core:testing",
     ":feature:account",
     ":feature:home",
+    ":feature:library",
     ":feature:live",
     ":feature:player",
     ":feature:subscriptions",

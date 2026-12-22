@@ -38,6 +38,7 @@ import androidx.test.core.app.ApplicationProvider
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.annotation.DelicateCoilApi
+import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import kotlinx.coroutines.Dispatchers
 import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
@@ -136,6 +137,12 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
             }
         }
         return checkNotNull(found) { "Nothing of that colour is drawn in $within" }
+    }
+
+    /** Waits until the focused card has its picture's tone, which shows in [within], somewhere on it beside picture and text. */
+    fun waitForTone(within: Rect) {
+        compose.waitUntil(10_000) { runCatching { drawn(within) { it != SysColor.surfaceContainer } }.isSuccess }
+        compose.waitForIdle()
     }
 
     /** Writes the screen as `build/pictures/<name>.png`, to set beside the drawing of that name. */

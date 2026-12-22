@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page's name on the rail. -->
+    <string name="library_name">Library</string>
+    <!-- With nobody signed in; the button under it says "Sign in". -->
+    <string name="library_signed_out">Sign in to see your Library</string>
+    <string name="library_signed_out_body">Your history, playlists and the videos you liked are kept with your account.</string>
+    <!-- The lists every account has, and what each says while there is nothing in it. -->
+    <string name="library_history">History</string>
+    <string name="library_history_empty">Nothing watched yet</string>
+    <string name="library_history_empty_body">The videos you watch show up here.</string>
+    <string name="library_later">Watch later</string>
+    <string name="library_later_empty">Nothing saved yet</string>
+    <string name="library_later_empty_body">Videos you save to Watch later wait here for you.</string>
+    <string name="library_liked">Liked videos</string>
+    <string name="library_liked_empty">No liked videos yet</string>
+    <string name="library_liked_empty_body">The videos you like show up here.</string>
+    <!-- For a playlist of your own without videos. -->
+    <string name="library_playlist_empty">Nothing in it yet</string>
+    <string name="library_playlist_empty_body">The videos you add to this playlist show up here.</string>
+</resources>

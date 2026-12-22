@@ -9,7 +9,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
-import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.model.Account
 import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
@@ -49,19 +48,13 @@ class SubscriptionsPageTest {
         }
     }
 
-    /** Waits until the card there has the tone of its picture. */
-    private fun waitForTone(within: Rect) {
-        tv.compose.waitUntil(10_000) { runCatching { tv.drawn(within) { it != SysColor.surfaceContainer } }.isSuccess }
-        tv.compose.waitForIdle()
-    }
-
     @Test
     fun `all the channels' videos, with the last visit between them, are drawing 09`() {
         visits.begin(maya, ListSamples.all.videos.drop(3))
         now += 2.days.inWholeMilliseconds
         show(maya)
         tv.press(Key.DirectionRight)
-        waitForTone(Rect(990f, 470f, 1000f, 480f))
+        tv.waitForTone(Rect(990f, 470f, 1000f, 480f))
 
         tv.compose.onNodeWithText("Your last visit, 2 days ago").assertExists()
         assertEquals(607f, tv.bounds("picture", inside = "card 1 0").top, 1f)
