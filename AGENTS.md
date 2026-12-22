@@ -14,6 +14,8 @@
   `gradle/linkage-allowed.txt`, under a comment that says why.
 - **Each piece of logic in one place:** shell helpers live in `scripts/lib.sh`, and `scripts/check.sh` is the one list
   of checks, run both locally and by CI.
+- **Between commits `scripts/check.sh --quick`** (the tests and every check but the release build's); the whole
+  `scripts/check.sh` before a push.
 - **Modules:**
   - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run.
   - `:feature:home`, `:feature:live`: the pages, one module each, on core modules only, never on another feature.
