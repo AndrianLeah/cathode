@@ -40,6 +40,10 @@ gradlePlugin {
             id = "cathode.hilt"
             implementationClass = "HiltConventionPlugin"
         }
+        register("designTokens") {
+            id = "cathode.design.tokens"
+            implementationClass = "DesignTokensConventionPlugin"
+        }
         register("engine") {
             id = "cathode.engine"
             implementationClass = "EngineConventionPlugin"

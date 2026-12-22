@@ -6,13 +6,14 @@ Material has no token, the schema Xtra TV uses. The decisions behind it are in
 
 - **Where it lives:** `design/cathode.figcraft`: variables and text styles with the names below, on its Foundations
   page, and the components built on them. FigCraft's export of the variables (`variable.export`, format dtcg) is
-  `design/tokens.json`, rewritten whenever a variable changes. In code it will be a `core:designsystem` module, with
-  the app's skeleton.
+  `design/tokens.json`, rewritten whenever a variable changes. In code it is the `:core:designsystem` module: the build
+  makes its values from that export (`TokensToKotlin.kt` in `build-logic`), so none is copied by hand.
 - **This document is the source:** every value is written here first; FigCraft follows it, and
   `scripts/check-tokens.py` (in `scripts/check.sh`, run by CI) fails when the export and the tables below disagree.
 - **Names match one to one:** a token is `<collection>.<variable path>`, kebab-case, with `/` for groups
-  (`cathode.size.card/width`), never a dot or an underscore inside the variable path. Code will use camelCase
-  (`surface-container-high` → `surfaceContainerHigh`, `cathode.space.page-start` → `space.pageStart`).
+  (`cathode.size.card/width`), never a dot or an underscore inside the variable path. Code has an object
+  per collection and camelCase (`md.sys.color.surface-container-high` → `SysColor.surfaceContainerHigh`,
+  `cathode.space.page-start` → `Space.pageStart`).
 - **The rule:** every colour, size, radius, type style and spring comes from a token. A value that has no token yet
   gets one here first, then in FigCraft and its export, in the same change. The one exception is the icon's art (its
   beams, their gradient stops and the wordmark), which keeps the drawables' own colours, listed in
@@ -208,10 +209,11 @@ M3E has two typeface slots, and Cathode fills them so:
 |---|---|---|
 | `cathode.font.roundness` | 100 | Google Sans Flex's ROND axis, in every one of its text styles |
 
-The optical size follows the text's size. Both fonts are under the SIL Open Font License. In the app they will ship as
-variable fonts trimmed to the Latin alphabets of Cathode's languages, Polish and Turkish included, keeping only the
-weight and optical size axes, with ROND fixed at its value: about 0.36 MB together. Neither has Cyrillic: Russian,
-Ukrainian, Japanese, Korean and Chinese show in Android's system font, as in Xtra TV.
+Every text is drawn at its font's default optical size, 14 for Bricolage Grotesque and 18 for Google Sans Flex. Both
+fonts are under the SIL Open Font License. In the app they are variable fonts trimmed to the Latin alphabets of
+Cathode's languages, Polish and Turkish included, that keep only the weight axis (`design/fonts/trim.py`): 0.14 MB of
+the APK together. Neither has Cyrillic: Russian, Ukrainian, Japanese, Korean and Chinese show in Android's system font,
+as in Xtra TV.
 
 ## md.sys.shape.corner
 
@@ -302,7 +304,7 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.space.card-gap` | 40 | between cards across: the focused card's tone stays 28 px clear of the next picture |
 | `cathode.space.row-gap` | 56 | a row's last line to the next row's title |
 | `cathode.space.grid-gap` | 48 | between the rows of a grid without row titles, above the last visit's, and under a channel page's header |
-| `cathode.space.player-side` | 96 | the player's title, bar and buttons from the screen's sides (TV's safe area, 5 %) |
+| `cathode.space.player-side` | 96 | the player's title, bar and buttons from the screen's sides (TV's safe area, 5 %); a row's last card from the right edge |
 | `cathode.space.stage` | 64 | the stage from the screen's left edge, and from its pane |
 | `cathode.space.stage-top` | 96 | the stage and its pane's title from the top |
 | `cathode.space.card-text` | 20 | a thumbnail to its title, or to its progress |
@@ -331,6 +333,7 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.rail/expanded` | 512 | the rail open (256 dp) |
 | `cathode.size.rail/indicator-width` | 112 | the pill behind the icon of the section you are in (M3E, 56 dp) |
 | `cathode.size.rail/indicator-height` | 64 | its height (32 dp); open, the pill is the item's height and hugs the icon and its label |
+| `cathode.size.rail/fade` | 320 | how far the black behind the open rail, or behind a question, fades into the scrim |
 | `cathode.size.icon/rail` | 48 | rail icons (24 dp) |
 | `cathode.size.icon/button-small` | 40 | the icon in a small button with a label (M3E, 20 dp) |
 | `cathode.size.icon/button-medium` | 48 | the icon in a medium button and in a small icon button (M3E, 24 dp) |
@@ -430,8 +433,9 @@ but at rest.
 `material-design-icons` repository (`symbols/web/<name>/materialsymbolsrounded/<name>_24px.svg` and
 `<name>_fill1_24px.svg`). Each is one `Icon/<name>` set in FigCraft: `Fill=Off`, outlined, at rest; `Fill=On`, filled,
 when chosen or on, as M3E does. The main is 48 × 48 (24 dp) and its glyph scales with the instance; the glyph takes the
-colour role of what it sits on, and its size is a `cathode.size.icon/*` token. In the app (with the skeleton) they
-become vector drawables of these icons only.
+colour role of what it sits on, and its size is a `cathode.size.icon/*` token. In the app they are
+vector drawables of these icons only, exported from the sets as Android's XML at 24 dp
+(`core/designsystem/src/main/res/drawable/icon_<name>.xml`, filled `icon_<name>_filled.xml`).
 
 | Where | Icons |
 |---|---|

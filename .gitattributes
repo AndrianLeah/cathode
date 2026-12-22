@@ -4,6 +4,7 @@
 *.png binary
 *.webp binary
 *.jpg binary
+*.ttf binary
 *.figcraft filter=lfs diff=lfs merge=lfs -text
 *.vectorcraft filter=lfs diff=lfs merge=lfs -text
 *.pcraft filter=lfs diff=lfs merge=lfs -text
