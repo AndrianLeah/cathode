@@ -210,8 +210,8 @@ the same cards as Home. What you search for is the page's headline, very large; 
 
 ### Player
 
-- Title, channel, views and age at the top left when the controls show. A seek bar with the chapters as segments and
-  the time on both sides.
+- Title, channel, views and age at the top left when the controls show. A seek bar with the chapters as segments,
+  what is loaded, the marked parts in colour (below) and the time on both sides.
 - **Control row** (Andrian marked it on a screenshot of the service's TV app): on the left the channel's avatar,
   Description, Subscribe; in the centre previous, play/pause (larger), next; on the right like, dislike, comments, save
   (Watch later and playlists), then captions and settings (quality, speed, audio track). On a live stream the button
@@ -222,7 +222,8 @@ the same cards as Home. What you search for is the page's headline, very large; 
 - Settings, captions and Save to do not open a menu over the video: the video steps aside and keeps playing, and the
   options stand on black beside it (Andrian: "va bene A").
 - SponsorBlock: on by default, with SmartTube's default categories; each segment shows a skip button; a setting turns on
-  automatic skipping.
+  automatic skipping. The seek bar colours them (Andrian chose three colours, by what the part is: promotion, intro or
+  outro, not music), and seeking into one says its name.
 - Player behaviour this document does not mention follows SmartTube's defaults.
 
 ### Side panels: comments, description, live chat

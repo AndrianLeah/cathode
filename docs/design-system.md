@@ -128,6 +128,10 @@ One scheme, dark: a TV in a dark room, an OLED.
 | `cathode.color.on-card-tone` | #C9C9C9 | the channel, views and age on a card's tone, 8.2:1 or more on every tone |
 | `cathode.color.badge-scrim` | #000000BF | the duration, 4K and NEW badges over a picture; the box behind a caption, whose text is `md.sys.color.on-surface` |
 | `cathode.color.track` | #FFFFFF5C | the rest of a bar: 3.1:1 on black, so M3E asks for no stop dot at its end |
+| `cathode.color.loaded` | #FFFFFF70 | what a video has loaded, over the track: 64 % white together, 8.4:1 on black |
+| `cathode.color.mark-promotion` | #FFC93C | a marked part of a video that promotes: a sponsor, the channel's own things, a reminder to subscribe |
+| `cathode.color.mark-bookend` | #3E8BFF | a marked part around what the video is about: its intro, its outro, a recap |
+| `cathode.color.mark-not-music` | #4CD37B | a marked part of a music video that is not music. Three colours, not one for each kind: seven do not stay apart for colour-blind eyes, and the time's pill says the kind |
 | `cathode.color.video-scrim` | #000000 | black that fades into the video behind the player's text. From the top edge down: 100 %, 78 % at 45 % of its height, 30 % at 75 %, then none. From the bottom edge up: 100 %, 92 % at 50 %, 42 % at 80 %, then none |
 | `cathode.color.video-button` | #FFFFFF33 | the play button at rest: the one control with a container over a video |
 | `cathode.color.avatar/1` | #35608F | an avatar's initial sits on one of these six, a channel always on the same one; `md.sys.color.on-surface` is 5.3:1 or more on each |
@@ -430,7 +434,7 @@ but at rest.
 | Channel link, in a description | avatar, name, subscribers | white, round, around them | | |
 | Key | its letter or icon; voice: the nine-sided cookie in `md.sys.color.primary` | a white circle; voice: the cookie in white | | |
 | Suggestion | what you typed in `md.sys.color.on-surface-variant`, the rest emphasized in `md.sys.color.on-surface` | white, round | | |
-| Seek bar | the wave and the track | a white handle, the time under it in a white pill | | |
+| Seek bar | the wave and the track; marked parts take their colour, watched or not | a white handle, the time under it in a white pill, with the name of the marked part it is in | | |
 | Chapter, while seeking | its picture; its name in `md.sys.color.on-surface-variant` | | the one you are in: larger, `card-picture` corners, its name emphasized | |
 | Switch, in a row | off: M3's outlined track; on: `md.sys.color.primary`, a white handle with a check | the row's pill; the switch keeps its colours (red on white: 4.2:1) | | |
 
@@ -487,7 +491,7 @@ never copies. Text that changes from copy to copy is a text property.
 | `Row title` | `Active=False, True` | Label | title-large in `on-surface-variant`, or headline-large emphasized |
 | `Video card` | `Density=Default, Compact` × `State=Rest, Focused`; `Density=Compact, State=Squeezed` | Title, Channel, Details (and Watched, on or off) | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; the title on two lines at most, then the channel, then views and age; focused: `card-tone.container` at `focus-inset`, a `Wave` for what you have watched, the title in `title-*-increased` emphasized |
 | `Column row` | `State=Rest, Focused, Selected` × `New=False, True` | Name (and Avatar or Icon) | `list-row` tall in the `column`: an `Avatar`, or an icon (Subscriptions' All, the Library's lists: `history`, `schedule`, `thumb_up`, `playlist_play`); `new-dot` in `primary` at the column's end |
-| `Seek bar` | `Size=Player` × `State=Rest, Focused` × `Chapters=False, True`; `Size=Stage`; `Size=Player, Stage` × `State=Live` | Position, Duration | `player` or `stage/width` wide: the wave and the track at `seek/*`, chapters as `progress/gap` gaps; label-large times; live: the wave runs the whole bar, with the `Badge` LIVE in place of the length |
+| `Seek bar` | `Size=Player` × `State=Rest, Focused` × `Chapters=False, True, Marked` (with chapters and marked parts); `Size=Stage`; `Size=Player, Stage` × `State=Live` | Position, Duration | `player` or `stage/width` wide: the wave and the track at `seek/*`, `loaded` over the track, chapters as `progress/gap` gaps, marked parts in `mark-*`, cut straight; label-large times; live: the wave runs the whole bar, with the `Badge` LIVE in place of the length |
 | `Chapter` | `State=Rest, Current` | Title, Start | a picture at the Compact card's sizes, `medium` or `card-picture` corners; title-small, or title-small-increased emphasized |
 | `Player controls` | | | `player` wide: the channel's `Avatar`, Description and Subscribe; the `Transport` in the middle; like, dislike, comments, save, captions, settings; no containers at rest but the play button's. On a live stream `forum` opens the live chat in place of `comment`. Under them show the tops of the cards of Up next |
 | `Video scrim` | `Place=Top, Bottom` | | `cathode.color.video-scrim` fading out: from the top over `scrim/top`, from the bottom over `scrim/controls`, `scrim/seeking` or `scrim/up-next`, by what stands on it |
