@@ -28,10 +28,13 @@ fun BadgePill(badge: Badge, modifier: Modifier = Modifier) {
             .padding(horizontal = Space.step4),
         contentAlignment = Alignment.Center,
     ) {
-        val label = when (badge) {
-            Badge.Live -> stringResource(R.string.badge_live)
-            is Badge.Text -> badge.text
-        }
-        ExactText(label, Type.labelMedium, if (live) SysColor.onPrimary else CathodeColor.onVideo)
+        ExactText(badge.label(), Type.labelMedium, if (live) SysColor.onPrimary else CathodeColor.onVideo)
     }
+}
+
+/** The badge in words. */
+@Composable
+internal fun Badge.label(): String = when (this) {
+    Badge.Live -> stringResource(R.string.badge_live)
+    is Badge.Text -> text
 }

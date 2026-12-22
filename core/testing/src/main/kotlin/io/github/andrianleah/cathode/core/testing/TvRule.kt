@@ -14,16 +14,18 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.platform.InspectableValue
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.unit.toSize
 import androidx.test.core.app.ApplicationProvider
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -66,10 +68,16 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
     @OptIn(ExperimentalTestApi::class)
     fun press(key: Key, times: Int = 1) = repeat(times) { compose.onRoot().performKeyInput { pressKey(key) } }
 
-    /** Where the node tagged [tag] is drawn, in px of the screen, even past its edges. */
-    fun bounds(tag: String): Rect {
-        val node = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode()
-        return Rect(node.positionInRoot, node.size.toSize())
+    /**
+     * Where the node tagged [tag] is drawn, in px of the screen, even past its edges; [inside] says which one when
+     * several share the tag. A tag written after a `graphicsLayer` is measured as that layer draws it.
+     */
+    fun bounds(tag: String, inside: String? = null): Rect {
+        val matcher = if (inside == null) hasTestTag(tag) else hasTestTag(tag) and hasAnyAncestor(hasTestTag(inside))
+        val node = compose.onNode(matcher, useUnmergedTree = true).fetchSemanticsNode()
+        val tagged = node.layoutInfo.getModifierInfo()
+            .first { (it.modifier as? InspectableValue)?.nameFallback == "testTag" }.coordinates
+        return tagged.findRootCoordinates().localBoundingBoxOf(tagged, clipBounds = false)
     }
 
     /** The smallest rectangle around the pixels of [within] whose colour is [wanted], in px of the screen. */

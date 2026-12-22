@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Density
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 import io.github.andrianleah.cathode.core.testing.TvRule
@@ -56,6 +59,17 @@ class ThemeTest {
         val body = tv.bounds("body")
         assertTrue(body.width in 850f..857f, "the body is ${body.width} wide, 852 in drawing 34")
         assertEquals(40f, body.height)
+    }
+
+    @Test
+    fun `the TV's text scale moves nothing`() {
+        tv.show {
+            CompositionLocalProvider(LocalDensity provides Density(2f, fontScale = 1.3f)) {
+                CathodeTheme { BasicText("You're offline", Modifier.testTag("title"), Type.displaySmallEmphasized) }
+            }
+        }
+
+        assertEquals(88f, tv.bounds("title").height)
     }
 
     @Test

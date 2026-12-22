@@ -8,21 +8,29 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 
-/** Cathode's look for Material's components: the tokens' colours, shapes and type, with the Expressive springs. */
+/**
+ * Cathode's look for Material's components: the tokens' colours, shapes and type, with the Expressive springs. Text keeps
+ * the drawings' size whatever the TV's text scale is: they are made for a room's distance, and every line has its place.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CathodeTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = COLOURS,
-        motionScheme = MotionScheme.expressive(),
-        shapes = SHAPES,
-        typography = TYPOGRAPHY,
-        content = content,
-    )
+    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f)) {
+        MaterialTheme(
+            colorScheme = COLOURS,
+            motionScheme = MotionScheme.expressive(),
+            shapes = SHAPES,
+            typography = TYPOGRAPHY,
+            content = content,
+        )
+    }
 }
 
 private val COLOURS = darkColorScheme(

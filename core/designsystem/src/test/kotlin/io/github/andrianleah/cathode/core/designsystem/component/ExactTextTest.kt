@@ -24,7 +24,7 @@ class ExactTextTest {
     @Test
     fun `a line is as tall as its style says in any script`() {
         tv.show {
-            Column { scripts.forEach { ExactText(it, Type.titleMediumIncreased, SysColor.onSurface, Modifier.testTag(it)) } }
+            Column { scripts.forEach { ExactText(it, Type.titleMediumIncreased, SysColor.onSurface, Modifier.width(400.dp).testTag(it)) } }
         }
 
         scripts.forEach { assertEquals(44f, tv.bounds(it).height, "the height of \"$it\"") }

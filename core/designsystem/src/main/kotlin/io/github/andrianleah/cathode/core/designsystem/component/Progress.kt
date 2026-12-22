@@ -33,6 +33,9 @@ fun WatchedBar(watched: Float, modifier: Modifier = Modifier) {
     }
 }
 
+/** The wave is as tall as it swings. */
+internal val waveHeight = Size.progressAmplitude * 2 + Size.progressThickness
+
 /** The same on the card with the focus: Material's wave, standing still. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -43,7 +46,7 @@ fun WatchedWave(watched: Float, modifier: Modifier = Modifier) {
     }
     LinearWavyProgressIndicator(
         progress = { watched },
-        modifier = modifier.fillMaxWidth().height(Size.progressAmplitude * 2 + Size.progressThickness),
+        modifier = modifier.fillMaxWidth().height(waveHeight),
         color = SysColor.primary,
         trackColor = CathodeColor.track,
         stroke = stroke,
