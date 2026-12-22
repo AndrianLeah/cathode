@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Tests of scripts/smoothness.py: what it makes of the frames Android reports.
+here=$(cd "$(dirname "$0")" && pwd)
+source "$here/assert.sh"
+
+# A scenario's part of the device's answer: how many frames missed their turn, then how long each took, in ms.
+part() {
+  local missed=$1 ms
+  shift
+  echo "@@"
+  echo "Number Missed Vsync: $missed"
+  echo "Flags,IntendedVsync,Vsync,SyncQueued,SyncStart,FrameCompleted,"
+  for ms in "$@"; do echo "0,1000000,1000000,$((ms * 500000 + 1000000)),$((ms * 500000 + 1000000)),$((ms * 1000000 + 1000000)),"; done
+  echo "1,1000000,1000000,1000000,1000000,900000000," # Flagged: Android itself says not to count it.
+}
+report() { python3 "$here/../smoothness.py" report 2>&1 | tr -d '\r'; }
+smooth() { for _ in 1 2 3 4 5 6 7 8 9; do part 0 10 10 10 10 10; done; }
+
+out=$({ smooth; part 0 10 10 10 12 14; } | report)
+assert_contains "$out" "50 frames, 0 missed, 0 (0 %) over 16.7 ms, the longest 14 ms" "it counts the frames"
+assert_contains "$out" "Smoothness: PASS" "a page whose frames are all in time passes"
+assert_contains "$out" "$(printf '%-14s%6d%8d%8d%9d' "quick mix" 5 0 0 14)" "and it says so for each way of moving"
+
+assert_contains "$({ smooth; part 1 10 10 10 10 60; } | report)" "Smoothness: FAIL" "one long frame fails"
+assert_contains "$({ smooth; part 0 10 10 10 18 18; } | report)" "Smoothness: FAIL" "so do too many slightly slow ones"
+assert_contains "$(smooth | report)" "FAIL smoothness: 9 of 10" "an answer cut short is no result"
+keys=$(python3 "$here/../smoothness.py" keys | tr -d '\r')
+assert_contains "$keys" "hid -" "it presses the keys of a remote"
+assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "with a script that a shell can read"
