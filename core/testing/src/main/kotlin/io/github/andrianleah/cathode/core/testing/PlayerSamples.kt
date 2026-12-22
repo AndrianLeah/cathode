@@ -1,0 +1,89 @@
+package io.github.andrianleah.cathode.core.testing
+
+import io.github.andrianleah.cathode.core.model.Badge
+import io.github.andrianleah.cathode.core.model.Chapter
+import io.github.andrianleah.cathode.core.model.Phase
+import io.github.andrianleah.cathode.core.model.PlayerState
+import io.github.andrianleah.cathode.core.model.Progress
+import io.github.andrianleah.cathode.core.model.Quality
+import io.github.andrianleah.cathode.core.model.Segment
+import io.github.andrianleah.cathode.core.model.SegmentKind
+import io.github.andrianleah.cathode.core.model.Track
+import io.github.andrianleah.cathode.core.model.Tracks
+import io.github.andrianleah.cathode.core.model.VideoRow
+
+/** What plays in the player's approved drawings. */
+object PlayerSamples {
+    private fun chapter(name: String, title: String, startS: Int) =
+        Chapter(title, startS * 1_000L, Samples.pictureUrl(name))
+
+    private fun part(kind: SegmentKind, startS: Int, endS: Int) = Segment(kind, startS * 1_000L, endS * 1_000L)
+
+    /** Drawings 11, 13 and 14's chapters. */
+    val chapters = listOf(
+        chapter("aurora-lake-dusk", "Waiting for the dark", 0),
+        chapter("aurora-lake-shore", "The first lights", 298),
+        chapter("aurora-lake-peak", "The whole sky moves", 871),
+        chapter("aurora-lake-ice", "Out on the ice", 1_307),
+    )
+
+    /** The marked parts of the drawings that have them. */
+    val segments = listOf(
+        part(SegmentKind.Intro, 0, 25),
+        part(SegmentKind.Sponsor, 640, 710),
+        part(SegmentKind.SelfPromotion, 1_110, 1_150),
+        part(SegmentKind.Reminder, 1_220, 1_240),
+        part(SegmentKind.Outro, 1_720, 1_810),
+    )
+
+    /** Drawing 13's row. */
+    val upNext = VideoRow(
+        "Up next",
+        listOf(
+            Samples.video(
+                "coast-road-bend", "The lookout at the last bend, an hour before sunset", "Coastline Diaries",
+                "214K views · 3 days ago", Badge.Text("12:46"),
+            ),
+            Samples.video(
+                "night-sky", "A beginner's guide to night photography", "Long Exposure",
+                "540K views · 1 year ago", Badge.Text("21:37"),
+            ),
+            Samples.video(
+                "rain-window", "Twenty minutes of rain on the window", "Quiet Hours",
+                "2.4M views · 1 year ago", Badge.Text("20:00"),
+            ),
+            Samples.video(
+                "harbour-dawn-boats", "The first boat out, past the lighthouse", "Harbour Cam",
+                "45K views · 6 days ago", Badge.Text("42:10"),
+            ),
+        ),
+    )
+
+    private val english = Track("en", "English")
+    private val italian = Track("it", "Italian")
+    private val german = Track("de", "German")
+
+    /** Drawing 11's video, with the choices of drawings 16 and 18. */
+    val video: PlayerState = PlayerState(
+        video = Samples.home[0].videos[2],
+        phase = Phase.Playing,
+        chapters = chapters,
+        upNext = upNext,
+        quality = Quality(2160, listOf(1440, 1080, 720, 480, 360)),
+        audio = Tracks(listOf(english, italian, german), english),
+        captions = Tracks(listOf(english, Track("en-auto", "English", automatic = true), italian, german)),
+    )
+
+    /** 12:34 of 30:10. */
+    val progress = Progress(positionMs = 754_000, durationMs = 1_810_000, bufferedMs = 910_000)
+
+    /** Drawing 12's stream, 5:41:07 in. */
+    val live: PlayerState = PlayerState(
+        video = Samples.live[0].videos[2],
+        phase = Phase.Playing,
+        live = true,
+        upNext = upNext,
+        quality = Quality(1080, listOf(720, 480)),
+    )
+    val liveProgress = Progress(positionMs = 20_467_000, durationMs = 20_467_000, bufferedMs = 20_467_000)
+}

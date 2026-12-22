@@ -4,9 +4,10 @@ import android.content.Context
 import android.util.Log
 import io.github.andrianleah.cathode.core.engine.EngineFeeds
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
-import io.github.andrianleah.cathode.core.engine.PlaybackState
-import io.github.andrianleah.cathode.core.engine.PlaybackStatus
 import io.github.andrianleah.cathode.core.model.Feeds
+import io.github.andrianleah.cathode.core.model.Phase
+import io.github.andrianleah.cathode.core.model.PlayerState
+import io.github.andrianleah.cathode.core.model.Progress
 import io.github.andrianleah.cathode.core.model.VideoRow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +30,7 @@ import kotlin.coroutines.cancellation.CancellationException
  */
 class SmokeRun(private val feeds: Feeds = EngineFeeds()) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val playback = MutableStateFlow<PlaybackState?>(null)
+    private val playback = MutableStateFlow<Shown?>(null)
     private var job: Job? = null
     private var screensOpened = 0
 
@@ -39,9 +40,11 @@ class SmokeRun(private val feeds: Feeds = EngineFeeds()) {
     }
 
     /** The player screen reports here. */
-    fun publish(state: PlaybackState) {
-        playback.value = state
+    fun publish(state: PlayerState, progress: Progress) {
+        playback.value = Shown(state.video?.id, state.phase, progress.positionMs)
     }
+
+    private data class Shown(val video: String?, val phase: Phase, val positionMs: Long)
 
     fun start(context: Context) {
         if (job?.isActive == true) return
@@ -105,21 +108,17 @@ class SmokeRun(private val feeds: Feeds = EngineFeeds()) {
      * video where the last run left it, so not from zero); returns both positions, or null after the timeout.
      */
     private suspend fun playsFor(video: String): Pair<Long, Long>? = withTimeoutOrNull(PLAYBACK_TIMEOUT_MS) {
-        val states = playback.filterNotNull().filter { it.videoId == video }
-        val start = states.first { it.status == PlaybackStatus.Playing && it.positionMs > 0 }.positionMs
+        val states = playback.filterNotNull().filter { it.video == video }
+        val start = states.first { it.phase == Phase.Playing && it.positionMs > 0 }.positionMs
         start to states.first { it.positionMs >= start + PLAYED_MS }.positionMs
     }
 
     /** Logs PASS for [played], or FAIL with what the player screen last showed; true on PASS. */
     private fun reportPlayed(step: String, video: String, played: Pair<Long, Long>?): Boolean {
-        val last = playback.value
-        when {
-            played != null -> Log.i(TAG, "PASS $step $video from=${played.first} at=${played.second}")
-            last?.status == PlaybackStatus.Failed -> fail(step, "failed: ${last.title}")
-            else -> fail(
-                step,
-                "after ${PLAYBACK_TIMEOUT_MS / 1000} s: ${last?.status ?: "no player screen"} at ${last?.positionMs ?: 0} ms",
-            )
+        if (played != null) {
+            Log.i(TAG, "PASS $step $video from=${played.first} at=${played.second}")
+        } else {
+            fail(step, "after ${PLAYBACK_TIMEOUT_MS / 1000} s: ${playback.value ?: "no player screen"}")
         }
         return played != null
     }

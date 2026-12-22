@@ -9,5 +9,5 @@ class EngineOpener(context: Context) : VideoOpener {
     // The engine starts the player in a task of its own, so any context will do, and this one leaks no screen.
     private val context = context.applicationContext
 
-    override fun open(video: Video) = EnginePlayback.open(context, video.id)
+    override fun open(video: Video) = EnginePlayback.open(context, video)
 }

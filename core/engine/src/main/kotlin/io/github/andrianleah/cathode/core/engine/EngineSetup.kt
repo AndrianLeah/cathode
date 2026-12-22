@@ -7,6 +7,7 @@ import com.liskovsoft.sharedutils.rx.RxHelper
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory
+import com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
 
 /**
@@ -31,6 +32,8 @@ object EngineSetup {
         }
         ExoMediaSourceFactory.installSabrLiveHead()
         DataSourceGuard.enforce(app)
+        // The engine would skip the marked parts by itself: Cathode shows them, and a button that skips.
+        SponsorBlockData.instance(app).isSponsorBlockEnabled = false
         // As SplashPresenter, before any screen asks for content: fetches the app info, the player data and the
         // PoToken in the background.
         YouTubeServiceManager.instance().warmUpCacheIfNeeded()
