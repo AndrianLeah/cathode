@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -30,7 +31,9 @@ class CardPictureTest {
     private val picture = Bitmap.createBitmap(16, 9, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
     private var online = false
     private var asked = 0
-    private var shown: Bitmap? = null
+
+    /** Whether the picture, all red, is on the screen. */
+    private val shown get() = runCatching { tv.drawn(Rect(0f, 0f, 320f, 180f)) { it.red == 1f && it.green == 0f } }.isSuccess
 
     @OptIn(DelicateCoilApi::class)
     private fun show(address: String?) {
@@ -43,7 +46,7 @@ class CardPictureTest {
             ImageLoader.Builder(RuntimeEnvironment.getApplication())
                 .coroutineContext(Dispatchers.Unconfined).components { add(network) }.build(),
         )
-        tv.show { CardPicture(address, onShown = { shown = it }, Modifier.size(160.dp, 90.dp)) }
+        tv.show { CardPicture(address, Modifier.size(160.dp, 90.dp)) }
     }
 
     private fun wait(seconds: Int) {
@@ -55,12 +58,12 @@ class CardPictureTest {
     fun `a picture that could not be loaded comes once it can be`() {
         show("https://pictures/1")
         wait(seconds = 60)
-        assertEquals(null, shown)
+        assertEquals(false, shown)
 
         online = true
         wait(seconds = 20)
 
-        assertEquals(picture, shown)
+        assertEquals(true, shown)
         val enough = asked
         wait(seconds = 60)
         assertEquals(enough, asked)
@@ -80,7 +83,7 @@ class CardPictureTest {
     fun `a video without a picture asks for none`() {
         show(null)
         wait(seconds = 60)
-        assertEquals(null, shown)
+        assertEquals(false, shown)
         assertEquals(true, asked <= 1)
     }
 }

@@ -1,0 +1,20 @@
+# What Android compiles as the app is installed, instead of interpreting it the first times it runs: all that draws a page.
+# The libraries' own profiles leave out much of what a TV page uses, and know nothing of Cathode's code.
+Lio/github/andrianleah/cathode/**;
+HSPLio/github/andrianleah/cathode/**->**(**)**
+Landroidx/compose/**;
+HSPLandroidx/compose/**->**(**)**
+Landroidx/collection/**;
+HSPLandroidx/collection/**->**(**)**
+Landroidx/lifecycle/**;
+HSPLandroidx/lifecycle/**->**(**)**
+Landroidx/navigation/**;
+HSPLandroidx/navigation/**->**(**)**
+Landroidx/palette/**;
+HSPLandroidx/palette/**->**(**)**
+Lcoil3/**;
+HSPLcoil3/**->**(**)**
+Lkotlin/**;
+HSPLkotlin/**->**(**)**
+Lkotlinx/coroutines/**;
+HSPLkotlinx/coroutines/**->**(**)**

@@ -4,6 +4,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.Density
 import io.github.andrianleah.cathode.core.model.VideoRow
@@ -104,6 +106,7 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         else return
         activeRow = nearest
         vertical = Cursor(nearest)
+        showFocus()
         if (hasFocus) focusOwed = true
     }
 
@@ -124,14 +127,21 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
 
     private fun moveTo(row: Int, card: Int) {
         if (row !in rows.indices) return
+        val elsewhere = row != activeRow
         activeRow = row
         wantedRow = row
         focusOwed = true
-        rows[row].moveTo(card, scope, density)
-        vertical.go(row, scope) {
+        rows[row].moveTo(card, scope, density, ::showFocus)
+        if (elsewhere) vertical.go(row, scope) {
             val before = pageScroll(list.firstVisibleItemIndex, heights())
             list.scrollTo(between(vertical.value, rows.size) { pageScroll(it, heights()) }, before)
+            showFocus()
         }
+    }
+
+    /** Tells the cards how they look, now that the focus has moved; a page that composes does not wait for the next step. */
+    private fun showFocus() = Snapshot.withoutReadObservation {
+        rows.forEachIndexed { index, row -> row.showFocus(vertical.nearness(index)) }
     }
 
     private fun heights(): List<Float> = rows.map { it.height }
@@ -141,12 +151,29 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
      * never through a `derivedStateOf`: working one out there tells every waiting layer to change, and Compose UI (1.13)
      * fills them all through one shared scope, so the layer being filled would keep the look of the last one told.
      */
-    internal fun focusOf(row: Int, card: Int): Float = vertical.nearness(row) * (rows.getOrNull(row)?.cursor?.nearness(card) ?: 0f)
+    internal fun focusOf(row: Int, card: Int): Float = look(row, card)?.focus ?: 0f
 
     /** How much of a focused card's growth the card at [row], [card] has moved aside for, from 0 to 1. */
-    internal fun asideOf(row: Int, card: Int): Float {
-        val cursor = rows.getOrNull(row)?.cursor ?: return 0f
-        return vertical.nearness(row) * (card - cursor.value).coerceIn(0f, 1f)
+    internal fun asideOf(row: Int, card: Int): Float = look(row, card)?.aside ?: 0f
+
+    private fun look(row: Int, card: Int): CardLook? = rows.getOrNull(row)?.look(card) { vertical.nearness(row) }
+}
+
+/**
+ * How a card looks while the focus moves. Each has its own, written at every step but heard only when it changes: read
+ * from the moving focus itself, a step would draw every card of the page again.
+ */
+@Stable
+internal class CardLook {
+    var focus by mutableFloatStateOf(0f)
+        private set
+    var aside by mutableFloatStateOf(0f)
+        private set
+
+    /** For the item [card] of a row that has [share] of the focus, which stands at [cursor]. */
+    fun show(card: Int, cursor: Cursor, share: Float) {
+        focus = share * cursor.nearness(card)
+        aside = share * (card - cursor.value).coerceIn(0f, 1f)
     }
 }
 
@@ -166,10 +193,19 @@ internal class RowState(active: Int, row: VideoRow, density: Density) {
         LazyListState((scroll / cardStep()).toInt(), (scroll % cardStep()).roundToInt())
     }
     private val requesters = mutableMapOf<Int, FocusRequester>()
+    private val looks = mutableMapOf<Int, CardLook>()
 
     fun requester(card: Int): FocusRequester = requesters.getOrPut(card) { FocusRequester() }
 
-    fun moveTo(card: Int, scope: CoroutineScope, density: Density) {
+    /** The look of [card], which the first to ask for it makes; [share] is how much of the focus this row has. */
+    fun look(card: Int, share: () -> Float): CardLook = looks.getOrPut(card) {
+        Snapshot.withoutReadObservation { CardLook().apply { show(card, cursor, share()) } }
+    }
+
+    fun showFocus(share: Float) = looks.forEach { (card, look) -> look.show(card, cursor, share) }
+
+    /** Moves the focus to [card]; [onMove] runs at each step, once the row is scrolled. */
+    fun moveTo(card: Int, scope: CoroutineScope, density: Density, onMove: () -> Unit) {
         if (card == active) return
         active = card
         cursor.go(card, scope) {
@@ -177,6 +213,7 @@ internal class RowState(active: Int, row: VideoRow, density: Density) {
                 val before = list.firstVisibleItemIndex * cardStep()
                 list.scrollTo(between(cursor.value, count) { rowScroll(it, count) }, before)
             }
+            onMove()
         }
     }
 }

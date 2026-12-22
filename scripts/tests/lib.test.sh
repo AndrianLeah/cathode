@@ -38,3 +38,20 @@ assert_eq "" "$(focused_card <<<"<hierarchy>$(card true "")$(card false "A lake"
   "nor is what has the focus and no name"
 assert_eq "" "$(focused_card <<<"<hierarchy><node focused=\"true\" content-desc=\"\" />$(card false "A lake")</hierarchy>")" \
   "nor the one after it"
+
+build=$(mktemp -d)
+cat > "$build/output-metadata.json" <<'JSON'
+{ "baselineProfiles": [
+  { "minApi": 28, "maxApi": 30, "baselineProfiles": ["baselineProfiles/1/app-x86.dm", "baselineProfiles/1/app-arm.dm"] },
+  { "minApi": 31, "maxApi": 2147483647, "baselineProfiles": ["baselineProfiles/0/app-x86.dm", "baselineProfiles/0/app-arm.dm"] }
+] }
+JSON
+assert_contains "$(profile_of "$build/app-arm.apk" 30)" "/baselineProfiles/1/app-arm.dm" "profile_of finds an APK's own for Android 11"
+assert_contains "$(profile_of "$build/app-arm.apk" 34)" "/baselineProfiles/0/app-arm.dm" "and the one for Android 12 on"
+assert_eq "" "$(profile_of "$build/app-arm.apk" 26)" "Android 8 has none"
+rm "$build/output-metadata.json"
+assert_eq "" "$(profile_of "$build/app-arm.apk" 30)" "nor has an APK that is not a build's"
+rm -r "$build"
+
+assert_contains "$(check_device 192.168.1.142:5555 0 2>&1)" "Refusing the Shield" "check_device keeps off the Shield"
+assert_eq ok "$(check_device 192.168.1.142:5555 1 && echo ok)" "unless Andrian has said yes"

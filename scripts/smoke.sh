@@ -22,30 +22,11 @@ if command -v cygpath > /dev/null; then apk=$(cygpath -m "$apk"); fi
 
 device="${CATHODE_DEVICE:-emulator-5580}"
 adb=$(sdk_tool platform-tools/adb)
-package=io.github.andrianleah.cathode
+package=$cathode_package
 
-if [ "$device" = "192.168.1.142:5555" ] && [ "$shield_ok" -ne 1 ]; then
-  echo "Refusing the Shield without --shield-ok (Andrian's OK in chat)" >&2
-  exit 1
-fi
-if [[ "$device" == emulator-* ]]; then
-  avd=$("$adb" -s "$device" emu avd name | head -1 | tr -d '\r')
-  case "$avd" in
-    Cathode_API30 | Cathode_API26) ;;
-    *) echo "Refusing $device: it runs '$avd', not Cathode_API30 or Cathode_API26" >&2; exit 1 ;;
-  esac
-fi
-
-"$adb" -s "$device" install -r "$apk" > /dev/null
-
-"$adb" -s "$device" shell am start -S -W -n "$package/.MainActivity" > /dev/null
-card=
-deadline=$((SECONDS + 60))
-until [ -n "$card" ] || [ "$SECONDS" -ge "$deadline" ]; do
-  # It answers with an error, not a dump, while the screen moves.
-  card=$("$adb" -s "$device" exec-out uiautomator dump /dev/tty 2>/dev/null | focused_card) || true
-done
-[ -n "$card" ] || { echo "FAIL screen: no video card with the focus within 60 s"; exit 1; }
+check_device "$device" "$shield_ok"
+install_apk "$device" "$apk"
+start_cathode "$device" || { echo "FAIL screen: no video card with the focus within 60 s"; exit 1; }
 echo "PASS screen"
 
 # The run's lines are streamed to a file from before the start: the engine logs so much that logcat's ring buffer

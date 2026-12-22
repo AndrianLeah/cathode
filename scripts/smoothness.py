@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""What scripts/smoothness.sh asks of a device, and what it makes of the answer.
+
+Usage: smoothness.py keys      prints the script to run on the device: it presses a remote's keys, in ten ways of moving
+                               through a page of rows, and prints what Android says of the frames of each
+       smoothness.py report    reads that on stdin and prints a table; exits 1 past the limits below
+"""
+import json
+import re
+import sys
+
+PACKAGE = "io.github.andrianleah.cathode"
+FRAME = 16.7  # ms, at 60 Hz.
+MOST_SLOW, LONGEST = 0.03, 50  # The share of frames that may take longer than FRAME, and the ms none may take.
+
+# A USB keyboard, which Android takes for a remote; a key held on it repeats as a remote's does.
+KEYBOARD = [5, 1, 9, 6, 161, 1, 5, 7, 25, 224, 41, 231, 21, 0, 37, 1, 117, 1, 149, 8, 129, 2, 149, 1, 117, 8, 129, 1,
+            149, 6, 117, 8, 21, 0, 37, 101, 5, 7, 25, 0, 41, 101, 129, 0, 192]
+RIGHT, LEFT, DOWN, UP = 0x4F, 0x50, 0x51, 0x52
+
+
+def say(**command):
+    return "echo '" + json.dumps({"id": 1, **command}, separators=(",", ":")) + "'; "
+
+
+def hold(key, seconds):
+    keyboard = lambda pressed: say(command="report", report=[0, 0, pressed, 0, 0, 0, 0, 0])
+    return f"{keyboard(key)}sleep {seconds}; {keyboard(0)}"
+
+
+def tap(key, times, pause=0.3):
+    return (hold(key, 0.04) + f"sleep {pause}; ") * times
+
+
+# Each way of moving, and how to come back from it uncounted.
+MOVES = {
+    "taps right": (tap(RIGHT, 5), ""),
+    "hold right": (hold(RIGHT, 1.5), ""),
+    "hold left": (hold(LEFT, 1.8), ""),
+    "taps down": (tap(DOWN, 4, 0.4), ""),
+    "taps right 2": (tap(RIGHT, 5), ""),
+    "hold up": (hold(UP, 1.4), ""),
+    "hold down": (hold(DOWN, 1.4), ""),
+    "hold right 2": (hold(RIGHT, 1.5), hold(LEFT, 1.8)),
+    "menu": (tap(LEFT, 1, 0.7) + tap(RIGHT, 1, 0.7), ""),
+    "quick mix": (tap(DOWN, 3, 0.08) + tap(RIGHT, 4, 0.08) + tap(UP, 3, 0.08) + tap(LEFT, 3, 0.08), ""),
+}
+
+
+def keys():
+    frames = f"dumpsys gfxinfo {PACKAGE}"
+    steps = say(command="register", name="Cathode remote", vid=0x18D1, pid=0x2C42, bus="usb", descriptor=KEYBOARD)
+    steps += "sleep 3; "
+    for move, back in MOVES.values():
+        steps += f"{frames} reset > /dev/null; {move}sleep 0.5; echo @@ >&3; {frames} framestats >&3; {back}sleep 0.4; "
+    # Only what Android says of the frames goes to the answer: the rest is for the keyboard.
+    return f"{{ {{ {steps}}} | hid -; }} 3>&1 > /dev/null 2>&1"
+
+
+def frames(part):
+    """How long each frame of a part took, with its share on the main thread and in drawing, in ms."""
+    head = None
+    for line in map(str.strip, part.splitlines()):
+        values = line.strip(",").split(",")
+        if values[0] == "Flags":
+            head = values
+        elif head and len(values) == len(head) and values[0] == "0":
+            frame = dict(zip(head, map(int, values)))
+            took = lambda start, end: (frame[end] - frame[start]) / 1e6
+            yield (took("IntendedVsync", "FrameCompleted"), took("Vsync", "SyncQueued"), took("SyncStart", "FrameCompleted"))
+
+
+def report(answer):
+    parts = answer.split("@@")[1:]
+    if len(parts) != len(MOVES):
+        print(f"FAIL smoothness: {len(parts)} of {len(MOVES)} ways of moving were measured")
+        return 1
+    print(f"{'':14}{'frames':>6}{'missed':>8}{'slow':>8}{'longest':>9}   main thread, drawing: the longest")
+    all_frames, all_missed = [], 0
+    for name, part in zip(MOVES, parts):
+        took = list(frames(part))
+        if not took:
+            print(f"FAIL smoothness: nothing moved with \"{name}\"")
+            return 1
+        missed = int(re.search(r"Number Missed Vsync: (\d+)", part)[1])
+        total, main, drawing = zip(*took)
+        print(f"{name:14}{len(took):6}{missed:8}{sum(ms > FRAME for ms in total):8}{max(total):9.0f}"
+              f"   {max(main):.0f}, {max(drawing):.0f}")
+        all_frames += total
+        all_missed += missed
+    slow = sum(ms > FRAME for ms in all_frames)
+    share = slow / len(all_frames)
+    print(f"{len(all_frames)} frames, {all_missed} missed, {slow} ({share * 100:.0f} %) over {FRAME} ms, "
+          f"the longest {max(all_frames):.0f} ms")
+    smooth = share <= MOST_SLOW and max(all_frames) <= LONGEST
+    print("Smoothness: PASS" if smooth else f"Smoothness: FAIL (at most {MOST_SLOW * 100:.0f} % over {FRAME} ms, none over {LONGEST})")
+    return 0 if smooth else 1
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["keys"]:
+        print(keys())
+    elif sys.argv[1:] == ["report"]:
+        sys.exit(report(sys.stdin.read()))
+    else:
+        sys.exit(__doc__)
