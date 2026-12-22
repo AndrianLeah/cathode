@@ -35,13 +35,14 @@
 - **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.focusOf`.
 - **What can take the focus never stands around what can:** Compose would spend Back on moving the focus out to it, and
   the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.
-- **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--player` over a video that plays
-  or with `--lists` through an account's channels, and says how long each frame took; run it for every change to what either draws. A page keeps to it by drawing
-  again only what a step changes (each card has its own `CardLook`), by composing nothing that does not show yet, and by
-  being few nodes to an accessibility service: the Shield has one on for the remote's keys, and Android goes through
-  every node many times a second. Over a video, where nothing moves until a key is pressed, what the first key brings is
-  made ahead, out of sight (`Fading`'s `ahead`), and drawn once, too faint to be seen: the first time an app draws a kind
-  of shape or picture, Android gets a program for it ready, for up to 0.1 s.
+- **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--player` over a video that
+  plays or with `--lists` through an account's channels, and says how long each frame took; run it for every change to
+  what either draws. A page keeps to it by drawing again only what a step changes (each card has its own `CardLook`), by
+  composing nothing that does not show yet, and by being few nodes to an accessibility service: the Shield has one on
+  for the remote's keys, and Android goes through every node many times a second. Over a video, where nothing moves
+  until a key is pressed, what the first key brings is made ahead, out of sight (`Fading`'s `ahead`), and drawn once,
+  too faint to be seen: the first time an app draws a kind of shape or picture, Android gets a program for it ready, for
+  up to 0.1 s.
 - **No large `Path` that changes from frame to frame:** Android paints one on the processor, as many pixels as it covers,
   and sends them to the graphics each time; on the Shield that cost up to 0.1 s. Draw rectangles, round ones and lines
   (`RoundCorners` in the player's `Stage`); a path is for what is small, or stays as it is.
