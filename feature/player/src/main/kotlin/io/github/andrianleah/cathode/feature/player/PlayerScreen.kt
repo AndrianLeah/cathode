@@ -19,12 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.keepScreenOn
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.andrianleah.cathode.core.designsystem.component.ScrimPlace
 import io.github.andrianleah.cathode.core.designsystem.component.VideoScrim
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
+import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
 
 /**
@@ -55,9 +57,12 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
             else -> places.play.requestFocus()
         }
     }
+    // Nobody touches the remote during a video: without this the TV would think nobody is there.
+    val awake = state.phase == Phase.Playing || state.phase == Phase.Loading
     Box(
         Modifier
             .fillMaxSize()
+            .then(if (awake) Modifier.keepScreenOn() else Modifier)
             .onPreviewKeyEvent(screen::onKey)
             .onFocusChanged { if (!it.hasFocus) lost++ }
             .focusRequester(places.screen)

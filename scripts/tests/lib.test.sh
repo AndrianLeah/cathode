@@ -31,13 +31,14 @@ assert_eq yes "$([ -f "$(cathode_root)/scripts/lib.sh" ] && echo yes)" "cathode_
 # As Compose gives a card: the focus on one node, its name on the first inside it.
 card() { printf '<node index="0" text="" focused="%s" bounds="[0,0][9,9]"><node text="" content-desc="%s" focused="false" /></node>' "$1" "$2"; }
 assert_eq "Rain &amp; more, Quiet Hours" \
-  "$(focused_card <<<"<hierarchy>$(card false "A lake") $(card true "Rain &amp; more, Quiet Hours")</hierarchy>")" \
-  "focused_card names the card with the focus"
-assert_eq "" "$(focused_card <<<"<hierarchy>$(card false "A lake")</hierarchy>")" "a card without the focus is not it"
-assert_eq "" "$(focused_card <<<"<hierarchy>$(card true "")$(card false "A lake")</hierarchy>")" \
+  "$(focused_name <<<"<hierarchy>$(card false "A lake") $(card true "Rain &amp; more, Quiet Hours")</hierarchy>")" \
+  "focused_name names the card with the focus"
+assert_eq "" "$(focused_name <<<"<hierarchy>$(card false "A lake")</hierarchy>")" "a card without the focus is not it"
+assert_eq "" "$(focused_name <<<"<hierarchy>$(card true "")$(card false "A lake")</hierarchy>")" \
   "nor is what has the focus and no name"
-assert_eq "" "$(focused_card <<<"<hierarchy><node focused=\"true\" content-desc=\"\" />$(card false "A lake")</hierarchy>")" \
+assert_eq "" "$(focused_name <<<"<hierarchy><node focused=\"true\" content-desc=\"\" />$(card false "A lake")</hierarchy>")" \
   "nor the one after it"
+assert_eq "Pause" "$(focused_name <<<"<hierarchy><node content-desc=\"Pause\" focused=\"true\" /></hierarchy>")" "a button has its name on itself"
 
 build=$(mktemp -d)
 cat > "$build/output-metadata.json" <<'JSON'

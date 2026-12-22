@@ -1,13 +1,17 @@
 package io.github.andrianleah.cathode.feature.player
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.testing.PlayerSamples
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.Test
 
 class NoticesTest : PlayerScreenTest() {
@@ -148,5 +152,22 @@ class NoticesTest : PlayerScreenTest() {
         tv.compose.onNodeWithTag("message body").assertTextEquals("Try another one, or come back later.")
         phase(Phase.Upcoming(""))
         tv.compose.onNodeWithTag("message body").assertTextEquals("Cathode starts it as soon as it can.")
+    }
+
+    @Test
+    fun `the TV stays on while the video plays or loads, and may sleep once it does neither`() {
+        fun staysOn() = tv.compose.runOnIdle {
+            (tv.compose.onRoot().fetchSemanticsNode().root as ViewRootForTest).view.keepScreenOn
+        }
+        show()
+        assertTrue(staysOn())
+        change { it.copy(phase = Phase.Loading) }
+        assertTrue(staysOn())
+        listOf(Phase.Paused, Phase.Upcoming("Tomorrow."), Phase.Failed("Gone.")).forEach { still ->
+            change { it.copy(phase = still) }
+            assertFalse(staysOn(), "$still")
+        }
+        change { it.copy(phase = Phase.Playing) }
+        assertTrue(staysOn())
     }
 }
