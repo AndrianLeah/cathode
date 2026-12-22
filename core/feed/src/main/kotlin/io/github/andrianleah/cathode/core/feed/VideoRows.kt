@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.core.feed
 
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -36,6 +38,13 @@ import io.github.andrianleah.cathode.core.model.VideoRow
 private const val FEW_LEFT = 4
 
 /**
+ * What a page has over its first row, and goes away with it: [height] tall, with what it leaves free under itself. In
+ * [content] one thing takes the focus, with the modifier it is given: Up goes there from the first row, and Down back.
+ */
+@Immutable
+class Above(val height: Dp, val content: @Composable (focus: Modifier) -> Unit)
+
+/**
  * Rows of videos, moved by the remote alone. The row you are on stands at the top of the page and its card in the first
  * or second place; [state] knows which. [onNearEnd] says that a row is about to run out of videos. The active card takes
  * the focus as the rows show, unless [takesFocus] is false, and whenever the focus comes into them.
@@ -53,8 +62,9 @@ fun VideoRows(
     takesFocus: Boolean = true,
     start: Dp = Space.pageStart,
     resting: Boolean = false,
+    above: Above? = null,
 ) {
-    state.fit(rows, LocalDensity.current, start, resting)
+    state.fit(rows, LocalDensity.current, start, resting, above?.height ?: Dp.Hairline)
     LaunchedEffect(state, resting) {
         state.wake(!resting)
         if (takesFocus) state.requestFocus()
@@ -84,13 +94,13 @@ fun VideoRows(
                 .focusGroup()
                 .onKeyEvent { event ->
                     // Right on the last card asks for more, should those already asked for have failed to come.
-                    event.moves(state::move) { key -> if (key == Key.DirectionRight) currentNearEnd(state.activeRow) }
+                    event.moves(state::move) { key -> if (key == Key.DirectionRight && !state.isAbove) currentNearEnd(state.activeRow) }
                 },
             contentPadding = PaddingValues(top = Space.pageTop),
             userScrollEnabled = false,
             cacheWindow = ROWS_READY,
         ) {
-            items(rows.size) { index -> Row(rows[index], index, state, start, open) }
+            items(rows.size) { index -> Row(rows[index], index, state, start, open, above.takeIf { index == 0 }) }
             // So that the last row, too, can stand at the top.
             item { Spacer(Modifier.fillParentMaxHeight()) }
         }
@@ -98,11 +108,16 @@ fun VideoRows(
 }
 
 @Composable
-private fun Row(row: VideoRow, index: Int, state: RowsState, start: Dp, onOpen: () -> Unit) {
+private fun Row(row: VideoRow, index: Int, state: RowsState, start: Dp, onOpen: () -> Unit, above: Above?) {
     val density = LocalDensity.current
     val own = state.row(index)
     val active by remember(state, index) { derivedStateOf { state.activeRow == index } }
-    Column(Modifier.height(with(density) { own.height.toDp() })) {
+    Column(Modifier.height(with(density) { state.height(index).toDp() })) {
+        if (above != null) {
+            Box(Modifier.height(above.height)) {
+                above.content(Modifier.focusOnce(state.focusOwed && state.isAbove, state.aboveRequester, state::onAboveFocused))
+            }
+        }
         RowTitle(
             row.title, active,
             Modifier.graphicsLayer { alpha = state.titles().coerceIn(0f, 1f) }.padding(start = start, end = Space.playerSide),
