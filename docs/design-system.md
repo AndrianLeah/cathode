@@ -37,7 +37,7 @@ Cathode uses those first and colour last, so that on an OLED most of the screen 
 5. **One hero a screen.** One of M3E's scalloped shapes for the main thing to press (play and pause, voice), or one
    very large text (what you search for). Elsewhere a shape stays small: the avatar of a channel with new videos.
 6. **Nothing floats over the page as a slab.** Beside a video the video steps aside (the stage); over a page the page
-   goes dark under the `scrim` and the text stands on it.
+   gives way to black, which fades into the `scrim` over the rest of it.
 
 What M3E gives and Cathode takes as it is: the type scale's sizes, the corner scale, the springs, the button and icon
 button sizes with their round and square shapes, optical roundness (an inner corner is the outer one less the padding),
@@ -53,7 +53,7 @@ shapes. Where Cathode departs from it, on purpose:
 | emphasized type one step heavier (500 and 700) | 800 for the brand typeface | three metres away 500 looks the same as 400 |
 | a search bar in a container | the words themselves, very large | M3E's editorial treatment: the person's own words are the hero |
 | filter chips and segmented buttons in outlines | options without a container until chosen or focused | rule 1 |
-| side sheets, menus and dialogs as panels | the stage and its pane; a question on the scrim | rule 6 |
+| side sheets, menus and dialogs as panels | the stage and its pane; a question on black | rule 6 |
 | rail and list items 56 dp tall | 48 dp | Compose for TV's items, so seven fit without scrolling |
 
 ## md.ref.palette
@@ -103,7 +103,7 @@ One scheme, dark: a TV in a dark room, an OLED.
 | `md.sys.color.surface-container-lowest` | = `md.sys.color.surface` | |
 | `md.sys.color.surface-container-low` | #121212 | the base of the card tones; nothing shows it by itself |
 | `md.sys.color.surface-container` | #1C1C1C | a card's tone before its picture has a colour |
-| `md.sys.color.surface-container-high` | #272727 | the shape behind a message's icon |
+| `md.sys.color.surface-container-high` | #272727 | the shape behind a message's icon, the cards of a setting's preview |
 | `md.sys.color.surface-container-highest` | #333333 | placeholders while pictures load; a switch's track when off |
 | `md.sys.color.surface-bright` | #3D3D3D | not used yet |
 | `md.sys.color.surface-variant` | = `md.sys.color.surface-container` | M3 needs it |
@@ -111,10 +111,10 @@ One scheme, dark: a TV in a dark room, an OLED.
 | `md.sys.color.on-background` | = `md.sys.color.on-surface` | |
 | `md.sys.color.on-surface-variant` | #AAAAAA | secondary text, icons at rest and the titles of the rows you are not on, 9.0:1 on black, 7.1:1 on the scrim over white |
 | `md.sys.color.outline` | #808080 | a third text level (the time of a comment), 5.3:1 on black; a switch's edge and handle when off |
-| `md.sys.color.outline-variant` | #272727 | not used yet: space and titles part things, never lines |
+| `md.sys.color.outline-variant` | #272727 | the edge of a setting's preview; space and titles part things, never lines |
 | `md.sys.color.inverse-surface` | #F1F1F1 | **focus**: the white of what has the focus |
 | `md.sys.color.inverse-on-surface` | #0F0F0F | text and icons on focus, 17.0:1 |
-| `md.sys.color.scrim` | #000000E0 | one scrim, 88 %: over the page beside the open rail and under a question; text on it keeps 7:1 over a white picture |
+| `md.sys.color.scrim` | #000000E0 | one scrim, 88 %: over the page beside the open rail and beside a question; text on it keeps 7:1 over a white picture |
 | `md.sys.color.shadow` | #000000 | |
 | `md.sys.color.surface-tint` | = `md.sys.color.primary` | |
 
@@ -170,12 +170,12 @@ change while you look use tabular figures in the app.
 |---|---|---|---|---|---|---|---|
 | `md.sys.typescale.display-large` | Bricolage Grotesque | 600 | 800 | 114 | 128 | -0.5 | emphasized: what you search for; the sign-in code |
 | `md.sys.typescale.display-medium` | Bricolage Grotesque | 600 | 800 | 90 | 104 | 0 | emphasized: a channel page's name; a long search, on one line |
-| `md.sys.typescale.display-small` | Bricolage Grotesque | 600 | 800 | 72 | 88 | 0 | a message's title, Listening; a longer search still |
+| `md.sys.typescale.display-small` | Bricolage Grotesque | 600 | 800 | 72 | 88 | 0 | emphasized: a message's title, Listening, the code that links a phone; a longer search still |
 | `md.sys.typescale.headline-large` | Bricolage Grotesque | 600 | 800 | 64 | 80 | 0 | emphasized: the title of the row you are on, the player's title, a pane's title, a question |
 | `md.sys.typescale.headline-medium` | Bricolage Grotesque | 600 | 800 | 56 | 72 | 0 | not used yet |
-| `md.sys.typescale.headline-small` | Bricolage Grotesque | 600 | 800 | 48 | 64 | 0 | emphasized: the video's title under the stage, a description's numbers |
-| `md.sys.typescale.title-large` | Bricolage Grotesque | 600 | 800 | 44 | 56 | 0 | the titles of the other rows, in `md.sys.color.on-surface-variant`; Subscriptions' last visit; a settings section |
-| `md.sys.typescale.title-medium` | Google Sans Flex | 500 | 700 | 30 | 44 | 0.3 | a card's title, an option, the rail's labels, a row's text, a medium button |
+| `md.sys.typescale.headline-small` | Bricolage Grotesque | 600 | 800 | 48 | 64 | 0 | emphasized: the video's title under the stage, a description's numbers, a step's number, what a setting asks |
+| `md.sys.typescale.title-large` | Bricolage Grotesque | 600 | 800 | 44 | 56 | 0 | the titles of the other rows, in `md.sys.color.on-surface-variant`; Subscriptions' last visit |
+| `md.sys.typescale.title-medium` | Google Sans Flex | 500 | 700 | 30 | 44 | 0.3 | a card's title, an option, the rail's labels, a row's text, a step, an account's name, a medium button |
 | `md.sys.typescale.title-small` | Google Sans Flex | 500 | 700 | 28 | 40 | 0.2 | a card's title in Compact home |
 | `md.sys.typescale.body-large` | Google Sans Flex | 400 | 500 | 32 | 48 | 1 | captions over the video |
 | `md.sys.typescale.body-medium` | Google Sans Flex | 400 | 500 | 28 | 40 | 0.5 | the player's channel, views and age; the focused card's; the other comments, a description, the live chat, a question's text |
@@ -225,7 +225,7 @@ step further (`small`, or `medium` for a medium button) on the fast spatial spri
 | `md.sys.shape.corner.medium` | 12 | 24 | thumbnails; a chosen option, small button or icon button; a medium button while pressed |
 | `md.sys.shape.corner.large` | 16 | 32 | a chosen row, channel or list |
 | `md.sys.shape.corner.large-increased` | 20 | 40 | not used yet |
-| `md.sys.shape.corner.extra-large` | 28 | 56 | the focused card; the video on the stage |
+| `md.sys.shape.corner.extra-large` | 28 | 56 | the focused card; the video on the stage; the square a phone scans |
 | `md.sys.shape.corner.extra-large-increased` | 32 | 64 | not used yet |
 | `md.sys.shape.corner.extra-extra-large` | 48 | 96 | not used yet |
 | `md.sys.shape.corner.full` | | 9999 | half the height, which FigCraft draws from this value: buttons, the rail's indicator, the focus on options, rows and keys, badges, avatars |
@@ -336,6 +336,8 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.avatar/new` | 72 | a scalloped avatar in the channels' column: larger, so its lobes add to the circle instead of cutting it |
 | `cathode.size.avatar/row` | 80 | the channel's avatar in the player's controls and in a description (40 dp) |
 | `cathode.size.avatar/page` | 192 | the avatar of the channel card and of a channel's page (96 dp) |
+| `cathode.size.avatar/focused` | 240 | the avatar of the account you are on (120 dp) |
+| `cathode.size.account` | 384 | an account on the Accounts page: its avatar, name and address, which end in an ellipsis when they are longer |
 | `cathode.size.button/small` | 80 | M3E's small button (40 dp): every button, option and icon button |
 | `cathode.size.button/medium` | 112 | M3E's medium button (56 dp): the player's previous and next, skipping a segment; a description's channel |
 | `cathode.size.button/play` | 160 | play and pause, the player's hero (80 dp): between M3E's medium and large, whose 192 would push the seek bar into the picture |
@@ -362,10 +364,15 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.loading/indicator` | 76 | its shape inside (38 dp) |
 | `cathode.size.icon/message` | 96 | the icon of a message (48 dp) |
 | `cathode.size.message-shape` | 320 | the M3E shape behind it, and Listening's (160 dp) |
+| `cathode.size.message` | 1120 | a message's widest text |
 | `cathode.size.dialog` | 1120 | a question's width (M3's widest dialog, 560 dp) |
+| `cathode.size.qr` | 592 | the square a phone scans: 29 modules of 16 and a margin of four on each side |
+| `cathode.size.preview/width` | 720 | a small screen that shows what a setting does, as wide as the pane |
+| `cathode.size.preview/height` | 405 | 16:9 |
 | `cathode.size.caret` | 8 | the caret after what you search for |
 | `cathode.size.caret-height` | 96 | its height |
 | `cathode.size.column` | 384 | the column of Subscriptions (channels) and of the Library (lists): three Compact cards fit beside it |
+| `cathode.size.list` | 896 | the rows of Settings: up to where the stage would end, so its pane stands where the player's does |
 | `cathode.size.new-dot` | 16 | the dot of a channel with new videos (M3's small badge is 6 dp; 8 carries across a room) |
 | `cathode.size.listening` | 224 | the shape behind the microphone while Cathode listens |
 | `cathode.size.player` | 1728 | the player's bar and buttons: the screen less `player-side` on both sides |
@@ -398,6 +405,7 @@ but at rest.
 | Play button | the twelve-sided cookie in `cathode.color.video-button` | the same shape in white | | |
 | List row (settings, languages) | its text | white, round | deep red, `large` corners | white, `large` corners |
 | Column row (a channel, a list) | avatar or icon, name in `md.sys.color.on-surface-variant`; new videos: a scalloped avatar, the name emphasized in `md.sys.color.on-surface`, a red dot | white, round, around the picture and the name; its videos show beside it | deep red, `large` corners, once the focus is among its videos | |
+| Account | its avatar over its name | a larger avatar, the name in a white pill, its address under it | in use: the name on deep red, `large` corners | white, `large` corners |
 | Comment | avatar, author and text in `md.sys.color.on-surface-variant`, three lines at most | the author in a white pill, as in the column; the text whole, larger and in `md.sys.color.on-surface`; its likes and replies show | | |
 | Channel link, in a description | avatar, name, subscribers | white, round, around them | | |
 | Key | its letter or icon; voice: the nine-sided cookie in `md.sys.color.primary` | a white circle; voice: the cookie in white | | |
@@ -442,7 +450,7 @@ never copies. Text that changes from copy to copy is a text property.
 | `Transport` | | | M3E's button group: an `Icon button` for previous, the `Play button`, an `Icon button` for next, `step/6` between them |
 | `Option` | `State=Rest, Focused, Pressed, Selected, Selected focused` | Label (and Check, on or off) | M3E's small toggle button: `button/small` tall, title-medium; in a row or a column, `step/1` or `step/2` apart |
 | `Option row` | `Active=False, True` | Label | a setting's name over its `Option`s; the name emphasized while the focus is in it |
-| `List row` | `State=Rest, Focused, Selected, Selected focused` × `Trailing=None`; `State=Rest, Focused` × `Trailing=Value`; `State=Rest, Focused, Disabled` × `Trailing=Switch` | Label, Value | `list-row` tall, title-medium; a value in `on-surface-variant` with `chevron_right` |
+| `List row` | `State=Rest, Focused, Selected, Selected focused` × `Trailing=None`; `State=Rest, Focused, Selected` × `Trailing=Value`; `State=Rest, Focused, Selected, Disabled` × `Trailing=Switch` | Label, Value | `list-row` tall, in Settings `list` wide, title-medium; selected while the focus is in its pane; a value in `on-surface-variant` with `chevron_right` |
 | `Key` | `Content=Label, Icon, Space, Voice` × `State=Rest, Focused, Pressed` | Label | `key` square: a letter in title-medium-increased, an icon at `icon/button-medium`, the space key's line, or `mic` on Cookie9Sided |
 | `Keyboard` | `Layout=Latin, Cyrillic` | | four rows of eleven `Key`s at `step/2`; the last: voice, the next layout, Android's keyboard, space, accents (Latin), digits and signs, backspace |
 | `Query` | | Query (and Caret, on or off) | what you search for in display-large emphasized, and the `caret` in `primary`; when it grows too long, display-medium, then display-small, then its start fades out |
@@ -453,7 +461,7 @@ never copies. Text that changes from copy to copy is a text property.
 | `Wave` | `Size=Card, Seek` | | M3E's wavy progress at `progress/*` or `seek/*`: the wave in `primary`, a gap, the `track` |
 | `Avatar` | `Size=Rail, Row, Page, Message`; `Size=New` | Initial | a circle, or Cookie9Sided when New: the picture in the app; until it loads, or without one, the initial in `on-surface` on one of `cathode.color.avatar/*` |
 | `Rail item` | `Expanded=False` × `State=Rest, Selected`; `Expanded=True` × `State=Rest, Focused, Selected, Selected focused` | Label | `rail/item` tall; the pill at `rail/indicator-*`, or around the icon and the label |
-| `Rail` | `Expanded=False, True` | | an `Avatar` and six `Rail item`s; collapsed `rail/collapsed` wide at `rail-start`; open on `surface`, `rail/expanded` wide, fading into the `scrim` over the page |
+| `Rail` | `Expanded=False, True` | | an `Avatar` (on the rail's indicator while Accounts is open), or `person_add` when nobody is signed in, and six `Rail item`s; collapsed `rail/collapsed` wide at `rail-start`; open on `surface`, `rail/expanded` wide, fading into the `scrim` over the page |
 | `Row title` | `Active=False, True` | Label | title-large in `on-surface-variant`, or headline-large emphasized |
 | `Video card` | `Density=Default, Compact` × `State=Rest, Focused`; `Density=Compact, State=Squeezed` | Title, Channel, Details (and Watched, on or off) | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; the title on two lines at most, then the channel, then views and age; focused: `card-tone.container` at `focus-inset`, a `Wave` for what you have watched, the title in `title-*-increased` emphasized |
 | `Column row` | `State=Rest, Focused, Selected` × `New=False, True` | Name (and Avatar or Icon) | `list-row` tall in the `column`: an `Avatar`, or an icon (Subscriptions' All, the Library's lists: `history`, `schedule`, `thumb_up`, `playlist_play`); `new-dot` in `primary` at the column's end |
@@ -462,13 +470,18 @@ never copies. Text that changes from copy to copy is a text property.
 | `Player controls` | | | `player` wide: the channel's `Avatar`, Description and Subscribe; the `Transport` in the middle; like, dislike, comments, save, captions, settings; no containers at rest but the play button's |
 | `Video scrim` | `Place=Top, Bottom` | | `cathode.color.video-scrim` fading out over 400 px and 640 px |
 | `Stage` | | Title, Details | the video at `stage/*` with `extra-large` corners, its title in headline-small emphasized, its details, a `Seek bar` (`Size=Stage`): what a menu, the comments, a description or the live chat leaves of the player |
-| `Pane` | `Kind=Settings, Captions, Save, Comments, Description, Chat, Channel` | | beside the stage, `pane` wide: a title in headline-large emphasized, then `Option row`s for settings (up and down change the setting, left and right its value), a column of `Option`s, `Comment`s, the `Stat`s, `Channel link` and text of a description, or `Chat message`s with the newest at the bottom; the channel card is a `Page` avatar, the name, the subscribers and two `Button`s; `pane-height` tall and fading over `pane-fade` where the text goes on |
+| `Pane` | `Kind=Settings, Captions, Save, Comments, Description, Chat, Channel, Setting, Language, Cast, Phone` | | beside the stage, `pane` wide: a title in headline-large emphasized, then `Option row`s for settings (up and down change the setting, left and right its value), a column of `Option`s, `Comment`s, the `Stat`s, `Channel link` and text of a description, or `Chat message`s with the newest at the bottom; in Settings, a `Preview` and what the setting does, the languages as two columns of `Option`s, each level with a row, or `Step`s and what they lead to; the channel card is a `Page` avatar, the name, the subscribers and two `Button`s; `pane-height` tall and fading over `pane-fade` where the text goes on |
 | `Comment` | `State=Rest, Focused` | Author, Age, Text, Likes, Replies (on or off) | `pane` wide: a pill with an `Avatar` and the author, the age beside it; the text at `comment-text`, body-medium, or title-medium-increased with the focus; `thumb_up` and the likes, the replies and `chevron_right`: OK opens them |
 | `Stat` | | Value, Label | headline-small emphasized over body-small |
 | `Channel link` | `State=Rest, Focused` | Name, Subscribers | `button/medium` tall: an `Avatar`, title-medium, body-small; OK opens the channel card |
 | `Chat message` | | Name, Text | `pane` wide: a `Message` avatar, the name in body-small, the text in body-medium |
 | `Channel header` | | Name, Subscribers | a `Page` avatar beside the name in display-medium emphasized; under it Subscribe and the subscribers |
-| `Question` | | Title, Body | in place of a dialog, `dialog` wide on the `scrim`: headline-large emphasized, body-medium, a `Button` filled and a text one |
-| `Message` | `Kind=Offline, Error` | Title, Body | an M3E shape (Cookie9Sided, Sunny) at `message-shape` behind an icon at `icon/message`; display-small emphasized, body-medium |
+| `Account` | `Kind=Person, Add` × `State=Rest, Focused`; `Kind=Person` × `State=Selected, Selected focused` | Name, Address | `account` wide: a `Page` avatar, at `avatar/focused` with the focus, or `person_add` at `icon/message` on Cookie9Sided; the name in a pill `button/small` tall, title-medium; with the focus its address in body-small |
+| `Step` | | Number, Text | headline-small emphasized in `on-surface-variant` beside title-medium |
+| `Waiting` | | Label | a `Loading indicator` beside title-medium: Cathode goes on by itself once the phone is done |
+| `QR code` | | | `qr` square, `surface` on `on-surface` with `extra-large` corners: dark on light, since not every phone reads the opposite. In the app it holds the address the service sends with the code |
+| `Preview` | `Cards=3, 4` | | `preview/*`, `extra-large` corners in `outline-variant`: two rows of cards in `surface-container-high`, the one with the focus in white |
+| `Question` | | Title, Body | in place of a dialog, `dialog` wide from `page-start`, halfway down, on `surface`, which fades into the `scrim` over the page as the open rail does: headline-large emphasized, body-medium, a `Button` filled and a text one; the focus starts on the safe one (Cancel), or on the action when it undoes nothing (Update now) |
+| `Message` | `Kind=Offline, Error, Signed out, Empty` | Title, Body (and Button, on or off) | an M3E shape (Cookie9Sided, Sunny, Cookie7Sided, Cookie6Sided) at `message-shape` behind an icon at `icon/message`: `wifi_off`, `error`, or the page's own; display-small emphasized, body-medium, a `Button` with what to do |
 | `Loading indicator` | | | `loading/container`, its first shape (SoftBurst) at `loading/indicator` in `primary` |
 | `Listening` | | Title | `mic` at `icon/message` on Cookie12Sided in `primary`, `listening` wide, inside another in `primary-container` that swells with the voice; display-small emphasized |
