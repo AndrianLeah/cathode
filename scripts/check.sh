@@ -23,8 +23,7 @@ python3 scripts/check-tones.py
 # fails when code on the release classpath calls what its resolved libraries lack (build-logic's Linkage.kt).
 rm -rf app/build/outputs/apk/release
 "$(gradle_wrapper)" --console=plain \
-  :build-logic:convention:test :core:engine:testDebugUnitTest :app:testDebugUnitTest :app:checkReleaseLinkage \
-  :app:assembleRelease
+  :build-logic:convention:test :core:model:test testDebugUnitTest :app:checkReleaseLinkage :app:assembleRelease
 
 shopt -s nullglob
 apks=(app/build/outputs/apk/release/app-*-release.apk)

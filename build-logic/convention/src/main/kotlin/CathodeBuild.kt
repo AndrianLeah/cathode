@@ -2,6 +2,7 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
@@ -28,6 +29,13 @@ internal fun Project.configureKotlin() {
     tasks.withType<KotlinCompilationTask<*>>().configureEach {
         compilerOptions.allWarningsAsErrors.set(true)
     }
+}
+
+/** What every module's tests are written with. */
+internal fun Project.addTestLibraries() = dependencies {
+    add("testImplementation", libs.findLibrary("junit").get())
+    add("testImplementation", libs.findLibrary("kotlin-test").get())
+    add("testImplementation", libs.findLibrary("coroutines-test").get())
 }
 
 /** A list file's entries (engine-rules.txt, the linkage allow-list): its trimmed lines but blanks and `#` comments. */

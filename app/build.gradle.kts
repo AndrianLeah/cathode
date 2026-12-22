@@ -1,6 +1,7 @@
 plugins {
     id("cathode.android.application")
     id("cathode.android.compose")
+    id("cathode.hilt")
 }
 
 // One release APK per ABI: the two ARM ones by default; -Pcathode.abis=x86 builds one for the emulator.
@@ -39,7 +40,10 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:designsystem"))
     implementation(project(":core:engine"))
+    implementation(project(":core:model"))
+    implementation(project(":core:navigation"))
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.coroutines.android)

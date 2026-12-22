@@ -44,6 +44,12 @@ private val CATHODE_EXCLUSIONS = listOf(
 )
 
 /**
+ * The engine's AppCompat, both halves at one version. Coil asks for a newer `appcompat-resources`, which no longer has
+ * the class (`graphics.drawable.DrawableWrapper`) that the engine's Material library and this AppCompat extend.
+ */
+private val CATHODE_PINS = listOf("appcompat", "appcompat-resources").map { Pin("androidx.appcompat", it, "1.2.0") }
+
+/**
  * Groups whose modules only work together at one version: OkHttp's call each other's internals, so the engine's
  * logging, DNS-over-HTTPS and brotli modules follow its OkHttp floor up instead of breaking against it.
  */
@@ -57,14 +63,14 @@ internal abstract class SameVersionGroupRule : ComponentMetadataRule {
 }
 
 /**
- * Applies upstream's exclusions and forced versions (see [EngineRules]) and Cathode's own exclusions to every
+ * Applies upstream's exclusions and forced versions (see [EngineRules]) and Cathode's own ones to every
  * configuration of this module, and requires the security floors (the catalog's `engine-floors` bundle). Any module
  * whose runtime classpath reaches the engine applies them: the bridge, and the application that packages it.
  */
 internal fun Project.applyEngineRules(): Engine {
     val engine = readEngine()
     val floors = libs.findBundle("engine-floors").get().get()
-    val pins = engine.rules.pinsToForce(floored = floors.map { it.module.toString() }.toSet())
+    val pins = engine.rules.pinsToForce(floored = floors.map { it.module.toString() }.toSet()) + CATHODE_PINS
     dependencies.components.all(SameVersionGroupRule::class.java)
     configurations.configureEach {
         (engine.rules.exclusions + CATHODE_EXCLUSIONS).forEach { exclusion ->
