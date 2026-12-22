@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """What scripts/smoothness.sh asks of a device, and what it makes of the answer.
 
-Usage: smoothness.py keys [--player]     prints the script to run on the device: it presses a remote's keys, in many ways
-                                         of moving through a page of rows, or over a video that plays, and prints what
-                                         Android says of the frames of each
-       smoothness.py report [--player]   reads that on stdin and prints a table; exits 1 past the limits below
+Usage: smoothness.py keys [--player | --lists]
+           prints the script to run on the device: it presses a remote's keys, in many ways of moving through a page of
+           rows, over a video that plays, or from the first page to an account's channels and through their videos, and
+           prints what Android says of the frames of each
+       smoothness.py report [--player | --lists]
+           reads that on stdin and prints a table; exits 1 past the limits below
 """
 import json
 import re
@@ -62,6 +64,18 @@ PLAYER = {
     "step back": (tap(BACK, 1, 1), ""),
 }
 
+LISTS = {
+    "page opens": (tap(LEFT, 1, 0.7) + tap(DOWN, 1, 0.5) + tap(OK, 1, 2), "sleep 2; "),
+    "taps down": (tap(DOWN, 5, 0.5), "sleep 2; "),
+    "hold down": (hold(DOWN, 1.5), ""),
+    "hold up": (hold(UP, 1.8), "sleep 2; "),
+    "to the grid": (tap(RIGHT, 3) + tap(LEFT, 2), ""),
+    "grid taps down": (tap(DOWN, 4, 0.4), ""),
+    "grid held down": (hold(DOWN, 1.5), ""),
+    "grid held up": (hold(UP, 1.5), ""),
+    "to the column": (tap(LEFT, 1, 0.7) + tap(RIGHT, 1, 0.7), ""),
+}
+
 
 def keys(moves):
     frames = f"dumpsys gfxinfo {PACKAGE}"
@@ -115,7 +129,7 @@ def report(moves, answer):
 
 if __name__ == "__main__":
     asked, *of = sys.argv[1:] or [""]
-    ways = {(): PAGE, ("--player",): PLAYER}.get(tuple(of))
+    ways = {(): PAGE, ("--player",): PLAYER, ("--lists",): LISTS}.get(tuple(of))
     if asked == "keys" and ways:
         print(keys(ways))
     elif asked == "report" and ways:

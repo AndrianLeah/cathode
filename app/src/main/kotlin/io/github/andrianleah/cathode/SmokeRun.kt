@@ -3,7 +3,10 @@ package io.github.andrianleah.cathode
 import android.content.Context
 import android.util.Log
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
+import io.github.andrianleah.cathode.core.model.Accounts
+import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.model.Feeds
+import io.github.andrianleah.cathode.core.model.Lists
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Progress
@@ -15,6 +18,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -23,11 +27,12 @@ import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * A check of the whole chain on a device, started by `MainActivity --ez smoke true` (scripts/smoke.sh): Home loads,
- * then a video plays past two seconds, then a second one plays in the same player screen. It reports to logcat under
- * [TAG]: `PASS <step> …`, `SKIP <step>: <reason>` or `FAIL <step>: <reason>`, then `DONE`. The same check runs on any
- * APK, shrunk or not.
+ * then a video plays past two seconds, then a second one plays in the same player screen, then the lists of whoever is
+ * signed in load, of which it says how many there are and nothing else. It reports to logcat under [TAG]:
+ * `PASS <step> …`, `SKIP <step>: <reason>` or `FAIL <step>: <reason>`, then `DONE`. The same check runs on any APK,
+ * shrunk or not.
  */
-class SmokeRun(private val feeds: Feeds) {
+class SmokeRun(private val feeds: Feeds, private val accounts: Accounts, private val lists: Lists) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val playback = MutableStateFlow<Shown?>(null)
     private var job: Job? = null
@@ -50,6 +55,7 @@ class SmokeRun(private val feeds: Feeds) {
         job = scope.launch {
             checkHome()
             if (checkPlayback(context)) checkNext(context)
+            checkLists()
             Log.i(TAG, "DONE")
         }
     }
@@ -99,6 +105,29 @@ class SmokeRun(private val feeds: Feeds) {
             fail("next", "a second player screen opened")
         } else {
             reportPlayed("next", video, played)
+        }
+    }
+
+    /** The channels with the newest videos of all of them, and the library with the history. */
+    private suspend fun checkLists() {
+        if (accounts.state.filterIsInstance<AccountsState.Known>().first().current == null) {
+            Log.w(TAG, "SKIP lists: nobody is signed in")
+            return
+        }
+        try {
+            val found = withTimeoutOrNull(HOME_TIMEOUT_MS) {
+                listOf(lists.channels(), lists.library()).map { all -> all.size to lists.videos(all.first()).first().sumOf { it.videos.size } }
+            }
+            when (found) {
+                null -> fail("lists", "not all within ${HOME_TIMEOUT_MS / 1000} s")
+                else -> found.let { (channels, library) ->
+                    Log.i(TAG, "PASS lists channels=${channels.first} newest=${channels.second} library=${library.first} history=${library.second}")
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            fail("lists", e.javaClass.simpleName) // Its message could name something of the account's.
         }
     }
 
