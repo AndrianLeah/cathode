@@ -129,6 +129,17 @@ class PanesTest : PlayerScreenTest() {
         assertCalls("seekTo 764000")
     }
 
+    @Test
+    fun `it comes back too when nobody presses OK`() {
+        show()
+        openSettings()
+        tv.press(Key.MediaFastForward)
+        later(1_000)
+
+        assertPane("settings pane")
+        assertCalls("seekTo 764000")
+    }
+
     // Captions
 
     @Test

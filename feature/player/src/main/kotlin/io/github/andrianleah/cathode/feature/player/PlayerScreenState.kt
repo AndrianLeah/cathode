@@ -52,7 +52,7 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
     val notices = Notices(player, scope, onMessage = { show(Showing.Video) })
     val seek = SeekState(
         player, scope,
-        onSent = { if (showing == Showing.Seeking && before != Showing.Controls) show(Showing.Video) },
+        onSent = { if (showing == Showing.Seeking && before != Showing.Controls) show(before) },
         onDropped = { if (showing == Showing.Seeking) show(Showing.Video) },
     )
 

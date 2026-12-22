@@ -32,7 +32,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** From the screen's bottom to the cards' tops: their words end at the margin there, and their tone reaches past it. */
+/**
+ * From the screen's bottom to the cards' tops: their words end at the margin there, and their tone reaches past it. As in
+ * every row, the videos it starts with decide whether there is room for a wave: it does not move while you are on it.
+ */
 private fun cards(row: VideoRow) = cardHeight(hasWave = row.videos.any { it.watched != null }) - Space.focusInsetBottom + Space.step12
 
 /** The videos that follow, [open] or with only their tops under the controls. */
