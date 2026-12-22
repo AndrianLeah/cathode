@@ -49,7 +49,7 @@ enum class MessageKind(
     Error(R.drawable.icon_error, MaterialShapes.Sunny, SysColor.errorContainer, SysColor.error),
 }
 
-/** A page with nothing to show says why, and what to do about it: its button takes the focus. */
+/** A page with nothing to show says why, and what to do about it. Its button takes the focus, unless [takesFocus] is false. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Message(
@@ -59,9 +59,10 @@ fun Message(
     action: String,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
+    takesFocus: Boolean = true,
 ) {
     val button = remember { FocusRequester() }
-    LaunchedEffect(Unit) { button.requestFocus() }
+    LaunchedEffect(Unit) { if (takesFocus) button.requestFocus() }
     PageMiddle(modifier) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(

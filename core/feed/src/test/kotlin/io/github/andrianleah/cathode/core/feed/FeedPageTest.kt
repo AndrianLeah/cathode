@@ -1,0 +1,191 @@
+package io.github.andrianleah.cathode.core.feed
+
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.model.Connection
+import io.github.andrianleah.cathode.core.model.Video
+import io.github.andrianleah.cathode.core.model.VideoRow
+import io.github.andrianleah.cathode.core.testing.TvRule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.transformWhile
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertEquals
+
+@RunWith(RobolectricTestRunner::class)
+class FeedPageTest {
+    @get:Rule val tv = TvRule()
+
+    private val parts = MutableSharedFlow<List<VideoRow>?>(extraBufferCapacity = 8) // Null ends the load.
+    private val online = MutableStateFlow(true)
+    private val aside = FocusRequester()
+    private val opened = mutableListOf<Video>()
+    private var loads = 0
+    private var clock = 0L
+    private lateinit var loader: FeedLoader
+
+    private val rows = List(3) { row -> VideoRow("row $row", List(6) { Video("$row $it", "$row $it", "", "", null, null, null) }) }
+
+    private val screen = object : LifecycleOwner {
+        override val lifecycle = LifecycleRegistry(this)
+    }
+
+    private fun load() = FeedLoader(
+        source = { loads++; parts.transformWhile { if (it != null) emit(it); it != null } },
+        connection = object : Connection {
+            override val online: Flow<Boolean> = this@FeedPageTest.online
+        },
+        scope = CoroutineScope(Dispatchers.Main.immediate),
+        now = { clock },
+    )
+
+    private fun show(state: @Composable () -> RowsState) {
+        loader = load()
+        screen.lifecycle.currentState = Lifecycle.State.RESUMED
+        tv.show {
+            CompositionLocalProvider(LocalLifecycleOwner provides screen) {
+                CathodeTheme {
+                    FeedPage(loader, onOpen = { opened += it }, state = state())
+                    Box(Modifier.size(10.dp).focusRequester(aside).focusable().testTag("aside"))
+                }
+            }
+        }
+    }
+
+    /** While it waits the page turns for ever, so the clock moves by hand. */
+    private fun send(rows: List<VideoRow>?) {
+        parts.tryEmit(rows)
+        tv.compose.mainClock.advanceTimeBy(1_000)
+    }
+
+    private fun waiting(state: @Composable () -> RowsState = { rememberRowsState() }, block: () -> Unit) {
+        tv.compose.mainClock.autoAdvance = false
+        show(state)
+        tv.compose.mainClock.advanceTimeBy(100)
+        block()
+    }
+
+    @Test
+    fun `while it waits the focus is on the page, and OK does nothing`() = waiting {
+        tv.compose.onNodeWithTag("feed").assertIsFocused()
+        tv.press(Key.DirectionCenter)
+        assertEquals(1, loads)
+        assertEquals(emptyList(), opened)
+
+        send(rows)
+        tv.compose.onNodeWithTag("card 0 0").assertIsFocused()
+        tv.press(Key.DirectionCenter)
+        tv.compose.mainClock.advanceTimeBy(100)
+        assertEquals(listOf("0 0"), opened.map { it.id })
+    }
+
+    @Test
+    fun `rows that arrive while the focus is elsewhere leave it there`() = waiting {
+        aside.requestFocus()
+        tv.compose.mainClock.advanceTimeBy(100)
+
+        send(rows)
+
+        tv.compose.onNodeWithTag("aside").assertIsFocused()
+    }
+
+    @Test
+    fun `offline it says so, and Try again loads`() = waiting {
+        online.value = false
+        send(null)
+        tv.compose.onNodeWithText("You're offline").assertExists()
+        tv.compose.onNodeWithText("Cathode picks up where you left off when the connection is back.").assertExists()
+        tv.compose.onNodeWithTag("action").assertIsFocused()
+
+        tv.press(Key.DirectionCenter)
+        tv.compose.mainClock.advanceTimeBy(100)
+
+        assertEquals(2, loads)
+        tv.compose.onNodeWithTag("feed").assertIsFocused()
+    }
+
+    @Test
+    fun `an error says what to do`() = waiting {
+        send(null)
+        tv.compose.onNodeWithText("Something went wrong").assertExists()
+        tv.compose.onNodeWithText("Try again in a moment. If it keeps happening, restart Cathode.").assertExists()
+        tv.compose.onNodeWithText("Try again").assertExists()
+    }
+
+    @Test
+    fun `a message that comes while the focus is elsewhere leaves it there`() = waiting {
+        aside.requestFocus()
+        tv.compose.mainClock.advanceTimeBy(100)
+
+        send(null)
+
+        tv.compose.onNodeWithText("Something went wrong").assertExists()
+        tv.compose.onNodeWithTag("aside").assertIsFocused()
+    }
+
+    @Test
+    fun `a page loaded again starts from its first card`() = waiting {
+        send(rows)
+        tv.press(Key.DirectionDown, times = 2)
+        tv.press(Key.DirectionRight)
+        tv.compose.mainClock.advanceTimeBy(1_000)
+        tv.compose.onNodeWithTag("card 2 1").assertIsFocused()
+
+        loader.reload()
+        tv.compose.mainClock.advanceTimeBy(100)
+        send(rows)
+
+        tv.compose.onNodeWithTag("card 0 0").assertIsFocused()
+    }
+
+    @Test
+    fun `an app that had to stop loads its rows again, and comes back on the same card`() {
+        val saved = listOf(1, 0, 3, 0) // The second row, and in it the fourth card.
+        waiting(state = { rememberCoroutineScope().let { remember { RowsState(it, saved) } } }) {
+            tv.compose.onNodeWithTag("feed").assertIsFocused()
+
+            send(rows)
+
+            tv.compose.onNodeWithTag("card 1 3").assertIsFocused()
+        }
+    }
+
+    @Test
+    fun `a page you come back to after an hour loads again`() = waiting {
+        send(rows)
+        screen.lifecycle.currentState = Lifecycle.State.CREATED
+        clock += 60 * 60 * 1000 + 1
+        assertEquals(1, loads)
+
+        screen.lifecycle.currentState = Lifecycle.State.RESUMED
+        tv.compose.mainClock.advanceTimeBy(100)
+
+        assertEquals(2, loads)
+        tv.compose.onNodeWithTag("feed").assertIsFocused()
+    }
+}

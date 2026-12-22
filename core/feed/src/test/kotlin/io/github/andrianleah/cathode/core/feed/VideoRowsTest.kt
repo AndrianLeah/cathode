@@ -199,6 +199,17 @@ class VideoRowsTest {
     }
 
     @Test
+    fun `Right on the last card asks again, should more have failed to come`() {
+        show(listOf(row("a", 3)))
+        tv.press(Key.DirectionRight, times = 2)
+        val asked = tv.compose.runOnIdle { nearEnds.size }
+
+        tv.press(Key.DirectionRight)
+
+        tv.compose.runOnIdle { assertEquals(asked + 1, nearEnds.size) }
+    }
+
+    @Test
     fun `back to the start goes to the first card of the first row`() {
         show(List(8) { row("row $it", 10) })
         tv.press(Key.DirectionDown, times = 6)

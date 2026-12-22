@@ -81,7 +81,7 @@ fun VideoRows(
                 .fillMaxSize()
                 .focusProperties { onEnter = { state.requestFocus() } }
                 .focusGroup()
-                .onKeyEvent { it.type == KeyEventType.KeyDown && state.press(it.key) },
+                .onKeyEvent { it.type == KeyEventType.KeyDown && state.press(it.key, currentNearEnd) },
             contentPadding = PaddingValues(top = Space.pageTop),
             userScrollEnabled = false,
         ) {
@@ -92,10 +92,13 @@ fun VideoRows(
     }
 }
 
-/** What a key does; Left on the first card does nothing here, so that the page around can open its rail. */
-private fun RowsState.press(key: Key): Boolean = when (key) {
+/**
+ * What a key does. Left on the first card does nothing here, so that the page around can open its rail; Right on the last
+ * one asks for more, should those already asked for have failed to come.
+ */
+private fun RowsState.press(key: Key, onEnd: (row: Int) -> Unit): Boolean = when (key) {
     Key.DirectionLeft -> move(cardsRight = -1)
-    Key.DirectionRight -> { move(cardsRight = 1); true }
+    Key.DirectionRight -> { if (!move(cardsRight = 1)) onEnd(activeRow); true }
     Key.DirectionUp -> { move(rowsDown = -1); true }
     Key.DirectionDown -> { move(rowsDown = 1); true }
     else -> false

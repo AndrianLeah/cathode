@@ -7,5 +7,6 @@ plugins {
 dependencies {
     api(project(":core:model"))
     implementation(project(":core:designsystem"))
+    implementation(libs.lifecycle.runtime.compose)
     testImplementation(project(":core:testing"))
 }

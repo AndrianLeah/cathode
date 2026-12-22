@@ -38,6 +38,8 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             // The empty activity Compose's tests draw in.
             add("debugImplementation", bom)
             add("debugImplementation", libs.findLibrary("compose-ui-test-manifest").get())
+            // Named because the empty activity brings a far older one than the app runs.
+            add("debugImplementation", libs.findLibrary("activity").get())
         }
     }
 }

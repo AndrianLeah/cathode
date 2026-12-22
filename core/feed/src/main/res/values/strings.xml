@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- In place of a page's videos when the TV has no connection. -->
+    <string name="feed_offline_title">You\'re offline</string>
+    <string name="feed_offline_body">Cathode picks up where you left off when the connection is back.</string>
+    <!-- In place of a page's videos when they could not be read. -->
+    <string name="feed_error_title">Something went wrong</string>
+    <string name="feed_error_body">Try again in a moment. If it keeps happening, restart Cathode.</string>
+    <!-- The button under both. -->
+    <string name="feed_try_again">Try again</string>
+</resources>

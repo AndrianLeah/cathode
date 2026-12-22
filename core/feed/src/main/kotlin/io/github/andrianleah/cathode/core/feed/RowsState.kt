@@ -63,6 +63,14 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         rows.getOrNull(activeRow)?.run { requester(active).requestFocus() }
     }
 
+    /** Starts again from the first card: the rows that come next are others. */
+    internal fun forget() {
+        savedCards = emptyList()
+        rows.clear()
+        activeRow = 0
+        focusOwed = false
+    }
+
     internal fun save(): List<Int> = listOf(activeRow) + rows.map { it.active }
 
     internal fun row(row: Int): RowState = rows[row]
