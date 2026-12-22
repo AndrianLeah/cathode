@@ -69,7 +69,7 @@ internal fun Title(video: Video?) = Column(Modifier.padding(start = Space.player
     ExactText(video?.title.orEmpty(), Type.headlineLargeEmphasized, SysColor.onSurface, Modifier.testTag("video title"))
     Spacer(Modifier.height(Space.step1))
     val details = listOfNotNull(video?.channel, video?.details).filter(String::isNotEmpty).joinToString(" · ")
-    ExactText(details, Type.bodyMedium, SysColor.onSurface, Modifier.testTag("details"))
+    ExactText(details, Type.bodyMedium, SysColor.onSurface, Modifier.testTag("video details"))
 }
 
 /**

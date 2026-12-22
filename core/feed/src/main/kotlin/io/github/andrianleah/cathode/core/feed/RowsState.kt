@@ -158,13 +158,16 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         }
     }
 
+    /** How much of the rows' titles shows, from 0 while they rest to 1. */
+    internal fun titles(): Float = attention.nearness(1)
+
     /** Tells the cards how they look, now that the focus has moved; a page that composes does not wait for the next step. */
     private fun showFocus() = Snapshot.withoutReadObservation {
         rows.forEachIndexed { index, row -> row.showFocus(share(index)) }
     }
 
     /** How much of the focus the row at [row] has. */
-    private fun share(row: Int): Float = vertical.nearness(row) * attention.nearness(1)
+    private fun share(row: Int): Float = vertical.nearness(row) * titles()
 
     private fun heights(): List<Float> = rows.map { it.height }
 

@@ -56,7 +56,8 @@ private val ROWS_READY = LazyLayoutCacheWindow(aheadFraction = 1f, behindFractio
  * the focus as the rows show, unless [takesFocus] is false, and whenever the focus comes into them.
  *
  * The first card stands [start] from the screen's side and the first title [top] from its top. While the rows are
- * [resting] none of them shows the focus and nothing takes it; when they wake, the active card grows and takes it.
+ * [resting] none of them shows the focus and nothing takes it, and their titles are not there; when they wake, the active
+ * card grows and takes it.
  */
 @Composable
 fun VideoRows(
@@ -103,7 +104,7 @@ fun VideoRows(
             userScrollEnabled = false,
             cacheWindow = ROWS_READY,
         ) {
-            items(rows.size) { index -> Row(rows[index], index, state, start, resting, open) }
+            items(rows.size) { index -> Row(rows[index], index, state, start, open) }
             // So that the last row, too, can stand at the top.
             item { Spacer(Modifier.fillParentMaxHeight()) }
         }
@@ -124,12 +125,15 @@ private fun RowsState.press(event: KeyEvent, onEnd: (row: Int) -> Unit): Boolean
 }
 
 @Composable
-private fun Row(row: VideoRow, index: Int, state: RowsState, start: Dp, resting: Boolean, onOpen: () -> Unit) {
+private fun Row(row: VideoRow, index: Int, state: RowsState, start: Dp, onOpen: () -> Unit) {
     val density = LocalDensity.current
     val own = state.row(index)
     val active by remember(state, index) { derivedStateOf { state.activeRow == index } }
     Column(Modifier.height(with(density) { own.height.toDp() })) {
-        RowTitle(row.title, active && !resting, Modifier.padding(start = start, end = Space.playerSide))
+        RowTitle(
+            row.title, active,
+            Modifier.graphicsLayer { alpha = state.titles().coerceIn(0f, 1f) }.padding(start = start, end = Space.playerSide),
+        )
         Spacer(Modifier.height(Space.rowTitle))
         StripRow(own, row.videos.size, cardHeight(own.hasWave)) { card -> Card(row.videos[card], index, card, state, onOpen) }
     }

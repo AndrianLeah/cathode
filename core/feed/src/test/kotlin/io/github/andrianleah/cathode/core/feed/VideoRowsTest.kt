@@ -91,6 +91,9 @@ class VideoRowsTest {
         }
     }
 
+    /** How tall the first row's title is drawn on that page; null when it does not show. */
+    private fun titleHeight(): Float? = runCatching { tv.drawn(Rect(96f, 400f, 400f, 480f)) { it.red > 0.4f }.height }.getOrNull()
+
     private fun picture(row: Int, card: Int) = tv.bounds("picture", inside = card(row, card))
 
     private fun card(row: Int, card: Int) = "card $row $card"
@@ -304,6 +307,7 @@ class VideoRowsTest {
         listOf(96f, 632f, 1168f, 1704f).forEachIndexed { card, x ->
             assertNear(Rect(x, 504f, x + 496f, 783f), picture(0, card))
         }
+        assertEquals(null, titleHeight()) // It would stand over what the page has there.
         tv.compose.onNodeWithTag("button").assertIsFocused()
         // However it is asked for.
         tv.press(Key.DirectionDown)
@@ -317,14 +321,12 @@ class VideoRowsTest {
     @Test
     fun `rows that wake take the focus, and the card you were on grows in its place`() {
         showResting(listOf(row("a", 5)))
-        val title = tv.drawn(Rect(96f, 400f, 400f, 480f)) { it.red > 0.4f }.height
-
         tv.compose.runOnIdle { resting = false }
 
         assertFocused(0, 0)
         assertNear(Rect(96f, 504f, 680f, 833f), picture(0, 0))
         assertEquals(720f, picture(0, 1).left, 1f)
-        assertTrue(tv.drawn(Rect(96f, 400f, 400f, 480f)) { it.red > 0.4f }.height > title * 1.3f)
+        assertEquals(36f, titleHeight()!!, 4f) // The large one.
 
         tv.press(Key.DirectionRight, times = 4)
         assertFocused(0, 4)

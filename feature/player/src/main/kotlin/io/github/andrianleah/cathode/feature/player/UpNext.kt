@@ -1,0 +1,72 @@
+package io.github.andrianleah.cathode.feature.player
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.andrianleah.cathode.core.designsystem.component.cardHeight
+import io.github.andrianleah.cathode.core.designsystem.token.Size
+import io.github.andrianleah.cathode.core.designsystem.token.Space
+import io.github.andrianleah.cathode.core.designsystem.token.Springs
+import io.github.andrianleah.cathode.core.feed.VideoRows
+import io.github.andrianleah.cathode.core.feed.cardsTop
+import io.github.andrianleah.cathode.core.feed.longer
+import io.github.andrianleah.cathode.core.feed.rememberRowsState
+import io.github.andrianleah.cathode.core.model.Video
+import io.github.andrianleah.cathode.core.model.VideoRow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+
+/** From the screen's bottom to the cards' tops: their words end at the margin there, and their tone reaches past it. */
+private val CARDS = cardHeight(hasWave = false) - Space.focusInsetBottom + Space.step12
+
+/** The videos that follow, [open] or with only their tops under the controls. */
+internal data class UpNext(val row: VideoRow, val open: Boolean)
+
+/** The same cards show their tops and stand in full: a layer moves them, and nothing is composed on the way. */
+@Composable
+internal fun BoxScope.UpNextRow(upNext: UpNext, onOpen: (Video) -> Unit) = key(upNext.row.videos.first().id) {
+    val scope = rememberCoroutineScope()
+    val following = remember(upNext.row) { Following(upNext.row, scope) }
+    val title = stringResource(R.string.player_up_next)
+    val rows = remember(following.row, title) { listOf(following.row.copy(title = title)) }
+    val up by animateFloatAsState(if (upNext.open) 1f else 0f, Springs.defaultSpatial(), label = "up next")
+    VideoRows(
+        rows, rememberRowsState(), onOpen, onNearEnd = { following.more() },
+        Modifier
+            .align(Alignment.BottomStart)
+            .height(cardsTop + CARDS)
+            .graphicsLayer { translationY = (1f - up) * (CARDS - Size.peek).toPx() }
+            .onKeyEvent { it.key == Key.DirectionLeft }, // On the first card there is nowhere to go.
+        start = Space.playerSide, top = 0.dp, resting = !upNext.open,
+    )
+}
+
+/** The row as the player gave it, and longer by what was asked for since: while it is open the player leaves it alone. */
+@Stable
+private class Following(row: VideoRow, private val scope: CoroutineScope) {
+    var row by mutableStateOf(row)
+        private set
+    private var asked: Job? = null
+
+    fun more() {
+        if (asked?.isActive == true) return
+        asked = scope.launch { row = row.longer() }
+    }
+}

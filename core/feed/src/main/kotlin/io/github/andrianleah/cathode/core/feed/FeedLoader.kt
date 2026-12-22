@@ -5,7 +5,6 @@ import android.util.Log
 import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.model.plus
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -95,28 +94,9 @@ class FeedLoader(
         fun more(row: Int) {
             if (rows.getOrNull(row)?.next == null || !growing.add(row)) return
             own.launch {
-                try {
-                    grow(row)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.w(TAG, "More of a row could not be read", e)
-                } finally {
-                    growing -= row
-                }
-            }
-        }
-
-        /** The service may send pages that add nothing before one that does. */
-        private suspend fun grow(row: Int) {
-            repeat(PAGES_AT_ONCE) {
-                val before = rows[row]
-                val page = before.next?.load() ?: return
-                // Without a connection the engine, too, answers that there are no more: the row keeps its next page.
-                if (page.videos.isEmpty() && page.next == null && !connection.online.first()) return
-                rows[row] = before + page
+                rows[row] = rows[row].longer(online = { connection.online.first() })
+                growing -= row
                 show()
-                if (rows[row].videos.size > before.videos.size) return
             }
         }
 
@@ -127,7 +107,6 @@ class FeedLoader(
 
     private companion object {
         const val TAG = "CathodeFeed"
-        const val PAGES_AT_ONCE = 5
         val KEPT_FOR = 1.hours.inWholeMilliseconds
     }
 }

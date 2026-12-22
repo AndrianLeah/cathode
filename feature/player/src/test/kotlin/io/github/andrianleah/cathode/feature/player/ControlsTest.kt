@@ -260,7 +260,7 @@ class ControlsTest : PlayerScreenTest() {
 
         assertEquals(96f to 48f, tv.bounds("video title").run { left to top })
         assertEquals(80f, tv.bounds("video title").height)
-        assertEquals(96f to 132f, tv.bounds("details").run { left to top })
+        assertEquals(96f to 132f, tv.bounds("video details").run { left to top })
         assertNear(Rect(96f, 740f, 1824f, 796f), tv.bounds("bar"))
         assertEquals(800f to 848f, tv.bounds("position").center.y.let { it - 24f to it + 24f })
         assertNear(Rect(744f, 872f, 856f, 984f), tv.bounds("previous"))

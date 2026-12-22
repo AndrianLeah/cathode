@@ -12,6 +12,7 @@ import androidx.compose.ui.input.key.type
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
+import io.github.andrianleah.cathode.core.model.Video
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -88,6 +89,12 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
     }
 
     fun toggle() = if (player.state.value.phase == Phase.Paused) player.play() else player.pause()
+
+    /** Plays one of the videos that follow; the engine still has their row to find it in, until it hears it is closed. */
+    fun open(video: Video) {
+        player.open(video)
+        show(Showing.Video)
+    }
 
     fun openSettings() = show(Showing.Settings)
 

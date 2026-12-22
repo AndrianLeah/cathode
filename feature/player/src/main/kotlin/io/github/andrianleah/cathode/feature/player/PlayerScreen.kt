@@ -71,6 +71,8 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
         }
         Fading(showing == Showing.Seeking, Modifier.fillMaxSize()) { Aim(player, state.chapters, aim) }
         Fading(showing == Showing.Controls, Modifier.fillMaxSize()) { Buttons(state, player, screen, places) }
+        val following = state.upNext?.takeIf { it.videos.isNotEmpty() && titled }
+        Fading(following?.let { UpNext(it, open = showing == Showing.UpNext) }, Modifier.fillMaxSize()) { UpNextRow(it, screen::open) }
         NoticeMessage(screen.notices, onLeave)
     }
 }
