@@ -23,7 +23,7 @@ scripts/build-engine.sh
 `scripts/build-engine.sh` builds the engine with SmartTube's own Gradle into `engine/repo/`; Cathode's build reads it
 from there. Before a pull request, `scripts/check.sh` runs every check CI runs: the script tests, the unit tests, the
 linkage check (code on the release classpath calling a class, method or field that its resolved libraries lack), the
-release build, the APK checks and the name check.
+release build, the APK checks, and the checks on names and resources.
 
 ## Licence
 

@@ -14,8 +14,23 @@
   `gradle/linkage-allowed.txt`, under a comment that says why.
 - **Each piece of logic in one place:** shell helpers live in `scripts/lib.sh`, and `scripts/check.sh` is the one list
   of checks, run both locally and by CI.
-- **Features in their own modules:** a feature module depends only on core modules, never on another feature, so a
-  change to one feature touches only its module.
+- **Modules:**
+  - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run.
+  - `:feature:home`, `:feature:live`: the pages, one module each, on core modules only, never on another feature.
+  - `:core:feed`: rows of videos: how they load, wait, fail and move with the focus.
+  - `:core:navigation`: what a feature gives the shell (`FeatureEntry`) and the routes features share.
+  - `:core:designsystem`: tokens, generated from `design/tokens.json`, and components.
+  - `:core:model`: the types and interfaces all of them speak, without Android.
+  - `:core:engine`: the bridge.
+  - `:core:testing`: the remote, the screen and the sample videos of the tests.
+- **A new page** is a new `:feature:` module (plugin `cathode.android.feature`) with a Hilt module that gives its
+  `FeatureEntry` `@IntoSet`; the rail and the navigation take it from there. `:app` only names it in its dependencies.
+- **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.focusOf`.
+- **Our resources' names are ours alone:** `scripts/check-resources.py` fails on one the engine has too, since the
+  engine's could show in its place.
+- **Pictures:** a page's test draws it with the drawing's own videos (`HomePictureTest`) into the module's
+  `build/pictures/`; `scripts/compare-pictures.py` sets those beside the drawings, exported from
+  `design/cathode.figcraft`, for you to look at.
 - **Devices:** the emulator `Cathode_API30` only, started on port 5580 (`emulator-5580`); `Cathode_API26` on 5582 for
   Android 8. Never `XtraTV_API30` or `ShieldLauncherTV`. The Shield (192.168.1.142:5555) only with Andrian's OK in chat.
 - **No service names:** the code, the docs, the labels, the app's name and its icon name no video service; SmartTube
