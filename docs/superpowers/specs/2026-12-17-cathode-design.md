@@ -146,11 +146,13 @@ R8 on, with keep rules for every engine package and for what the engine reaches 
 ## The look
 
 - **Design system:** Material 3 Expressive with Xtra TV's token schema and Cathode's own values: every token is in
-  `docs/design-system.md`, and `2026-12-21-design-system-design.md` says why. Pure black, for OLED. What has the
-  focus turns white with black text; a focused video card lifts and takes a soft tone from its own picture. The red
-  (#E11937) marks progress, LIVE and the section you are in, never the focus. Bricolage Grotesque for display and
-  headlines, Google Sans Flex for the rest; a wave says that something is playing (still, not moving, in the
-  player); the main action is larger; things that go together are a group.
+  `docs/design-system.md`, whose "The look" has the rules, and `2026-12-21-design-system-design.md` says why. Pure
+  black, for OLED, and nothing at rest has a container. What has the focus turns white with black text; a focused video
+  card grows, its neighbours make room, and it takes a soft tone from its own picture. Red (#E11937) is what is
+  happening (progress, LIVE, a new video) or a page's main action, a deep red (#93001F) is what is chosen or on, and
+  neither is ever the focus. What is chosen is also squarer. Bricolage Grotesque for display and headlines, Google
+  Sans Flex for the rest; a wave says how far you have watched (still, not moving); the main action is larger. Menus
+  and panels are not slabs over the page: beside a video, the video steps aside (Andrian: "va bene A").
 - **Light** (the beams) belongs to the icon, the splash and the opening only; screens are solid surfaces.
 - **Brand:** the name Cathode comes from the cathode-ray tube that drew the picture on old TVs. The icon is three red
   beams on black that cross; the play triangle is where they cross, brighter where they overlap; the beams reach the
@@ -160,12 +162,16 @@ R8 on, with keep rules for every engine package and for what the engine reaches 
 
 ## Screens
 
-Sizes are given at 1920 × 1080 (the Shield's drawing size); they scale with density.
+Sizes are given at 1920 × 1080 (the Shield's drawing size); they scale with density. Each screen is drawn in
+`design/cathode.figcraft` before its code. Andrian approved them all, in three batches, on 2026-12-21 and 2026-12-22
+("Approve them", each time); where a drawing and this text differ, the approved drawing wins.
 
 ### Side rail
 
 A column of icons on the left that opens into labels when it takes the focus, as in the service's TV app. From top: the
-account's avatar (switch account, add account), Search, Home, Subscriptions, Live, Library, Settings.
+account's avatar (it opens Accounts), Search, Home, Subscriptions, Live, Library, Settings. While Accounts is open the
+avatar is a rounded square in a thin deep red frame (Andrian: "Squarer, red frame"); signed out, an "add person" icon
+stands in its place and opens Sign in. Open, the rail says the account's name beside the avatar, or "Sign in".
 
 Live is the service's own Live page, popular live streams in rows like Home (the engine's live feed, `FEtopics_live`),
 as its TV app has it (Andrian's choice).
@@ -174,24 +180,33 @@ as its TV app has it (Andrian's choice).
 
 - Rows, as in the service's TV app, each with a title ("Recommended", and so on, as the engine gives them).
 - **Default density:** three cards per row plus the edge of a fourth; cards 496 px wide (about 70% of the TV app's),
-  titles 15sp on up to two lines, then the channel, then views and age. About two rows on screen.
-- **"Compact home" setting:** four cards per row plus an edge; cards 380 px, titles 14sp. About two and a half rows.
+  titles 15sp on up to two lines, then the channel, then views and age. The card with the focus is larger (584 px)
+  and the ones after it move aside. On screen: the row you are on and the pictures of the next.
+- **"Compact home" setting:** four cards per row plus an edge; cards 380 px, titles 14sp. About two rows, since a card's
+  text is three lines. The card with the focus is 460 px and its two nearest neighbours narrow, so the row keeps its
+  width. The setting changes Home only: the grids beside a column (Subscriptions, Library) always have these cards, and
+  Search, Live and the channel page always the default ones.
 - No search bar at the top: search is the first item of the rail.
 - Card badges as the engine gives them (duration, live, 4K, new).
 - Shorts are hidden in every feed, not only on Home.
+- **Signed out,** when the service sends an empty Home: a line that invites to sign in with its button, then popular
+  live streams in rows from the engine's live feed, which works without an account (checked on the emulator), so
+  Home is never empty (Andrian: "Live rows and sign-in").
 
 ### Search
 
 Its own keyboard, as in the service's TV app, not the system keyboard: a layout for the app's language (Latin with its
 accented letters, Cyrillic), a key that switches layout, and a key that opens Android's keyboard for Japanese, Korean
 and Chinese, which need an input method. A voice button using the system's speech recogniser, also opened by the
-remote's microphone button; suggestions while typing; results in the same cards as Home.
+remote's microphone button; suggestions beside the keyboard while typing, with the results already under it; results in
+the same cards as Home. What you search for is the page's headline, very large; there is no search box.
 
 ### Subscriptions
 
 - A column of channels on the left (All, then the channels; a dot marks a channel with new videos), the videos on the
   right.
-- Newest first, not the service's "Most relevant", with a line marking where the last visit stopped.
+- Newest first, not the service's "Most relevant", with a heading where the last visit stopped ("Your last visit, 2
+  days ago").
 
 ### Player
 
@@ -199,44 +214,76 @@ remote's microphone button; suggestions while typing; results in the same cards 
   the time on both sides.
 - **Control row** (Andrian marked it on a screenshot of the service's TV app): on the left the channel's avatar,
   Description, Subscribe; in the centre previous, play/pause (larger), next; on the right like, dislike, comments, save
-  (Watch later and playlists), then captions and settings (quality, speed, audio track). Not there: Ask, shopping,
-  Thanks, Join.
-- Down from the controls opens the "up next" grid under them. Right or Left with the controls hidden seeks, with a strip
-  of chapter thumbnails.
+  (Watch later and playlists), then captions and settings (quality, speed, audio track). On a live stream the button
+  for comments opens the live chat instead. Not there: Ask, shopping, Thanks, Join.
+- Down from the controls brings up "Up next": the controls step away and the videos that follow stand in one row over
+  the video. Right or Left with the controls hidden seeks, with a strip of chapter thumbnails, the one you are in
+  larger, and the time under the seek bar's handle.
+- Settings, captions and Save to do not open a menu over the video: the video steps aside and keeps playing, and the
+  options stand on black beside it (Andrian: "va bene A").
 - SponsorBlock: on by default, with SmartTube's default categories; each segment shows a skip button; a setting turns on
   automatic skipping.
 - Player behaviour this document does not mention follows SmartTube's defaults.
 
 ### Side panels: comments, description, live chat
 
-- One pattern for all three, as the service's TV app does it: the video shrinks to the left and keeps playing, the panel
-  takes the right third, its content in rounded cards.
-- **Comments:** count at the top, then the comments; read-only, so there is no "Comment as" field and the focus starts
-  on the first comment.
-- **Description:** title; likes, views and date; the channel (opens the channel card); the description text.
+- One pattern for all three, the player's settings': the video steps aside to the left and keeps playing, and the text
+  stands on black beside it, 360 dp wide, with no panel or cards behind it.
+- **Comments:** read-only, so there is no "Comment as" field and the focus starts on the first comment. The comment you
+  are on is larger and whole, with its likes and its replies; the others show three lines at most. OK shows the
+  replies in the comments' place, and Back returns to them. No count at the top: the engine does not give one.
+- **Description:** likes, views and date; the channel (opens the channel card); the description text.
 - **Live chat** for live streams: read-only, scrolling as messages arrive.
 
 ### Channel
 
-- The channel card (from the player's avatar or the description): avatar, name, handle, subscribers, Subscribe, Go to
-  channel.
-- The channel page: avatar, name, handle and subscribers, Subscribe, then rows of its videos, lives and playlists.
+- The channel card (from the player's avatar or the description): avatar, name, subscribers, Go to channel, Subscribe.
+  It stands beside the video, as the side panels do. No handle: the engine does not give one.
+- The channel page: avatar, name and subscribers, Subscribe, then rows of its videos, lives and playlists. No
+  video plays in its background, as one does in the service's TV app: moving things cost the Shield CPU, as Xtra TV
+  measured.
 
 ### Library
 
-Watch history, Watch later, liked videos and playlists, as rows or grids of the same cards.
+Watch history, Watch later, liked videos and playlists: a column of lists, with the videos of the one you are on in a
+grid beside it, as in Subscriptions.
 
 ### Sign in and accounts
 
-- Sign in with a code, the way the service does it on TVs (the engine's `SignInService`). Signing in is optional: Home,
-  Search and the player work without an account.
-- Several accounts. Cathode opens straight into the last account used, with no "Who's watching" screen; switching and
-  adding accounts happen from the avatar at the top of the rail.
+- Sign in with a code, the way the service does it on TVs (the engine's `SignInService`): a page with three steps, the
+  code very large, and a QR code beside them that opens the address. The address is the one the service sends with the
+  code, shown as it comes and written nowhere in Cathode. Signing in is optional: Home, Search and the player work
+  without an account; Subscriptions and Library say what signing in would show there.
+- Several accounts. Cathode opens straight into the last account used, with no "Who's watching" screen; the avatar at
+  the top of the rail opens **Accounts**, a page with each account's avatar and name and a place to add one. The one
+  you are on also shows its address, and "Remove" under it.
+- Accounts take Material 3 Expressive's moving shapes (Andrian: "per la selezione dell'account usa anche le forme di
+  M3E che si muovono no?"): a circle at rest, a rounded square for the one in use, and for the one you are on a
+  nine-sided cookie that grows and turns as the focus arrives. After OK it keeps turning until Home shows.
 
 ### Settings
 
-The ones decided: Compact home; SponsorBlock automatic skipping; accounts; Language; the permission that lets a cast
-wake Cathode (see Casting); about and updates. Anything else needs Andrian's approval in the mockups.
+One page of eight rows, with what the one you are on does beside it (Compact home shows a small Home). In order:
+
+- **Accounts** opens the page above.
+- **Language** (see Languages).
+- **Compact home.**
+- **Skip sponsors automatically:** SponsorBlock's automatic skipping, off at first.
+- **Link a phone:** the code a phone enters once to cast from any network (see Casting). Proposed in the mockups and
+  approved with them.
+- **Wake up for a cast:** says what permission it needs before it opens the TV's own settings (see Casting).
+- **Updates:** the version installed; OK looks for a new one, and the pane says so when there is none. When one is
+  ready, a question over the page says what changes and offers "Update now" and "Later".
+- **About:** the pane says the version, the licence and the projects Cathode is built on.
+
+Anything else needs Andrian's approval in the mockups.
+
+### Questions, waiting and errors
+
+- A question stands on black at the page's left; the page fades into the scrim at its right. It is not a dialog box.
+- While a page loads, only the loading indicator's shape moves: no grey boxes.
+- Offline and after an error, the page says so in a line, with one thing to do.
+- An empty list says what goes there.
 
 ## Languages
 
@@ -284,15 +331,10 @@ SmartTube's update addresses.
 
 ## Calls Claude made, to confirm
 
-- The rail's items (account, Search, Home, Subscriptions, Live, Library, Settings).
-- "Compact home" also applies to every grid of cards (Subscriptions, Search, channel, Library).
-- Subscriptions newest first, with the last-visit line.
-- Join goes with Thanks; the up-next grid and the chapters stay; the comments panel has no "Comment as" field.
-- Live chat uses the same side panel as comments.
-- Search's own keyboard (layouts for Latin and Cyrillic, Android's keyboard for Japanese, Korean and Chinese) and voice.
-- The channel page has no video playing in its background (the service's TV app plays one; moving things cost the Shield
-  CPU, as Xtra TV measured).
-- Library's contents.
+What the screens show (the rail's items, Subscriptions' order, the player's controls and side panels, Search's keyboard,
+the channel page, Library's contents) was approved with the mockups. Still to confirm:
+
+- What OK does on Updates when there is no new version, and what About says: the drawings show only their rows.
 - Two APKs per release, GitHub Releases and an in-app updater.
 - Cathode copies Xtra TV's design system as its starting point; the two apps do not share a library.
 - Shorts hidden in every feed; SmartTube's default SponsorBlock categories; SmartTube's defaults for unmentioned player

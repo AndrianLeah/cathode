@@ -1,0 +1,162 @@
+{
+  "aurora-lake": {
+    "picture": "#203028",
+    "sha256": "9dc057e3adf007dc4f4b60c5575d12a3854eff468a45d05b32da5237137d5216",
+    "tone": "#141615"
+  },
+  "aurora-lake-dusk": {
+    "picture": "#001838",
+    "sha256": "892310d30d820bc7b18720ba904cde563a77eeda11a51ab82db3d1dd19d24930",
+    "tone": "#101317"
+  },
+  "aurora-lake-ice": {
+    "picture": "#004058",
+    "sha256": "64a26d038e3e51a9a2be886e92011f6e71e8848071d6750a427b3c4bf5a0e1e4",
+    "tone": "#10181A"
+  },
+  "aurora-lake-peak": {
+    "picture": "#082020",
+    "sha256": "69e31d24dd55ca0621648b3f4232cf7f0b75407518f6d95214b73c6c04c2b269",
+    "tone": "#111414"
+  },
+  "aurora-lake-shore": {
+    "picture": "#202820",
+    "sha256": "8d158e5650a68ec72dce123506d2cb31114f6ddc9ab0330d91556fa8590dc82b",
+    "tone": "#141514"
+  },
+  "autumn-trail": {
+    "picture": "#201818",
+    "sha256": "0dd63a9660de2acb85fd8f83a57bcabaa55bb075bed8df88ab65d49ec4690eec",
+    "tone": "#141313"
+  },
+  "autumn-trail-ridge": {
+    "picture": "#303828",
+    "sha256": "0b4abbd933845afea94643a7b4c58553d5e3b61a9e1a1bb706a2c2297d22a07e",
+    "tone": "#161715"
+  },
+  "beach-noon": {
+    "picture": "#D8D8D8",
+    "sha256": "d1cdea608c66c2e18b383563930babd59732ba91989f6286af327a7f8925bda4",
+    "tone": "#2A2A2A"
+  },
+  "beach-noon-cam": {
+    "picture": "#283028",
+    "sha256": "999dbea0a5d529b5da7159b94b8152389994ca6c27968d2be47d6b420e4cbcc9",
+    "tone": "#151615"
+  },
+  "beach-noon-waves": {
+    "picture": "#082830",
+    "sha256": "6a335e804b95c9960cf68352d3fed36f50a733bc6b81fb437e15e3edf8cd05c9",
+    "tone": "#111516"
+  },
+  "cabin-roof": {
+    "picture": "#1888D0",
+    "sha256": "a61c7adeceb58439cb9e88d19e5996f9a62b7f637bcf42a7eb9a085dff20100e",
+    "tone": "#132029"
+  },
+  "cabin-roof-boards": {
+    "picture": "#182010",
+    "sha256": "2de5d92dff84dd729f1252ee94999ed9121afed5c80fdcba299f25d079542b6a",
+    "tone": "#131412"
+  },
+  "cabin-roof-gables": {
+    "picture": "#F8E8B8",
+    "sha256": "3541a00860b4826659725ca7963a30f46dd68f7b4e529a3b7db4200a87a6fd43",
+    "tone": "#2E2C26"
+  },
+  "cabin-roof-walls": {
+    "picture": "#F0E8D0",
+    "sha256": "9de754634bf89e933deb2664de3fc37d23492ae66ac3ae10e1bcfeebd0690203",
+    "tone": "#2D2C29"
+  },
+  "coast-road": {
+    "picture": "#102828",
+    "sha256": "e5ee6b843d0b2bcfd929603621238cd5095e7fefec0946634a11955e8e1efd24",
+    "tone": "#121515"
+  },
+  "coast-road-bend": {
+    "picture": "#E8E8D0",
+    "sha256": "ffa3db9d5764ede16119b6bb769ae153af9ff49dd432bcb1164769b52d654a59",
+    "tone": "#2C2C29"
+  },
+  "desk-setup": {
+    "picture": "#102030",
+    "sha256": "755e5874a224770f4d08eca7bd2945fe913669d3dfbf0f22e85c827604b142c6",
+    "tone": "#121416"
+  },
+  "desk-setup-live": {
+    "picture": "#E0D8D8",
+    "sha256": "83c62daf7f162f07c4165241d37bf549609bd0b4fbb981b49ae280b0aa461719",
+    "tone": "#2B2A2A"
+  },
+  "harbour-dawn": {
+    "picture": "#181818",
+    "sha256": "f9a29da4f7bf03f42fcce31dac7e8ffcfa3a69b372cf8756553f994e727c8d19",
+    "tone": "#131313"
+  },
+  "harbour-dawn-boats": {
+    "picture": "#C8D0D0",
+    "sha256": "06ca33d28167772bcc44f155893f7d2fadeee204a8cbfe40a16438beb1dc121d",
+    "tone": "#282929"
+  },
+  "harbour-dawn-lamps": {
+    "picture": "#181028",
+    "sha256": "dc49b4b45dfe8d5a28feee5354f2ccb1aec9869b259c7f80541a00f41dc946dc",
+    "tone": "#131215"
+  },
+  "night-sky": {
+    "picture": "#201010",
+    "sha256": "067eac76f7a19083846699fc69fab930ced2b5c9c9e42222ef60cbeb16ac9425",
+    "tone": "#141212"
+  },
+  "night-sky-meteors": {
+    "picture": "#380808",
+    "sha256": "dc6e43242b1e2bbd7045c90194106f67c16c2e61d9904ade7625e4b220629b3a",
+    "tone": "#171111"
+  },
+  "rain-window": {
+    "picture": "#102020",
+    "sha256": "edf8c41e961dd81d1824e1bf64d0c1c427e470a5bbc83d9491120587ad9c6639",
+    "tone": "#121414"
+  },
+  "rain-window-live": {
+    "picture": "#202020",
+    "sha256": "41c377ed5bc4e4e20f98bd6ecbde767ceb11d8854bb01acb5c090c09d0a049f3",
+    "tone": "#141414"
+  },
+  "rain-window-umbrella": {
+    "picture": "#203048",
+    "sha256": "593e2683dbb4f8922e5d774bcb565172efb418884dd2716a174bf61c10833a4d",
+    "tone": "#141618"
+  },
+  "river-canyon": {
+    "picture": "#405010",
+    "sha256": "80fab31186708a70f730c17dea15edf85ed9539a83b64167d37c14c87f16398e",
+    "tone": "#181912"
+  },
+  "river-canyon-falls": {
+    "picture": "#504040",
+    "sha256": "69ab60c0fb85f890be3fbadf25d64bf9b73422008caeb2c1adb3595e205ab1cd",
+    "tone": "#191818"
+  },
+  "sourdough": {
+    "picture": "#F8C010",
+    "sha256": "917651e17f0d81dafaa3b697b5fa995c0f32b187fefeeed6b3f5d435340adfd6",
+    "tone": "#2E2712"
+  },
+  "sourdough-oven": {
+    "picture": "#302020",
+    "sha256": "97a0f5a2fe9dfc215e6e6d4690fa3a3285348f70bc6c7fd7a5b266762533ccbd",
+    "tone": "#161414"
+  },
+  "synth-studio": {
+    "picture": "#400838",
+    "sha256": "e06c09865c0ebe4bfb8027dd43805e8be1cfe67fb76ffc9c035942892effa0a7",
+    "tone": "#181117"
+  },
+  "synth-studio-live": {
+    "picture": "#000828",
+    "sha256": "21c286935cca48e421c0e97f7626e2020365289df1aef2ac6e23e20af62474f8",
+    "tone": "#101115"
+  }
+}
