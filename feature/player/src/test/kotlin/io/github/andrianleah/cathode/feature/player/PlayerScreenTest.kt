@@ -35,10 +35,10 @@ abstract class PlayerScreenTest {
     protected val player = FakePlayer()
     protected var leaves = 0
 
-    /** The video has played for a while, and what may come over it is ready. */
-    protected fun show(video: @Composable (Modifier) -> Unit = { Box(it.background(Color.DarkGray)) }) {
+    /** The video has played [forMs], by default for so long that what may come over it is ready. */
+    protected fun show(forMs: Long = 2_200, video: @Composable (Modifier) -> Unit = { Box(it.background(Color.DarkGray)) }) {
         tv.show { CathodeTheme { PlayerScreen(player, onLeave = { leaves++ }) { video(it.testTag("video")) } } }
-        later(1_100)
+        later(forMs)
     }
 
     /** With a sample video's picture in the video's place, as the drawings have it. */

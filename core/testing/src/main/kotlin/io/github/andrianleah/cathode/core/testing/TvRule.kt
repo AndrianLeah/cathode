@@ -138,6 +138,10 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
     }
 }
 
+/** Whether a colour that is drawn is [other], but for a step or two of 255: what fades in stops one before its own. */
+fun Color.isAbout(other: Color): Boolean =
+    listOf(red - other.red, green - other.green, blue - other.blue).all { abs(it) < 0.01f }
+
 /** Fails unless each side of [actual] is within [px] of [expected]'s: a drawn edge fades over a pixel. */
 fun assertNear(expected: Rect, actual: Rect, px: Float = 1f) {
     val furthest = listOf(

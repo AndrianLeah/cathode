@@ -70,20 +70,20 @@ private fun Density.stageScale(screen: Float, away: Float) = lerp(1f, Size.stage
 
 /**
  * Black over the video's corners, rounder the further it is [away]: a surface of its own cannot be clipped. It is a line
- * around the video, just thick enough to fill what is outside its round corners, and never less than the pixel a surface,
- * which goes by whole ones, may have past its edge.
+ * around the video, thick enough to fill what is outside its round corners, and never less than the pixel a surface, which
+ * goes by whole ones, may have past its edge.
  *
- * Not a path as large as the video: Android would paint one anew for each frame, and the Shield stood still for it.
+ * Not a path as large as the video: Android would paint one anew for each frame, and the Shield stood still for it. And
+ * it is drawn around a video on the whole screen, too, where nobody sees it: the first time takes long (see [Fading]).
  */
 @Composable
 private fun RoundCorners(modifier: Modifier, away: () -> Float) = Spacer(
     modifier.drawBehind {
         val at = away().coerceIn(0f, 1f)
-        if (at == 0f) return@drawBehind
         val screen = Size.player.toPx() + 2 * Space.playerSide.toPx()
         val pixel = 1 / stageScale(screen, at)
         val round = Corner.extraLarge.toPx() * at * pixel
-        val thick = round / 2 + pixel // More than √2 - 1 of its inside's round, so it reaches the square's corner.
+        val thick = round / 2 + 2 * pixel // More than √2 - 1 of its inside's round, so it reaches the square's corner.
         val middle = size.toRect().inflate(thick / 2)
         drawRoundRect(SysColor.surface, middle.topLeft, middle.size, CornerRadius(round + thick / 2), Stroke(thick))
     },

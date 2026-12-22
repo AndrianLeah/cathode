@@ -13,6 +13,7 @@ import io.github.andrianleah.cathode.core.model.Progress
 import io.github.andrianleah.cathode.core.model.Tracks
 import io.github.andrianleah.cathode.core.testing.PlayerSamples
 import io.github.andrianleah.cathode.core.testing.assertNear
+import io.github.andrianleah.cathode.core.testing.isAbout
 import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -278,9 +279,9 @@ class ControlsTest : PlayerScreenTest() {
         val bar = tv.bounds("bar")
         fun x(ms: Long) = bar.left + bar.width * ms / 1_810_000
 
-        assertEquals(x(754_000), tv.drawn(bar) { it == SysColor.primary }.right, 6f)
+        assertEquals(x(754_000), tv.drawn(bar) { it.isAbout(SysColor.primary) }.right, 6f)
         assertEquals(x(910_000), tv.drawn(bar) { it.isGrey(0.55f..0.75f) }.right, 6f) // Lighter than the track.
-        val sponsors = tv.drawn(bar) { it == CathodeColor.markPromotion }
+        val sponsors = tv.drawn(bar) { it.isAbout(CathodeColor.markPromotion) }
         assertEquals(x(640_000), sponsors.left, 2f)
         assertEquals(x(1_240_000), sponsors.right, 2f)
     }
@@ -296,7 +297,7 @@ class ControlsTest : PlayerScreenTest() {
         tv.compose.runOnIdle { player.progress.value = Progress(1_000, 60_000, 5_000) }
 
         val bar = tv.bounds("bar")
-        assertTrue(runCatching { tv.drawn(bar) { it == CathodeColor.markPromotion || it == CathodeColor.markBookend } }.isFailure)
+        assertTrue(runCatching { tv.drawn(bar) { it.isAbout(CathodeColor.markPromotion) || it.isAbout(CathodeColor.markBookend) } }.isFailure)
     }
 
     @Test
@@ -305,7 +306,7 @@ class ControlsTest : PlayerScreenTest() {
         show { }
         pressOk()
 
-        assertTrue(runCatching { tv.drawn(tv.bounds("bar")) { it == SysColor.primary } }.isFailure)
+        assertTrue(runCatching { tv.drawn(tv.bounds("bar")) { it.isAbout(SysColor.primary) } }.isFailure)
         assertGone("length")
     }
 
@@ -317,7 +318,7 @@ class ControlsTest : PlayerScreenTest() {
         pressOk()
 
         val bar = tv.bounds("bar")
-        assertEquals(bar.right, tv.drawn(bar) { it == SysColor.primary }.right, 1f)
+        assertEquals(bar.right, tv.drawn(bar) { it.isAbout(SysColor.primary) }.right, 1f)
         assertNear(Rect(1740f, 804f, 1824f, 844f), tv.bounds("length"), px = 2f)
     }
 

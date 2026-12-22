@@ -106,8 +106,8 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
         val titled = showing == Showing.Controls || showing == Showing.UpNext
         Fading(titled, ahead = ready) { VideoScrim(ScrimPlace.Top) }
         Fading(showing == Showing.Controls, Modifier.align(Alignment.BottomStart), ready) { VideoScrim(ScrimPlace.Controls) }
-        Fading(showing == Showing.Seeking, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.Seeking) }
-        Fading(showing == Showing.UpNext, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.UpNext) }
+        Fading(showing == Showing.Seeking, Modifier.align(Alignment.BottomStart), ready) { VideoScrim(ScrimPlace.Seeking) }
+        Fading(showing == Showing.UpNext, Modifier.align(Alignment.BottomStart), ready) { VideoScrim(ScrimPlace.UpNext) }
 
         Fading(titled, ahead = ready) {
             Title(

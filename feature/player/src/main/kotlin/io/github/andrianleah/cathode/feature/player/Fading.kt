@@ -14,7 +14,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
+import kotlinx.coroutines.delay
+
+/** Two of the 255 steps of a colour: nobody sees it, but with less Android would draw nothing. */
+private const val FAINTEST = 2 / 255f
+
+/** One step less than full, for which Android has other programs than for what fades. */
+private const val STRONGEST = 254 / 255f
+
+/** How long what is ready is drawn at its faintest: until the pictures in it are there, too. */
+private const val FAINT_MS = 1_000L
 
 /**
  * [content] for what is [shown]. When that is null it fades as it last was, and then nothing of it shows. Each thing in
@@ -22,6 +33,8 @@ import io.github.andrianleah.cathode.core.designsystem.token.Springs
  *
  * What is [ahead] is made while nothing is shown, so that it is only put in its place when called for: until then it is
  * composed and measured, but nobody sees it, the focus does not find it and an accessibility service does not hear of it.
+ * Once made it is drawn too, at its faintest: the first time that an app draws a kind of shape or picture, Android gets a
+ * program for it ready, for up to a tenth of a second on the Shield, and all that moves would stand still meanwhile.
  */
 @Composable
 internal fun <T : Any> Fading(
@@ -40,18 +53,25 @@ internal fun <T : Any> Fading(
         alpha.animateTo(if (shown != null) 1f else 0f, spring)
         there = shown != null
     }
+    var faint by remember { mutableStateOf(false) }
+    LaunchedEffect(ahead != null) {
+        faint = ahead != null
+        delay(FAINT_MS)
+        faint = false
+    }
     val now = shown ?: last.value.takeIf { there } ?: ahead ?: return
     val called by rememberUpdatedState(shown != null)
     val fading = Modifier.layout { measurable, constraints ->
         val whole = measurable.measure(constraints)
         layout(whole.width, whole.height) {
-            if (called || there) whole.placeWithLayer(0, 0) {
-                this.alpha = alpha.value.coerceIn(0f, 1f)
+            if (called || there || faint) whole.placeWithLayer(0, 0) {
+                this.alpha = alpha.value.coerceIn(if (faint) FAINTEST else 0f, STRONGEST)
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
         }
     }
-    Box(modifier.then(fading)) { content(now) }
+    val unheard = if (faint && shown == null && !there) Modifier.clearAndSetSemantics {} else Modifier
+    Box(modifier.then(fading).then(unheard)) { content(now) }
 }
 
 /** The same for what is only there or not. */

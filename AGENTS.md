@@ -35,7 +35,8 @@
   again only what a step changes (each card has its own `CardLook`), by composing nothing that does not show yet, and by
   being few nodes to an accessibility service: the Shield has one on for the remote's keys, and Android goes through
   every node many times a second. Over a video, where nothing moves until a key is pressed, what the first key brings is
-  made ahead, out of sight (`Fading`'s `ahead`).
+  made ahead, out of sight (`Fading`'s `ahead`), and drawn once, too faint to be seen: the first time an app draws a kind
+  of shape or picture, Android gets a program for it ready, for up to 0.1 s.
 - **No large `Path` that changes from frame to frame:** Android paints one on the processor, as many pixels as it covers,
   and sends them to the graphics each time; on the Shield that cost up to 0.1 s. Draw rectangles, round ones and lines
   (`RoundCorners` in the player's `Stage`); a path is for what is small, or stays as it is.

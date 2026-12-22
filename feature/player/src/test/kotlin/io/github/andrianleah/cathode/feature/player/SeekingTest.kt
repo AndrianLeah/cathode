@@ -18,6 +18,7 @@ import io.github.andrianleah.cathode.core.model.Segment
 import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.testing.PlayerSamples
 import io.github.andrianleah.cathode.core.testing.assertNear
+import io.github.andrianleah.cathode.core.testing.isAbout
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -265,7 +266,7 @@ class SeekingTest : PlayerScreenTest() {
 
         assertNear(Rect(502f, 625f, 962f, 884f), tv.bounds("preview"), px = 2f)
         // Its edge runs into the next picture by half a pixel of the sheet, which is 14 px here.
-        assertNear(tv.bounds("preview"), tv.drawn(tv.bounds("preview")) { it == Color.Magenta }, px = 8f)
+        assertNear(tv.bounds("preview"), tv.drawn(tv.bounds("preview")) { it.isAbout(Color.Magenta) }, px = 8f)
     }
 
     @Test
@@ -290,12 +291,12 @@ class SeekingTest : PlayerScreenTest() {
         showWithoutChapters()
         at(60_000)
         tv.press(Key.DirectionRight)
-        tv.drawn(tv.bounds("preview")) { it == Color.Red }
+        tv.drawn(tv.bounds("preview")) { it.isAbout(Color.Red) }
 
         tv.press(Key.DirectionRight)
 
         assertAim("1:20")
-        tv.drawn(tv.bounds("preview")) { it == Color.Red }
+        tv.drawn(tv.bounds("preview")) { it.isAbout(Color.Red) }
     }
 
     @Test

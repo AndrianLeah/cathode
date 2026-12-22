@@ -1,19 +1,40 @@
 package io.github.andrianleah.cathode.feature.player
 
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithTag
-import kotlinx.coroutines.flow.update
-import org.junit.Test
+import androidx.compose.ui.test.onRoot
+import kotlin.math.abs
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.update
+import org.junit.Test
 
 /** Made only when called for, the controls would hold their first frame for a tenth of a second on the Shield. */
 class ReadyTest : PlayerScreenTest() {
+    private val parts = listOf("video title", "bar", "previous", "play", "settings", "card 0 0")
+
+    /** The video is waited for, and nothing of what may come over it is made. */
+    private fun showWaiting() {
+        change { it.copy(hasPicture = false) }
+        show()
+    }
+
     private fun made(tag: String): List<SemanticsNode> =
         tv.compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+
+    /** How light each point of the screen is, of 255, in its green. */
+    private fun pixels(): IntArray = tv.compose.onRoot().captureToImage().asAndroidBitmap().run {
+        val all = IntArray(width * height)
+        getPixels(all, 0, width, 0, 0, width, height)
+        IntArray(all.size) { all[it] shr 8 and 0xFF }
+    }
 
     private fun position() = made("position").single().config.getOrNull(SemanticsProperties.Text).toString()
 
@@ -23,7 +44,6 @@ class ReadyTest : PlayerScreenTest() {
         assertVideo()
         assertGone("card 0 0")
         assertHasFocus()
-        val parts = listOf("video title", "bar", "previous", "play", "settings", "card 0 0")
         val ready = parts.map { made(it).single().id }
 
         pressOk()
@@ -37,22 +57,49 @@ class ReadyTest : PlayerScreenTest() {
 
     @Test
     fun `they are made once the video shows, not while it is waited for`() {
-        change { it.copy(hasPicture = false) }
-        show()
+        showWaiting()
         later(5_000)
         assertEquals(0, made("play").size)
 
         change { it.copy(hasPicture = true) }
         later(500)
         assertEquals(0, made("play").size)
-        later(600)
+        later(1_700)
         assertEquals(1, made("play").size)
     }
 
     @Test
+    fun `once made they are drawn a first time, too faint to be seen, and nobody finds them`() {
+        showWaiting()
+        change { it.copy(hasPicture = true) }
+        later(700)
+        val alone = pixels()
+
+        later(600)
+        val off = pixels().zip(alone) { now, before -> abs(now - before) }.max()
+        assertTrue(off in 1..2, "$off")
+        parts.forEach { assertEquals(emptyList(), tv.compose.onAllNodesWithTag(it).fetchSemanticsNodes(), it) }
+        assertHasFocus()
+
+        later(1_000)
+        assertContentEquals(alone, pixels())
+    }
+
+    @Test
+    fun `called for while they are drawn a first time, they come all the same`() {
+        showWaiting()
+        change { it.copy(hasPicture = true) }
+        later(1_300)
+        pressOk()
+        assertControls()
+        tv.back()
+        assertVideo()
+        assertHasFocus()
+    }
+
+    @Test
     fun `called for before that, they come all the same`() {
-        change { it.copy(hasPicture = false) }
-        show()
+        showWaiting()
         pressOk()
         assertControls()
     }
