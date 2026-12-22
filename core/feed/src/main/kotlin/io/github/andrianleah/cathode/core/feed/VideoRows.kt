@@ -55,9 +55,8 @@ private val ROWS_READY = LazyLayoutCacheWindow(aheadFraction = 1f, behindFractio
  * or second place; [state] knows which. [onNearEnd] says that a row is about to run out of videos. The active card takes
  * the focus as the rows show, unless [takesFocus] is false, and whenever the focus comes into them.
  *
- * The first card stands [start] from the screen's side and the first title [top] from its top. While the rows are
- * [resting] none of them shows the focus and nothing takes it, and their titles are not there; when they wake, the active
- * card grows and takes it.
+ * The first card stands [start] from the screen's side. While the rows are [resting] none of them shows the focus and
+ * nothing takes it, and their titles are not there; when they wake, the active card grows and takes it.
  */
 @Composable
 fun VideoRows(
@@ -68,7 +67,6 @@ fun VideoRows(
     modifier: Modifier = Modifier,
     takesFocus: Boolean = true,
     start: Dp = Space.pageStart,
-    top: Dp = Space.pageTop,
     resting: Boolean = false,
 ) {
     state.fit(rows, LocalDensity.current, start, resting)
@@ -100,7 +98,7 @@ fun VideoRows(
                 .focusProperties { onEnter = { if (resting) cancelFocusChange() else state.requestFocus() } }
                 .focusGroup()
                 .onKeyEvent { it.type == KeyEventType.KeyDown && state.press(it, currentNearEnd) },
-            contentPadding = PaddingValues(top = top),
+            contentPadding = PaddingValues(top = Space.pageTop),
             userScrollEnabled = false,
             cacheWindow = ROWS_READY,
         ) {

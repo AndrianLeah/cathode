@@ -18,7 +18,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.component.cardHeight
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
@@ -51,10 +50,10 @@ internal fun BoxScope.UpNextRow(upNext: UpNext, onOpen: (Video) -> Unit) = key(u
         rows, rememberRowsState(), onOpen, onNearEnd = { following.more() },
         Modifier
             .align(Alignment.BottomStart)
-            .height(cardsTop + CARDS)
+            .height(Space.pageTop + cardsTop + CARDS)
             .graphicsLayer { translationY = (1f - up) * (CARDS - Size.peek).toPx() }
             .onKeyEvent { it.key == Key.DirectionLeft }, // On the first card there is nowhere to go.
-        start = Space.playerSide, top = 0.dp, resting = !upNext.open,
+        start = Space.playerSide, resting = !upNext.open,
     )
 }
 

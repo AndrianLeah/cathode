@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.core.feed
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -84,7 +85,7 @@ class VideoRowsTest {
                     LaunchedEffect(resting) { if (resting) button.requestFocus() }
                     VideoRows(
                         this@VideoRowsTest.rows, state, onOpen = { opened += it }, onNearEnd = { nearEnds += it },
-                        start = Space.playerSide, top = 200.dp, resting = resting,
+                        Modifier.padding(top = 200.dp - Space.pageTop), start = Space.playerSide, resting = resting,
                     )
                 }
             }
