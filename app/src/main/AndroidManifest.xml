@@ -6,11 +6,17 @@
     <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
-    <!-- largeHeap: the engine's buffer sizes and out-of-memory fixes assume the large heap, as in SmartTube. -->
+    <!--
+        largeHeap: the engine's buffer sizes and out-of-memory fixes assume the large heap, as in SmartTube.
+        allowBackup: off, though the engine's libraries turn it on. The sign-ins are in the app's preferences, and a
+        backup would copy them to the owner's cloud; from Android 12 on the rules keep them out of a move to a new device.
+    -->
     <application
         android:name=".CathodeApp"
         android:label="Cathode"
-        tools:replace="android:label,android:theme"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        tools:replace="android:label,android:theme,android:allowBackup"
         android:theme="@style/Theme.Cathode"
         android:icon="@mipmap/launcher"
         android:banner="@drawable/delta_banner"

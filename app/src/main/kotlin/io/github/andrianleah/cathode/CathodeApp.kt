@@ -2,12 +2,19 @@ package io.github.andrianleah.cathode
 
 import android.app.Application
 import androidx.work.Configuration
+import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import io.github.andrianleah.cathode.core.engine.EngineSetup
+import io.github.andrianleah.cathode.core.model.Accounts
+import io.github.andrianleah.cathode.core.model.Feeds
+import javax.inject.Inject
 
 @HiltAndroidApp
 class CathodeApp : Application(), Configuration.Provider {
-    val smoke = SmokeRun()
+    // Made only when asked for: they need the engine, which onCreate installs after Hilt has given these.
+    @Inject internal lateinit var accounts: Lazy<Accounts>
+    @Inject internal lateinit var feeds: Lazy<Feeds>
+    val smoke by lazy { SmokeRun(feeds.get()) }
 
     // WorkManager starts when the engine first asks for it, as in SmartTube; its startup initializer is removed from
     // the manifest.
@@ -17,5 +24,7 @@ class CathodeApp : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         EngineSetup.install(this, MainActivity::class.java, PlaybackActivity::class.java)
+        // Before any activity shows: they must see it come.
+        accounts.get()
     }
 }

@@ -2,7 +2,6 @@ package io.github.andrianleah.cathode
 
 import android.content.Context
 import android.util.Log
-import io.github.andrianleah.cathode.core.engine.EngineFeeds
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
 import io.github.andrianleah.cathode.core.model.Feeds
 import io.github.andrianleah.cathode.core.model.Phase
@@ -28,7 +27,7 @@ import kotlin.coroutines.cancellation.CancellationException
  * [TAG]: `PASS <step> …`, `SKIP <step>: <reason>` or `FAIL <step>: <reason>`, then `DONE`. The same check runs on any
  * APK, shrunk or not.
  */
-class SmokeRun(private val feeds: Feeds = EngineFeeds()) {
+class SmokeRun(private val feeds: Feeds) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val playback = MutableStateFlow<Shown?>(null)
     private var job: Job? = null
