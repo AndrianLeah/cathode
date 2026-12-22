@@ -64,6 +64,17 @@ class UpNextTest : PlayerScreenTest() {
     }
 
     @Test
+    fun `cards with a wave of what was watched end where the others do`() {
+        show()
+        open()
+        val bottom = tv.bounds("card 0 0").bottom
+
+        change(follow(upNext.copy(videos = upNext.videos.map { it.copy(id = "watched ${it.id}", watched = 0.3f) })))
+
+        assertEquals(bottom, tv.bounds("card 0 0").bottom, 1f)
+    }
+
+    @Test
     fun `Up and Back send them back, with the focus on play`() {
         show()
         open()

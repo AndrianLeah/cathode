@@ -33,7 +33,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** From the screen's bottom to the cards' tops: their words end at the margin there, and their tone reaches past it. */
-private val CARDS = cardHeight(hasWave = false) - Space.focusInsetBottom + Space.step12
+private fun cards(row: VideoRow) = cardHeight(hasWave = row.videos.any { it.watched != null }) - Space.focusInsetBottom + Space.step12
 
 /** The videos that follow, [open] or with only their tops under the controls. */
 internal data class UpNext(val row: VideoRow, val open: Boolean)
@@ -43,6 +43,7 @@ internal data class UpNext(val row: VideoRow, val open: Boolean)
 internal fun BoxScope.UpNextRow(upNext: UpNext, onOpen: (Video) -> Unit) = key(upNext.row.videos.first().id) {
     val scope = rememberCoroutineScope()
     val following = remember(upNext.row) { Following(upNext.row, scope) }
+    val cards = remember(upNext.row) { cards(upNext.row) }
     val title = stringResource(R.string.player_up_next)
     val rows = remember(following.row, title) { listOf(following.row.copy(title = title)) }
     val up by animateFloatAsState(if (upNext.open) 1f else 0f, Springs.defaultSpatial(), label = "up next")
@@ -50,8 +51,8 @@ internal fun BoxScope.UpNextRow(upNext: UpNext, onOpen: (Video) -> Unit) = key(u
         rows, rememberRowsState(), onOpen, onNearEnd = { following.more() },
         Modifier
             .align(Alignment.BottomStart)
-            .height(Space.pageTop + cardsTop + CARDS)
-            .graphicsLayer { translationY = (1f - up) * (CARDS - Size.peek).toPx() }
+            .height(Space.pageTop + cardsTop + cards)
+            .graphicsLayer { translationY = (1f - up) * (cards - Size.peek).toPx() }
             .onKeyEvent { it.key == Key.DirectionLeft }, // On the first card there is nowhere to go.
         start = Space.playerSide, resting = !upNext.open,
     )
