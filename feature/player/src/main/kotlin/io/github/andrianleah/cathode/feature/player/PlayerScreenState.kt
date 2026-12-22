@@ -32,6 +32,7 @@ private const val ALONE_MS = 3_000L
 private const val TO_THE_END_MS = 1_000L
 
 private val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
+private val ARROWS = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
 private val BACKWARD = setOf(Key.DirectionLeft, Key.MediaRewind)
 private val FORWARD = setOf(Key.DirectionRight, Key.MediaFastForward)
 
@@ -131,7 +132,8 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
             Key.MediaPrevious -> player.previous()
             Key.MediaNext -> player.next()
             Key.MediaRewind, Key.MediaFastForward -> if (notices.message == null) seek(key)
-            else -> return if (notices.message != null) key !in OK else pressHere(key)
+            // Over the video there is only the message's button to go to.
+            else -> return if (notices.message != null) key in ARROWS else pressHere(key)
         }
         return true
     }

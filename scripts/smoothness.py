@@ -16,8 +16,8 @@ MOST_SLOW, LONGEST = 0.03, 50  # The share of frames that may take longer than F
 
 # A USB keyboard, which Android takes for a remote; a key held on it repeats as a remote's does.
 KEYBOARD = [5, 1, 9, 6, 161, 1, 5, 7, 25, 224, 41, 231, 21, 0, 37, 1, 117, 1, 149, 8, 129, 2, 149, 1, 117, 8, 129, 1,
-            149, 6, 117, 8, 21, 0, 37, 101, 5, 7, 25, 0, 41, 101, 129, 0, 192]
-RIGHT, LEFT, DOWN, UP, OK, BACK = 0x4F, 0x50, 0x51, 0x52, 0x28, 0x29
+            149, 6, 117, 8, 21, 0, 38, 241, 0, 5, 7, 25, 0, 41, 241, 129, 0, 192]
+RIGHT, LEFT, DOWN, UP, OK, BACK = 0x4F, 0x50, 0x51, 0x52, 0x28, 0xF1
 
 
 def say(**command):

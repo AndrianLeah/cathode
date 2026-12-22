@@ -1,10 +1,12 @@
 package io.github.andrianleah.cathode.feature.player
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -65,9 +67,11 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
             .then(if (awake) Modifier.keepScreenOn() else Modifier)
             .onPreviewKeyEvent(screen::onKey)
             .onFocusChanged { if (!it.hasFocus) lost++ }
-            .focusRequester(places.screen)
-            .focusable(),
+            .focusGroup(),
     ) {
+        // The screen's own focus. It stands beside what else can have it, not around: Compose would spend Back on coming
+        // out to it, and nothing here would hear of it.
+        Spacer(Modifier.matchParentSize().focusRequester(places.screen).focusable())
         Stage(
             beside = showing.takeIf { it == Showing.Settings || it == Showing.Captions },
             state.aspect,

@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.core.testing
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -86,8 +87,10 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
         keyUp(key)
     }
 
-    /** Presses Back, which reaches an app as a request and not as a key. */
-    fun back() = compose.runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
+    /** Presses Back as a remote does: a key, which what has the focus hears before the app does. */
+    fun back() = compose.runOnIdle {
+        listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { activity.dispatchKeyEvent(KeyEvent(it, KeyEvent.KEYCODE_BACK)) }
+    }
 
     /** Whether Back has left the app. */
     val left: Boolean get() = activity.isFinishing
