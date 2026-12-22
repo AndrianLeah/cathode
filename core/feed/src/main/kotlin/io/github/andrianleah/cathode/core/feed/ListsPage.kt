@@ -114,7 +114,11 @@ private fun SideBySide(
                 if (moves && event.type == KeyEventType.KeyDown && !event.isRepeated) if (place.among) place.toList() else toVideos()
                 moves
             }
-            .focusProperties { onEnter = { place.requestFocus() } }
+            .focusProperties {
+                // As the videos come in the place of what had the focus, Android itself finds it a new one, before there is a
+                // card to take it: it would be the first list. The card takes it as it comes.
+                onEnter = { if (!place.requestFocus()) cancelFocusChange() }
+            }
             .focusGroup(),
     ) {
         Column(all, place, look, toVideos)

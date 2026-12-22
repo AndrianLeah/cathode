@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -21,8 +20,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.platform.InspectableValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
@@ -53,7 +52,12 @@ import kotlin.math.sin
  * The TV of a test: a 1920 × 1080 screen (robolectric.properties beside this), driven by a remote. Everything it
  * measures is in the drawings' px. [compose] does the rest: the clock, finding nodes, asserting.
  */
-class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRule {
+@OptIn(ExperimentalTestApi::class)
+class TvRule(
+    // A test starts as if a finger were on the screen: then nothing takes the focus, and Android does not find it a new
+    // place by itself when what had it goes, as it does on a TV.
+    val compose: ComposeContentTestRule = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard)),
+) : TestRule {
     private val restorer = StateRestorationTester(compose)
     private lateinit var activity: ComponentActivity
 
@@ -72,10 +76,7 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
 
     /** Draws [content] on the black every page of Cathode stands on. */
     fun show(content: @Composable () -> Unit) = restorer.setContent {
-        // Robolectric starts as if a finger were on the screen, and then nothing takes the focus.
-        val inputMode = LocalInputModeManager.current
         activity = LocalContext.current as ComponentActivity
-        SideEffect { inputMode.requestInputMode(InputMode.Keyboard) }
         Box(Modifier.fillMaxSize().background(Color.Black)) { content() }
     }
 
@@ -83,11 +84,9 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
     fun restore() = restorer.emulateSavedInstanceStateRestore()
 
     /** Presses and releases [key], [times] times. */
-    @OptIn(ExperimentalTestApi::class)
     fun press(key: Key, times: Int = 1) = repeat(times) { compose.onRoot().performKeyInput { pressKey(key) } }
 
     /** Holds [key] down for [ms], which repeats it as a remote does. */
-    @OptIn(ExperimentalTestApi::class)
     fun hold(key: Key, ms: Long) = compose.onRoot().performKeyInput {
         keyDown(key)
         advanceEventTime(ms)

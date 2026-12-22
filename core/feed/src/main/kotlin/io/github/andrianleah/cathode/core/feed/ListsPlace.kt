@@ -46,8 +46,8 @@ internal class ListsPlace(on: String, shown: String, among: Boolean) {
 
     fun row(id: String): FocusRequester = rows.getOrPut(id) { FocusRequester() }
 
-    /** Gives the focus back to where it was. */
-    fun requestFocus() = if (among) videos.requestFocus() else toList()
+    /** Gives the focus back to where it was; false when nothing is there to take it yet. */
+    fun requestFocus(): Boolean = if (among) videos.requestFocus() else toList()
 
     /** Goes to the row of the list you are on. */
     fun toList(): Boolean {

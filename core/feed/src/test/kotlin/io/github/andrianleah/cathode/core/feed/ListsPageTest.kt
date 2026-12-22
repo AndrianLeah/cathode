@@ -3,8 +3,11 @@ package io.github.andrianleah.cathode.core.feed
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -111,7 +114,8 @@ class ListsPageTest {
                             sections = sections,
                         )
                     }
-                    Box(Modifier.size(1.dp).focusRequester(aside).focusable().testTag("aside"))
+                    // Far from the column: what Android finds by itself, once what had the focus has gone, is what is nearest the top.
+                    Box(Modifier.fillMaxSize().wrapContentSize(Alignment.BottomEnd).size(1.dp).focusRequester(aside).focusable().testTag("aside"))
                 }
             }
         }
@@ -264,6 +268,23 @@ class ListsPageTest {
         rows.tryEmit(listOf(row("1")))
         settle()
         assertFocused("card 0 0")
+    }
+
+    @Test
+    fun `videos that come after the lists take the focus, and it shows on them`() {
+        val rows = MutableSharedFlow<List<VideoRow>>(extraBufferCapacity = 1)
+        answers["0"] = rows
+        show()
+        assertFocused("feed")
+
+        rows.tryEmit(listOf(row("0")))
+        settle()
+
+        assertFocused("card 0 0")
+        tv.compose.onNodeWithTag("list 0").assertIsSelected()
+        assertEquals(1060f, tv.bounds("picture", inside = "card 0 0").right, 1f)
+        press("left")
+        assertFocused("list 0")
     }
 
     @Test
