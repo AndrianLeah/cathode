@@ -55,3 +55,14 @@ rm -r "$build"
 
 assert_contains "$(check_device 192.168.1.142:5555 0 2>&1)" "Refusing the Shield" "check_device keeps off the Shield"
 assert_eq ok "$(check_device 192.168.1.142:5555 1 && echo ok)" "unless Andrian has said yes"
+
+# A check that read only what git already tracks would pass until the new file is committed.
+listed=$(
+  dir=$(mktemp -d) && cd "$dir" && git init -q . && mkdir -p a b
+  echo "b/ignored.kt" > .gitignore && touch a/tracked.kt a/new.kt b/ignored.kt && git add a/tracked.kt
+  repository_files | sort | tr '\n' ' '
+  repository_files 'a/*.kt' | sort | tr '\n' ' '
+  cd / && rm -rf "$dir"
+)
+assert_eq ".gitignore a/new.kt a/tracked.kt a/new.kt a/tracked.kt " "$listed" \
+  "repository_files lists new files too, but none that git ignores"

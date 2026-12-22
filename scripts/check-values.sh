@@ -37,7 +37,7 @@ check_values() {
   fail_on_error check-values
   cd "$(cathode_root)"
   local files hits
-  files=$(git ls-files -- 'app/src/main/kotlin/*.kt' 'core/*/src/main/kotlin/*.kt' 'feature/*/src/main/kotlin/*.kt')
+  files=$(repository_files 'app/src/main/kotlin/*.kt' 'core/*/src/main/kotlin/*.kt' 'feature/*/src/main/kotlin/*.kt')
   mapfile -t files <<<"$files"
   hits=$(value_hits "${files[@]}")
   if [ -n "$hits" ]; then

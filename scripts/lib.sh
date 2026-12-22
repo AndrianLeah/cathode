@@ -13,6 +13,11 @@ cathode_root() {
   (cd "$_cathode_scripts/.." && (pwd -W 2>/dev/null || pwd))
 }
 
+# The files git tracks and those it would, given the patterns: a new file is read before it is committed, too.
+repository_files() {
+  git ls-files --cached --others --exclude-standard -- "$@"
+}
+
 android_sdk() {
   echo "${ANDROID_HOME:-F:/Android/Sdk}"
 }
