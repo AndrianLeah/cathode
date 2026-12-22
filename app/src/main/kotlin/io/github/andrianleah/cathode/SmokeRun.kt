@@ -79,7 +79,7 @@ class SmokeRun(private val feeds: Feeds = EngineFeeds()) {
         null
     }
 
-    /** Opens Big Buck Bunny from the start screen; true when it played. */
+    /** Opens Big Buck Bunny over the first page; true when it played. */
     private suspend fun checkPlayback(context: Context): Boolean {
         val video = TestVideos.BIG_BUCK_BUNNY
         playback.value = null

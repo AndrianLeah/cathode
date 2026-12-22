@@ -44,7 +44,7 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
     internal var focusOwed by mutableStateOf(false)
         private set
 
-    private var savedCards = saved.drop(1)
+    private var savedCards by mutableStateOf(saved.drop(1))
     private val rows = mutableListOf<RowState>()
     private lateinit var density: Density
     private var vertical = Cursor(activeRow)
@@ -54,8 +54,8 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
     /** The card you are on in [row], or were on when you left it. */
     fun activeCard(row: Int): Int = rows.getOrNull(row)?.active ?: savedCards.getOrElse(row) { 0 }
 
-    /** Goes to the first card of the first row. */
-    fun toStart() = moveTo(0, 0)
+    /** Goes to the first card of the first row, there to be when the rows are still on their way. */
+    fun toStart() = if (rows.isEmpty()) forget() else moveTo(0, 0)
 
     /** Gives the focus to the active card, now if it is there to take it, else when it comes. */
     fun requestFocus() {

@@ -21,15 +21,13 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
-import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoRow
+import io.github.andrianleah.cathode.core.testing.FakeConnection
 import io.github.andrianleah.cathode.core.testing.TvRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.transformWhile
 import org.junit.Rule
 import org.junit.Test
@@ -42,7 +40,7 @@ class FeedPageTest {
     @get:Rule val tv = TvRule()
 
     private val parts = MutableSharedFlow<List<VideoRow>?>(extraBufferCapacity = 8) // Null ends the load.
-    private val online = MutableStateFlow(true)
+    private val connection = FakeConnection()
     private val aside = FocusRequester()
     private val opened = mutableListOf<Video>()
     private var loads = 0
@@ -57,9 +55,7 @@ class FeedPageTest {
 
     private fun load() = FeedLoader(
         source = { loads++; parts.transformWhile { if (it != null) emit(it); it != null } },
-        connection = object : Connection {
-            override val online: Flow<Boolean> = this@FeedPageTest.online
-        },
+        connection = connection,
         scope = CoroutineScope(Dispatchers.Main.immediate),
         now = { clock },
     )
@@ -116,7 +112,7 @@ class FeedPageTest {
 
     @Test
     fun `offline it says so, and Try again loads`() = waiting {
-        online.value = false
+        connection.online.value = false
         send(null)
         tv.compose.onNodeWithText("You're offline").assertExists()
         tv.compose.onNodeWithText("Cathode picks up where you left off when the connection is back.").assertExists()
@@ -172,6 +168,20 @@ class FeedPageTest {
             send(rows)
 
             tv.compose.onNodeWithTag("card 1 3").assertIsFocused()
+        }
+    }
+
+    @Test
+    fun `a page on its way can go back to its start, from where it was`() {
+        lateinit var state: RowsState
+        waiting(state = { rememberCoroutineScope().let { remember { RowsState(it, listOf(0, 3)) } }.also { state = it } }) {
+            assertEquals(false, state.atStart)
+
+            state.toStart()
+
+            assertEquals(true, state.atStart)
+            send(rows)
+            tv.compose.onNodeWithTag("card 0 0").assertIsFocused()
         }
     }
 

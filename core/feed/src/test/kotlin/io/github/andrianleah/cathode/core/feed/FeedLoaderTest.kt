@@ -1,15 +1,13 @@
 package io.github.andrianleah.cathode.core.feed
 
-import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.NextPage
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoPage
 import io.github.andrianleah.cathode.core.model.VideoRow
+import io.github.andrianleah.cathode.core.testing.FakeConnection
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -25,14 +23,12 @@ import kotlin.test.assertEquals
 class FeedLoaderTest {
     /** Each load of the page gets a channel of its own: what the service sends, until it is closed. */
     private val loads = mutableListOf<Channel<List<VideoRow>>>()
-    private val online = MutableStateFlow(true)
+    private val connection = FakeConnection()
     private var clock = 0L
 
     private fun TestScope.loader() = FeedLoader(
         source = { Channel<List<VideoRow>>(Channel.UNLIMITED).also { loads += it }.consumeAsFlow() },
-        connection = object : Connection {
-            override val online: Flow<Boolean> = this@FeedLoaderTest.online
-        },
+        connection = connection,
         scope = backgroundScope,
         now = { clock },
     ).also { runCurrent() }
@@ -78,7 +74,7 @@ class FeedLoaderTest {
         end(IOException("timeout"))
         assertEquals(FeedState.Error, loader.state.value)
 
-        online.value = false
+        connection.online.value = false
         loader.reload()
         runCurrent()
         end(IOException("no network"))
@@ -96,18 +92,18 @@ class FeedLoaderTest {
 
     @Test
     fun `it loads again by itself when the connection is back, but not after an error`() = runTest {
-        online.value = false
+        connection.online.value = false
         val loader = loader()
         end(IOException("no network"))
-        online.value = true
+        connection.online.value = true
         runCurrent()
         assertEquals(2, loads.size)
         assertEquals(FeedState.Loading, loader.state.value)
 
         end(IOException("500"))
-        online.value = false
+        connection.online.value = false
         runCurrent()
-        online.value = true
+        connection.online.value = true
         runCurrent()
         assertEquals(2, loads.size)
         assertEquals(FeedState.Error, loader.state.value)
@@ -154,12 +150,12 @@ class FeedLoaderTest {
     @Test
     fun `an empty last page while offline does not end the row`() = runTest {
         val loader = loader()
-        send(row("a", "1", next = { if (online.value) page("2") else page() }))
+        send(row("a", "1", next = { if (connection.online.value) page("2") else page() }))
 
-        online.value = false
+        connection.online.value = false
         loader.loadMore(0)
         runCurrent()
-        online.value = true
+        connection.online.value = true
         loader.loadMore(0)
         runCurrent()
         assertEquals(listOf("1", "2"), loader.ids())

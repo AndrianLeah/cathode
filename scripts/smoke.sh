@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Installs an APK and runs the smoke run (SmokeRun in the app): Home loads, then a video plays past two seconds, then a
-# second one plays in the same player screen.
+# Installs an APK, starts it and waits for a video card with the focus on its screen, then runs the smoke run (SmokeRun
+# in the app): Home loads, then a video plays past two seconds, then a second one plays in the same player screen.
 #
 # Usage: scripts/smoke.sh [--shield-ok] <apk> [extra am-start arguments, e.g. --ei dataSource 2]
 # Device: $CATHODE_DEVICE, default emulator-5580 (Cathode_API30). An emulator must be Cathode_API30 or Cathode_API26;
 # the Shield (192.168.1.142:5555) only with --shield-ok, given once Andrian has said yes in chat.
-# Prints the run's lines (PASS, SKIP, FAIL, DONE); exits 1 on a FAIL or when no DONE comes within 180 s. Home is
-# SKIPped when the service sends an empty Home, as it sometimes does when not signed in.
+# Prints "PASS screen" and the run's lines (PASS, SKIP, FAIL, DONE); exits 1 on a FAIL, or when no card comes within
+# 60 s or no DONE within 180 s. Home is SKIPped when the service sends an empty Home, as it sometimes does when not
+# signed in.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 fail_on_error smoke
@@ -36,6 +37,16 @@ if [[ "$device" == emulator-* ]]; then
 fi
 
 "$adb" -s "$device" install -r "$apk" > /dev/null
+
+"$adb" -s "$device" shell am start -S -W -n "$package/.MainActivity" > /dev/null
+card=
+deadline=$((SECONDS + 60))
+until [ -n "$card" ] || [ "$SECONDS" -ge "$deadline" ]; do
+  # It answers with an error, not a dump, while the screen moves.
+  card=$("$adb" -s "$device" exec-out uiautomator dump /dev/tty 2>/dev/null | focused_card) || true
+done
+[ -n "$card" ] || { echo "FAIL screen: no video card with the focus within 60 s"; exit 1; }
+echo "PASS screen"
 
 # The run's lines are streamed to a file from before the start: the engine logs so much that logcat's ring buffer
 # would drop the early ones before the end of the run.

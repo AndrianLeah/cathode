@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode.core.feed
 
+import android.os.SystemClock
 import android.util.Log
 import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.VideoRow
@@ -35,7 +36,7 @@ class FeedLoader(
     private val source: () -> Flow<List<VideoRow>>,
     private val connection: Connection,
     private val scope: CoroutineScope,
-    private val now: () -> Long,
+    private val now: () -> Long = SystemClock::elapsedRealtime,
 ) {
     private val shown = MutableStateFlow<FeedState>(FeedState.Loading)
     val state: StateFlow<FeedState> = shown.asStateFlow()

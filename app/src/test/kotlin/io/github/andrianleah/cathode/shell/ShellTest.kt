@@ -28,10 +28,18 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import io.github.andrianleah.cathode.core.designsystem.R
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.feed.FeedLoader
+import io.github.andrianleah.cathode.core.feed.FeedPage
+import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.HomeRoute
 import io.github.andrianleah.cathode.core.navigation.RailEntry
+import io.github.andrianleah.cathode.core.testing.FakeConnection
+import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.serialization.Serializable
 import org.junit.Rule
 import org.junit.Test
@@ -239,5 +247,33 @@ class ShellTest {
         assertFocused("other 1")
         tv.press(Key.DirectionLeft, times = 2)
         assertFocused("rail item 1")
+    }
+
+    @Test
+    fun `rows that arrive while the rail is open take the focus when it closes`() {
+        val rows = MutableSharedFlow<List<VideoRow>>(extraBufferCapacity = 1)
+        val loader = FeedLoader({ rows }, FakeConnection(), CoroutineScope(Dispatchers.Main.immediate))
+        val feature = object : FeatureEntry {
+            override val railEntry = home.railEntry
+
+            override fun NavGraphBuilder.register(navController: NavController) {
+                composable<HomeRoute> { FeedPage(loader, onOpen = {}) }
+            }
+        }
+        val clock = tv.compose.mainClock
+        clock.autoAdvance = false // While it waits the page turns for ever.
+        tv.show { CathodeTheme { Shell(setOf(feature)) } }
+        clock.advanceTimeBy(1_000)
+        assertFocused("feed")
+        tv.press(Key.DirectionLeft)
+        clock.advanceTimeBy(1_000)
+
+        rows.tryEmit(Samples.home)
+        clock.advanceTimeBy(1_000)
+        assertFocused("rail item 0")
+
+        tv.press(Key.DirectionRight)
+        clock.advanceTimeBy(1_000)
+        assertFocused("card 0 0")
     }
 }

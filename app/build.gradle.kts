@@ -45,10 +45,13 @@ dependencies {
     implementation(project(":core:engine"))
     implementation(project(":core:model"))
     implementation(project(":core:navigation"))
+    implementation(project(":feature:home"))
+    implementation(project(":feature:live"))
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.coroutines.android)
     // The engine's version: CathodeApp provides WorkManager's configuration, so WorkManager starts lazily.
     implementation(libs.work.runtime)
+    testImplementation(project(":core:feed"))
     testImplementation(project(":core:testing"))
 }

@@ -13,7 +13,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 _app=app/src/main/kotlin/io/github/andrianleah/cathode
 VALUES_EXEMPT="\
 $_app/Opening.kt the icon's own art, drawn in light: its sizes are opening_point.xml's
-$_app/MainActivity.kt the test start screen, until Home takes its place
 $_app/PlaybackActivity.kt the test player, until the player is designed in code"
 
 # Prints <file>:<line> for each line of the given files that writes a value by hand.

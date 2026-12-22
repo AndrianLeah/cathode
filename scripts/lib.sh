@@ -51,3 +51,13 @@ fail_on_error() {
     [ -z \"\$_cathode_fail_hint\" ] || echo \"\$_cathode_fail_hint\" >&2
   }" ERR
 }
+
+# The spoken name of the video card with the focus, from a uiautomator dump on stdin; nothing when there is none. In
+# Cathode only cards have such a name: what else takes the focus shows its text. Compose puts it on the first node inside
+# the one with the focus.
+focused_card() {
+  tr '\n' ' ' | grep -oE '<node [^>]*>' | awk '
+    inside && match($0, /content-desc="[^"]+"/) { print substr($0, RSTART + 14, RLENGTH - 15); exit }
+    { inside = /focused="true"/ && !/\/>$/ }
+  '
+}
