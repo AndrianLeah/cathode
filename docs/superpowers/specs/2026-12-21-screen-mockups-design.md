@@ -1,6 +1,7 @@
 # Cathode's screen mockups
 
-Approved by Andrian on 2026-12-21 ("Approve it"), after brainstorming it with him the same day.
+Approved by Andrian on 2026-12-21 ("Approve it"), after brainstorming it with him the same day. The mockups themselves
+were approved in the three batches below, the last on 2026-12-22 ("Approve them").
 
 Every screen of Cathode drawn in FigCraft at 1920 × 1080 from the design system, before any UI code. The main spec
 (`2026-12-17-cathode-design.md`, "Screens") says what each screen holds; this document says what the mockups show, how

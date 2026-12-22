@@ -163,13 +163,15 @@ R8 on, with keep rules for every engine package and for what the engine reaches 
 ## Screens
 
 Sizes are given at 1920 × 1080 (the Shield's drawing size); they scale with density. Each screen is drawn in
-`design/cathode.figcraft` before its code. Andrian approved Home, Search, Subscriptions and the player on 2026-12-21
-("Approve them"); where a drawing and this text differ, the approved drawing wins.
+`design/cathode.figcraft` before its code. Andrian approved them all, in three batches, on 2026-12-21 and 2026-12-22
+("Approve them", each time); where a drawing and this text differ, the approved drawing wins.
 
 ### Side rail
 
 A column of icons on the left that opens into labels when it takes the focus, as in the service's TV app. From top: the
-account's avatar (switch account, add account), Search, Home, Subscriptions, Live, Library, Settings.
+account's avatar (it opens Accounts), Search, Home, Subscriptions, Live, Library, Settings. While Accounts is open the
+avatar is a rounded square in a thin deep red frame (Andrian: "Squarer, red frame"); signed out, an "add person" icon
+stands in its place and opens Sign in.
 
 Live is the service's own Live page, popular live streams in rows like Home (the engine's live feed, `FEtopics_live`),
 as its TV app has it (Andrian's choice).
@@ -186,6 +188,9 @@ as its TV app has it (Andrian's choice).
 - No search bar at the top: search is the first item of the rail.
 - Card badges as the engine gives them (duration, live, 4K, new).
 - Shorts are hidden in every feed, not only on Home.
+- **Signed out,** when the service sends an empty Home: a line that invites to sign in with its button, then popular
+  live streams in rows from the engine's live feed, which works without an account (checked on the emulator), so
+  Home is never empty (Andrian: "Live rows and sign-in").
 
 ### Search
 
@@ -233,7 +238,9 @@ the same cards as Home. What you search for is the page's headline, very large; 
 
 - The channel card (from the player's avatar or the description): avatar, name, subscribers, Go to channel, Subscribe.
   It stands beside the video, as the side panels do. No handle: the engine does not give one.
-- The channel page: avatar, name and subscribers, Subscribe, then rows of its videos, lives and playlists.
+- The channel page: avatar, name and subscribers, Subscribe, then rows of its videos, lives and playlists. No
+  video plays in its background, as one does in the service's TV app: moving things cost the Shield CPU, as Xtra TV
+  measured.
 
 ### Library
 
@@ -242,15 +249,40 @@ grid beside it, as in Subscriptions.
 
 ### Sign in and accounts
 
-- Sign in with a code, the way the service does it on TVs (the engine's `SignInService`). Signing in is optional: Home,
-  Search and the player work without an account.
-- Several accounts. Cathode opens straight into the last account used, with no "Who's watching" screen; switching and
-  adding accounts happen from the avatar at the top of the rail.
+- Sign in with a code, the way the service does it on TVs (the engine's `SignInService`): a page with three steps, the
+  code very large, and a QR code beside them that opens the address. The address is the one the service sends with the
+  code, shown as it comes and written nowhere in Cathode. Signing in is optional: Home, Search and the player work
+  without an account; Subscriptions and Library say what signing in would show there.
+- Several accounts. Cathode opens straight into the last account used, with no "Who's watching" screen; the avatar at
+  the top of the rail opens **Accounts**, a page with each account's avatar and name and a place to add one. The one
+  you are on also shows its address, and "Remove" under it.
+- Accounts take Material 3 Expressive's moving shapes (Andrian: "per la selezione dell'account usa anche le forme di
+  M3E che si muovono no?"): a circle at rest, a rounded square for the one in use, and for the one you are on a
+  nine-sided cookie that grows and turns as the focus arrives. After OK it keeps turning until Home shows.
 
 ### Settings
 
-The ones decided: Compact home; SponsorBlock automatic skipping; accounts; Language; the permission that lets a cast
-wake Cathode (see Casting); about and updates. Anything else needs Andrian's approval in the mockups.
+One page of eight rows, with what the one you are on does beside it (Compact home shows a small Home). In order:
+
+- **Accounts** opens the page above.
+- **Language** (see Languages).
+- **Compact home.**
+- **Skip sponsors automatically:** SponsorBlock's automatic skipping, off at first.
+- **Link a phone:** the code a phone enters once to cast from any network (see Casting). Proposed in the mockups and
+  approved with them.
+- **Wake up for a cast:** says what permission it needs before it opens the TV's own settings (see Casting).
+- **Updates:** the version installed. When a new one is ready, a question over the page says what changes and offers
+  "Update now" and "Later".
+- **About.**
+
+Anything else needs Andrian's approval in the mockups.
+
+### Questions, waiting and errors
+
+- A question stands on black at the page's left; the page fades into the scrim at its right. It is not a dialog box.
+- While a page loads, only the loading indicator's shape moves: no grey boxes.
+- Offline and after an error, the page says so in a line, with one thing to do.
+- An empty list says what goes there.
 
 ## Languages
 
@@ -298,15 +330,10 @@ SmartTube's update addresses.
 
 ## Calls Claude made, to confirm
 
-- The rail's items (account, Search, Home, Subscriptions, Live, Library, Settings).
+What the screens show (the rail's items, Subscriptions' order, the player's controls and side panels, Search's keyboard,
+the channel page, Library's contents) was approved with the mockups. Still to confirm:
+
 - "Compact home" also applies to every grid of cards (Subscriptions, Search, channel, Library).
-- Subscriptions newest first, with the last-visit line.
-- Join goes with Thanks; "Up next" and the chapters stay; the comments panel has no "Comment as" field.
-- Live chat uses the same side panel as comments.
-- Search's own keyboard (layouts for Latin and Cyrillic, Android's keyboard for Japanese, Korean and Chinese) and voice.
-- The channel page has no video playing in its background (the service's TV app plays one; moving things cost the Shield
-  CPU, as Xtra TV measured).
-- Library's contents.
 - Two APKs per release, GitHub Releases and an in-app updater.
 - Cathode copies Xtra TV's design system as its starting point; the two apps do not share a library.
 - Shorts hidden in every feed; SmartTube's default SponsorBlock categories; SmartTube's defaults for unmentioned player
