@@ -1,59 +1,59 @@
 package io.github.andrianleah.cathode.core.designsystem.component
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Box
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
-import io.github.andrianleah.cathode.core.designsystem.token.Springs
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 
-/** A page's main action: red, white while it has the focus, its corners tightening while it is pressed. */
+/** A page's main action. */
 @Composable
-fun ActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val source = remember { MutableInteractionSource() }
-    // Not from the source: that one tells nothing to who starts listening after the focus has landed.
-    var focused by remember { mutableStateOf(false) }
-    val pressed by source.collectIsPressedAsState()
-    val fill by animateColorAsState(
-        if (focused) SysColor.inverseSurface else SysColor.primary, Springs.fastEffects(), label = "button",
-    )
-    val corner by animateDpAsState(
-        if (pressed) Corner.small else Size.buttonSmall / 2, Springs.fastSpatial(), label = "button's corners",
-    )
-    Box(
-        modifier = modifier
-            .testTag("action")
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(source, indication = null, role = Role.Button, onClick = onClick)
-            .height(Size.buttonSmall)
-            .background(fill, RoundedCornerShape(corner))
-            .padding(horizontal = Space.step8),
-        contentAlignment = Alignment.Center,
-    ) {
-        ExactText(
-            text = label,
-            style = if (focused) Type.labelLargeEmphasized else Type.labelLarge,
-            color = if (focused) SysColor.inverseOnSurface else SysColor.onPrimary,
-        )
+fun ActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    Filled(Size.buttonSmall, Space.step8, Corner.small, onClick, modifier.testTag("action")) { focused, color ->
+        ExactText(label, if (focused) Type.labelLargeEmphasized else Type.labelLarge, color)
     }
+
+/** The one thing to do over a video: larger, with an icon. */
+@Composable
+fun PillButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    Filled(Size.buttonMedium, Space.step12, Corner.medium, onClick, modifier) { focused, color ->
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(Size.iconButtonMedium), color)
+        ExactText(label, if (focused) Type.titleMediumEmphasized else Type.titleMedium, color)
+    }
+
+/** Red, white while it has the focus, its corners tightening while it is pressed. */
+@Composable
+private fun Filled(
+    height: Dp,
+    sides: Dp,
+    pressed: Dp,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    content: @Composable RowScope.(focused: Boolean, color: Color) -> Unit,
+) {
+    val remote = rememberRemote()
+    Row(
+        modifier = modifier
+            .button(remote, onClick = onClick)
+            .height(height)
+            .container(remote, SysColor.primary, corner = height / 2, pressed)
+            .padding(horizontal = sides),
+        horizontalArrangement = Arrangement.spacedBy(Space.step4),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { content(remote.focused, remote.content(SysColor.onPrimary)) }
 }
