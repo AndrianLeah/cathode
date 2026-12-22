@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode.core.designsystem.component
 
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -20,7 +21,7 @@ import kotlin.math.ceil
  * Text whose every line takes exactly its style's line height. Android makes a line taller when its letters need more
  * (Korean, Thai, Arabic, or simply large text), which would push down whatever is under it. Text over [maxLines] ends
  * in "…". A text of several lines takes all the room it is given; with [hugsLines] only that of its longest line, which
- * its style has to centre.
+ * its style has to centre. One that [shrinks] gets smaller instead of losing its end.
  */
 @Composable
 fun ExactText(
@@ -30,6 +31,7 @@ fun ExactText(
     modifier: Modifier = Modifier,
     maxLines: Int = 1,
     hugsLines: Boolean = false,
+    shrinks: Boolean = false,
 ) {
     // Asking for the layout makes Compose take the slower of its two ways to a text: only one of several lines needs it.
     val laidOut = if (maxLines > 1) remember { LaidOut() } else null
@@ -46,6 +48,7 @@ fun ExactText(
         onTextLayout = laidOut?.let { it::read },
         overflow = TextOverflow.Ellipsis,
         maxLines = maxLines,
+        autoSize = if (shrinks) TextAutoSize.StepBased(maxFontSize = style.fontSize) else null,
     )
 }
 

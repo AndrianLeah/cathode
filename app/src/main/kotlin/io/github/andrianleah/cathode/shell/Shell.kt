@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode.shell
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -8,6 +9,8 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -23,7 +26,9 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.component.RailItem
@@ -43,6 +48,11 @@ fun Shell(features: Set<FeatureEntry>) {
     val rail = rememberRailState(
         remember(features) { features.mapNotNull { it.railEntry }.sortedBy { it.order } }, navController,
     )
+    val shown = navController.currentBackStackEntryAsState()
+    val hasRail by remember(features) {
+        val fullScreen = features.flatMap { it.fullScreen }
+        derivedStateOf { fullScreen.none { shown.value?.destination?.hasRoute(it) == true } }
+    }
     val page = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     val close: () -> Unit = {
@@ -59,7 +69,7 @@ fun Shell(features: Set<FeatureEntry>) {
             modifier = Modifier
                 .onKeyEvent { event ->
                     val left = event.isPress(Key.DirectionLeft)
-                    if (left && !focus.moveFocus(FocusDirection.Left) && !event.isRepeated) rail.open = true
+                    if (left && !focus.moveFocus(FocusDirection.Left) && !event.isRepeated && hasRail) rail.open = true
                     left
                 }
                 .focusRequester(page)
@@ -72,18 +82,20 @@ fun Shell(features: Set<FeatureEntry>) {
         ) {
             features.forEach { feature -> with(feature) { register(navController) } }
         }
-        Rail(
-            items = rail.sections.map { RailItem(stringResource(it.label), it.icon, it.iconFilled) },
-            selected = rail.sections.indexOf(rail.section),
-            open = rail.open,
-            onSelect = { index ->
-                close()
-                rail.go(rail.sections[index])
-            },
-            modifier = Modifier.onKeyEvent { event ->
-                event.isPress(Key.DirectionRight).also { right -> if (right) close() }
-            },
-        )
+        AnimatedVisibility(hasRail, enter = fadeIn(Springs.defaultEffects()), exit = fadeOut(Springs.defaultEffects())) {
+            Rail(
+                items = rail.sections.map { RailItem(stringResource(it.label), it.icon, it.iconFilled) },
+                selected = rail.sections.indexOf(rail.section),
+                open = rail.open,
+                onSelect = { index ->
+                    close()
+                    rail.go(rail.sections[index])
+                },
+                modifier = Modifier.onKeyEvent { event ->
+                    event.isPress(Key.DirectionRight).also { right -> if (right) close() }
+                },
+            )
+        }
         // Only there while the rail is open, so that it comes before any of the pages'.
         if (rail.open) BackHandler(onBack = close)
     }

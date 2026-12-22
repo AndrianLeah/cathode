@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The title of the page. -->
+    <string name="sign_in_name">Sign in</string>
+    <!-- The three things to do on the phone. The address stands on a line of its own; the code stands under the second. -->
+    <string name="sign_in_step_open">Scan the QR code with your phone, or open\n%1$s</string>
+    <string name="sign_in_step_enter">Enter this code</string>
+    <string name="sign_in_step_choose">Choose the account to use on this TV</string>
+    <!-- Beside a shape that moves: before the code is there, and then until the phone has signed in. -->
+    <string name="sign_in_getting_code">Getting a code</string>
+    <string name="sign_in_waiting">Waiting for your phone</string>
+    <string name="sign_in_cancel">Cancel</string>
+</resources>

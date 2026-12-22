@@ -12,4 +12,5 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.androidx.test.core)
     implementation(libs.coil.compose)
+    implementation(libs.zxing.core)
 }

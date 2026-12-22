@@ -4,6 +4,7 @@ import android.os.SystemClock
 import android.util.Log
 import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.VideoRow
+import io.github.andrianleah.cathode.core.model.cameBack
 import io.github.andrianleah.cathode.core.model.plus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -82,13 +83,7 @@ class FeedLoader(
                 show()
             }
             if (rows.isNotEmpty()) return
-            if (connection.online.first()) {
-                shown.value = FeedState.Error
-            } else {
-                shown.value = FeedState.Offline
-                connection.online.first { it }
-                reload()
-            }
+            if (connection.cameBack(gone = { shown.value = FeedState.Offline })) reload() else shown.value = FeedState.Error
         }
 
         fun more(row: Int) {

@@ -53,6 +53,7 @@ class ShellTest {
     @get:Rule val tv = TvRule()
 
     @Serializable internal data object OtherRoute
+    @Serializable internal data object WholeRoute
 
     /** Two rows of three boxes; it takes the focus where it left it, as every page does. */
     @Composable
@@ -75,8 +76,9 @@ class ShellTest {
         }
     }
 
-    private val requesters = listOf("home", "other").associateWith { List(6) { FocusRequester() } }
+    private val requesters = listOf("home", "other", "whole").associateWith { List(6) { FocusRequester() } }
     private var homeUsesBack by mutableStateOf(false)
+    private lateinit var navController: NavController
 
     private val home = object : FeatureEntry {
         override val railEntry = RailEntry(HomeRoute, android.R.string.ok, R.drawable.symbol_home, R.drawable.symbol_home_filled, 2)
@@ -96,8 +98,16 @@ class ShellTest {
             composable<OtherRoute> { Page("other") }
         }
     }
+    private val whole = object : FeatureEntry {
+        override val fullScreen = setOf(WholeRoute::class)
 
-    private fun show() = tv.show { CathodeTheme { Shell(setOf(other, home)) } }
+        override fun NavGraphBuilder.register(navController: NavController) {
+            this@ShellTest.navController = navController
+            composable<WholeRoute> { Page("whole") }
+        }
+    }
+
+    private fun show() = tv.show { CathodeTheme { Shell(setOf(other, home, whole)) } }
 
     private fun assertFocused(tag: String) = tv.compose.onNodeWithTag(tag).assertIsFocused().let { }
 
@@ -249,6 +259,28 @@ class ShellTest {
         assertEquals(false, tv.left)
         tv.back()
         assertEquals(true, tv.left)
+    }
+
+    @Test
+    fun `beside a page that takes the whole screen there is no rail, and Left does not open it`() {
+        show()
+        tv.press(Key.DirectionDown)
+        tv.compose.onNodeWithTag("rail item 0").assertExists()
+
+        tv.compose.runOnIdle { navController.navigate(WholeRoute) }
+        assertFocused("whole 0")
+        tv.compose.onNodeWithTag("rail item 0").assertDoesNotExist()
+        tv.press(Key.DirectionLeft)
+        assertFocused("whole 0")
+
+        tv.restore()
+        assertFocused("whole 0")
+        tv.compose.onNodeWithTag("rail item 0").assertDoesNotExist()
+
+        tv.back()
+        assertFocused("home 3")
+        tv.press(Key.DirectionLeft)
+        assertFocused("rail item 0")
     }
 
     @Test

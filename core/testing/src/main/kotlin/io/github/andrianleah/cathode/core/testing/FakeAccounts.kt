@@ -45,8 +45,8 @@ class FakeAccounts(
     /** The service sends a code. */
     fun give(code: SignInCode) = codes.trySend(code)
 
-    /** The service sends none. */
-    fun fail() = codes.close(IllegalStateException("no code"))
+    /** The service sends none, or no longer takes the one it sent: its answer says which. */
+    fun fail() = codes.close(IllegalStateException(NO_CODE))
 
     /** The phone has signed [account] in. */
     fun finish(account: Account) {
@@ -74,4 +74,8 @@ class FakeAccounts(
     }
 
     private fun change(what: (AccountsState.Known) -> AccountsState) = state.update { what(it as AccountsState.Known) }
+
+    companion object {
+        const val NO_CODE = "KVQ-TMB-RWX was refused"
+    }
 }

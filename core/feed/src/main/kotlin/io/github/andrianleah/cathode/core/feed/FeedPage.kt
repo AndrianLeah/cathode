@@ -15,13 +15,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.andrianleah.cathode.core.designsystem.component.Loading
-import io.github.andrianleah.cathode.core.designsystem.component.Message
-import io.github.andrianleah.cathode.core.designsystem.component.MessageKind
 import io.github.andrianleah.cathode.core.model.Video
 
 /**
@@ -44,12 +41,8 @@ fun FeedPage(
     Box(modifier.fillMaxSize().onFocusChanged { hasFocus.value = it.hasFocus }) {
         when (val now = shown) {
             FeedState.Loading -> Waiting(takesFocus)
-            FeedState.Offline -> FeedMessage(
-                MessageKind.Offline, R.string.feed_offline_title, R.string.feed_offline_body, feed, takesFocus,
-            )
-            FeedState.Error -> FeedMessage(
-                MessageKind.Error, R.string.feed_error_title, R.string.feed_error_body, feed, takesFocus,
-            )
+            FeedState.Offline -> CouldNotRead(offline = true, feed::reload, takesFocus)
+            FeedState.Error -> CouldNotRead(offline = false, feed::reload, takesFocus)
             is FeedState.Rows -> {
                 VideoRows(now.rows, state, onOpen, feed::loadMore, takesFocus = takesFocus)
                 // Other rows will come, unless it is only the page that goes away.
@@ -66,13 +59,3 @@ private fun Waiting(takesFocus: Boolean) {
     LaunchedEffect(Unit) { if (takesFocus) requester.requestFocus() }
     Loading(Modifier.focusRequester(requester).focusable().testTag("feed"))
 }
-
-@Composable
-private fun FeedMessage(kind: MessageKind, title: Int, body: Int, feed: FeedLoader, takesFocus: Boolean) = Message(
-    kind = kind,
-    title = stringResource(title),
-    body = stringResource(body),
-    action = stringResource(R.string.feed_try_again),
-    onAction = feed::reload,
-    takesFocus = takesFocus,
-)
