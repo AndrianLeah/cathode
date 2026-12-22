@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -38,10 +39,15 @@ import kotlinx.coroutines.launch
  */
 private fun cards(row: VideoRow) = cardHeight(hasWave = row.videos.any { it.watched != null }) - Space.focusInsetBottom + Space.step12
 
-/** The videos that follow, [open] or with only their tops under the controls. */
-internal data class UpNext(val row: VideoRow, val open: Boolean)
+/** The videos that follow: open, with only their tops under the controls, or [over] the video alone, only ready. */
+internal data class UpNext(val row: VideoRow, val over: Showing) {
+    val open: Boolean get() = over == Showing.UpNext
+}
 
-/** The same cards show their tops and stand in full: a layer moves them, and nothing is composed on the way. */
+/**
+ * The same cards show their tops and stand in full: a layer moves them, and nothing is composed on the way. Once they are
+ * gone with the controls they start again from the first.
+ */
 @Composable
 internal fun BoxScope.UpNextRow(upNext: UpNext, onOpen: (Video) -> Unit) = key(upNext.row.videos.first().id) {
     val scope = rememberCoroutineScope()
@@ -49,9 +55,11 @@ internal fun BoxScope.UpNextRow(upNext: UpNext, onOpen: (Video) -> Unit) = key(u
     val cards = remember(upNext.row) { cards(upNext.row) }
     val title = stringResource(R.string.player_up_next)
     val rows = remember(following.row, title) { listOf(following.row.copy(title = title)) }
+    val state = rememberRowsState()
+    LaunchedEffect(upNext.over) { if (upNext.over == Showing.Video) state.toStart() }
     val up by animateFloatAsState(if (upNext.open) 1f else 0f, Springs.defaultSpatial(), label = "up next")
     VideoRows(
-        rows, rememberRowsState(), onOpen, onNearEnd = { following.more() },
+        rows, state, onOpen, onNearEnd = { following.more() },
         Modifier
             .align(Alignment.BottomStart)
             .height(Space.pageTop + cardsTop + cards)

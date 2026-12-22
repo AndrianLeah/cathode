@@ -423,6 +423,20 @@ class VideoRowsTest {
     }
 
     @Test
+    fun `sent back to the start while they rest, the rows take no focus`() {
+        showResting(listOf(row("a", 5)))
+        tv.compose.runOnIdle { resting = false }
+        tv.press(Key.DirectionRight, times = 2)
+        assertFocused(0, 2)
+        tv.compose.runOnIdle { resting = true }
+        tv.compose.runOnIdle { state.toStart() }
+
+        tv.compose.onNodeWithTag("button").assertIsFocused()
+        tv.compose.runOnIdle { resting = false }
+        assertFocused(0, 0)
+    }
+
+    @Test
     fun `an app that had to stop comes back on the same card`() {
         show(List(5) { row("row $it", 10) })
         tv.press(Key.DirectionDown, times = 3)

@@ -20,7 +20,9 @@ import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.platform.InspectableValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -95,14 +97,17 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
     /** Whether Back has left the app. */
     val left: Boolean get() = activity.isFinishing
 
+    /** The nodes on the screen or past its edges: one that is only ready to come, and has no place yet, is not among them. */
+    fun placed(matcher: SemanticsMatcher): List<SemanticsNode> =
+        compose.onAllNodes(matcher, useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false).filter { it.layoutInfo.isPlaced }
+
     /**
      * Where the node tagged [tag] is drawn, in px of the screen, even past its edges; [inside] says which one when
      * several share the tag. A tag written after a `graphicsLayer` is measured as that layer draws it.
      */
     fun bounds(tag: String, inside: String? = null): Rect {
-        val matcher = if (inside == null) hasTestTag(tag) else hasTestTag(tag) and hasAnyAncestor(hasTestTag(inside))
-        val node = compose.onNode(matcher, useUnmergedTree = true).fetchSemanticsNode()
-        val tagged = node.layoutInfo.getModifierInfo()
+        val nodes = placed(if (inside == null) hasTestTag(tag) else hasTestTag(tag) and hasAnyAncestor(hasTestTag(inside)))
+        val tagged = checkNotNull(nodes.singleOrNull()) { "${nodes.size} nodes are \"$tag\", in $inside" }.layoutInfo.getModifierInfo()
             .first { (it.modifier as? InspectableValue)?.nameFallback == "testTag" }.coordinates
         return tagged.findRootCoordinates().localBoundingBoxOf(tagged, clipBounds = false)
     }

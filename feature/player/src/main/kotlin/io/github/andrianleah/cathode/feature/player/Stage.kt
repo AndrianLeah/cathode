@@ -13,13 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.toRect
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.util.lerp
@@ -71,23 +69,22 @@ internal fun <T : Any> Stage(
 private fun Density.stageScale(screen: Float, away: Float) = lerp(1f, Size.stageWidth.toPx() / screen, away)
 
 /**
- * Black over the video's corners, rounder the further it is [away]: a surface of its own cannot be clipped. It goes by
- * whole pixels, so the black begins one before its edge.
+ * Black over the video's corners, rounder the further it is [away]: a surface of its own cannot be clipped. It is a line
+ * around the video, just thick enough to fill what is outside its round corners, and never less than the pixel a surface,
+ * which goes by whole ones, may have past its edge.
+ *
+ * Not a path as large as the video: Android would paint one anew for each frame, and the Shield stood still for it.
  */
 @Composable
 private fun RoundCorners(modifier: Modifier, away: () -> Float) = Spacer(
-    modifier.drawWithCache {
-        val corners = Path().apply { fillType = PathFillType.EvenOdd }
+    modifier.drawBehind {
+        val at = away().coerceIn(0f, 1f)
+        if (at == 0f) return@drawBehind
         val screen = Size.player.toPx() + 2 * Space.playerSide.toPx()
-        onDrawBehind {
-            val at = away().coerceIn(0f, 1f)
-            if (at == 0f) return@onDrawBehind
-            val pixel = 1 / stageScale(screen, at)
-            val round = Corner.extraLarge.toPx() * at * pixel
-            corners.reset() // Not rewind(), which forgets how it is filled.
-            corners.addRect(size.toRect().inflate(pixel))
-            corners.addRoundRect(RoundRect(size.toRect(), CornerRadius(round)))
-            drawPath(corners, SysColor.surface)
-        }
+        val pixel = 1 / stageScale(screen, at)
+        val round = Corner.extraLarge.toPx() * at * pixel
+        val thick = round / 2 + pixel // More than √2 - 1 of its inside's round, so it reaches the square's corner.
+        val middle = size.toRect().inflate(thick / 2)
+        drawRoundRect(SysColor.surface, middle.topLeft, middle.size, CornerRadius(round + thick / 2), Stroke(thick))
     },
 )

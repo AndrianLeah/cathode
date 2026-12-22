@@ -34,7 +34,11 @@
   plays, and says how long each frame took; run it for every change to what either draws. A page keeps to it by drawing
   again only what a step changes (each card has its own `CardLook`), by composing nothing that does not show yet, and by
   being few nodes to an accessibility service: the Shield has one on for the remote's keys, and Android goes through
-  every node many times a second.
+  every node many times a second. Over a video, where nothing moves until a key is pressed, what the first key brings is
+  made ahead, out of sight (`Fading`'s `ahead`).
+- **No large `Path` that changes from frame to frame:** Android paints one on the processor, as many pixels as it covers,
+  and sends them to the graphics each time; on the Shield that cost up to 0.1 s. Draw rectangles, round ones and lines
+  (`RoundCorners` in the player's `Stage`); a path is for what is small, or stays as it is.
 - **Installing takes the profile along** (`install_apk` in `scripts/lib.sh`): `app/src/main/baseline-prof.txt` says what
   Android compiles as it installs the app. After a plain `adb install` all of it is interpreted, and stutters.
 - **Our resources' names are ours alone:** `scripts/check-resources.py` fails on one the engine has too, since the

@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -31,6 +32,10 @@ import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
+import kotlinx.coroutines.delay
+
+/** From a video's first picture until what may come over it is made: what said that it was waited for is gone by then. */
+private const val AHEAD_MS = 1_000L
 
 /**
  * What [player] plays, and over it what the remote calls for. [video] fills the box it is given, which already has the
@@ -45,6 +50,14 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
     val aim = remember(screen) { { progress.value.run { copy(positionMs = screen.seek.targetMs ?: positionMs) } } }
     val showing = screen.showing
     BackHandler { if (!screen.onBack()) onLeave() }
+
+    // Made only when called for, the controls would hold their first frame for a tenth of a second on the Shield.
+    val ready by produceState(false, state.hasPicture) {
+        value = false
+        if (!state.hasPicture) return@produceState
+        delay(AHEAD_MS)
+        value = true
+    }
 
     val places = remember { Places() }
     var lost by remember { mutableIntStateOf(0) }
@@ -91,22 +104,24 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
         ) { pane -> if (pane == Showing.Settings) SettingsPane(state, player, places.pane) else CaptionsPane(state, player, places.pane) }
 
         val titled = showing == Showing.Controls || showing == Showing.UpNext
-        Fading(titled) { VideoScrim(ScrimPlace.Top) }
-        Fading(showing == Showing.Controls, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.Controls) }
+        Fading(titled, ahead = ready) { VideoScrim(ScrimPlace.Top) }
+        Fading(showing == Showing.Controls, Modifier.align(Alignment.BottomStart), ready) { VideoScrim(ScrimPlace.Controls) }
         Fading(showing == Showing.Seeking, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.Seeking) }
         Fading(showing == Showing.UpNext, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.UpNext) }
 
-        Fading(titled) {
+        Fading(titled, ahead = ready) {
             Title(
                 state.video, Type.headlineLargeEmphasized, SysColor.onSurface,
                 Modifier.padding(start = Space.playerSide, top = Space.pageTop, end = Space.playerSide),
             )
         }
-        Fading(showing.takeIf { it == Showing.Controls || it == Showing.Seeking }, Modifier.fillMaxSize()) {
-            Bar(state, aim, seeking = it == Showing.Seeking)
+        // What is ready for the bar and for Up next is how they are over the video alone, which is out of sight.
+        val alone = Showing.Video.takeIf { ready }
+        Fading(showing.takeIf { it == Showing.Controls || it == Showing.Seeking }, Modifier.fillMaxSize(), ahead = alone) {
+            Bar(state, aim, it)
         }
         Fading(showing == Showing.Seeking, Modifier.fillMaxSize()) { Aim(player, state.chapters, aim) }
-        Fading(showing == Showing.Controls, Modifier.fillMaxSize()) { Buttons(state, player, screen, places) }
+        Fading(showing == Showing.Controls, Modifier.fillMaxSize(), ready) { Buttons(state, player, screen, places) }
         // Seeking and Up next need the room, and are there for a moment.
         Fading(showing == Showing.Video || showing == Showing.Controls, Modifier.fillMaxSize()) {
             val clear = when {
@@ -117,8 +132,11 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
             Caption(player, Type.caption, bottom = clear)
         }
         Fading(screen.offered, Modifier.fillMaxSize()) { SkipButton(it, screen::skip, places.skip) }
-        val following = state.upNext?.takeIf { it.videos.isNotEmpty() && titled }
-        Fading(following?.let { UpNext(it, open = showing == Showing.UpNext) }, Modifier.fillMaxSize()) { UpNextRow(it, screen::open) }
+        val following = state.upNext?.takeIf { it.videos.isNotEmpty() }
+        Fading(
+            following?.takeIf { titled }?.let { UpNext(it, showing) }, Modifier.fillMaxSize(),
+            ahead = alone?.let { following?.let { row -> UpNext(row, it) } },
+        ) { UpNextRow(it, screen::open) }
         NoticeMessage(screen.notices, onLeave)
     }
 }

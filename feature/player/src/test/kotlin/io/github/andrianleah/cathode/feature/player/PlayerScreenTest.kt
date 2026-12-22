@@ -13,8 +13,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.model.PlayerState
@@ -35,8 +35,10 @@ abstract class PlayerScreenTest {
     protected val player = FakePlayer()
     protected var leaves = 0
 
-    protected fun show(video: @Composable (Modifier) -> Unit = { Box(it.background(Color.DarkGray)) }) = tv.show {
-        CathodeTheme { PlayerScreen(player, onLeave = { leaves++ }) { video(it.testTag("video")) } }
+    /** The video has played for a while, and what may come over it is ready. */
+    protected fun show(video: @Composable (Modifier) -> Unit = { Box(it.background(Color.DarkGray)) }) {
+        tv.show { CathodeTheme { PlayerScreen(player, onLeave = { leaves++ }) { video(it.testTag("video")) } } }
+        later(1_100)
     }
 
     /** With a sample video's picture in the video's place, as the drawings have it. */
@@ -58,11 +60,9 @@ abstract class PlayerScreenTest {
 
     protected fun assertFocused(tag: String) = tv.compose.onNodeWithTag(tag).assertIsFocused()
 
-    protected fun assertThere(vararg tags: String) =
-        tags.forEach { tv.compose.onAllNodesWithTag(it, useUnmergedTree = true).assertCountEquals(1) }
+    protected fun assertThere(vararg tags: String) = tags.forEach { assertEquals(1, tv.placed(hasTestTag(it)).size, it) }
 
-    protected fun assertGone(vararg tags: String) =
-        tags.forEach { tv.compose.onAllNodesWithTag(it, useUnmergedTree = true).assertCountEquals(0) }
+    protected fun assertGone(vararg tags: String) = tags.forEach { assertEquals(0, tv.placed(hasTestTag(it)).size, it) }
 
     // What shows, by what only that has.
 

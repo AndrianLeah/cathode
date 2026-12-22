@@ -1,6 +1,6 @@
 package io.github.andrianleah.cathode.feature.player
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -11,10 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -77,16 +81,27 @@ internal fun Title(video: Video?, style: TextStyle, detailsColor: Color, modifie
     ExactText(details, Type.bodyMedium, detailsColor, Modifier.testTag("video details"))
 }
 
-/** The seek bar with its times, over the controls or, while [seeking], where they were. */
+/**
+ * The seek bar with its times, over the controls or, while you seek, where they were: it goes from one to the other, and
+ * comes [over] the video alone, where it is only ready, in its place. There it does not follow the video either.
+ */
 @Composable
-internal fun BoxScope.Bar(state: PlayerState, progress: () -> Progress, seeking: Boolean) {
-    val low by animateFloatAsState(if (seeking) 1f else 0f, Springs.defaultSpatial(), label = "bar")
+internal fun BoxScope.Bar(state: PlayerState, progress: () -> Progress, over: Showing) {
+    val low = remember { Animatable(if (over == Showing.Seeking) 1f else 0f) }
+    var shown by remember { mutableStateOf(over != Showing.Video) }
+    LaunchedEffect(over) {
+        val place = if (over == Showing.Seeking) 1f else 0f
+        val moves = shown
+        shown = over != Showing.Video
+        if (moves) low.animateTo(place, Springs.defaultSpatial()) else low.snapTo(place)
+    }
+    val still = remember(progress) { { Snapshot.withoutReadObservation(progress) } }
     Timeline(
-        state, progress, seeking,
+        state, if (over == Showing.Video) still else progress, seeking = over == Showing.Seeking,
         Modifier
             .align(Alignment.BottomStart)
             .padding(start = Space.playerSide, end = Space.playerSide, bottom = UNDER_BAR)
-            .graphicsLayer { translationY = low * (UNDER_BAR - UNDER_SEEKING).toPx() },
+            .graphicsLayer { translationY = low.value * (UNDER_BAR - UNDER_SEEKING).toPx() },
     )
 }
 
