@@ -2,9 +2,11 @@ package io.github.andrianleah.cathode.feature.player
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,11 +22,14 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.andrianleah.cathode.core.designsystem.component.ScrimPlace
 import io.github.andrianleah.cathode.core.designsystem.component.VideoScrim
+import io.github.andrianleah.cathode.core.designsystem.token.Space
+import io.github.andrianleah.cathode.core.designsystem.token.SysColor
+import io.github.andrianleah.cathode.core.designsystem.token.Type
 import io.github.andrianleah.cathode.core.model.Player
 
 /**
  * What [player] plays, and over it what the remote calls for. [video] fills the box it is given, which already has the
- * picture's proportions.
+ * picture's proportions; that box is moved and scaled by a layer.
  */
 @Composable
 fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifier) -> Unit) {
@@ -42,6 +47,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
         when {
             screen.notices.message != null -> Unit // Its button takes the focus.
             showing == Showing.Video || showing == Showing.Seeking -> places.screen.requestFocus()
+            showing == Showing.Settings || showing == Showing.Captions -> places.pane.requestFocus()
             showing != Showing.Controls -> Unit
             screen.before == Showing.Settings -> places.settings.requestFocus()
             screen.before == Showing.Captions && state.captions.all.isNotEmpty() -> places.captions.requestFocus()
@@ -56,21 +62,42 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
             .focusRequester(places.screen)
             .focusable(),
     ) {
-        Box(Modifier.fillMaxSize(), Alignment.Center) { video(Modifier.aspectRatio(state.aspect)) }
+        Stage(
+            beside = showing.takeIf { it == Showing.Settings || it == Showing.Captions },
+            state.aspect,
+            video,
+            over = { Waiting(screen.notices) },
+            caption = { Caption(player, Type.bodyLargeEmphasized, bottom = Space.step8) },
+            under = {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.step6)) {
+                    Title(state.video, Type.headlineSmallEmphasized, SysColor.onSurfaceVariant)
+                    Timeline(state, aim, seeking = false)
+                }
+            },
+        ) { pane -> if (pane == Showing.Settings) SettingsPane(state, player, places.pane) else CaptionsPane(state, player, places.pane) }
 
         val titled = showing == Showing.Controls || showing == Showing.UpNext
         Fading(titled) { VideoScrim(ScrimPlace.Top) }
         Fading(showing == Showing.Controls, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.Controls) }
         Fading(showing == Showing.Seeking, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.Seeking) }
         Fading(showing == Showing.UpNext, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.UpNext) }
-        Waiting(screen.notices)
 
-        Fading(titled) { Title(state.video) }
+        Fading(titled) {
+            Title(
+                state.video, Type.headlineLargeEmphasized, SysColor.onSurface,
+                Modifier.padding(start = Space.playerSide, top = Space.pageTop, end = Space.playerSide),
+            )
+        }
         Fading(showing.takeIf { it == Showing.Controls || it == Showing.Seeking }, Modifier.fillMaxSize()) {
             Bar(state, aim, seeking = it == Showing.Seeking)
         }
         Fading(showing == Showing.Seeking, Modifier.fillMaxSize()) { Aim(player, state.chapters, aim) }
         Fading(showing == Showing.Controls, Modifier.fillMaxSize()) { Buttons(state, player, screen, places) }
+        // Seeking and Up next need the room, and are there for a moment.
+        Fading(showing == Showing.Video || showing == Showing.Controls, Modifier.fillMaxSize()) {
+            val clear = if (showing == Showing.Controls) UNDER_BAR + BAR_HEIGHT + Space.step6 else Space.playerSide
+            Caption(player, Type.caption, bottom = clear)
+        }
         val following = state.upNext?.takeIf { it.videos.isNotEmpty() && titled }
         Fading(following?.let { UpNext(it, open = showing == Showing.UpNext) }, Modifier.fillMaxSize()) { UpNextRow(it, screen::open) }
         NoticeMessage(screen.notices, onLeave)

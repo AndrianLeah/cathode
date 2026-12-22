@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode.feature.player
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
@@ -19,14 +20,19 @@ import io.github.andrianleah.cathode.core.designsystem.token.Springs
  * it fades by itself, which spares the TV a picture of the whole; so what overlaps does not go in one.
  */
 @Composable
-internal fun <T : Any> Fading(shown: T?, modifier: Modifier = Modifier, content: @Composable BoxScope.(T) -> Unit) {
+internal fun <T : Any> Fading(
+    shown: T?,
+    modifier: Modifier = Modifier,
+    spring: AnimationSpec<Float> = Springs.defaultEffects(),
+    content: @Composable BoxScope.(T) -> Unit,
+) {
     val alpha = remember { Animatable(0f) }
     val last = remember { Last(shown) }
     var there by remember { mutableStateOf(false) }
     if (shown != null) last.value = shown
     LaunchedEffect(shown != null) {
         if (shown != null) there = true
-        alpha.animateTo(if (shown != null) 1f else 0f, Springs.defaultEffects())
+        alpha.animateTo(if (shown != null) 1f else 0f, spring)
         there = shown != null
     }
     val now = shown ?: last.value.takeIf { there } ?: return

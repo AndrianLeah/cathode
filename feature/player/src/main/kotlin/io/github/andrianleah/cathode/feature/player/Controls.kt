@@ -1,6 +1,6 @@
 package io.github.andrianleah.cathode.feature.player
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -20,9 +19,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import io.github.andrianleah.cathode.core.designsystem.component.ExactText
 import io.github.andrianleah.cathode.core.designsystem.component.IconButton
 import io.github.andrianleah.cathode.core.designsystem.component.IconButtonSize
@@ -49,7 +50,7 @@ private const val LIVE_EDGE_MS = 30_000L
 private val UNDER_CONTROLS = Size.peek + Space.step6
 
 /** From the screen's bottom to the seek bar's times, under the controls' and while seeking. */
-private val UNDER_BAR = UNDER_CONTROLS + Size.buttonPlay
+internal val UNDER_BAR = UNDER_CONTROLS + Size.buttonPlay
 internal val UNDER_SEEKING = Space.step12
 
 /** The seek bar with its times under it. */
@@ -61,27 +62,40 @@ internal class Places {
     val play = FocusRequester()
     val captions = FocusRequester()
     val settings = FocusRequester()
+
+    /** What stands beside the video. */
+    val pane = FocusRequester()
 }
 
 /** What plays, and who made it. */
 @Composable
-internal fun Title(video: Video?) = Column(Modifier.padding(start = Space.playerSide, top = Space.pageTop, end = Space.playerSide)) {
-    ExactText(video?.title.orEmpty(), Type.headlineLargeEmphasized, SysColor.onSurface, Modifier.testTag("video title"))
+internal fun Title(video: Video?, style: TextStyle, detailsColor: Color, modifier: Modifier = Modifier) = Column(modifier) {
+    ExactText(video?.title.orEmpty(), style, SysColor.onSurface, Modifier.testTag("video title"))
     Spacer(Modifier.height(Space.step1))
     val details = listOfNotNull(video?.channel, video?.details).filter(String::isNotEmpty).joinToString(" · ")
-    ExactText(details, Type.bodyMedium, SysColor.onSurface, Modifier.testTag("video details"))
+    ExactText(details, Type.bodyMedium, detailsColor, Modifier.testTag("video details"))
+}
+
+/** The seek bar with its times, over the controls or, while [seeking], where they were. */
+@Composable
+internal fun BoxScope.Bar(state: PlayerState, progress: () -> Progress, seeking: Boolean) {
+    val low by animateFloatAsState(if (seeking) 1f else 0f, Springs.defaultSpatial(), label = "bar")
+    Timeline(
+        state, progress, seeking,
+        Modifier
+            .align(Alignment.BottomStart)
+            .padding(start = Space.playerSide, end = Space.playerSide, bottom = UNDER_BAR)
+            .graphicsLayer { translationY = low * (UNDER_BAR - UNDER_SEEKING).toPx() },
+    )
 }
 
 /**
- * The seek bar with its times, over the controls or, while [seeking], where they were. Only what draws it reads
- * [progress], which changes twice a second and with every step you aim: nothing else hears of it.
+ * The seek bar with its times. Only what draws it reads [progress], which changes twice a second and with every step you
+ * aim: nothing else hears of it.
  */
 @Composable
-internal fun BoxScope.Bar(state: PlayerState, progress: () -> Progress, seeking: Boolean) {
+internal fun Timeline(state: PlayerState, progress: () -> Progress, seeking: Boolean, modifier: Modifier = Modifier) {
     val at by rememberUpdatedState(progress)
-    val low = remember { Animatable(if (seeking) 1f else 0f) }
-    LaunchedEffect(seeking) { low.animateTo(if (seeking) 1f else 0f, Springs.defaultSpatial()) }
-
     // The length of a live stream grows all the time, and is shown by nothing but the handle.
     val known by remember { derivedStateOf { at().durationMs } }
     val length = if (state.live && !seeking) 0L else known
@@ -89,13 +103,7 @@ internal fun BoxScope.Bar(state: PlayerState, progress: () -> Progress, seeking:
     val marks = remember(state.segments, length) {
         if (length <= 0) emptyList() else state.segments.map { Mark(it.startMs.partOf(length), it.endMs.partOf(length), it.kind) }
     }
-    Column(
-        Modifier
-            .align(Alignment.BottomStart)
-            .padding(start = Space.playerSide, end = Space.playerSide, bottom = UNDER_BAR)
-            .graphicsLayer { translationY = low.value * (UNDER_BAR - UNDER_SEEKING).toPx() },
-        verticalArrangement = Arrangement.spacedBy(Space.step1),
-    ) {
+    Column(modifier, Arrangement.spacedBy(Space.step1)) {
         SeekBar(
             position = { at().run { if (state.live && !seeking && isNow) 1f else part } },
             loaded = { at().run { bufferedMs.partOf(durationMs) } },

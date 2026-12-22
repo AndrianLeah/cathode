@@ -108,6 +108,7 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
             Key.MediaPause, Key.MediaStop -> pause()
             Key.MediaPrevious -> player.previous()
             Key.MediaNext -> player.next()
+            Key.MediaRewind, Key.MediaFastForward -> if (notices.message == null) seek(key)
             else -> return if (notices.message != null) key !in OK else pressHere(key)
         }
         return true
@@ -122,7 +123,6 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
             Showing.Controls -> when (key) {
                 Key.DirectionUp -> show(Showing.Seeking)
                 Key.DirectionDown -> if (!player.state.value.upNext?.videos.isNullOrEmpty()) show(Showing.UpNext)
-                Key.MediaRewind, Key.MediaFastForward -> seek(key)
                 else -> return false
             }
             Showing.Seeking -> when (key) {

@@ -8,6 +8,19 @@
     <string name="player_captions">Captions</string>
     <string name="player_settings">Settings</string>
 
+    <!-- The settings beside the video, and their values. -->
+    <string name="player_quality">Quality</string>
+    <string name="player_quality_auto">Auto</string>
+    <string name="player_quality_auto_height">Auto (%1$dp)</string>
+    <string name="player_quality_height">%1$dp</string>
+    <string name="player_speed">Speed</string>
+    <string name="player_speed_normal">Normal</string>
+    <string name="player_speed_times">%1$s×</string>
+    <string name="player_audio">Audio track</string>
+    <string name="player_captions_off">Off</string>
+    <!-- A language that a machine spoke, wrote or translated. -->
+    <string name="player_track_automatic">%1$s (automatic)</string>
+
     <!-- Over the videos that follow. -->
     <string name="player_up_next">Up next</string>
 

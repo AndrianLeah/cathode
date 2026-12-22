@@ -84,6 +84,23 @@ abstract class PlayerScreenTest {
         assertGone("bar", "play")
     }
 
+    protected fun openSettings() {
+        pressOk()
+        tv.press(Key.DirectionRight, times = 3)
+        pressOk()
+    }
+
+    protected fun openCaptions() {
+        pressOk()
+        tv.press(Key.DirectionRight, times = 2)
+        pressOk()
+    }
+
+    protected fun assertPane(tag: String) {
+        assertThere(tag, "video title", "bar")
+        assertGone("play")
+    }
+
     /** The screen never loses the focus: a key would be lost with it. */
     protected fun assertHasFocus() = tv.compose.onAllNodes(isFocused()).assertCountEquals(1)
 
