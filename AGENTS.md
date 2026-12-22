@@ -17,6 +17,8 @@
 - **Modules:**
   - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run.
   - `:feature:home`, `:feature:live`: the pages, one module each, on core modules only, never on another feature.
+  - `:feature:player`: the player's screen, over any `Player` of `:core:model`. It has no `FeatureEntry`: no page
+    navigates to it, the engine opens it in `:app`'s `PlaybackActivity`.
   - `:core:feed`: rows of videos: how they load, wait, fail and move with the focus.
   - `:core:navigation`: what a feature gives the shell (`FeatureEntry`) and the routes features share.
   - `:core:designsystem`: tokens, generated from `design/tokens.json`, and components.
@@ -26,10 +28,13 @@
 - **A new page** is a new `:feature:` module (plugin `cathode.android.feature`) with a Hilt module that gives its
   `FeatureEntry` `@IntoSet`; the rail and the navigation take it from there. `:app` only names it in its dependencies.
 - **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.focusOf`.
-- **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page and says how long each frame took;
-  run it for every change to what a page draws. A page keeps to it by drawing again only what a step changes (each card
-  has its own `CardLook`), by composing nothing that does not show yet, and by being few nodes to an accessibility
-  service: the Shield has one on for the remote's keys, and Android goes through every node many times a second.
+- **What can take the focus never stands around what can:** Compose would spend Back on moving the focus out to it, and
+  the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.
+- **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, or with `--player` over a video that
+  plays, and says how long each frame took; run it for every change to what either draws. A page keeps to it by drawing
+  again only what a step changes (each card has its own `CardLook`), by composing nothing that does not show yet, and by
+  being few nodes to an accessibility service: the Shield has one on for the remote's keys, and Android goes through
+  every node many times a second.
 - **Installing takes the profile along** (`install_apk` in `scripts/lib.sh`): `app/src/main/baseline-prof.txt` says what
   Android compiles as it installs the app. After a plain `adb install` all of it is interpreted, and stutters.
 - **Our resources' names are ours alone:** `scripts/check-resources.py` fails on one the engine has too, since the

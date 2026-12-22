@@ -215,10 +215,13 @@ the same cards as Home. What you search for is the page's headline, very large; 
 - **Control row** (Andrian marked it on a screenshot of the service's TV app): on the left the channel's avatar,
   Description, Subscribe; in the centre previous, play/pause (larger), next; on the right like, dislike, comments, save
   (Watch later and playlists), then captions and settings (quality, speed, audio track). On a live stream the button
-  for comments opens the live chat instead. Not there: Ask, shopping, Thanks, Join.
+  for comments opens the live chat instead. Not there: Ask, shopping, Thanks, Join. A button comes with the plan that
+  makes it work: what needs an account (Subscribe, like, dislike) with sign-in, what opens beside the video with those
+  panes.
 - Down from the controls brings up "Up next": the controls step away and the videos that follow stand in one row over
   the video. Right or Left with the controls hidden seeks, with a strip of chapter thumbnails, the one you are in
-  larger, and the time under the seek bar's handle.
+  larger, and the time under the seek bar's handle. A video without chapters shows one picture of the moment, over the
+  handle.
 - Settings, captions and Save to do not open a menu over the video: the video steps aside and keeps playing, and the
   options stand on black beside it (Andrian: "va bene A").
 - SponsorBlock: on by default, with SmartTube's default categories; each segment shows a skip button; a setting turns on

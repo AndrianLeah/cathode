@@ -464,7 +464,8 @@ An icon not in this table is added here first, with its two SVGs, then as a set 
 
 On the Components page of `design/cathode.figcraft`, one set per component, variants named `Property=Value`; every
 colour, size, radius, gap and padding is bound to a token above. Composite components hold instances of the small ones,
-never copies. Text that changes from copy to copy is a text property.
+never copies. Text that changes from copy to copy is a text property. In code each set is a composable in
+`:core:designsystem`, or in the feature's module when only its screen has it (`Player controls`, `Stage`, `Pane`).
 
 | Component | Variants | Text properties | Made of |
 |---|---|---|---|
