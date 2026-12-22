@@ -34,8 +34,9 @@ Cathode uses those first and colour last, so that on an OLED most of the screen 
    So no state is told by colour alone. The rail keeps M3E's own pill for the section you are in.
 4. **What you are on is bigger.** The row you are on has the large title and the others step back; the card you are on
    grows and its neighbours make room.
-5. **One hero a screen.** One of M3E's scalloped shapes for the main thing to press (play and pause, voice), or one
-   very large text (what you search for). Elsewhere a shape stays small: the avatar of a channel with new videos.
+5. **One hero a screen.** One of M3E's scalloped shapes for the main thing to press (play and pause, voice, the account
+   you are on), or one very large text (what you search for). Elsewhere a shape stays small: the avatar of a channel
+   with new videos.
 6. **Nothing floats over the page as a slab.** Beside a video the video steps aside (the stage); over a page the page
    gives way to black, which fades into the `scrim` over the rest of it.
 
@@ -225,7 +226,7 @@ step further (`small`, or `medium` for a medium button) on the fast spatial spri
 | `md.sys.shape.corner.medium` | 12 | 24 | thumbnails; a chosen option, small button or icon button; a medium button while pressed |
 | `md.sys.shape.corner.large` | 16 | 32 | a chosen row, channel or list |
 | `md.sys.shape.corner.large-increased` | 20 | 40 | not used yet |
-| `md.sys.shape.corner.extra-large` | 28 | 56 | the focused card; the video on the stage; the square a phone scans |
+| `md.sys.shape.corner.extra-large` | 28 | 56 | the focused card; the video on the stage; the avatar of the account in use; the square a phone scans |
 | `md.sys.shape.corner.extra-large-increased` | 32 | 64 | not used yet |
 | `md.sys.shape.corner.extra-extra-large` | 48 | 96 | not used yet |
 | `md.sys.shape.corner.full` | | 9999 | half the height, which FigCraft draws from this value: buttons, the rail's indicator, the focus on options, rows and keys, badges, avatars |
@@ -249,7 +250,7 @@ what covers part of the screen, slow for what changes all of it.
 | Token | /damping | /stiffness | Used for |
 |---|---|---|---|
 | `md.sys.motion.spring.fast-spatial` | 0.6 | 800 | corners morphing, a pressed button widening while its neighbours give way (M3E's 15 %), a switch's handle |
-| `md.sys.motion.spring.default-spatial` | 0.8 | 380 | a card growing and its neighbours making room, a row's title growing, the rail opening and closing |
+| `md.sys.motion.spring.default-spatial` | 0.8 | 380 | a card or an account growing, a card's neighbours making room, a row's title growing, the rail opening and closing |
 | `md.sys.motion.spring.slow-spatial` | 0.8 | 200 | the video stepping aside to the stage and back |
 | `md.sys.motion.spring.fast-effects` | 1 | 3800 | the focus's colour moving to the next item |
 | `md.sys.motion.spring.default-effects` | 1 | 1600 | a card's tone, scrims |
@@ -337,7 +338,7 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.avatar/new` | 72 | a scalloped avatar in the channels' column: larger, so its lobes add to the circle instead of cutting it |
 | `cathode.size.avatar/row` | 80 | the channel's avatar in the player's controls and in a description (40 dp) |
 | `cathode.size.avatar/page` | 192 | the avatar of the channel card and of a channel's page (96 dp) |
-| `cathode.size.avatar/focused` | 240 | the avatar of the account you are on (120 dp) |
+| `cathode.size.avatar/focused` | 240 | the avatar of the account you are on, Cookie9Sided (120 dp) |
 | `cathode.size.avatar/chosen` | 88 | your avatar on the rail while Accounts is open, with its frame: `avatar/rail` and `focus-inset` on each side |
 | `cathode.size.avatar/frame` | 6 | that frame, as thick as M3E's focus ring (3 dp) |
 | `cathode.size.account` | 384 | an account on the Accounts page: its avatar, name and address, which end in an ellipsis when they are longer |
@@ -408,7 +409,7 @@ but at rest.
 | Play button | the twelve-sided cookie in `cathode.color.video-button` | the same shape in white | | |
 | List row (settings, languages) | its text | white, round | deep red, `large` corners | white, `large` corners |
 | Column row (a channel, a list) | avatar or icon, name in `md.sys.color.on-surface-variant`; new videos: a scalloped avatar, the name emphasized in `md.sys.color.on-surface`, a red dot | white, round, around the picture and the name; its videos show beside it | deep red, `large` corners, once the focus is among its videos | |
-| Account | its avatar over its name | a larger avatar, the name in a white pill, its address under it | in use: the name on deep red, `large` corners | white, `large` corners |
+| Account | its avatar, a circle, over its name | the avatar grows, morphs into Cookie9Sided and turns by one lobe (40°); the name in a white pill, its address under it. After OK it keeps turning, as the loading indicator does, until Home shows | in use: the avatar a square with `extra-large` corners, as on the rail; the name on deep red, `large` corners | the cookie; the name white, `large` corners |
 | Comment | avatar, author and text in `md.sys.color.on-surface-variant`, three lines at most | the author in a white pill, as in the column; the text whole, larger and in `md.sys.color.on-surface`; its likes and replies show | | |
 | Channel link, in a description | avatar, name, subscribers | white, round, around them | | |
 | Key | its letter or icon; voice: the nine-sided cookie in `md.sys.color.primary` | a white circle; voice: the cookie in white | | |
@@ -462,7 +463,7 @@ never copies. Text that changes from copy to copy is a text property.
 | `Badge` | `Kind=Live, Duration, 4K, New` | Label (the length) | `badge` tall, `full`, label-medium |
 | `Watched bar` | | | `bar` tall along the thumbnail's edge: `primary`, a `progress/gap`, the `track` |
 | `Wave` | `Size=Card, Seek` | | M3E's wavy progress at `progress/*` or `seek/*`: the wave in `primary`, a gap, the `track` |
-| `Avatar` | `Size=Rail, Row, Page, Message`; `Size=New`; `Size=Chosen` | Initial | a circle, Cookie9Sided when New, or when Chosen a square with `avatar-chosen` corners in a frame of `primary-container` with `large` ones, black between the two: the picture in the app; until it loads, or without one, the initial in `on-surface` on one of `cathode.color.avatar/*` |
+| `Avatar` | `Size=Rail, Row, Page, Message`; `Size=New, Focused`; `Size=Chosen` | Initial | a circle, Cookie9Sided when New or Focused, or when Chosen a square with `avatar-chosen` corners in a frame of `primary-container` with `large` ones, black between the two: the picture in the app; until it loads, or without one, the initial in `on-surface` on one of `cathode.color.avatar/*` |
 | `Rail item` | `Expanded=False` × `State=Rest, Selected`; `Expanded=True` × `State=Rest, Focused, Selected, Selected focused` | Label | `rail/item` tall; the pill at `rail/indicator-*`, or around the icon and the label |
 | `Rail` | `Expanded=False, True` | | an `Avatar` (`Size=Chosen` while Accounts is open), or `person_add` when nobody is signed in, and six `Rail item`s; collapsed `rail/collapsed` wide at `rail-start`; open on `surface`, `rail/expanded` wide, fading into the `scrim` over the page |
 | `Row title` | `Active=False, True` | Label | title-large in `on-surface-variant`, or headline-large emphasized |
@@ -479,7 +480,7 @@ never copies. Text that changes from copy to copy is a text property.
 | `Channel link` | `State=Rest, Focused` | Name, Subscribers | `button/medium` tall: an `Avatar`, title-medium, body-small; OK opens the channel card |
 | `Chat message` | | Name, Text | `pane` wide: a `Message` avatar, the name in body-small, the text in body-medium |
 | `Channel header` | | Name, Subscribers | a `Page` avatar beside the name in display-medium emphasized; under it Subscribe and the subscribers |
-| `Account` | `Kind=Person, Add` × `State=Rest, Focused`; `Kind=Person` × `State=Selected, Selected focused` | Name, Address | `account` wide: a `Page` avatar, at `avatar/focused` with the focus, or `person_add` at `icon/message` on Cookie9Sided; the name in a pill `button/small` tall, title-medium; with the focus its address in body-small |
+| `Account` | `Kind=Person, Add` × `State=Rest, Focused`; `Kind=Person` × `State=Selected, Selected focused` | Name, Address | `account` wide: a `Page` avatar, with `extra-large` corners when in use, or the `Focused` one; to add one, `person_add` at `icon/message` on the same shapes in `surface-container-high`; the name in a pill `button/small` tall, title-medium; with the focus its address in body-small |
 | `Step` | | Number, Text | headline-small emphasized in `on-surface-variant` beside title-medium |
 | `Waiting` | | Label | a `Loading indicator` beside title-medium: Cathode goes on by itself once the phone is done |
 | `QR code` | | | `qr` square, `surface` on `on-surface` with `extra-large` corners: dark on light, since not every phone reads the opposite. In the app it holds the address the service sends with the code |
