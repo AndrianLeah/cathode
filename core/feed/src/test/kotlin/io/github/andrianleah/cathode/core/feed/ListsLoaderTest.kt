@@ -41,6 +41,19 @@ class ListsLoaderTest {
         now = { clock },
     ).also { runCurrent() }
 
+    @Test
+    fun `lists without channels stay as they are when you follow or leave one`() = runTest {
+        source = { listOf(history, liked) }
+        val lists = loader()
+        show(lists, liked)
+
+        outdated.emit(Kind.Channel)
+        show(lists, liked)
+
+        assertEquals(1, listsAsked)
+        assertEquals(listOf("liked"), videosAsked)
+    }
+
     private fun TestScope.show(lists: ListsLoader, vararg shown: VideoList) {
         lists.onShown()
         runCurrent()
@@ -95,18 +108,20 @@ class ListsLoaderTest {
 
     @Test
     fun `a channel you follow or leave makes the lists load again when they next show, and so does an hour`() = runTest {
+        val all = VideoList("all", Kind.All)
+        source = { listOf(all, fresh) }
         val lists = loader()
-        show(lists, history)
+        show(lists, all)
         outdated.emit(Kind.Channel)
         runCurrent()
         assertEquals(1, listsAsked)
 
-        show(lists, history)
+        show(lists, all)
         assertEquals(2, listsAsked)
-        assertEquals(listOf("history", "history"), videosAsked)
+        assertEquals(listOf("all", "all"), videosAsked)
 
         clock += 60 * 60 * 1000 + 1
-        show(lists, history)
+        show(lists, all)
         assertEquals(3, listsAsked)
         assertEquals(3, videosAsked.size)
     }

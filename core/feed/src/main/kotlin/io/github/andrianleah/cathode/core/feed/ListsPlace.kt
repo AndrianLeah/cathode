@@ -3,6 +3,7 @@ package io.github.andrianleah.cathode.core.feed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +41,10 @@ internal class ListsPlace(on: String, shown: String, among: Boolean) {
     var owed by mutableStateOf(false)
         private set
 
+    /** Another one when the videos that show come again. */
+    var turn by mutableIntStateOf(0)
+        private set
+
     /** What the videos that show, or what shows in their place, take the focus with. */
     val videos = FocusRequester()
     private val rows = mutableMapOf<String, FocusRequester>()
@@ -56,11 +61,12 @@ internal class ListsPlace(on: String, shown: String, among: Boolean) {
         return row(on).requestFocus()
     }
 
-    /** Goes to the videos of the list you are on; those that do not show yet take the focus as they come. */
-    fun toVideos() {
+    /** Goes to the videos of the list you are on; those that do not show yet, or come [again], take the focus as they come. */
+    fun toVideos(again: Boolean) {
         owed = false
         among = true
-        if (shown == on) videos.requestFocus() else rest()
+        if (again) turn++
+        if (shown != on) rest() else if (!again) videos.requestFocus()
     }
 
     /** There are no videos to be among. */

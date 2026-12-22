@@ -68,9 +68,12 @@ class ListsLoader(
     }
 
     private fun expire(kind: VideoList.Kind) {
-        // Another channel is another list.
-        if (kind == VideoList.Kind.Channel) return loads.expire()
-        (shown.value as? ListsState.Lists)?.all?.filter { it.kind == kind }?.forEach { feeds[it.id]?.expire() }
+        val lists = (shown.value as? ListsState.Lists)?.all
+        when {
+            kind != VideoList.Kind.Channel -> lists?.filter { it.kind == kind }?.forEach { feeds[it.id]?.expire() }
+            // Another channel is another list, on the page that has the channels: All is there even without any.
+            lists == null || lists.any { it.kind == VideoList.Kind.All } -> loads.expire()
+        }
     }
 
     private suspend fun read() {

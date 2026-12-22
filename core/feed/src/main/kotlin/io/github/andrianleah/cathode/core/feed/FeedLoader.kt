@@ -56,8 +56,11 @@ class FeedLoader(
     /** The page starts again when it next shows. */
     fun expire() = loads.expire()
 
-    /** The page is on screen again: one that is out of date starts again. */
-    fun onShown() = loads.onShown()
+    /**
+     * The page is on screen again: one that is out of date starts again, and so does an empty one, since of some lists the
+     * engine does not tell one that could not be read from one without videos.
+     */
+    fun onShown() = if (shown.value == FeedState.Empty) reload() else loads.onShown()
 
     /** Adds the next videos to the row at [row], unless it has no more or they are already on their way. */
     fun loadMore(row: Int) = load.more(row)

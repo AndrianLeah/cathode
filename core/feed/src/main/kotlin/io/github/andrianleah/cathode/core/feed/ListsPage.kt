@@ -19,6 +19,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -95,9 +96,12 @@ private fun SideBySide(
 ) {
     val place = rememberListsPlace(all)
     LaunchedEffect(place) { if (hasFocus.value && !place.among) place.toList() }
-    // A list without videos has nothing that could take the focus.
     val toVideos: () -> Unit = {
-        if (lists.feed(all.first { it.id == place.on }).state.value != FeedState.Empty) place.toVideos()
+        // An empty list may only have failed to answer: it is asked for again.
+        val feed = lists.feed(all.first { it.id == place.on })
+        val again = feed.state.value == FeedState.Empty
+        if (again) feed.reload()
+        place.toVideos(again)
     }
 
     BackHandler(enabled = place.among) { place.toList() }
@@ -124,8 +128,10 @@ private fun SideBySide(
         Column(all, place, look, toVideos)
         val list = all.first { it.id == place.shown }
         rememberSaveableStateHolder().SaveableStateProvider(list.id) {
-            val takesFocus = remember { Snapshot.withoutReadObservation { mutableStateOf(place.among && hasFocus.value) } }
-            Videos(list, lists, place, takesFocus, look(list).empty, onOpen) { sections(list, it) }
+            key(place.turn) {
+                val takesFocus = remember { Snapshot.withoutReadObservation { mutableStateOf(place.among && hasFocus.value) } }
+                Videos(list, lists, place, takesFocus, look(list).empty, onOpen) { sections(list, it) }
+            }
         }
     }
 }

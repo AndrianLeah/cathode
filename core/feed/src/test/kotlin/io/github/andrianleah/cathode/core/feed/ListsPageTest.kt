@@ -459,6 +459,31 @@ class ListsPageTest {
     }
 
     @Test
+    fun `OK or Right on an empty list asks for its videos again, and goes to them if there are any now`() {
+        val answer = MutableSharedFlow<List<VideoRow>>(extraBufferCapacity = 1)
+        fun answer(rows: List<VideoRow>) {
+            answer.tryEmit(rows)
+            settle()
+        }
+        answers["1"] = answer.take(1)
+        show()
+        press("left", "down")
+        answer(emptyList())
+        tv.compose.onNodeWithText("Nothing in List 1").assertExists()
+
+        press("ok")
+        tv.compose.onNodeWithText("Nothing in List 1").assertDoesNotExist()
+        answer(emptyList())
+        tv.compose.onNodeWithText("Nothing in List 1").assertExists()
+        assertFocused("list 1")
+
+        press("right")
+        answer(listOf(row("1")))
+        assertFocused("card 0 0")
+        assertFirstVideo(of = "1")
+    }
+
+    @Test
     fun `an empty list that comes while the focus is elsewhere leaves it there too`() {
         val rows = MutableSharedFlow<List<VideoRow>>(extraBufferCapacity = 1)
         answers["0"] = rows.take(1)

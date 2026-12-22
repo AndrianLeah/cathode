@@ -220,6 +220,23 @@ class FeedLoaderTest {
     }
 
     @Test
+    fun `an empty page is asked for again when it next shows, since a list that failed may look like one`() = runTest {
+        val loader = loader()
+        end()
+        assertEquals(FeedState.Empty, loader.state.value)
+
+        loader.onShown()
+        runCurrent()
+        assertEquals(FeedState.Loading, loader.state.value)
+        send(row("a", "1"))
+        loader.onShown()
+        runCurrent()
+
+        assertEquals(listOf("1"), loader.ids())
+        assertEquals(2, loads.size)
+    }
+
+    @Test
     fun `a page that is out of date loads again when it next shows`() = runTest {
         val loader = loader()
         send(row("a", "1"))
