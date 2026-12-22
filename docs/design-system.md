@@ -180,7 +180,7 @@ change while you look use tabular figures in the app.
 | `md.sys.typescale.title-large` | Bricolage Grotesque | 600 | 800 | 44 | 56 | 0 | the titles of the other rows, in `md.sys.color.on-surface-variant`; Subscriptions' last visit |
 | `md.sys.typescale.title-medium` | Google Sans Flex | 500 | 700 | 30 | 44 | 0.3 | a card's title, an option, the rail's labels, a row's text, a step, an account's name, a medium button |
 | `md.sys.typescale.title-small` | Google Sans Flex | 500 | 700 | 28 | 40 | 0.2 | a card's title in Compact home |
-| `md.sys.typescale.body-large` | Google Sans Flex | 400 | 500 | 32 | 48 | 1 | captions over the video |
+| `md.sys.typescale.body-large` | Google Sans Flex | 400 | 500 | 32 | 48 | 1 | emphasized: captions on the stage |
 | `md.sys.typescale.body-medium` | Google Sans Flex | 400 | 500 | 28 | 40 | 0.5 | the player's channel, views and age; the focused card's; the other comments, a description, the live chat, a question's text |
 | `md.sys.typescale.body-small` | Google Sans Flex | 400 | 500 | 24 | 32 | 0.8 | a card's channel, views and age; the names in the live chat, a comment's age |
 | `md.sys.typescale.label-large` | Google Sans Flex | 500 | 700 | 28 | 40 | 0.2 | small buttons, the seek bar's times |
@@ -189,13 +189,14 @@ change while you look use tabular figures in the app.
 
 ## cathode.typescale
 
-Two sizes M3 lacks between `title-medium` and `title-large`, named as M3E names a step between two (`-increased`). A
-card grows with the focus, and its title with it.
+Two sizes M3 lacks between `title-medium` and `title-large`, named as M3E names a step between two (`-increased`), since
+a card grows with the focus, and its title with it; and one for captions, which are read over a moving picture.
 
 | Token | /font | /weight | /weight-emphasized | /size | /line-height | /tracking | Used for |
 |---|---|---|---|---|---|---|---|
 | `cathode.typescale.title-medium-increased` | Google Sans Flex | 500 | 700 | 36 | 44 | 0 | emphasized: the focused card's title; the keyboard's letters; the comment you are on |
 | `cathode.typescale.title-small-increased` | Google Sans Flex | 500 | 700 | 32 | 40 | 0 | emphasized: the focused card's title in Compact home and in a grid; a suggestion, emphasized where it adds to what you typed |
+| `cathode.typescale.caption` | Google Sans Flex | 500 | 700 | 52 | 68 | 0 | captions on the whole screen; emphasized: not used |
 
 ## Fonts
 
@@ -387,6 +388,12 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.new-dot` | 16 | the dot of a channel with new videos (M3's small badge is 6 dp; 8 carries across a room) |
 | `cathode.size.listening` | 224 | the shape behind the microphone while Cathode listens |
 | `cathode.size.player` | 1728 | the player's bar and buttons: the screen less `player-side` on both sides |
+| `cathode.size.scrim/top` | 400 | how far the black from the top edge reaches, behind the title |
+| `cathode.size.scrim/controls` | 640 | how far the black from the bottom edge reaches, behind the controls |
+| `cathode.size.scrim/seeking` | 800 | the same behind the chapters, while seeking |
+| `cathode.size.scrim/up-next` | 960 | the same behind Up next |
+| `cathode.size.peek` | 48 | how much of Up next's cards shows under the controls |
+| `cathode.size.caption` | 1344 | a caption's widest box on the whole screen |
 | `cathode.size.stage/width` | 1008 | the video that has stepped aside |
 | `cathode.size.stage/height` | 567 | its height, 16:9 |
 | `cathode.size.pane` | 720 | what stands beside it (M3E's supporting pane, 360 dp) |
@@ -483,7 +490,8 @@ never copies. Text that changes from copy to copy is a text property.
 | `Seek bar` | `Size=Player` × `State=Rest, Focused` × `Chapters=False, True`; `Size=Stage`; `Size=Player, Stage` × `State=Live` | Position, Duration | `player` or `stage/width` wide: the wave and the track at `seek/*`, chapters as `progress/gap` gaps; label-large times; live: the wave runs the whole bar, with the `Badge` LIVE in place of the length |
 | `Chapter` | `State=Rest, Current` | Title, Start | a picture at the Compact card's sizes, `medium` or `card-picture` corners; title-small, or title-small-increased emphasized |
 | `Player controls` | | | `player` wide: the channel's `Avatar`, Description and Subscribe; the `Transport` in the middle; like, dislike, comments, save, captions, settings; no containers at rest but the play button's. On a live stream `forum` opens the live chat in place of `comment`. Under them show the tops of the cards of Up next |
-| `Video scrim` | `Place=Top, Bottom` | | `cathode.color.video-scrim` fading out over 400 px from the top, and from the bottom over 640 px behind the controls, 800 px behind the chapters while seeking, 960 px behind Up next |
+| `Video scrim` | `Place=Top, Bottom` | | `cathode.color.video-scrim` fading out: from the top over `scrim/top`, from the bottom over `scrim/controls`, `scrim/seeking` or `scrim/up-next`, by what stands on it |
+| `Caption` | `Size=Screen, Stage` | Text | what is said, in a box of `badge-scrim` with `small` corners, as wide as its longest line: `caption` on the whole screen, `caption` wide at most, its bottom `player-side` from the screen's; body-large emphasized on the stage. It stands above the seek bar and the button that skips when they show |
 | `Stage` | | Title, Details | the video at `stage/*` with `extra-large` corners, its title in headline-small emphasized, its details, a `Seek bar` (`Size=Stage`): what a menu, the comments, a description or the live chat leaves of the player |
 | `Pane` | `Kind=Settings, Captions, Save, Comments, Description, Chat, Channel, Setting, Language, Cast, Phone` | | beside the stage, `pane` wide: a title in headline-large emphasized, then `Option row`s for settings (up and down change the setting, left and right its value), a column of `Option`s, `Comment`s, the `Stat`s, `Channel link` and text of a description, or `Chat message`s with the newest at the bottom; in Settings, a `Preview` and what the setting does, the languages as two columns of `Option`s, each level with a row, or `Step`s and what they lead to; the channel card is a `Page` avatar, the name, the subscribers and two `Button`s; `pane-height` tall and fading over `pane-fade` where the text goes on |
 | `Comment` | `State=Rest, Focused` | Author, Age, Text, Likes, Replies (on or off) | `pane` wide: a pill with an `Avatar` and the author, the age beside it; the text at `comment-text`, body-medium, or title-medium-increased with the focus; `thumb_up` and the likes, the replies and `chevron_right`: OK opens them |
