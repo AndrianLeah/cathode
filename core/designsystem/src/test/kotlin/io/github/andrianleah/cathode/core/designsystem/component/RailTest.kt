@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
@@ -39,14 +40,47 @@ class RailTest {
     private var open by mutableStateOf(false)
     private val picked = mutableListOf<Int>()
 
-    private fun show(open: Boolean, items: List<RailItem> = RailSamples.english, page: Color = Color.Black) {
+    private fun show(open: Boolean, items: List<RailItem> = RailSamples.english, page: Color = Color.Black, chosen: Int = home) {
         this.open = open
         tv.show {
             CathodeTheme {
                 Box(Modifier.fillMaxSize().background(page).focusable().testTag("page"))
-                Rail(items, home, this.open, onSelect = { picked += it })
+                Rail(items, chosen, this.open, onSelect = { picked += it })
             }
         }
+    }
+
+    private val account = Rect(0f, 40f, 512f, 146f)
+    private fun mayas(color: Color) = color == avatarColor("Maya")
+
+    @Test
+    fun `whoever is signed in has their picture where the others have an icon`() {
+        show(open = false, RailSamples.signedIn)
+        assertNear(Rect(48f, 64f, 112f, 128f), tv.drawn(account, ::mayas))
+
+        open = true
+        assertNear(Rect(48f, 64f, 112f, 128f), tv.drawn(account, ::mayas))
+        assertEquals(128f, tv.bounds("label", inside = "rail item 0").left)
+        tv.press(Key.DirectionUp, times = home)
+        assertNear(Rect(24f, 48f, 241f, 144f), tv.drawn(account) { it == SysColor.inverseSurface }, 3f)
+        tv.savePicture("03-home-rail-open-on-your-account")
+    }
+
+    @Test
+    fun `while Accounts is open their picture is a square, closed in a frame and open in the deep red pill`() {
+        show(open = false, RailSamples.signedIn, chosen = 0)
+        assertNear(Rect(48f, 64f, 112f, 128f), tv.drawn(account, ::mayas))
+        assertTrue(mayas(tv.colorAt(Offset(55f, 71f))), "a square")
+        assertNear(Rect(36f, 52f, 124f, 140f), tv.drawn(account) { it == SysColor.primaryContainer })
+        assertEquals(SysColor.primaryContainer, tv.colorAt(Offset(39f, 96f)))
+        assertEquals(Color.Black, tv.colorAt(Offset(45f, 96f)))
+        assertEquals(Color.Black, tv.colorAt(Offset(130f, 96f))) // No pill.
+
+        open = true
+        tv.press(Key.DirectionDown)
+        assertNear(Rect(24f, 48f, 241f, 144f), tv.drawn(account) { it == SysColor.primaryContainer }, 3f)
+        assertEquals(SysColor.primaryContainer, tv.colorAt(Offset(45f, 96f)))
+        assertTrue(mayas(tv.colorAt(Offset(55f, 71f))), "still a square")
     }
 
     private fun assertFocused(item: Int) = tv.compose.onNodeWithTag("rail item $item").assertIsFocused().let { }

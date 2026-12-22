@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsNode
@@ -37,6 +38,8 @@ class VideoCardTest {
     @get:Rule val tv = TvRule()
 
     private var focus by mutableFloatStateOf(0f)
+    private var squeeze by mutableFloatStateOf(0f)
+    private var narrow by mutableStateOf(false)
     private var video by mutableStateOf(Samples.home[0].videos[1].copy(pictureUrl = null)) // Two lines, watched.
 
     /** The card where drawing 01 has the one with the focus. */
@@ -48,6 +51,70 @@ class VideoCardTest {
                 Box(Modifier.offset(356.dp, 76.dp)) { VideoCard(this@VideoCardTest.video, { this@VideoCardTest.focus }, {}, Modifier.testTag("card")) }
             }
         }
+    }
+
+    /** A Compact one where drawing 09 has the first at rest; [measured] counts how often it was. */
+    private fun showCompact(measured: () -> Unit = {}) = tv.show {
+        CathodeTheme {
+            Box(Modifier.offset(300.dp, 24.dp)) {
+                VideoCard(
+                    video, { focus }, {},
+                    Modifier.testTag("card").layout { card, room -> measured(); card.measure(room).run { layout(width, height) { place(0, 0) } } },
+                    CardSize.Compact, { squeeze }, narrow,
+                )
+            }
+        }
+    }
+
+    private fun lines(look: String) = listOf("title", "channel", "details").map { line -> tv.bounds(line, inside = look).run { top to bottom } }
+
+    @Test
+    fun `a Compact one is smaller at rest and with the focus`() {
+        video = video.copy(watched = null)
+        showCompact()
+        assertNear(Rect(600f, 48f, 980f, 262f), tv.bounds("picture"), 0.5f)
+        assertEquals(listOf(282f to 362f, 370f to 402f, 402f to 434f), lines("at rest"))
+        assertEquals(968f to 250f, tv.bounds("badge").run { right to bottom })
+
+        focus = 1f
+        assertNear(Rect(600f, 48f, 1060f, 307f), tv.bounds("picture"), 0.5f)
+        assertEquals(listOf(327f to 407f, 415f to 447f, 447f to 479f), lines("with the focus"))
+        assertEquals(620f, tv.bounds("title", inside = "with the focus").left)
+        assertNear(Rect(588f, 36f, 1072f, 499f), tv.drawn(Rect(500f, 0f, 1200f, 700f)) { it == SysColor.surfaceContainer })
+        assertEquals(499f - 48f, tv.bounds("card").height)
+    }
+
+    @Test
+    fun `beside the one with the focus a Compact one is squeezed, its words laid out for that`() {
+        video = video.copy(watched = 0.5f, title = "The lookout at the last bend, an hour before sunset")
+        showCompact()
+        val wide = tv.bounds("title", inside = "at rest").width
+
+        narrow = true
+        squeeze = 1f
+        assertNear(Rect(600f, 48f, 940f, 239f), tv.bounds("picture"), 0.5f)
+        assertEquals(380f to 340f, wide to tv.bounds("title", inside = "at rest").width)
+        assertEquals(259f to 339f, lines("at rest")[0])
+        assertEquals(928f to 227f, tv.bounds("badge").run { right to bottom })
+        val watched = tv.drawn(Rect(500f, 200f, 1100f, 260f)) { it == SysColor.primary }
+        assertNear(Rect(607f, 231f, 769f, 239f), watched, 2f) // It begins inside the picture's round corner.
+    }
+
+    @Test
+    fun `nothing is measured again while a Compact one grows or is squeezed`() {
+        var measured = 0
+        focus = 0.1f
+        showCompact { measured++ }
+        tv.compose.waitForIdle()
+        val before = measured
+
+        repeat(8) { step ->
+            focus = 0.2f + step / 10f
+            squeeze = 0.8f - step / 10f
+            tv.compose.waitForIdle()
+        }
+
+        assertEquals(before, measured)
     }
 
     private fun move(focus: Float) = tv.compose.runOnIdle { this.focus = focus }

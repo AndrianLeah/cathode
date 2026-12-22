@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
@@ -43,6 +45,8 @@ import org.junit.runner.Description
 import org.junit.runners.model.Statement
 import java.io.File
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * The TV of a test: a 1920 × 1080 screen (robolectric.properties beside this), driven by a remote. Everything it
@@ -112,9 +116,14 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
         return tagged.findRootCoordinates().localBoundingBoxOf(tagged, clipBounds = false)
     }
 
+    /** What is on the screen now. */
+    fun screen(): PixelMap = compose.onRoot().captureToImage().toPixelMap()
+
+    fun colorAt(point: Offset): Color = screen()[point]
+
     /** The smallest rectangle around the pixels of [within] whose colour is [wanted], in px of the screen. */
     fun drawn(within: Rect, wanted: (Color) -> Boolean): Rect {
-        val screen = compose.onRoot().captureToImage().toPixelMap()
+        val screen = screen()
         val area = within.intersect(Rect(0f, 0f, screen.width.toFloat(), screen.height.toFloat()))
         var found: Rect? = null
         for (y in area.top.toInt() until area.bottom.toInt()) {
@@ -136,6 +145,14 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
             compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
+}
+
+operator fun PixelMap.get(point: Offset): Color = this[point.x.toInt(), point.y.toInt()]
+
+/** The point at [degrees] clockwise from the top, at [reach] of the way from the middle to the edge. */
+fun Rect.along(degrees: Float, reach: Float): Offset {
+    val angle = Math.toRadians(degrees.toDouble())
+    return center + Offset((sin(angle) * width / 2 * reach).toFloat(), (-cos(angle) * height / 2 * reach).toFloat())
 }
 
 /** Whether a colour that is drawn is [other], but for a step or two of 255: what fades in stops one before its own. */

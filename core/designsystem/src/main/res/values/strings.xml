@@ -2,4 +2,6 @@
 <resources>
     <!-- On the corner of a stream's picture. -->
     <string name="card_badge_live">LIVE</string>
+    <!-- Read out for a channel with new videos: its name. -->
+    <string name="column_row_new">%1$s, new videos</string>
 </resources>

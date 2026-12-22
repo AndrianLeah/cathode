@@ -35,7 +35,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
 import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
-import io.github.andrianleah.cathode.core.designsystem.component.cardHeight
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.model.Video
@@ -133,7 +133,7 @@ private fun Row(row: VideoRow, index: Int, state: RowsState, start: Dp, onOpen: 
             Modifier.graphicsLayer { alpha = state.titles().coerceIn(0f, 1f) }.padding(start = start, end = Space.playerSide),
         )
         Spacer(Modifier.height(Space.rowTitle))
-        StripRow(own, row.videos.size, cardHeight(own.hasWave)) { card -> Card(row.videos[card], index, card, state, onOpen) }
+        StripRow(own, row.videos.size, CardSize.Default.height(own.hasWave)) { card -> Card(row.videos[card], index, card, state, onOpen) }
     }
 }
 

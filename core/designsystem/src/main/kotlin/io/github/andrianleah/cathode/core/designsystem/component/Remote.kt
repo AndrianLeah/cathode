@@ -47,8 +47,10 @@ internal fun Modifier.button(remote: Remote, enabled: Boolean = true, onClick: (
 }
 
 /** One of several to choose from. */
-internal fun Modifier.choice(remote: Remote, chosen: Boolean, onChoose: () -> Unit) = with(remote) {
-    watched().selectable(chosen, source, indication = null, role = Role.RadioButton, onClick = onChoose)
+internal fun Modifier.choice(
+    remote: Remote, chosen: Boolean, onChoose: () -> Unit, role: Role = Role.RadioButton,
+) = with(remote) {
+    watched().selectable(chosen, source, indication = null, role = role, onClick = onChoose)
 }
 
 /** The colour behind a button, which is white with the focus; without a colour of its own, null, the white fades in. */

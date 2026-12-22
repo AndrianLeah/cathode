@@ -2,7 +2,6 @@ package io.github.andrianleah.cathode.core.designsystem.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -33,22 +31,33 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size as PxSize
 import androidx.compose.ui.geometry.lerp
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.util.lerp
+import io.github.andrianleah.cathode.core.designsystem.token.Corner
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 
-/** A place the rail leads to: its name, and its icon as a line and, when it is the chosen one, filled. */
-data class RailItem(val label: String, @param:DrawableRes val icon: Int, @param:DrawableRes val iconFilled: Int)
+/**
+ * A place the rail leads to: its name, and its icon as a line and, when it is the chosen one, filled. The one that leads
+ * to your account has your picture for an icon, once you are signed in.
+ */
+data class RailItem(
+    val label: String,
+    @param:DrawableRes val icon: Int,
+    @param:DrawableRes val iconFilled: Int,
+    val person: RailPerson? = null,
+)
+
+/** Who is signed in, by [RailItem.label]. */
+data class RailPerson(val pictureUrl: String?)
 
 /**
  * The rail at the left of the screen, over the page. Closed, it is a column of icons that no key reaches. Open, it has
@@ -65,10 +74,9 @@ fun Rail(items: List<RailItem>, selected: Int, open: Boolean, onSelect: (Int) ->
     Column(
         modifier = modifier
             .fillMaxSize()
-            .drawBehind { drawGround(opening.value, showing.value) }
+            .drawBehind { drawGround(Size.railExpanded, opening.value, showing.value) }
             .padding(start = Space.railStart, top = Space.step12)
-            .focusProperties { onExit = { if (requestedFocusDirection in BY_KEY) cancelFocusChange() } }
-            .focusGroup(),
+            .keepingFocus(),
         verticalArrangement = Arrangement.spacedBy(Space.step2),
     ) {
         items.forEachIndexed { index, item ->
@@ -110,19 +118,24 @@ private fun Item(
             .widthIn(max = Size.railExpanded - Space.railStart)
             .height(Size.railItem)
             .drawBehind {
-                if (chosen) drawPill(SysColor.primaryContainer, opening.value)
+                if (chosen && item.person != null) drawFrame(1f - opening.value)
+                if (chosen) drawPill(SysColor.primaryContainer, opening.value, alpha = if (item.person == null) 1f else opening.value)
                 if (white.value > 0f) drawPill(SysColor.inverseSurface.copy(alpha = white.value), opening.value)
             }
-            .padding(horizontal = Space.step8),
-        horizontalArrangement = Arrangement.spacedBy(Space.step6),
+            .padding(start = if (item.person == null) Space.step8 else Space.step6, end = Space.step8),
+        horizontalArrangement = Arrangement.spacedBy(if (item.person == null) Space.step6 else Space.step4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painter = painterResource(if (chosen) item.iconFilled else item.icon),
-            contentDescription = null,
-            modifier = Modifier.size(Size.iconRail).testTag("icon"),
-            tint = content,
-        )
+        if (item.person != null) {
+            Avatar(item.label, item.person.pictureUrl, Size.avatarRail, shape = if (chosen) AvatarShape.Square else AvatarShape.Circle)
+        } else {
+            Icon(
+                painter = painterResource(if (chosen) item.iconFilled else item.icon),
+                contentDescription = null,
+                modifier = Modifier.size(Size.iconRail).testTag("icon"),
+                tint = content,
+            )
+        }
         ExactText(
             text = item.label,
             style = if (chosen || focused) Type.titleMediumEmphasized else Type.titleMedium,
@@ -132,33 +145,21 @@ private fun Item(
     }
 }
 
-/** What the open rail stands on: the scrim over the whole page, and from the left a black that fades into it. */
-private fun DrawScope.drawGround(opening: Float, showing: Float) {
-    if (showing > 0f) drawRect(SysColor.scrim, alpha = showing.coerceAtMost(1f))
-    val fade = Size.railFade.toPx()
-    val edge = lerp(-fade, Size.railExpanded.toPx(), opening)
-    if (edge > 0f) drawRect(SysColor.surface, size = PxSize(edge, size.height))
-    if (edge > -fade) {
-        val brush = Brush.horizontalGradient(
-            0f to SysColor.surface,
-            0.5f to SysColor.surface.copy(alpha = 0.6f),
-            1f to SysColor.surface.copy(alpha = 0f),
-            startX = edge,
-            endX = edge + fade,
-        )
-        drawRect(brush, Offset(edge, 0f), PxSize(fade, size.height))
-    }
-}
-
 /** Closed, M3's indicator behind the icon; open, around the icon and the label. */
-private fun DrawScope.drawPill(color: Color, opening: Float) {
+private fun DrawScope.drawPill(color: Color, opening: Float, alpha: Float = 1f) {
     val height = Size.railIndicatorHeight.toPx()
     val closed = Rect(Offset(0f, (size.height - height) / 2), PxSize(Size.railIndicatorWidth.toPx(), height))
     val pill = lerp(closed, Rect(Offset.Zero, size), opening)
-    drawRoundRect(color, pill.topLeft, pill.size, CornerRadius(pill.height / 2))
+    drawRoundRect(color, pill.topLeft, pill.size, CornerRadius(pill.height / 2), alpha = alpha.coerceIn(0f, 1f))
 }
 
-private val BY_KEY = setOf(FocusDirection.Left, FocusDirection.Right, FocusDirection.Up, FocusDirection.Down)
-
-/** Animations that cross the screen end within a px of where they go. */
-private const val FINE = 0.001f
+/** What says that your account is open, around your picture on the closed rail. */
+private fun DrawScope.drawFrame(alpha: Float) {
+    val line = Size.avatarFrame.toPx()
+    val side = Size.avatarChosen.toPx() - line
+    val middle = Offset(Space.step6.toPx() + Size.avatarRail.toPx() / 2, size.height / 2)
+    drawRoundRect(
+        SysColor.primaryContainer, middle - Offset(side / 2, side / 2), PxSize(side, side),
+        CornerRadius(Corner.large.toPx() - line / 2), Stroke(line), alpha.coerceIn(0f, 1f),
+    )
+}

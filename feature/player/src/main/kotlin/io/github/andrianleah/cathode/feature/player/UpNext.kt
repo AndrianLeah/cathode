@@ -19,7 +19,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.res.stringResource
-import io.github.andrianleah.cathode.core.designsystem.component.cardHeight
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
  * From the screen's bottom to the cards' tops: their words end at the margin there, and their tone reaches past it. As in
  * every row, the videos it starts with decide whether there is room for a wave: it does not move while you are on it.
  */
-private fun cards(row: VideoRow) = cardHeight(hasWave = row.videos.any { it.watched != null }) - Space.focusInsetBottom + Space.step12
+private fun cards(row: VideoRow) = CardSize.Default.height(hasWave = row.videos.any { it.watched != null }) - Space.focusInsetBottom + Space.step12
 
 /** The videos that follow: open, with only their tops under the controls, or [over] the video alone, only ready. */
 internal data class UpNext(val row: VideoRow, val over: Showing) {

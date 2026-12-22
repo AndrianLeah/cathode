@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -44,12 +45,13 @@ fun ChapterCard(
 ) {
     val start = formatTime(startMs)
     val growing by rememberGrowing(current)
+    val growth = remember(current) { Growth(PICTURE, current) }
     Box(modifier.size(chapterWidth, chapterHeight).semantics { contentDescription = "$title, $start" }) {
         Box(Modifier.matchParentSize().clearAndSetSemantics {}) { // The card says it all, as a video's does.
-            picture(Modifier.growing(PICTURE, current))
-            Words(title, start, large = false, "at rest", Type.titleSmall, Type.bodySmall, SysColor.onSurfaceVariant, current)
+            picture(Modifier.growing(growth))
+            Words(title, start, large = false, "at rest", Type.titleSmall, Type.bodySmall, SysColor.onSurfaceVariant, growth)
             if (growing) {
-                Words(title, start, large = true, "current", Type.titleSmallIncreasedEmphasized, Type.bodyMedium, SysColor.onSurface, current)
+                Words(title, start, large = true, "current", Type.titleSmallIncreasedEmphasized, Type.bodyMedium, SysColor.onSurface, growth)
             }
         }
     }
@@ -57,8 +59,8 @@ fun ChapterCard(
 
 @Composable
 private fun Words(
-    title: String, start: String, large: Boolean, tag: String, name: TextStyle, time: TextStyle, color: Color, current: () -> Float,
-) = WordsUnder(PICTURE, large, below = Space.step4, current, Modifier.testTag(tag)) {
+    title: String, start: String, large: Boolean, tag: String, name: TextStyle, time: TextStyle, color: Color, growth: Growth,
+) = WordsUnder(growth, large, below = Space.step4, Modifier.testTag(tag)) {
     ExactText(title, name, color, Modifier.fillMaxWidth().testTag("title"))
     ExactText(start, time, color, Modifier.testTag("start"))
 }

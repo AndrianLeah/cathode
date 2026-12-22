@@ -15,13 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -33,13 +31,12 @@ import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.token.CathodeColor
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.testing.TvRule
+import io.github.andrianleah.cathode.core.testing.along
 import io.github.andrianleah.cathode.core.testing.assertNear
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import kotlin.math.cos
-import kotlin.math.sin
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
@@ -87,7 +84,7 @@ class PlayerButtonsTest {
         focus("captions")
 
         assertNear(captions, tv.drawn(captions, white))
-        assertEquals(video, tv.at(captions.topLeft + Offset(8f, 8f)))
+        assertEquals(video, tv.colorAt(captions.topLeft + Offset(8f, 8f)))
         assertEquals(40f, tv.drawn(captions, dark).width, 5f)
         tv.compose.onNodeWithTag("captions").assertContentDescriptionEquals("Captions")
     }
@@ -136,9 +133,9 @@ class PlayerButtonsTest {
         assertNear(play, tv.drawn(play, white))
         // Twelve lobes: one every 30°, with 93 % of its reach between two.
         repeat(12) { lobe ->
-            assertEquals(SysColor.inverseSurface, tv.at(play.along(30f * lobe, 0.96f)), "lobe $lobe")
-            assertEquals(video, tv.at(play.along(30f * lobe + 15f, 0.96f)), "between lobe $lobe and the next")
-            assertEquals(SysColor.inverseSurface, tv.at(play.along(30f * lobe + 15f, 0.90f)), "under them")
+            assertEquals(SysColor.inverseSurface, tv.colorAt(play.along(30f * lobe, 0.96f)), "lobe $lobe")
+            assertEquals(video, tv.colorAt(play.along(30f * lobe + 15f, 0.96f)), "between lobe $lobe and the next")
+            assertEquals(SysColor.inverseSurface, tv.colorAt(play.along(30f * lobe + 15f, 0.90f)), "under them")
         }
     }
 
@@ -150,13 +147,13 @@ class PlayerButtonsTest {
 
         tv.compose.onRoot().performKeyInput { keyDown(Key.DirectionCenter) }
         tv.compose.waitForIdle()
-        assertEquals(video, tv.at(play.along(15f, 0.89f)))
-        assertEquals(SysColor.inverseSurface, tv.at(play.along(15f, 0.83f)))
-        assertEquals(SysColor.inverseSurface, tv.at(play.along(0f, 0.96f)))
+        assertEquals(video, tv.colorAt(play.along(15f, 0.89f)))
+        assertEquals(SysColor.inverseSurface, tv.colorAt(play.along(15f, 0.83f)))
+        assertEquals(SysColor.inverseSurface, tv.colorAt(play.along(0f, 0.96f)))
 
         tv.compose.onRoot().performKeyInput { keyUp(Key.DirectionCenter) }
         tv.compose.waitForIdle()
-        assertEquals(SysColor.inverseSurface, tv.at(play.along(15f, 0.90f)))
+        assertEquals(SysColor.inverseSurface, tv.colorAt(play.along(15f, 0.90f)))
         assertEquals(1, clicks)
     }
 
@@ -184,8 +181,8 @@ class PlayerButtonsTest {
         assertEquals(112f, skip.height)
         assertEquals(353f, skip.width, 6f)
         assertNear(skip, tv.drawn(skip, white))
-        assertEquals(SysColor.inverseSurface, tv.at(Offset(skip.left + 20, skip.top + 20)))
-        assertEquals(video, tv.at(Offset(skip.left + 12, skip.top + 12)))
+        assertEquals(SysColor.inverseSurface, tv.colorAt(Offset(skip.left + 20, skip.top + 20)))
+        assertEquals(video, tv.colorAt(Offset(skip.left + 12, skip.top + 12)))
         assertEquals(skip.right - 48f, tv.drawn(skip, dark).right, 4f)
         tv.compose.onNodeWithText("Skip sponsor", useUnmergedTree = true).assertExists()
     }
@@ -201,18 +198,10 @@ class PlayerButtonsTest {
     }
 }
 
-private fun TvRule.at(point: Offset): Color = compose.onRoot().captureToImage().toPixelMap()[point.x.toInt(), point.y.toInt()]
-
 private fun TvRule.brightest(within: Rect): Color {
-    val screen = compose.onRoot().captureToImage().toPixelMap()
+    val screen = screen()
     return (within.top.toInt() until within.bottom.toInt())
         .flatMap { y -> (within.left.toInt() until within.right.toInt()).map { x -> screen[x, y] } }.maxBy { it.red }
-}
-
-/** The point at [degrees] clockwise from the top, at [reach] of the way from the middle to the edge. */
-private fun Rect.along(degrees: Float, reach: Float): Offset {
-    val angle = Math.toRadians(degrees.toDouble())
-    return center + Offset((sin(angle) * width / 2 * reach).toFloat(), (-cos(angle) * height / 2 * reach).toFloat())
 }
 
 private fun Color.over(ground: Color) = Color(
