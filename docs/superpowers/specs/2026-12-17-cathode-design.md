@@ -191,7 +191,8 @@ as its TV app has it (Andrian's choice).
 - Shorts are hidden in every feed, not only on Home.
 - **Signed out,** when the service sends an empty Home: a line that invites to sign in with its button, then popular
   live streams in rows from the engine's live feed, which works without an account (checked on the emulator), so
-  Home is never empty (Andrian: "Live rows and sign-in").
+  Home is never empty (Andrian: "Live rows and sign-in"). The line stands over the first row, Up from it. An account
+  whose sign-in the service no longer takes gets it too, over what Home shows then.
 
 ### Search
 
@@ -203,10 +204,13 @@ the same cards as Home. What you search for is the page's headline, very large; 
 
 ### Subscriptions
 
-- A column of channels on the left (All, then the channels; a dot marks a channel with new videos), the videos on the
-  right.
+- A column of channels on the left (All, then the channels with new videos, marked by a dot, then the others by name), the
+  videos on the right. The dot goes once you have seen the channel's videos.
 - Newest first, not the service's "Most relevant", with a heading where the last visit stopped ("Your last visit, 2
-  days ago").
+  days ago"). The service gives no dates, so the heading stands before the first video, streams aside, that was there
+  last time. Coming back within half an hour is the same visit; with nothing new there is no heading.
+- A list's videos are asked for once the focus has rested on it for 300 ms; until then the ones before stay. Left from the
+  videos goes back to the list, Back too, then to Home.
 
 ### Player
 
@@ -217,7 +221,8 @@ the same cards as Home. What you search for is the page's headline, very large; 
   (Watch later and playlists), then captions and settings (quality, speed, audio track). On a live stream the button
   for comments opens the live chat instead. Not there: Ask, shopping, Thanks, Join. A button comes with the plan that
   makes it work: what needs an account (Subscribe, like, dislike) with sign-in, what opens beside the video with those
-  panes.
+  panes. Subscribe, like and dislike are there only for somebody signed in; each shows at once, OK on one that is on
+  takes it back, and what does not reach the service goes back to what it was.
 - Down from the controls brings up "Up next": the controls step away and the videos that follow stand in one row over
   the video. Right or Left with the controls hidden seeks, with a strip of chapter thumbnails, the one you are in
   larger, and the time under the seek bar's handle. A video without chapters shows one picture of the moment, over the
@@ -250,7 +255,8 @@ the same cards as Home. What you search for is the page's headline, very large; 
 ### Library
 
 Watch history, Watch later, liked videos and playlists: a column of lists, with the videos of the one you are on in a
-grid beside it, as in Subscriptions.
+grid beside it, as in Subscriptions. A video opened from a playlist goes on with the next one of it. What you do in the
+player (watch, like, subscribe) shows in the lists when you come back to them.
 
 ### Sign in and accounts
 
@@ -260,7 +266,10 @@ grid beside it, as in Subscriptions.
   without an account; Subscriptions and Library say what signing in would show there.
 - Several accounts. Cathode opens straight into the last account used, with no "Who's watching" screen; the avatar at
   the top of the rail opens **Accounts**, a page with each account's avatar and name and a place to add one. The one
-  you are on also shows its address, and "Remove" under it.
+  you are on also shows its address, and "Remove" under it, which asks first and deletes only the sign-in on this TV.
+- Changing account starts every page again: nothing of the one before shows afterwards.
+- The sign-ins stay on the TV, in the app's private storage, where the engine keeps them. Android's backup, which would
+  copy them to the owner's cloud, is off.
 - Accounts take Material 3 Expressive's moving shapes (Andrian: "per la selezione dell'account usa anche le forme di
   M3E che si muovono no?"): a circle at rest, a rounded square for the one in use, and for the one you are on a
   nine-sided cookie that grows and turns as the focus arrives. After OK it keeps turning until Home shows.
