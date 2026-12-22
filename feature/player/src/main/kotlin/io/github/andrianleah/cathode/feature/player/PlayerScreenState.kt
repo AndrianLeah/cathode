@@ -1,0 +1,163 @@
+package io.github.andrianleah.cathode.feature.player
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
+import io.github.andrianleah.cathode.core.model.Phase
+import io.github.andrianleah.cathode.core.model.Player
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+/** What stands over the video. */
+internal enum class Showing { Video, Controls, Seeking, UpNext, Settings, Captions }
+
+/** How long the controls stay without a key, while the video plays. */
+private const val ALONE_MS = 3_000L
+
+private val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
+private val BACKWARD = setOf(Key.DirectionLeft, Key.MediaRewind)
+private val FORWARD = setOf(Key.DirectionRight, Key.MediaFastForward)
+
+/**
+ * What shows over the video, and what each key of the remote does there. It hears every key before what is on the screen
+ * does, so that none is lost while things come and go; those it has no use for go on to the button with the focus.
+ */
+@Stable
+internal class PlayerScreenState(private val player: Player, private val scope: CoroutineScope) {
+    var showing by mutableStateOf(Showing.Video)
+        private set
+
+    /** What showed before the controls: the focus comes back to the button that opened it. */
+    var before = Showing.Video
+        private set
+
+    val notices = Notices(player, scope, onMessage = { show(Showing.Video) })
+
+    /** The keys that are down and did something here: what they do next, and that they come up, is no button's. */
+    private val used = mutableSetOf<Key>()
+    private var alone: Job? = null
+
+    init {
+        scope.launch {
+            player.state.map { it.phase }.distinctUntilChanged().collect { phase ->
+                if (phase == Phase.Paused && showing == Showing.Video) show(Showing.Controls) else stayAWhile()
+            }
+        }
+    }
+
+    fun onKey(event: KeyEvent): Boolean {
+        stayAWhile()
+        val key = event.key
+        return when (event.type) {
+            KeyEventType.KeyUp -> used.remove(key)
+            // Held, a key goes on seeking; anything else it does once, whatever has come to show meanwhile.
+            KeyEventType.KeyDown if event.isRepeated && key in used -> { if (showing == Showing.Seeking) seek(key, held = true); true }
+            KeyEventType.KeyDown -> press(key).also { if (it) used += key }
+            else -> false
+        }
+    }
+
+    /** False when there is nothing left to go back from but the player. */
+    fun onBack(): Boolean {
+        when (showing) {
+            Showing.Video -> return false
+            Showing.Controls -> show(Showing.Video)
+            Showing.Seeking -> show(before)
+            Showing.UpNext, Showing.Settings, Showing.Captions -> show(Showing.Controls)
+        }
+        return true
+    }
+
+    fun toggle() = if (player.state.value.phase == Phase.Paused) player.play() else player.pause()
+
+    fun openSettings() = show(Showing.Settings)
+
+    fun openCaptions() = show(Showing.Captions)
+
+    /** Says whether [key] did something. */
+    private fun press(key: Key): Boolean {
+        when (key) {
+            Key.MediaPlayPause -> if (player.state.value.phase == Phase.Paused) play() else pause()
+            Key.MediaPlay -> play()
+            Key.MediaPause, Key.MediaStop -> pause()
+            Key.MediaPrevious -> player.previous()
+            Key.MediaNext -> player.next()
+            else -> return if (notices.message != null) key !in OK else pressHere(key)
+        }
+        return true
+    }
+
+    private fun pressHere(key: Key): Boolean {
+        when (showing) {
+            Showing.Video -> when (key) {
+                in OK, Key.DirectionUp, Key.DirectionDown -> show(Showing.Controls)
+                else -> return seek(key, held = false)
+            }
+            Showing.Controls -> when (key) {
+                Key.DirectionUp -> show(Showing.Seeking)
+                Key.DirectionDown -> if (!player.state.value.upNext?.videos.isNullOrEmpty()) show(Showing.UpNext)
+                Key.MediaRewind, Key.MediaFastForward -> seek(key, held = false)
+                else -> return false
+            }
+            Showing.Seeking -> when (key) {
+                Key.DirectionDown -> show(Showing.Controls)
+                Key.DirectionUp, in OK -> Unit
+                else -> return seek(key, held = false)
+            }
+            Showing.UpNext -> when (key) {
+                Key.DirectionUp -> show(Showing.Controls)
+                else -> return false
+            }
+            Showing.Settings, Showing.Captions -> return false
+        }
+        return true
+    }
+
+    private fun seek(key: Key, held: Boolean): Boolean {
+        if (key !in FORWARD && key !in BACKWARD) return false
+        show(Showing.Seeking)
+        return true
+    }
+
+    private fun play() {
+        player.play()
+        if (showing == Showing.Controls) show(Showing.Video)
+    }
+
+    private fun pause() {
+        player.pause()
+        if (showing == Showing.Video && notices.message == null) show(Showing.Controls)
+    }
+
+    private fun show(next: Showing) {
+        val last = showing
+        if (next == last) return
+        if (last == Showing.UpNext) player.browsing(false)
+        if (next == Showing.UpNext) player.browsing(true)
+        if (next == Showing.Controls || next == Showing.Seeking) before = last
+        showing = next
+        stayAWhile()
+    }
+
+    /** What nobody uses goes by itself, but not while the video is paused or waits. */
+    private fun stayAWhile() {
+        alone?.cancel()
+        if (showing != Showing.Controls && showing != Showing.Seeking) return
+        if (player.state.value.phase != Phase.Playing) return
+        alone = scope.launch {
+            delay(ALONE_MS)
+            show(Showing.Video)
+        }
+    }
+}

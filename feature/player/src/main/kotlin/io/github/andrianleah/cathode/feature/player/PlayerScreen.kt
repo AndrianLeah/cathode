@@ -1,0 +1,74 @@
+package io.github.andrianleah.cathode.feature.player
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.andrianleah.cathode.core.designsystem.component.ScrimPlace
+import io.github.andrianleah.cathode.core.designsystem.component.VideoScrim
+import io.github.andrianleah.cathode.core.model.Player
+
+/**
+ * What [player] plays, and over it what the remote calls for. [video] fills the box it is given, which already has the
+ * picture's proportions.
+ */
+@Composable
+fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifier) -> Unit) {
+    val scope = rememberCoroutineScope()
+    val screen = remember(player) { PlayerScreenState(player, scope) }
+    val state by player.state.collectAsStateWithLifecycle()
+    val progress = player.progress.collectAsStateWithLifecycle()
+    val showing = screen.showing
+    BackHandler { if (!screen.onBack()) onLeave() }
+
+    val places = remember { Places() }
+    var lost by remember { mutableIntStateOf(0) }
+    LaunchedEffect(showing, screen.notices.message == null, lost) {
+        when {
+            screen.notices.message != null -> Unit // Its button takes the focus.
+            showing == Showing.Video || showing == Showing.Seeking -> places.screen.requestFocus()
+            showing != Showing.Controls -> Unit
+            screen.before == Showing.Settings -> places.settings.requestFocus()
+            screen.before == Showing.Captions && state.captions.all.isNotEmpty() -> places.captions.requestFocus()
+            else -> places.play.requestFocus()
+        }
+    }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .onPreviewKeyEvent(screen::onKey)
+            .onFocusChanged { if (!it.hasFocus) lost++ }
+            .focusRequester(places.screen)
+            .focusable(),
+    ) {
+        Box(Modifier.fillMaxSize(), Alignment.Center) { video(Modifier.aspectRatio(state.aspect)) }
+
+        val titled = showing == Showing.Controls || showing == Showing.UpNext
+        Fading(titled) { VideoScrim(ScrimPlace.Top) }
+        Fading(showing == Showing.Controls, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.Controls) }
+        Fading(showing == Showing.Seeking, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.Seeking) }
+        Fading(showing == Showing.UpNext, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.UpNext) }
+        Waiting(screen.notices)
+
+        Fading(titled) { Title(state.video) }
+        Fading(showing.takeIf { it == Showing.Controls || it == Showing.Seeking }, Modifier.fillMaxSize()) {
+            Bar(state, progress, seeking = it == Showing.Seeking)
+        }
+        Fading(showing == Showing.Controls, Modifier.fillMaxSize()) { Buttons(state, player, screen, places) }
+        NoticeMessage(screen.notices, onLeave)
+    }
+}

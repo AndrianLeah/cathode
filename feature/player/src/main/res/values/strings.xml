@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the player's buttons do, read aloud: they show only an icon. -->
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_next">Next</string>
+    <string name="player_captions">Captions</string>
+    <string name="player_settings">Settings</string>
+
+    <!-- Under a message's title stands the service's reason; the body is for when it gives none. -->
+    <string name="player_failed_title">This video can\'t play</string>
+    <string name="player_failed_body">Try another one, or come back later.</string>
+    <string name="player_upcoming_title">This video hasn\'t started yet</string>
+    <string name="player_upcoming_body">Cathode starts it as soon as it can.</string>
+    <string name="player_go_back">Go back</string>
+</resources>

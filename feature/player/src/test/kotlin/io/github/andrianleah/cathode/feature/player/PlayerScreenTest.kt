@@ -1,0 +1,91 @@
+package io.github.andrianleah.cathode.feature.player
+
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.model.PlayerState
+import io.github.andrianleah.cathode.core.testing.FakePlayer
+import io.github.andrianleah.cathode.core.testing.Samples
+import io.github.andrianleah.cathode.core.testing.TvRule
+import kotlinx.coroutines.flow.update
+import org.junit.Rule
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertEquals
+
+/** What every test of the player's screen starts from: the drawings' video, which plays, and nothing over it. */
+@RunWith(RobolectricTestRunner::class)
+abstract class PlayerScreenTest {
+    @get:Rule val tv = TvRule()
+
+    protected val player = FakePlayer()
+    protected var leaves = 0
+
+    protected fun show(video: @Composable (Modifier) -> Unit = { Box(it.background(Color.DarkGray)) }) = tv.show {
+        CathodeTheme { PlayerScreen(player, onLeave = { leaves++ }) { video(it.testTag("video")) } }
+    }
+
+    /** With a sample video's picture in the video's place, as the drawings have it. */
+    protected fun showPicture(name: String) {
+        val picture = BitmapFactory.decodeFile(Samples.wholePicture(name).path).asImageBitmap()
+        show { Image(picture, contentDescription = null, it, contentScale = ContentScale.Crop) }
+    }
+
+    protected fun change(how: (PlayerState) -> PlayerState) = tv.compose.runOnIdle { player.state.update(how) }
+
+    protected fun later(ms: Long) {
+        tv.compose.mainClock.advanceTimeBy(ms)
+        tv.compose.waitForIdle()
+    }
+
+    protected fun calls() = tv.compose.runOnIdle { player.calls.toList().also { player.calls.clear() } }
+
+    protected fun assertCalls(vararg expected: String) = assertEquals(expected.toList(), calls())
+
+    protected fun assertFocused(tag: String) = tv.compose.onNodeWithTag(tag).assertIsFocused()
+
+    protected fun assertThere(vararg tags: String) =
+        tags.forEach { tv.compose.onAllNodesWithTag(it, useUnmergedTree = true).assertCountEquals(1) }
+
+    protected fun assertGone(vararg tags: String) =
+        tags.forEach { tv.compose.onAllNodesWithTag(it, useUnmergedTree = true).assertCountEquals(0) }
+
+    // What shows, by what only that has.
+
+    protected fun assertVideo() = assertGone("title", "bar", "play", "captions", "settings", "message title")
+
+    protected fun assertControls(focus: String = "play") {
+        assertThere("title", "bar", "previous", "play", "next", "captions", "settings")
+        assertFocused(focus)
+    }
+
+    protected fun assertSeeking() {
+        assertThere("bar")
+        assertGone("title", "play")
+        assertEquals(924f, tv.bounds("bar").top, 1f)
+    }
+
+    protected fun assertUpNext() {
+        assertThere("title")
+        assertGone("bar", "play")
+    }
+
+    /** The screen never loses the focus: a key would be lost with it. */
+    protected fun assertHasFocus() = tv.compose.onAllNodes(isFocused()).assertCountEquals(1)
+
+    protected fun pressOk() = tv.press(Key.DirectionCenter)
+}

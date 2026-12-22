@@ -12,6 +12,9 @@ object Samples {
     /** The file of a sample video's picture, as its cards draw it (584 wide). */
     fun picture(name: String) = File(root, "design/video-pictures/$name-card.webp")
 
+    /** The same picture as large as the screen, as the video that plays. */
+    fun wholePicture(name: String) = File(root, "design/video-pictures/$name.webp")
+
     internal fun pictureUrl(name: String) = picture(name).toURI().toString()
 
     internal fun video(name: String, title: String, channel: String, details: String, badge: Badge, watched: Float? = null) =

@@ -35,4 +35,5 @@ include(
     ":core:testing",
     ":feature:home",
     ":feature:live",
+    ":feature:player",
 )

@@ -27,6 +27,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.graphics.shapes.RoundedPolygon
 import io.github.andrianleah.cathode.core.designsystem.R
+import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
@@ -47,9 +48,18 @@ enum class MessageKind(
         SysColor.onSurfaceVariant,
     ),
     Error(R.drawable.symbol_error, MaterialShapes.Sunny, SysColor.errorContainer, SysColor.error),
+    Upcoming(
+        R.drawable.symbol_live_tv,
+        MaterialShapes.Cookie6Sided,
+        SysColor.surfaceContainerHigh,
+        SysColor.onSurfaceVariant,
+    ),
 }
 
-/** A page with nothing to show says why, and what to do about it. Its button takes the focus, unless [takesFocus] is false. */
+/**
+ * A page with nothing to show says why, and what to do about it. Its button takes the focus, unless [takesFocus] is false.
+ * It stands in the middle of the room beside the rail, or of what begins [start] from the screen's side.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Message(
@@ -60,10 +70,11 @@ fun Message(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     takesFocus: Boolean = true,
+    start: Dp = Space.pageStart,
 ) {
     val button = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (takesFocus) button.requestFocus() }
-    PageMiddle(modifier) {
+    PageMiddle(modifier, start) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier.size(Size.messageShape).background(kind.container, kind.shape.toShape()).testTag("message shape"),
