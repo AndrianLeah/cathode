@@ -31,9 +31,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.andrianleah.cathode.core.engine.DataSourceGuard
+import io.github.andrianleah.cathode.core.engine.EngineFeeds
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
-import io.github.andrianleah.cathode.core.engine.FeedRow
-import io.github.andrianleah.cathode.core.engine.HomeFeed
+import io.github.andrianleah.cathode.core.model.VideoRow
 import kotlinx.coroutines.flow.catch
 
 /**
@@ -73,14 +73,14 @@ class MainActivity : ComponentActivity() {
 
 private sealed interface HomeState {
     data object Loading : HomeState
-    data class Loaded(val rows: List<FeedRow>) : HomeState
+    data class Loaded(val rows: List<VideoRow>) : HomeState
     data class Failed(val message: String) : HomeState
 }
 
 @Composable
 private fun StartScreen(onOpen: (String) -> Unit) {
     val home by produceState<HomeState>(HomeState.Loading) {
-        HomeFeed().rows()
+        EngineFeeds().home()
             .catch { error -> value = HomeState.Failed(error.message ?: error.toString()) }
             .collect { rows -> value = HomeState.Loaded(rows) }
     }
@@ -103,7 +103,7 @@ private fun StartScreen(onOpen: (String) -> Unit) {
             is HomeState.Loaded -> state.rows.forEach { row ->
                 item { Heading(row.title) }
                 row.videos.take(5).forEach { video ->
-                    item { Item(video.title) { onOpen(video.videoId) } }
+                    item { Item(video.title) { onOpen(video.id) } }
                 }
             }
         }

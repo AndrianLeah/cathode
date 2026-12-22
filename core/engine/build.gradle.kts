@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    api(project(":core:model"))
     api(libs.coroutines.core)
     api(libs.activity)
     implementation(libs.lifecycle.runtime)
