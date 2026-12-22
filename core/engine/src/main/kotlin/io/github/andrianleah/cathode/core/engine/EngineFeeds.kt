@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode.core.engine
 
 import com.liskovsoft.mediaserviceinterfaces.ContentService
+import com.liskovsoft.mediaserviceinterfaces.MediaItemService
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
@@ -34,6 +35,7 @@ internal val changed = MutableSharedFlow<Kind>(extraBufferCapacity = Kind.entrie
 class EngineFeeds internal constructor(
     private val content: () -> ContentService,
     private val session: Session,
+    private val playing: () -> MediaItemService = { YouTubeServiceManager.instance().mediaItemService },
 ) : Feeds, Lists {
     constructor(accounts: EngineAccounts) : this({ YouTubeServiceManager.instance().contentService }, accounts.session)
 
@@ -55,24 +57,38 @@ class EngineFeeds internal constructor(
 
     override suspend fun library(): List<VideoList> = asked { service ->
         service.playlistsObserve.asFlow().map { first ->
-            val playlists = generateSequence(first) { page -> page.takeUnless { it.nextPageKey.isNullOrBlank() }?.let(service::continueGroup) }
-                .take(MOST_PAGES)
-                .flatMap { it.mediaItems.orEmpty() }
-                .mapNotNull { it.toList(Kind.Playlist, id = it.channelId) }
             // The service has two of the first three among the playlists, wherever they come.
-            (listOf(VideoList("history", Kind.History), VideoList(WATCH_LATER, Kind.WatchLater), VideoList(LIKED, Kind.Liked)) + playlists)
+            (listOf(VideoList("history", Kind.History), VideoList(WATCH_LATER, Kind.WatchLater), VideoList(LIKED, Kind.Liked)) + service.playlists(first))
                 .distinctBy { it.id }
         }
     }.first()
+
+    /** The playlists of the [first] page and of those after it, to one with nothing new: the service sends the last again and again. */
+    private fun ContentService.playlists(first: MediaGroup): Collection<VideoList> {
+        val found = linkedMapOf<String, VideoList>()
+        var page: MediaGroup? = first
+        while (page != null) {
+            val before = found.size
+            page.mediaItems.orEmpty().mapNotNull { it.toList(Kind.Playlist, id = it.channelId) }.associateByTo(found) { it.id }
+            page = page.takeIf { found.size > before && !it.nextPageKey.isNullOrBlank() }?.let(::continueGroup)
+        }
+        return found.values
+    }
 
     override fun videos(list: VideoList): Flow<List<VideoRow>> = rows { service ->
         when (list.kind) {
             Kind.All -> service.subscriptionsObserve.map(::listOf)
             Kind.Channel -> service.getGroupObserve(list.id).map(::listOf)
             Kind.History -> service.historyObserve.map(::listOf)
-            Kind.WatchLater, Kind.Liked, Kind.Playlist -> service.getChannelObserve(list.id)
+            Kind.WatchLater, Kind.Liked -> service.getChannelObserve(list.id)
+            Kind.Playlist -> if (list.id.startsWith(MIX)) mix(list.id.removePrefix(PLAYLIST)) else service.getChannelObserve(list.id)
         }
     }.map { rows -> rows.take(1).map { it.copy(title = "") } } // The column names it already.
+
+    /** A mix has no page: the service makes it as it plays, so its videos are those that would play. */
+    private fun mix(id: String): Observable<List<MediaGroup>> = playing().getMetadataObserve(null, id, 0, null).map { video ->
+        video.suggestions.orEmpty().filter { row -> row.mediaItems.orEmpty().any { it.playlistId == id } }
+    }
 
     /**
      * The engine sends a page in parts (a page, a section it fetched on its own): each is added to the rows before it.
@@ -104,9 +120,8 @@ class EngineFeeds internal constructor(
         /** As the service calls them. */
         const val WATCH_LATER = "VLWL"
         const val LIKED = "VLLL"
-
-        /** More pages of playlists than anybody has: one that led back to itself would never end. */
-        const val MOST_PAGES = 100
+        const val PLAYLIST = "VL"
+        const val MIX = "VLRD"
     }
 }
 

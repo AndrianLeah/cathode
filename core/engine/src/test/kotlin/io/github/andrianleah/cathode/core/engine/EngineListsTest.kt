@@ -1,7 +1,10 @@
 package io.github.andrianleah.cathode.core.engine
 
 import com.liskovsoft.mediaserviceinterfaces.ContentService
+import com.liskovsoft.mediaserviceinterfaces.MediaItemService
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata
+import io.github.andrianleah.cathode.core.model.PlaylistPlace
 import io.github.andrianleah.cathode.core.model.VideoList
 import io.github.andrianleah.cathode.core.model.VideoList.Kind
 import io.github.andrianleah.cathode.core.model.VideoRow
@@ -75,6 +78,18 @@ class EngineListsTest {
     }
 
     @Test
+    fun `the service sends the last playlists again and again, always with a page to come, and is asked once`() = runTest {
+        var asked = 0
+        fun page() = group(null, listItem("Night skies", channelId = "VLPL1"), nextPage = "${asked++}")
+        val service = object : ContentService by fake<ContentService>("getPlaylistsObserve" to Observable.just(page())) {
+            override fun continueGroup(group: MediaGroup?) = page()
+        }
+
+        assertEquals("VLPL1", feeds(service).library().last().id)
+        assertEquals(2, asked)
+    }
+
+    @Test
     fun `lists that cannot be read, or are answered as to nobody, are an error`() = runTest {
         val offline = feeds("getPlaylistsObserve" to Observable.error<MediaGroup>(IOException("offline")))
         assertEquals("offline", assertFailsWith<IOException> { offline.library() }.message)
@@ -110,6 +125,23 @@ class EngineListsTest {
         )
         // The column names them already.
         assertEquals("", feeds(service).videos(VideoList("history", Kind.History)).toList().single().single().title)
+    }
+
+    @Test
+    fun `a mix, which the service makes as it plays, has the videos that would play`() = runTest {
+        val playing = object : MediaItemService by fake<MediaItemService>() {
+            override fun getMetadataObserve(videoId: String?, playlistId: String?, index: Int, params: String?): Observable<MediaItemMetadata> {
+                val others = group("More like this", item("other"))
+                val mix = group("Mix", item("first", playlist = playlistId, index = 0), item("second", playlist = playlistId, index = 1))
+                return Observable.just(fake("getSuggestions" to listOf(others, mix)))
+            }
+        }
+        val feeds = EngineFeeds({ service }, session) { playing }
+
+        val row = feeds.videos(VideoList("VLRDabc", Kind.Playlist)).toList().single().single()
+
+        assertEquals("", row.title)
+        assertEquals(listOf("first" to PlaylistPlace("RDabc", 0), "second" to PlaylistPlace("RDabc", 1)), row.videos.map { it.id to it.place })
     }
 
     @Test
