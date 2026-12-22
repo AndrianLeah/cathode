@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode.feature.player
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +76,10 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
         Stage(
             beside = showing.takeIf { it == Showing.Settings || it == Showing.Captions },
             state.aspect,
-            video,
+            video = {
+                video(it)
+                if (!state.hasPicture) Spacer(it.background(SysColor.surface))
+            },
             over = { Waiting(screen.notices) },
             caption = { Caption(player, Type.bodyLargeEmphasized, bottom = Space.step8) },
             under = {

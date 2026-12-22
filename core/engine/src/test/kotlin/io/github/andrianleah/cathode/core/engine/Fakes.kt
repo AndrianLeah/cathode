@@ -21,6 +21,14 @@ internal inline fun <reified T : Any> fake(vararg getters: Pair<String, Any?>): 
     } as T
 }
 
+/** An engine listener that does nothing. */
+internal inline fun <reified T : Any> idle(): T {
+    val type = T::class.java
+    return Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, _ ->
+        if (method.returnType == Boolean::class.javaPrimitiveType) false else null
+    } as T
+}
+
 /** A video as the engine gives it; the defaults are the getters' values when the service sends nothing. */
 internal fun item(
     videoId: String?,

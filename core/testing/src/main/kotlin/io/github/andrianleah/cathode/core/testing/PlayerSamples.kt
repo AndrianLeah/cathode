@@ -67,6 +67,7 @@ object PlayerSamples {
     val video: PlayerState = PlayerState(
         video = Samples.home[0].videos[2],
         phase = Phase.Playing,
+        hasPicture = true,
         chapters = chapters,
         upNext = upNext,
         quality = Quality(2160, listOf(1440, 1080, 720, 480, 360)),
@@ -81,6 +82,7 @@ object PlayerSamples {
     val live: PlayerState = PlayerState(
         video = Samples.live[0].videos[2],
         phase = Phase.Playing,
+        hasPicture = true,
         live = true,
         upNext = upNext,
         quality = Quality(1080, listOf(720, 480)),

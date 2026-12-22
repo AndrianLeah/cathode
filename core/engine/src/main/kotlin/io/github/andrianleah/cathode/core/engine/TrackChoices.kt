@@ -16,7 +16,11 @@ import java.util.Locale
  * The formats of the video that plays, as the choices a person has, and what they chose: for this video, and as the
  * engine keeps it for the next ones.
  */
-internal class TrackChoices(private val context: Context, private val controller: ExoPlayerController) {
+internal class TrackChoices(
+    private val context: Context,
+    private val controller: ExoPlayerController,
+    private val channels: ChannelChoices,
+) {
     private val kept: PlayerData get() = PlayerData.instance(context)
     private val locale: Locale get() = context.resources.configuration.locales[0]
 
@@ -47,9 +51,7 @@ internal class TrackChoices(private val context: Context, private val controller
     fun setCaptions(track: Track?) {
         val format = controller.subtitleFormats?.firstOrNull { track != null && it.language == track.id }
         // The engine keeps whether a channel's videos show captions, and which ones were last read.
-        controller.video?.channelId?.let { channel ->
-            if (format == null) kept.disableSubtitlesPerChannel(channel) else kept.enableSubtitlesPerChannel(channel)
-        }
+        channels.setCaptions(controller.video, shown = format != null)
         kept.setFormat(format ?: FormatItem.SUBTITLE_NONE)
         // To the engine "English" is also "English (auto-generated)", so that it would stay on the one it shows.
         controller.selectFormat(FormatItem.SUBTITLE_NONE)

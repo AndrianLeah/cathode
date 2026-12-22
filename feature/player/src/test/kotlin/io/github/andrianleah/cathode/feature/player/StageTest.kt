@@ -13,6 +13,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
 import io.github.andrianleah.cathode.core.model.Phase
+import io.github.andrianleah.cathode.core.model.PlayerState
+import io.github.andrianleah.cathode.core.testing.PlayerSamples
 import io.github.andrianleah.cathode.core.testing.assertNear
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -104,6 +106,17 @@ class StageTest : PlayerScreenTest() {
         listOf(100f, 655f).forEach { y ->
             (-3..3).flatMap { listOf(video.left + it, video.right + it) }.forEach { x -> assertEquals(0f, at(x, y).green, 0.05f, "$x, $y") }
         }
+    }
+
+    @Test
+    fun `until a new video shows a picture its place is black, not the last picture of the one before`() {
+        showGreen()
+        change { PlayerState(video = PlayerSamples.upNext.videos[0], aspect = 9f / 16f) }
+        assertNear(Rect(656.25f, 0f, 1263.75f, 1080f), tv.bounds("video"))
+        assertEquals(Color.Black, at(700f, 100f))
+
+        change { it.copy(phase = Phase.Playing, hasPicture = true) }
+        assertEquals(Color.Green, at(700f, 100f))
     }
 
     @Test

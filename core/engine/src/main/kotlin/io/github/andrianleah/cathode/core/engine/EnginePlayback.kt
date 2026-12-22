@@ -14,7 +14,6 @@ import com.google.android.exoplayer2.text.TextOutput
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.video.VideoListener
-import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController
@@ -32,10 +31,7 @@ import io.github.andrianleah.cathode.core.model.Video
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -46,43 +42,21 @@ import com.google.android.exoplayer2.Player as Exo
  * it the surface to draw on; the engine's PlaybackPresenter drives everything else, through an [EngineScreen].
  */
 class EnginePlayback(private val activity: ComponentActivity) : Player {
-    private val _state = MutableStateFlow(PlayerState())
-    override val state: StateFlow<PlayerState> = _state.asStateFlow()
-
-    private val _progress = MutableStateFlow(Progress())
-    override val progress: StateFlow<Progress> = _progress.asStateFlow()
-
-    private val _caption = MutableStateFlow("")
-    override val caption: StateFlow<String> = _caption.asStateFlow()
+    private val suggestions = Suggestions(askMore = { presenter.onScrollEnd(it) })
+    private val shown = Shown(Now(), suggestions)
+    override val state: StateFlow<PlayerState> get() = shown.state
+    override val progress: StateFlow<Progress> get() = shown.progress
+    override val caption: StateFlow<String> get() = shown.caption
 
     private val presenter: PlaybackPresenter by lazy { PlaybackPresenter.instance(activity) }
     private lateinit var initializer: ExoPlayerInitializer
     private lateinit var controller: ExoPlayerController
     private lateinit var tracks: TrackChoices
+    private val channels = ChannelChoices(activity)
     private lateinit var screen: EngineScreen
     private var player: SimpleExoPlayer? = null
     private var surface: SurfaceView? = null
 
-    /** Whether the engine has opened media for this video. */
-    private var opened = false
-
-    /** Whether that has shown a first picture. */
-    private var begun = false
-
-    /** Why the engine has none to open: see [excuseIn]. */
-    private var excuse: String? = null
-
-    private val suggestions = Suggestions(askMore = { presenter.onScrollEnd(it) })
-
-    /** Whether the engine's rows are still the ones of the video before. */
-    private var oldSuggestions = false
-    private var browsing = false
-
-    /** The row this video came from: it knows it only while something holds it, and plays on in it. */
-    @Suppress("unused")
-    private var row: VideoGroup? = null
-
-    private val captions = Captions()
     private val storyboards = Storyboards(activity.lifecycleScope) { id ->
         withContext(Dispatchers.IO) { service.getStoryboard(id) }
     }
@@ -104,7 +78,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         turn.take(this)
         initializer = ExoPlayerInitializer(activity)
         controller = ExoPlayerController(activity, presenter)
-        tracks = TrackChoices(activity, controller)
+        tracks = TrackChoices(activity, controller, channels)
         screen = EngineScreen(activity, controller, suggestions, Host())
         presenter.setView(screen) // calls back getVideo(): the controller must exist first
         presenter.onViewInitialized()
@@ -183,7 +157,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         controller.release()
         player = null
         tracks.selector = null
-        showPhase()
+        shown.onPlayer()
     }
 
     // What is asked of it
@@ -222,10 +196,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         suggestions.find(video.id)?.let(presenter::onSuggestionItemClicked) ?: presenter.openVideo(video.id)
     }
 
-    override fun browsing(upNext: Boolean) {
-        browsing = upNext
-        showSuggestions()
-    }
+    override fun browsing(upNext: Boolean) = shown.browsing(upNext)
 
     override fun setQuality(height: Int?) {
         tracks.setQuality(height)
@@ -235,6 +206,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     /** The engine keeps it for the channel. */
     override fun setSpeed(speed: Float) {
         controller.speed = speed
+        channels.setSpeed(controller.video, speed)
     }
 
     override fun setAudio(track: Track) {
@@ -244,7 +216,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
 
     override fun setCaptions(track: Track?) {
         tracks.setCaptions(track)
-        clearCaption()
+        shown.clearCaption()
         showTracks()
     }
 
@@ -256,51 +228,12 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
 
     // What it shows
 
-    private fun showVideo() {
-        val video = controller.video ?: return
-        row = video.group
-        _state.update { it.copy(video = video.playing(excuse), live = video.isLive) }
-        showPhase()
-    }
-
-    private fun showPhase() {
-        val phase = playerPhase(
-            unplayable = controller.video?.isUnplayable == true,
-            excuse = excuse,
-            opened = opened,
-            begun = begun,
-            engine = player?.playbackState ?: Exo.STATE_IDLE,
-            wanted = player?.playWhenReady == true,
-        )
-        _state.update { it.copy(phase = phase) }
-    }
-
-    /** Before its media opens, the player still has the video before. */
     private fun showProgress() {
-        val player = player?.takeIf { opened } ?: return
-        _progress.value = Progress(
-            positionMs = controller.positionMs.coerceAtLeast(0),
-            durationMs = controller.durationMs.coerceAtLeast(0),
-            bufferedMs = player.bufferedPosition.coerceAtLeast(0),
-        )
+        val player = player ?: return
+        shown.onProgress(controller.positionMs, controller.durationMs, player.bufferedPosition)
     }
 
-    /** Up next stays as it is while it is open: the engine changes its rows with every video. */
-    private fun showSuggestions() = _state.update {
-        when {
-            oldSuggestions -> if (browsing) it else it.copy(upNext = null)
-            browsing -> it.copy(chapters = suggestions.chapters)
-            else -> it.copy(chapters = suggestions.chapters, upNext = suggestions.upNext(controller.video?.videoId))
-        }
-    }
-
-    private fun showTracks() =
-        _state.update { it.copy(quality = tracks.quality, audio = tracks.audio, captions = tracks.captions) }
-
-    private fun clearCaption() {
-        captions.clear()
-        _caption.value = ""
-    }
+    private fun showTracks() = shown.onTracks(tracks.quality, tracks.audio, tracks.captions)
 
     /** Asked for only once the media opens: before, nobody knows whether the video is live, which has none. */
     private fun loadSegments() {
@@ -314,8 +247,14 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
             } catch (_: Exception) {
                 null // no parts marked, or no answer: the video plays all the same
             }
-            _state.update { it.copy(segments = found.orEmpty().toSegments()) }
+            shown.onSegments(found.orEmpty().toSegments())
         }
+    }
+
+    private inner class Now : Playing {
+        override val video: EngineVideo? get() = controller.video
+        override val playbackState: Int get() = player?.playbackState ?: Exo.STATE_IDLE
+        override val playWhenReady: Boolean get() = player?.playWhenReady == true
     }
 
     private inner class Host : ScreenHost {
@@ -323,42 +262,29 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         override var isBlocked: Boolean by ::blocked
 
         override fun onNewVideo() {
-            opened = false
-            begun = false
-            excuse = null
-            oldSuggestions = true
             segments?.cancel()
             segments = null
-            clearCaption()
-            _progress.value = Progress()
-            _state.update { PlayerState(speed = it.speed, upNext = it.upNext.takeIf { browsing }) }
+            shown.onNewVideo()
         }
 
-        override fun onVideo() = showVideo()
+        /** What waits for the channel is kept here: next, the engine puts back what it has for it. */
+        override fun onVideo() {
+            channels.onVideo(controller.video)
+            shown.onVideo()
+        }
 
         /** SmartTube's ErrorFixerController may have just switched the data source to Cronet: guarded at every open. */
         override fun onOpen() {
             DataSourceGuard.enforce(activity)
-            opened = true
-            begun = false
-            excuse = null
-            showVideo()
+            shown.onOpen()
             loadSegments()
         }
 
-        override fun onSuggestions() {
-            oldSuggestions = false
-            showSuggestions()
-        }
+        override fun onSuggestions() = shown.onSuggestions()
 
-        override fun onTitle(title: String?) {
-            excuse = controller.video?.excuseIn(title) ?: return
-            showVideo()
-        }
+        override fun onTitle(title: String?) = shown.onTitle(title)
 
-        override fun onAspect(ratio: Float) {
-            if (ratio > 0) _state.update { it.copy(aspect = ratio) }
-        }
+        override fun onAspect(ratio: Float) = shown.onAspect(ratio)
 
         override fun restart() {
             DataSourceGuard.enforce(activity)
@@ -377,24 +303,21 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
 
     private inner class Listener : Exo.EventListener, VideoListener, TextOutput {
         override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
-            if (playbackState == Exo.STATE_READY) begun = true
-            showPhase()
+            shown.onPlayer()
             showProgress()
         }
 
         override fun onTracksChanged(trackGroups: TrackGroupArray, trackSelections: TrackSelectionArray) = showTracks()
 
-        override fun onPlaybackParametersChanged(parameters: PlaybackParameters) =
-            _state.update { it.copy(speed = parameters.speed) }
+        override fun onPlaybackParametersChanged(parameters: PlaybackParameters) = shown.onSpeed(parameters.speed)
 
         override fun onVideoSizeChanged(width: Int, height: Int, rotation: Int, pixelRatio: Float) {
-            if (height > 0) _state.update { it.copy(aspect = width * pixelRatio / height) }
+            if (height > 0) shown.onAspect(width * pixelRatio / height)
         }
 
-        override fun onCues(cues: List<Cue>) {
-            val said = cues.mapNotNull { it.text?.toString() }
-            _caption.value = captions.show(said, automatic = state.value.captions.chosen?.automatic == true)
-        }
+        override fun onRenderedFirstFrame() = shown.onPicture()
+
+        override fun onCues(cues: List<Cue>) = shown.onCues(cues.mapNotNull { it.text?.toString() })
     }
 
     companion object {

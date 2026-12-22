@@ -45,6 +45,8 @@ data class PlayerState(
     val live: Boolean = false,
     /** The picture's width over its height. */
     val aspect: Float = 16f / 9f,
+    /** Whether the video has shown one: until then, where it goes there is still the last one of the video before. */
+    val hasPicture: Boolean = false,
     /** Two or more, from the first; or none. */
     val chapters: List<Chapter> = emptyList(),
     /** From the first; two of a kind never overlap. */
