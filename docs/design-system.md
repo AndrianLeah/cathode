@@ -235,6 +235,7 @@ step further (`small`, or `medium` for a medium button) on the fast spatial spri
 | Token | Value | Used for |
 |---|---|---|
 | `cathode.shape.card-picture` | 44 | the focused card's picture: `md.sys.shape.corner.extra-large` less `cathode.space.focus-inset`, M3E's optical roundness |
+| `cathode.shape.avatar-chosen` | 20 | your avatar on the rail while Accounts is open: `md.sys.shape.corner.large` less `cathode.space.focus-inset` |
 
 **M3E's shapes** (`MaterialShapes`), used where rule 5 allows: Cookie12Sided for play and pause and for Listening,
 Cookie9Sided for the voice key, for the avatar of a channel with new videos and behind the offline message's icon, Sunny
@@ -337,6 +338,8 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.avatar/row` | 80 | the channel's avatar in the player's controls and in a description (40 dp) |
 | `cathode.size.avatar/page` | 192 | the avatar of the channel card and of a channel's page (96 dp) |
 | `cathode.size.avatar/focused` | 240 | the avatar of the account you are on (120 dp) |
+| `cathode.size.avatar/chosen` | 88 | your avatar on the rail while Accounts is open, with its frame: `avatar/rail` and `focus-inset` on each side |
+| `cathode.size.avatar/frame` | 6 | that frame, as thick as M3E's focus ring (3 dp) |
 | `cathode.size.account` | 384 | an account on the Accounts page: its avatar, name and address, which end in an ellipsis when they are longer |
 | `cathode.size.button/small` | 80 | M3E's small button (40 dp): every button, option and icon button |
 | `cathode.size.button/medium` | 112 | M3E's medium button (56 dp): the player's previous and next, skipping a segment; a description's channel |
@@ -459,9 +462,9 @@ never copies. Text that changes from copy to copy is a text property.
 | `Badge` | `Kind=Live, Duration, 4K, New` | Label (the length) | `badge` tall, `full`, label-medium |
 | `Watched bar` | | | `bar` tall along the thumbnail's edge: `primary`, a `progress/gap`, the `track` |
 | `Wave` | `Size=Card, Seek` | | M3E's wavy progress at `progress/*` or `seek/*`: the wave in `primary`, a gap, the `track` |
-| `Avatar` | `Size=Rail, Row, Page, Message`; `Size=New` | Initial | a circle, or Cookie9Sided when New: the picture in the app; until it loads, or without one, the initial in `on-surface` on one of `cathode.color.avatar/*` |
+| `Avatar` | `Size=Rail, Row, Page, Message`; `Size=New`; `Size=Chosen` | Initial | a circle, Cookie9Sided when New, or when Chosen a square with `avatar-chosen` corners in a frame of `primary-container` with `large` ones, black between the two: the picture in the app; until it loads, or without one, the initial in `on-surface` on one of `cathode.color.avatar/*` |
 | `Rail item` | `Expanded=False` × `State=Rest, Selected`; `Expanded=True` × `State=Rest, Focused, Selected, Selected focused` | Label | `rail/item` tall; the pill at `rail/indicator-*`, or around the icon and the label |
-| `Rail` | `Expanded=False, True` | | an `Avatar` (on the rail's indicator while Accounts is open), or `person_add` when nobody is signed in, and six `Rail item`s; collapsed `rail/collapsed` wide at `rail-start`; open on `surface`, `rail/expanded` wide, fading into the `scrim` over the page |
+| `Rail` | `Expanded=False, True` | | an `Avatar` (`Size=Chosen` while Accounts is open), or `person_add` when nobody is signed in, and six `Rail item`s; collapsed `rail/collapsed` wide at `rail-start`; open on `surface`, `rail/expanded` wide, fading into the `scrim` over the page |
 | `Row title` | `Active=False, True` | Label | title-large in `on-surface-variant`, or headline-large emphasized |
 | `Video card` | `Density=Default, Compact` × `State=Rest, Focused`; `Density=Compact, State=Squeezed` | Title, Channel, Details (and Watched, on or off) | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; the title on two lines at most, then the channel, then views and age; focused: `card-tone.container` at `focus-inset`, a `Wave` for what you have watched, the title in `title-*-increased` emphasized |
 | `Column row` | `State=Rest, Focused, Selected` × `New=False, True` | Name (and Avatar or Icon) | `list-row` tall in the `column`: an `Avatar`, or an icon (Subscriptions' All, the Library's lists: `history`, `schedule`, `thumb_up`, `playlist_play`); `new-dot` in `primary` at the column's end |
