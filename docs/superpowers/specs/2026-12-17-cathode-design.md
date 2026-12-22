@@ -171,7 +171,7 @@ Sizes are given at 1920 × 1080 (the Shield's drawing size); they scale with den
 A column of icons on the left that opens into labels when it takes the focus, as in the service's TV app. From top: the
 account's avatar (it opens Accounts), Search, Home, Subscriptions, Live, Library, Settings. While Accounts is open the
 avatar is a rounded square in a thin deep red frame (Andrian: "Squarer, red frame"); signed out, an "add person" icon
-stands in its place and opens Sign in.
+stands in its place and opens Sign in. Open, the rail says the account's name beside the avatar, or "Sign in".
 
 Live is the service's own Live page, popular live streams in rows like Home (the engine's live feed, `FEtopics_live`),
 as its TV app has it (Andrian's choice).
@@ -184,7 +184,8 @@ as its TV app has it (Andrian's choice).
   and the ones after it move aside. On screen: the row you are on and the pictures of the next.
 - **"Compact home" setting:** four cards per row plus an edge; cards 380 px, titles 14sp. About two rows, since a card's
   text is three lines. The card with the focus is 460 px and its two nearest neighbours narrow, so the row keeps its
-  width.
+  width. The setting changes Home only: the grids beside a column (Subscriptions, Library) always have these cards, and
+  Search, Live and the channel page always the default ones.
 - No search bar at the top: search is the first item of the rail.
 - Card badges as the engine gives them (duration, live, 4K, new).
 - Shorts are hidden in every feed, not only on Home.
@@ -213,8 +214,8 @@ the same cards as Home. What you search for is the page's headline, very large; 
   the time on both sides.
 - **Control row** (Andrian marked it on a screenshot of the service's TV app): on the left the channel's avatar,
   Description, Subscribe; in the centre previous, play/pause (larger), next; on the right like, dislike, comments, save
-  (Watch later and playlists), then captions and settings (quality, speed, audio track). Not there: Ask, shopping,
-  Thanks, Join.
+  (Watch later and playlists), then captions and settings (quality, speed, audio track). On a live stream the button
+  for comments opens the live chat instead. Not there: Ask, shopping, Thanks, Join.
 - Down from the controls brings up "Up next": the controls step away and the videos that follow stand in one row over
   the video. Right or Left with the controls hidden seeks, with a strip of chapter thumbnails, the one you are in
   larger, and the time under the seek bar's handle.
@@ -229,8 +230,8 @@ the same cards as Home. What you search for is the page's headline, very large; 
 - One pattern for all three, the player's settings': the video steps aside to the left and keeps playing, and the text
   stands on black beside it, 360 dp wide, with no panel or cards behind it.
 - **Comments:** read-only, so there is no "Comment as" field and the focus starts on the first comment. The comment you
-  are on is larger and whole, with its likes and its replies, which OK opens; the others show three lines at most. No
-  count at the top: the engine does not give one.
+  are on is larger and whole, with its likes and its replies; the others show three lines at most. OK shows the
+  replies in the comments' place, and Back returns to them. No count at the top: the engine does not give one.
 - **Description:** likes, views and date; the channel (opens the channel card); the description text.
 - **Live chat** for live streams: read-only, scrolling as messages arrive.
 
@@ -271,9 +272,9 @@ One page of eight rows, with what the one you are on does beside it (Compact hom
 - **Link a phone:** the code a phone enters once to cast from any network (see Casting). Proposed in the mockups and
   approved with them.
 - **Wake up for a cast:** says what permission it needs before it opens the TV's own settings (see Casting).
-- **Updates:** the version installed. When a new one is ready, a question over the page says what changes and offers
-  "Update now" and "Later".
-- **About.**
+- **Updates:** the version installed; OK looks for a new one, and the pane says so when there is none. When one is
+  ready, a question over the page says what changes and offers "Update now" and "Later".
+- **About:** the pane says the version, the licence and the projects Cathode is built on.
 
 Anything else needs Andrian's approval in the mockups.
 
@@ -333,7 +334,7 @@ SmartTube's update addresses.
 What the screens show (the rail's items, Subscriptions' order, the player's controls and side panels, Search's keyboard,
 the channel page, Library's contents) was approved with the mockups. Still to confirm:
 
-- "Compact home" also applies to every grid of cards (Subscriptions, Search, channel, Library).
+- What OK does on Updates when there is no new version, and what About says: the drawings show only their rows.
 - Two APKs per release, GitHub Releases and an in-app updater.
 - Cathode copies Xtra TV's design system as its starting point; the two apps do not share a library.
 - Shorts hidden in every feed; SmartTube's default SponsorBlock categories; SmartTube's defaults for unmentioned player

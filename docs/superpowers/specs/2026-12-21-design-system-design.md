@@ -43,7 +43,8 @@ slabs, type too light to carry a page, and progress as a plain bar. The colours 
   Flex's round ends (`cathode.font.roundness`).
 - **Waves and shapes where M3E has them:** the wave for what you have watched on the card with the focus and on the
   seek bar; a twelve-sided cookie for play and pause, a nine-sided one for voice and for a channel with new videos.
-- **The stage and its pane** replace the menu and the side sheet; a question on the scrim replaces the dialog. The
+- **The stage and its pane** replace the menu and the side sheet; a question on black, which fades into the
+  scrim over the page, replaces the dialog. The
   search field becomes the words themselves, very large; chips become options.
 
 **Turned down:** M3E's tinted dark surfaces (brown beside pure black, and lit pixels); a white ring for the focus

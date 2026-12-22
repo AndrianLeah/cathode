@@ -4,13 +4,14 @@
 `design/video-pictures/tones.py` measures each picture's dominant colour (as Android's Palette does) and its card
 tone, into `design/video-pictures/tones.json`. This check fails when a picture's row in the document's
 `cathode.color.card-tone` table disagrees with that measurement (its value or its Picture column), when a row names a
-picture tones.json does not have, or when tones.json and the pictures (`<picture>.webp`, card images aside) do not
-name the same pictures. A picture Palette finds no colour in has the Fallback tone: its row's value is
-"= `md.sys.color.surface-container`" and its Picture column "none".
+picture tones.json does not have, when tones.json and the pictures (`<picture>.webp`, card images aside) do not name
+the same pictures, or when a picture is no longer the one that was measured (its SHA-256). A picture Palette finds no
+colour in has the Fallback tone: its row's value is "= `md.sys.color.surface-container`" and its Picture column "none".
 
 Usage: scripts/check-tones.py [design-system.md tones.json pictures-folder]
 Prints "Tones: OK (<n> pictures)", or a "FAIL tones:" line per problem and exits 1. Standard library only.
 """
+import hashlib
 import json
 import os
 import re
@@ -37,6 +38,11 @@ def pictures(folder):
                   if n.endswith(".webp") and not n.endswith("-card.webp"))
 
 
+def sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
 def problems(document, tones_path, folder):
     with open(tones_path, encoding="utf-8") as f:
         tones = json.load(f)
@@ -58,6 +64,8 @@ def problems(document, tones_path, folder):
     for name in sorted(tones):
         if name not in files:
             found.append("%s has no .webp" % name)
+        elif sha256(os.path.join(folder, name + ".webp")) != tones[name].get("sha256"):
+            found.append("%s.webp changed after it was measured: run design/video-pictures/tones.py" % name)
     for name in files:
         if name not in tones:
             found.append("%s.webp is not in tones.json" % name)

@@ -4,9 +4,10 @@
 
 Each <picture>.webp (the card images aside) is scaled down as Palette.Builder scales a bitmap (palette.scaled_size,
 nearest neighbour as createScaledBitmap(..., false)), then measured. tones.json maps each picture to
-{"picture": its dominant colour, "tone": its card tone}, both null when Palette keeps no colour (the Fallback tone).
-scripts/check-tones.py holds docs/design-system.md to it. Needs Pillow.
+{"picture": its dominant colour, "tone": its card tone, "sha256": the file's}, the first two null when Palette keeps no
+colour (the Fallback tone). scripts/check-tones.py holds docs/design-system.md and the pictures to it. Needs Pillow.
 """
+import hashlib
 import json
 import os
 
@@ -22,7 +23,10 @@ def measure(path):
     image = image.resize(palette.scaled_size(*image.size), Image.NEAREST)
     pixels = list(image.get_flattened_data())
     colour = palette.dominant(pixels)
-    return {"picture": colour, "tone": palette.mix(colour, palette.SURFACE, palette.TONE) if colour else None}
+    with open(path, "rb") as f:
+        sha256 = hashlib.sha256(f.read()).hexdigest()
+    return {"picture": colour, "tone": palette.mix(colour, palette.SURFACE, palette.TONE) if colour else None,
+            "sha256": sha256}
 
 
 def main():

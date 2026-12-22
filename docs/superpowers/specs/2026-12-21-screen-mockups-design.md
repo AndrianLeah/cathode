@@ -123,16 +123,18 @@ The player's controls are drawn over the bright picture, the hardest case for te
 |---|---|
 | Home — default | rail collapsed with Home chosen; the focus on a card in the first row; about two rows |
 | Home — rail open | the rail opened by the focus, its labels, Home chosen |
+| Home — rail open, on your account | the same, with the focus on the account at the top |
 | Home — Compact home | four cards and an edge per row |
 | Search — typing | the keyboard in the Latin layout, the voice and layout keys, suggestions while typing, the results below |
 | Search — results | the focus moved down to the results |
 | Search — Cyrillic | the layout key switched to Cyrillic |
 | Search — listening | the voice search listening |
-| Subscriptions — All | the channel column with its new-video dots, All chosen, newest first, the last-visit line |
+| Subscriptions — All | the channel column with its new-video dots, All chosen, newest first, a heading where the last visit stopped |
 | Subscriptions — a channel | one channel chosen, its videos |
 | Player — controls | the control row as the spec gives it, title and details, the seek bar with chapters |
 | Player — up next | the videos that follow, in a row over the video; the controls step out of the way |
 | Player — seeking | the controls hidden, the strip of chapter thumbnails with the one you are in larger, the time under the seek bar's handle |
+| Player — live controls | a live stream: the wave runs the whole bar, LIVE in place of the length, the live chat's button in place of the comments'; the focus on the channel's avatar |
 | Player — skip a segment | a sponsor segment's skip button |
 | Player — settings | the settings button: the video steps aside (the stage) and keeps playing; quality, speed and audio track in the pane beside it |
 | Player — save | the same, with Watch later and the playlists |
@@ -160,7 +162,7 @@ The player's controls are drawn over the bright picture, the hardest case for te
 | Settings — Language | the fifteen languages |
 | Settings — cast wake-up | the row and what turning it on asks of the TV |
 | Settings — link a phone | the code a phone enters once to find Cathode in its cast list (proposed: a Settings row) |
-| Update available | the in-app updater's dialog |
+| Update available | the in-app updater's question, on black over Home |
 | States: Loading | Home while it loads |
 | States: Offline, Error | each with its message and what the person can do |
 | States: Signed out | Subscriptions and Library when nobody is signed in |
@@ -172,7 +174,7 @@ The player's controls are drawn over the bright picture, the hardest case for te
 
 - **Components:** each repeated thing the screens show becomes a component on the Components page, and a row in
   `docs/design-system.md`'s table, before a screen uses it: for example the keyboard (Keys in a layout), a suggestion,
-  a channel row with its dot, the last-visit line, a chapter thumbnail, the skip button, a comment, a chat message, the
+  a channel row with its dot, a chapter thumbnail, a comment, a chat message, the
   channel card, the sign-in code, an account row. Composites hold instances of the small ones, and any new value gets
   its token first.
 - **Icons** (Material Symbols Rounded, an outlined and a filled SVG each, as `## Icons` says): `mic` (voice search),
@@ -197,7 +199,7 @@ The player's controls are drawn over the bright picture, the hardest case for te
 - The exact list of new components, and the frames' placement on the pages.
 - The avatar colours' values, within the design system's contrast rules.
 
-## Calls Claude made, to confirm
+## Calls Claude made, confirmed with the mockups
 
 - Twelve scenes, their subjects, and the bright and dark extremes; the player's controls over the bright one.
 - Several shots of each scene, about thirty pictures, so channels, Live, Search and the chapter strip have enough

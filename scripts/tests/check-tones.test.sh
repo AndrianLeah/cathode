@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Tests of scripts/check-tones.py: the card tones in docs/design-system.md are the ones measured from the mockups'
-# pictures (design/video-pictures/tones.json), and tones.json names the pictures that are there.
+# pictures (design/video-pictures/tones.json), and tones.json is about the pictures that are there, as they are now.
 here=$(cd "$(dirname "$0")" && pwd)
 source "$here/assert.sh"
 
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 
-# A fresh copy of a document with two picture rows, their tones.json and their pictures.
+# The SHA-256 of a text, as tones.json keeps a picture's.
+hash_of() { printf '%s' "$1" | sha256sum | cut -d ' ' -f 1; }
+
+# A fresh copy of a document with three picture rows (one without a colour), their tones.json and their pictures.
 fresh() {
   rm -rf "$dir/case" && mkdir -p "$dir/case/pictures"
   cat > "$dir/case/design-system.md" <<'EOF'
@@ -18,17 +21,21 @@ fresh() {
 | `cathode.color.card-tone.container` (Fallback) | = `md.sys.color.surface-container` | before the picture has a colour |
 | `cathode.color.card-tone.container` (coast-road) | #2B2017 | #E08A3C |
 | `cathode.color.card-tone.container` (aurora-lake) | #152121 | #2C8C8C |
+| `cathode.color.card-tone.container` (white-sand) | = `md.sys.color.surface-container` | none |
 
 ## md.sys.typescale
 EOF
-  cat > "$dir/case/tones.json" <<'EOF'
+  cat > "$dir/case/tones.json" <<EOF
 {
-  "aurora-lake": {"picture": "#2C8C8C", "tone": "#152121"},
-  "coast-road": {"picture": "#E08A3C", "tone": "#2B2017"}
+  "aurora-lake": {"picture": "#2C8C8C", "tone": "#152121", "sha256": "$(hash_of lake)"},
+  "coast-road": {"picture": "#E08A3C", "tone": "#2B2017", "sha256": "$(hash_of road)"},
+  "white-sand": {"picture": null, "tone": null, "sha256": "$(hash_of sand)"}
 }
 EOF
-  touch "$dir/case/pictures/coast-road.webp" "$dir/case/pictures/coast-road-card.webp" \
-    "$dir/case/pictures/aurora-lake.webp" "$dir/case/pictures/aurora-lake-card.webp"
+  printf lake > "$dir/case/pictures/aurora-lake.webp"
+  printf road > "$dir/case/pictures/coast-road.webp"
+  printf sand > "$dir/case/pictures/white-sand.webp"
+  touch "$dir/case/pictures/"{aurora-lake,coast-road,white-sand}-card.webp
 }
 
 # Runs the check on the copy and prints its output (stderr too), then "exit <status>".
@@ -41,7 +48,7 @@ check() {
 }
 
 fresh
-assert_eq $'Tones: OK (2 pictures)\nexit 0' "$(check)" "the table, tones.json and the files agree"
+assert_eq $'Tones: OK (3 pictures)\nexit 0' "$(check)" "the table, tones.json and the files agree"
 
 fresh
 sed -i 's/"tone": "#2B2017"/"tone": "#2C2017"/' "$dir/case/tones.json"
@@ -52,6 +59,17 @@ fresh
 sed -i 's/"picture": "#E08A3C"/"picture": "#E08A40"/' "$dir/case/tones.json"
 assert_contains "$(check)" "FAIL tones: coast-road's picture is #E08A3C in the document and #E08A40 in tones.json" \
   "a picture colour that changed fails"
+
+fresh
+sed -i 's/(white-sand) | = `md.sys.color.surface-container` |/(white-sand) | #1A1A1A |/' "$dir/case/design-system.md"
+assert_contains "$(check)" \
+  'FAIL tones: white-sand is #1A1A1A in the document and = `md.sys.color.surface-container` in tones.json' \
+  "a picture without a colour has the Fallback tone"
+
+fresh
+printf 'another road' > "$dir/case/pictures/coast-road.webp"
+assert_contains "$(check)" "FAIL tones: coast-road.webp changed after it was measured" \
+  "a picture that changed after it was measured fails"
 
 fresh
 rm "$dir/case/pictures/aurora-lake.webp"

@@ -73,10 +73,11 @@ anew from `thumbnails.py`, exports the images next to this file and writes the t
 
 After that, `python design/video-pictures/tones.py` measures every picture again into `tones.json`, and
 `python design/video-pictures/sheet.py` draws the contact sheet into `.superpowers/video-pictures/sheet.png`.
-`scripts/check-tones.py` holds the card-tone table in `docs/design-system.md` to `tones.json`.
+`scripts/check-tones.py` holds the card-tone table in `docs/design-system.md` to `tones.json`, and fails when a
+picture changed after it was measured.
 
-PhotoCraft must be installed in `C:\Program Files`, and Python needs Pillow; the checks in `scripts/check.sh` use the
-standard library only. The words use Big Shoulders Display, Bricolage Grotesque, Dosis, Geist, Geist Mono, Georgia and
+PhotoCraft must be installed in `C:\Program Files`, and Python needs Pillow (12.3 made these); the checks in
+`scripts/check.sh` use the standard library only. The words use Big Shoulders Display, Bricolage Grotesque, Dosis, Geist, Geist Mono, Georgia and
 Impact, which must be installed to change them.
 
 A new thumbnail keeps its words out of the bottom right corner, where a card shows the video's length, and off the
