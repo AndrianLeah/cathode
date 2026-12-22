@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode.core.testing
 
+import io.github.andrianleah.cathode.core.model.Opinion
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Preview
@@ -31,6 +32,8 @@ class FakePlayer(state: PlayerState = PlayerSamples.video, progress: Progress = 
     override fun setSpeed(speed: Float) = called("setSpeed $speed")
     override fun setAudio(track: Track) = called("setAudio ${track.id}")
     override fun setCaptions(track: Track?) = called("setCaptions ${track?.id}")
+    override fun setSubscribed(subscribed: Boolean) = called("setSubscribed $subscribed")
+    override fun setOpinion(opinion: Opinion) = called("setOpinion $opinion")
     override suspend fun preview(positionMs: Long): Preview? = previews(positionMs)
 
     private fun called(what: String) {

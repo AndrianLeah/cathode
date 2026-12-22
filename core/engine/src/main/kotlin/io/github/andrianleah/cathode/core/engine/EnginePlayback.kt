@@ -22,14 +22,19 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.ExoPlayerInitialize
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomOverridesRenderersFactory
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
+import io.github.andrianleah.cathode.core.model.Opinion
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Preview
 import io.github.andrianleah.cathode.core.model.Progress
 import io.github.andrianleah.cathode.core.model.Track
 import io.github.andrianleah.cathode.core.model.Video
+import io.github.andrianleah.cathode.core.model.VideoList.Kind
+import io.github.andrianleah.cathode.core.model.YourSide
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -61,6 +66,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         withContext(Dispatchers.IO) { service.getStoryboard(id) }
     }
     private var segments: Job? = null
+    private val opinions = Opinions(sending, show = shown::onYours, changed = { changed.tryEmit(it) })
 
     private val service get() = YouTubeServiceManager.instance().mediaItemService
 
@@ -220,6 +226,10 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         showTracks()
     }
 
+    override fun setSubscribed(subscribed: Boolean) = opinions.setSubscribed(subscribed)
+
+    override fun setOpinion(opinion: Opinion) = opinions.setOpinion(opinion)
+
     override suspend fun preview(positionMs: Long): Preview? {
         val video = state.value.video ?: return null
         if (state.value.live) return null
@@ -264,6 +274,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         override fun onNewVideo() {
             segments?.cancel()
             segments = null
+            opinions.onNewVideo()
             shown.onNewVideo()
         }
 
@@ -278,6 +289,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
             DataSourceGuard.enforce(activity)
             shown.onOpen()
             loadSegments()
+            changed.tryEmit(Kind.History)
         }
 
         override fun onSuggestions() = shown.onSuggestions()
@@ -285,6 +297,13 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         override fun onTitle(title: String?) = shown.onTitle(title)
 
         override fun onAspect(ratio: Float) = shown.onAspect(ratio)
+
+        override fun onYours(yours: YourSide) {
+            val video = controller.video ?: return
+            if (YouTubeServiceManager.instance().signInService.isSigned) {
+                opinions.onKnown(video.videoId, yours, EngineRequests(service, video.toMediaItem()))
+            }
+        }
 
         override fun restart() {
             DataSourceGuard.enforce(activity)
@@ -323,6 +342,9 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     companion object {
         private const val REFRESH_MS = 500L
         private val turn = Turn<EnginePlayback>()
+
+        /** For what is asked of the service just before the player closes. */
+        private val sending = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
         /** Opens a video in the player screen registered with [EngineSetup.install]. */
         fun open(context: Context, video: Video) = PlaybackPresenter.instance(context).openVideo(video.toEngine())

@@ -8,6 +8,7 @@ import io.github.andrianleah.cathode.core.model.Quality
 import io.github.andrianleah.cathode.core.model.Segment
 import io.github.andrianleah.cathode.core.model.Tracks
 import io.github.andrianleah.cathode.core.model.Video
+import io.github.andrianleah.cathode.core.model.YourSide
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -109,6 +110,8 @@ internal class Shown(private val playing: Playing, private val suggestions: Sugg
 
     fun onTracks(quality: Quality, audio: Tracks, captions: Tracks) =
         _state.update { it.copy(quality = quality, audio = audio, captions = captions) }
+
+    fun onYours(yours: YourSide) = _state.update { it.copy(yours = yours) }
 
     fun onSegments(found: List<Segment>) = _state.update { it.copy(segments = found) }
 

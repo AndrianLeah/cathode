@@ -34,6 +34,10 @@ interface Player {
     /** Null is Off. */
     fun setCaptions(track: Track?)
 
+    /** Subscribes to the channel of the video, or no longer; without [PlayerState.yours] it does nothing, as [setOpinion]. */
+    fun setSubscribed(subscribed: Boolean)
+    fun setOpinion(opinion: Opinion)
+
     /** The small picture of that moment, or null when the video has none. */
     suspend fun preview(positionMs: Long): Preview?
 }
@@ -56,7 +60,14 @@ data class PlayerState(
     val speed: Float = 1f,
     val audio: Tracks = Tracks(),
     val captions: Tracks = Tracks(),
+    /** Null with nobody signed in, or until it is known. */
+    val yours: YourSide? = null,
 )
+
+/** How whoever is signed in stands with a video: whether they subscribe to its channel, and what they think of it. */
+data class YourSide(val subscribed: Boolean, val opinion: Opinion)
+
+enum class Opinion { None, Liked, Disliked }
 
 sealed interface Phase {
     /** Nothing moves yet: the video opens, waits for the network, or is being mended. */

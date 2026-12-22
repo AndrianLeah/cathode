@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode.core.engine
 
 import com.google.android.exoplayer2.Player as Exo
+import io.github.andrianleah.cathode.core.model.Opinion
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Progress
@@ -9,6 +10,7 @@ import io.github.andrianleah.cathode.core.model.Segment
 import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.model.Track
 import io.github.andrianleah.cathode.core.model.Tracks
+import io.github.andrianleah.cathode.core.model.YourSide
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
@@ -61,8 +63,10 @@ class ShownTest {
         shown.onProgress(9_000, 60_000, 20_000)
         shown.onAspect(0.5f)
         shown.onSpeed(1.5f)
+        shown.onYours(YourSide(subscribed = true, Opinion.Liked))
         shown.onCues(listOf("Over the lake"))
         assertEquals(listOf("Over the lake", 2, 1, true), listOf(shown.caption.value, state.chapters.size, state.segments.size, state.hasPicture))
+        assertEquals(YourSide(subscribed = true, Opinion.Liked), state.yours)
 
         open(engineVideo("b"))
 
