@@ -78,7 +78,7 @@ class ShellTest {
     private var homeUsesBack by mutableStateOf(false)
 
     private val home = object : FeatureEntry {
-        override val railEntry = RailEntry(HomeRoute, android.R.string.ok, R.drawable.icon_home, R.drawable.icon_home_filled, 2)
+        override val railEntry = RailEntry(HomeRoute, android.R.string.ok, R.drawable.symbol_home, R.drawable.symbol_home_filled, 2)
 
         override fun NavGraphBuilder.register(navController: NavController) {
             composable<HomeRoute> {
@@ -89,7 +89,7 @@ class ShellTest {
     }
     private val other = object : FeatureEntry {
         override val railEntry =
-            RailEntry(OtherRoute, android.R.string.cancel, R.drawable.icon_live_tv, R.drawable.icon_live_tv_filled, 4)
+            RailEntry(OtherRoute, android.R.string.cancel, R.drawable.symbol_live_tv, R.drawable.symbol_live_tv_filled, 4)
 
         override fun NavGraphBuilder.register(navController: NavController) {
             composable<OtherRoute> { Page("other") }

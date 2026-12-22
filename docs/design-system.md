@@ -435,7 +435,7 @@ but at rest.
 when chosen or on, as M3E does. The main is 48 × 48 (24 dp) and its glyph scales with the instance; the glyph takes the
 colour role of what it sits on, and its size is a `cathode.size.icon/*` token. In the app they are
 vector drawables of these icons only, exported from the sets as Android's XML at 24 dp
-(`core/designsystem/src/main/res/drawable/icon_<name>.xml`, filled `icon_<name>_filled.xml`).
+(`core/designsystem/src/main/res/drawable/symbol_<name>.xml`, filled `symbol_<name>_filled.xml`).
 
 | Where | Icons |
 |---|---|

@@ -22,7 +22,7 @@ internal object LiveFeature {
     @IntoSet
     fun entry(opener: VideoOpener): FeatureEntry = object : FeatureEntry {
         override val railEntry = RailEntry(
-            LiveRoute, R.string.live_name, Icons.drawable.icon_live_tv, Icons.drawable.icon_live_tv_filled, order = 4,
+            LiveRoute, R.string.live_name, Icons.drawable.symbol_live_tv, Icons.drawable.symbol_live_tv_filled, order = 4,
         )
 
         override fun NavGraphBuilder.register(navController: NavController) {

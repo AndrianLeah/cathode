@@ -22,7 +22,7 @@ internal object HomeFeature {
     @IntoSet
     fun entry(opener: VideoOpener): FeatureEntry = object : FeatureEntry {
         override val railEntry =
-            RailEntry(HomeRoute, R.string.home_name, Icons.drawable.icon_home, Icons.drawable.icon_home_filled, order = 2)
+            RailEntry(HomeRoute, R.string.home_name, Icons.drawable.symbol_home, Icons.drawable.symbol_home_filled, order = 2)
 
         override fun NavGraphBuilder.register(navController: NavController) {
             composable<HomeRoute> { HomePage(hiltViewModel<HomeViewModel>().feed, opener::open) }

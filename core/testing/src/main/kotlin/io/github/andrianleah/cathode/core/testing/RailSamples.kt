@@ -12,12 +12,12 @@ object RailSamples {
 
     private fun items(signIn: String, search: String, home: String, subscriptions: String, live: String, library: String,
         settings: String) = listOf(
-        RailItem(signIn, R.drawable.icon_person_add, R.drawable.icon_person_add_filled),
-        RailItem(search, R.drawable.icon_search, R.drawable.icon_search_filled),
-        RailItem(home, R.drawable.icon_home, R.drawable.icon_home_filled),
-        RailItem(subscriptions, R.drawable.icon_subscriptions, R.drawable.icon_subscriptions_filled),
-        RailItem(live, R.drawable.icon_live_tv, R.drawable.icon_live_tv_filled),
-        RailItem(library, R.drawable.icon_video_library, R.drawable.icon_video_library_filled),
-        RailItem(settings, R.drawable.icon_settings, R.drawable.icon_settings_filled),
+        RailItem(signIn, R.drawable.symbol_person_add, R.drawable.symbol_person_add_filled),
+        RailItem(search, R.drawable.symbol_search, R.drawable.symbol_search_filled),
+        RailItem(home, R.drawable.symbol_home, R.drawable.symbol_home_filled),
+        RailItem(subscriptions, R.drawable.symbol_subscriptions, R.drawable.symbol_subscriptions_filled),
+        RailItem(live, R.drawable.symbol_live_tv, R.drawable.symbol_live_tv_filled),
+        RailItem(library, R.drawable.symbol_video_library, R.drawable.symbol_video_library_filled),
+        RailItem(settings, R.drawable.symbol_settings, R.drawable.symbol_settings_filled),
     )
 }

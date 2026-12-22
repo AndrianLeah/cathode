@@ -12,7 +12,7 @@
         android:label="Cathode"
         tools:replace="android:label,android:theme"
         android:theme="@style/Theme.Cathode"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/launcher"
         android:banner="@drawable/delta_banner"
         android:largeHeap="true">
 

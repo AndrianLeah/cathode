@@ -41,12 +41,12 @@ enum class MessageKind(
     internal val content: Color,
 ) {
     Offline(
-        R.drawable.icon_wifi_off,
+        R.drawable.symbol_wifi_off,
         MaterialShapes.Cookie9Sided,
         SysColor.surfaceContainerHigh,
         SysColor.onSurfaceVariant,
     ),
-    Error(R.drawable.icon_error, MaterialShapes.Sunny, SysColor.errorContainer, SysColor.error),
+    Error(R.drawable.symbol_error, MaterialShapes.Sunny, SysColor.errorContainer, SysColor.error),
 }
 
 /** A page with nothing to show says why, and what to do about it. Its button takes the focus, unless [takesFocus] is false. */

@@ -22,6 +22,9 @@ python3 scripts/check-tones.py
 # No size or colour written by hand outside the design system.
 scripts/check-values.sh
 
+# No name shared with the engine's resources, which could then show in place of ours.
+python3 scripts/check-resources.py
+
 # The release APKs are rebuilt from scratch, so the APK checks below see only what this run built. The linkage check
 # fails when code on the release classpath calls what its resolved libraries lack (build-logic's Linkage.kt).
 rm -rf app/build/outputs/apk/release

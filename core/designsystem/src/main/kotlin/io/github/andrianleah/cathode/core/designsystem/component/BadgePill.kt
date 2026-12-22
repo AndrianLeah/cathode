@@ -35,6 +35,6 @@ fun BadgePill(badge: Badge, modifier: Modifier = Modifier) {
 /** The badge in words. */
 @Composable
 internal fun Badge.label(): String = when (this) {
-    Badge.Live -> stringResource(R.string.badge_live)
+    Badge.Live -> stringResource(R.string.card_badge_live)
     is Badge.Text -> text
 }
