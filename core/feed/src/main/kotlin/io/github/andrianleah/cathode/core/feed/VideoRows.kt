@@ -1,7 +1,6 @@
 package io.github.andrianleah.cathode.core.feed
 
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -19,36 +17,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
 import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
 import io.github.andrianleah.cathode.core.designsystem.component.CardSize
-import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoRow
 
 /** A row asks for more videos when this many or fewer are left after the one you are on. */
 private const val FEW_LEFT = 4
-
-/*
- * What the list makes ready past the screen's edges while nothing moves, and keeps there: a screen of rows below and less
- * above. A row takes longer to make than a frame lasts: made as it comes on screen, it would hold the page still.
- */
-private val ROWS_READY = LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.66f, isNonScrollCachingEnabled = true)
 
 /**
  * Rows of videos, moved by the remote alone. The row you are on stands at the top of the page and its card in the first
@@ -97,7 +82,10 @@ fun VideoRows(
                 .onFocusChanged { state.hasFocus = it.hasFocus }
                 .focusProperties { onEnter = { if (resting) cancelFocusChange() else state.requestFocus() } }
                 .focusGroup()
-                .onKeyEvent { it.type == KeyEventType.KeyDown && state.press(it, currentNearEnd) },
+                .onKeyEvent { event ->
+                    // Right on the last card asks for more, should those already asked for have failed to come.
+                    event.moves(state::move) { key -> if (key == Key.DirectionRight) currentNearEnd(state.activeRow) }
+                },
             contentPadding = PaddingValues(top = Space.pageTop),
             userScrollEnabled = false,
             cacheWindow = ROWS_READY,
@@ -107,19 +95,6 @@ fun VideoRows(
             item { Spacer(Modifier.fillParentMaxHeight()) }
         }
     }
-}
-
-/**
- * What a key does. Left on the first card and Up on the first row do nothing here: they are for the page around, whose
- * rail opens. Right on the last card asks for more, should those already asked for have failed to come: once, however long
- * it is held.
- */
-private fun RowsState.press(event: KeyEvent, onEnd: (row: Int) -> Unit): Boolean = when (event.key) {
-    Key.DirectionLeft -> move(cardsRight = -1)
-    Key.DirectionRight -> { if (!move(cardsRight = 1) && !event.isRepeated) onEnd(activeRow); true }
-    Key.DirectionUp -> move(rowsDown = -1)
-    Key.DirectionDown -> { move(rowsDown = 1); true }
-    else -> false
 }
 
 @Composable
@@ -141,7 +116,6 @@ private fun Row(row: VideoRow, index: Int, state: RowsState, start: Dp, onOpen: 
 private fun Card(video: Video, row: Int, card: Int, state: RowsState, onOpen: () -> Unit) {
     val requester = remember(state, row, card) { state.row(row).requester(card) }
     val awaited by remember(state, row, card) { derivedStateOf { state.focusOwed && state.isActive(row, card) } }
-    if (awaited) LaunchedEffect(requester) { requester.requestFocus() }
     VideoCard(
         video = video,
         focus = { state.focusOf(row, card) },
@@ -149,19 +123,6 @@ private fun Card(video: Video, row: Int, card: Int, state: RowsState, onOpen: ()
         modifier = Modifier
             .graphicsLayer { translationX = growth.toPx() * state.asideOf(row, card) }
             .testTag("card $row $card")
-            .focusRequester(requester)
-            .onFocusChanged { if (it.isFocused) state.onFocused(row, card) }
-            .focusProperties {
-                // Only VideoRows moves the focus with the remote.
-                left = FocusRequester.Cancel
-                right = FocusRequester.Cancel
-                up = FocusRequester.Cancel
-                down = FocusRequester.Cancel
-            },
+            .cardFocus(requester, awaited) { state.onFocused(row, card) },
     )
-}
-
-/** The focus never scrolls a list by itself: the lists would aim again at a card that is still moving. */
-private object NeverByFocus : BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
 }

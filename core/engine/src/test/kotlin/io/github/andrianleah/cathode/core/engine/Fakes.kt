@@ -21,6 +21,16 @@ internal inline fun <reified T : Any> fake(vararg getters: Pair<String, Any?>): 
     } as T
 }
 
+/** Who is signed in, as far as the feeds ask. */
+internal class FakeSession : Session {
+    var refused: Throwable? = null
+    var overlooked = false
+
+    override suspend fun awaitRead() = Unit
+    override suspend fun putAside(error: Throwable) = refused != null && error.message == refused?.message
+    override fun onAnswer() = check(!overlooked) { "answered as to nobody" }
+}
+
 /** An engine listener that does nothing. */
 internal inline fun <reified T : Any> idle(): T {
     val type = T::class.java
@@ -41,6 +51,8 @@ internal fun item(
     type: Int = MediaItem.TYPE_VIDEO,
     shorts: Boolean = false,
     live: Boolean = false,
+    playlist: String? = null,
+    index: Int = -1,
 ): MediaItem = fake(
     "getVideoId" to videoId,
     "getTitle" to title,
@@ -52,6 +64,19 @@ internal fun item(
     "getType" to type,
     "isShorts" to shorts,
     "isLive" to live,
+    "getPlaylistId" to playlist,
+    "getPlaylistIndex" to index,
+)
+
+/** A channel, or a playlist, among those of an account. */
+internal fun listItem(
+    title: String?, key: String? = null, channelId: String? = null, picture: String? = null, new: Boolean = false,
+): MediaItem = fake(
+    "getTitle" to title,
+    "getReloadPageKey" to key,
+    "getChannelId" to channelId,
+    "getCardImageUrl" to picture,
+    "hasNewContent" to new,
 )
 
 internal fun group(title: String?, vararg items: MediaItem, nextPage: String? = null): MediaGroup =

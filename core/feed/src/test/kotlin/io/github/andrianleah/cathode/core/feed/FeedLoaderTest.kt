@@ -63,11 +63,11 @@ class FeedLoaderTest {
     }
 
     @Test
-    fun `nothing at all is an error, or no connection`() = runTest {
+    fun `a page without a row is empty, unless it could not be read or there is no connection`() = runTest {
         val loader = loader()
         send()
         end()
-        assertEquals(FeedState.Error, loader.state.value)
+        assertEquals(FeedState.Empty, loader.state.value)
 
         loader.reload()
         runCurrent()
@@ -216,6 +216,21 @@ class FeedLoaderTest {
         assertEquals(FeedState.Loading, loader.state.value)
         loader.onShown()
         runCurrent()
+        assertEquals(2, loads.size)
+    }
+
+    @Test
+    fun `a page that is out of date loads again when it next shows`() = runTest {
+        val loader = loader()
+        send(row("a", "1"))
+        loader.expire()
+        runCurrent()
+        assertEquals(listOf("1"), loader.ids())
+
+        loader.onShown()
+        loader.onShown()
+        runCurrent()
+
         assertEquals(2, loads.size)
     }
 

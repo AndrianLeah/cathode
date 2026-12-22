@@ -70,10 +70,23 @@ enum class CardSize(internal val picture: PictureSizes, internal val atRest: Loo
     /** A card's width at rest, the only one its row knows of. */
     val width: Dp get() = picture.width
 
+    /** What a card at rest takes, its title on two lines. */
+    val restHeight: Dp
+        get() = picture.height + Space.cardText + atRest.title.line * 2 + Space.cardLines + atRest.lines.line * 2
+
+    /** How much wider a card is with the focus, and how much narrower beside it. */
+    val growth: Dp get() = picture.grownWidth - picture.width
+    val squeeze: Dp get() = picture.width - picture.squeezedWidth
+
+    /** How much lower what is under a card stands once that has the focus, the wave with it if [hasWave]. */
+    fun lower(hasWave: Boolean): Dp = picture.grownHeight - picture.height + wave(hasWave)
+
     /** What a card keeps free below its top: itself with the focus, its title on two lines, and the wave if [hasWave]. */
     fun height(hasWave: Boolean): Dp =
-        picture.grownHeight + Space.cardText + (if (hasWave) waveHeight + Space.cardLines else 0.dp) +
+        picture.grownHeight + Space.cardText + wave(hasWave) +
             withFocus.title.line * 2 + Space.cardLines + withFocus.lines.line * 2 + Space.focusInsetBottom
+
+    private fun wave(there: Boolean): Dp = if (there) waveHeight + Space.cardLines else 0.dp
 }
 
 /** How a card's words look, [inset] from the picture's sides. */

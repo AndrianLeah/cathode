@@ -5,6 +5,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import io.github.andrianleah.cathode.core.model.Badge
 import io.github.andrianleah.cathode.core.model.NextPage
+import io.github.andrianleah.cathode.core.model.PlaylistPlace
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoPage
 import io.github.andrianleah.cathode.core.model.VideoRow
@@ -47,6 +48,7 @@ internal fun MediaItem.toVideo(): Video? {
         badge = badge(isLive, badgeText),
         watched = watched(isLive, percentWatched.toFloat()),
         pictureUrl = cardImageUrl?.takeIf(String::isNotBlank),
+        place = playlistId?.takeIf(String::isNotBlank)?.let { PlaylistPlace(it, playlistIndex) },
     )
 }
 
@@ -71,6 +73,10 @@ internal fun Video.toEngine(): EngineVideo = EngineVideo.from(id).also {
     it.isLive = badge == Badge.Live
     it.badge = (badge as? Badge.Text)?.text
     it.percentWatched = watched?.let { part -> part * 100 } ?: NOT_WATCHED
+    place?.let { place ->
+        it.playlistId = place.id
+        it.playlistIndex = place.index
+    }
 }
 
 /** As the engine has it when the service says nothing. */

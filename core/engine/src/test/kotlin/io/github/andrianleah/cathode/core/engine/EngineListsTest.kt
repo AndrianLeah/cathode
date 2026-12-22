@@ -1,0 +1,119 @@
+package io.github.andrianleah.cathode.core.engine
+
+import com.liskovsoft.mediaserviceinterfaces.ContentService
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
+import io.github.andrianleah.cathode.core.model.VideoList
+import io.github.andrianleah.cathode.core.model.VideoList.Kind
+import io.github.andrianleah.cathode.core.model.VideoRow
+import io.reactivex.Observable
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import java.io.IOException
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class EngineListsTest {
+    private val session = FakeSession()
+
+    private fun feeds(content: ContentService) = EngineFeeds({ content }, session)
+
+    private fun feeds(vararg getters: Pair<String, Any?>) = feeds(fake<ContentService>(*getters))
+
+    @Test
+    fun `the channels with new videos come after All as the service has them, the others by name`() = runTest {
+        val feeds = feeds(
+            "getSubscribedChannelsByNewContent" to group(
+                null,
+                listItem("Zither Hour", key = "z", new = true, picture = "https://service.example/z.jpg"),
+                listItem("Bench Test", key = "b", new = true),
+                listItem("slow Timber", key = "s"),
+                listItem("Nothing to ask for"),
+                listItem("Émile's Bread", key = "e"),
+                listItem("Field Notes", key = "f"),
+            ),
+        )
+
+        assertEquals(
+            listOf(
+                VideoList("all", Kind.All),
+                VideoList("z", Kind.Channel, "Zither Hour", "https://service.example/z.jpg", hasNew = true),
+                VideoList("b", Kind.Channel, "Bench Test", hasNew = true),
+                VideoList("e", Kind.Channel, "Émile's Bread"),
+                VideoList("f", Kind.Channel, "Field Notes"),
+                VideoList("s", Kind.Channel, "slow Timber"),
+            ),
+            feeds.channels(),
+        )
+    }
+
+    @Test
+    fun `who follows nobody has All alone, unless the service does not answer at all`() = runTest {
+        val nobody = feeds("getSubscribedChannelsByNewContent" to null, "getSubscriptions" to group(null))
+        assertEquals(listOf(Kind.All), nobody.channels().map { it.kind })
+
+        val silent = feeds("getSubscribedChannelsByNewContent" to null, "getSubscriptions" to null)
+        assertFailsWith<IllegalStateException> { silent.channels() }
+    }
+
+    @Test
+    fun `the Library has its own three, then every playlist as the service has them`() = runTest {
+        val first = group(
+            null, listItem("Night skies", channelId = "VLPL1"), listItem("Watch later", channelId = "VLWL"), nextPage = "1",
+        )
+        val second = group(null, listItem("Liked videos", channelId = "VLLL"), nextPage = "2")
+        val third = group(null, listItem("Night skies", channelId = "VLPL2"), listItem("Lost"), nextPage = "3")
+        val service = object : ContentService by fake<ContentService>("getPlaylistsObserve" to Observable.just(first)) {
+            override fun continueGroup(group: MediaGroup?) = mapOf(first to second, second to third)[group]
+        }
+
+        val library = feeds(service).library()
+
+        assertEquals(listOf(Kind.History, Kind.WatchLater, Kind.Liked, Kind.Playlist, Kind.Playlist), library.map { it.kind })
+        assertEquals(listOf("VLPL1" to "Night skies", "VLPL2" to "Night skies"), library.drop(3).map { it.id to it.title })
+        assertEquals(library.size, library.distinctBy { it.id }.size)
+    }
+
+    @Test
+    fun `lists that cannot be read, or are answered as to nobody, are an error`() = runTest {
+        val offline = feeds("getPlaylistsObserve" to Observable.error<MediaGroup>(IOException("offline")))
+        assertEquals("offline", assertFailsWith<IOException> { offline.library() }.message)
+
+        session.overlooked = true
+        assertFailsWith<IllegalStateException> { feeds("getSubscribedChannelsByNewContent" to group(null)).channels() }
+    }
+
+    /** What the engine is asked for, and with what: each answers with one video of that name. */
+    private val service = object : ContentService by fake<ContentService>() {
+        private fun one(name: String) = group("Title", item(name), item("short", shorts = true))
+        override fun getSubscriptionsObserve(): Observable<MediaGroup> = Observable.just(one("all"))
+        override fun getHistoryObserve(): Observable<MediaGroup> = Observable.just(one("history"))
+        override fun getGroupObserve(key: String?): Observable<MediaGroup> = Observable.just(one("group $key"))
+        override fun getChannelObserve(id: String?): Observable<List<MediaGroup>> =
+            Observable.just(listOf(group("Nothing"), one("channel $id"), one("other")))
+    }
+
+    @Test
+    fun `each list's videos are asked for in its own way, and are one row`() = runTest {
+        val wanted = mapOf(
+            VideoList("all", Kind.All) to "all",
+            VideoList("key", Kind.Channel) to "group key",
+            VideoList("history", Kind.History) to "history",
+            VideoList("VLWL", Kind.WatchLater) to "channel VLWL",
+            VideoList("VLLL", Kind.Liked) to "channel VLLL",
+            VideoList("VLPL1", Kind.Playlist) to "channel VLPL1",
+        )
+
+        assertEquals(
+            wanted.values.map { listOf(listOf(listOf(it))) },
+            wanted.keys.map { list -> feeds(service).videos(list).toList().map { rows -> rows.map { row -> row.videos.map { it.id } } } },
+        )
+    }
+
+    @Test
+    fun `a list without videos is one empty page`() = runTest {
+        val feeds = feeds("getHistoryObserve" to Observable.just(group(null)))
+
+        assertEquals(listOf(emptyList<VideoRow>()), feeds.videos(VideoList("history", Kind.History)).toList())
+    }
+}

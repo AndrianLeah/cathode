@@ -23,16 +23,6 @@ import kotlin.test.assertNull
 class EngineFeedsTest {
     private val session = FakeSession()
 
-    private class FakeSession : Session {
-        val read = CompletableDeferred(Unit)
-        var refused: Throwable? = null
-        var overlooked = false
-
-        override suspend fun awaitRead() = read.await()
-        override suspend fun putAside(error: Throwable) = refused != null && error.message == refused?.message
-        override fun onAnswer() = check(!overlooked) { "answered as to nobody" }
-    }
-
     private fun feeds(content: () -> ContentService) = EngineFeeds(content, session)
 
     private fun home(parts: Observable<List<MediaGroup>>) = feeds { fake("getHomeObserve" to parts) }.home()

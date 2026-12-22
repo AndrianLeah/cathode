@@ -13,6 +13,7 @@ import io.github.andrianleah.cathode.core.engine.EngineOpener
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.Feeds
+import io.github.andrianleah.cathode.core.model.Lists
 import io.github.andrianleah.cathode.core.model.VideoOpener
 import javax.inject.Singleton
 
@@ -29,7 +30,13 @@ internal object EngineModule {
 
     @Provides
     @Singleton
-    fun feeds(accounts: EngineAccounts): Feeds = EngineFeeds(accounts)
+    fun engineFeeds(accounts: EngineAccounts) = EngineFeeds(accounts)
+
+    @Provides
+    fun feeds(feeds: EngineFeeds): Feeds = feeds
+
+    @Provides
+    fun lists(feeds: EngineFeeds): Lists = feeds
 
     @Provides
     @Singleton

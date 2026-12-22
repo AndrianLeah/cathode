@@ -27,7 +27,7 @@ import io.github.andrianleah.cathode.core.designsystem.token.Space
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.roundToInt
 
-/** Two cards on each side are ready before they come on screen, and stay: see ROWS_READY in [VideoRows]. */
+/** Two cards on each side are ready before they come on screen, and stay: see [ROWS_READY]. */
 private fun ready(sizes: StripSizes) =
     ((sizes.card + sizes.gap) * 2).let { LazyLayoutCacheWindow(it, it, isNonScrollCachingEnabled = true) }
 

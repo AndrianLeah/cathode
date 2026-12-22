@@ -5,7 +5,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.lerp
 import io.github.andrianleah.cathode.core.designsystem.component.CardSize
-import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 import kotlin.math.floor
@@ -24,7 +23,7 @@ data class StripSizes(val card: Dp, val growth: Dp, val gap: Dp, val start: Dp) 
 }
 
 /** How much wider a video's card is with the focus. */
-internal val growth: Dp = Size.cardWidthFocused - Size.cardWidth
+internal val growth: Dp = CardSize.Default.growth
 
 /** The sizes of a row of videos, on a page that starts at [start]. */
 internal fun videoSizes(start: Dp) = StripSizes(CardSize.Default.width, growth, Space.cardGap, start)
