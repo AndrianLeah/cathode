@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode.core.feed
 
 import androidx.compose.ui.unit.Density
+import io.github.andrianleah.cathode.core.designsystem.token.Space
 import org.junit.Test
 import kotlin.test.assertEquals
 
@@ -20,6 +21,12 @@ class RowsGeometryTest {
         assertEquals(listOf(0f, 0f, 536f, 1072f, 1080f), rowScrolls(count = 5, 0..4))
         assertEquals(listOf(0f, 0f), rowScrolls(count = 2, 0..1))
         assertEquals(listOf(0f), rowScrolls(count = 1, 0..0))
+    }
+
+    @Test
+    fun `a row that starts nearer to the edge has room for more, and ends at the same margin`() {
+        val scrolls = with(drawings) { (0..4).map { rowScroll(it, 5, Space.playerSide) } }
+        assertEquals(listOf(0f, 0f, 536f, 1000f, 1000f), scrolls)
     }
 
     @Test

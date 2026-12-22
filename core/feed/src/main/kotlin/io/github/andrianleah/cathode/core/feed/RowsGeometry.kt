@@ -31,10 +31,11 @@ internal fun Density.cardStep(): Float = (cardWidth.roundToPx() + Space.cardGap.
 
 /**
  * How far a row of [count] cards is scrolled when the focus is on the card at [focused]: not at all for the first two,
- * then so that the card stands in the second place, but never further than its last card needs.
+ * then so that the card stands in the second place, but never further than its last card needs. The first card stands
+ * [start] from the screen's side.
  */
-internal fun Density.rowScroll(focused: Int, count: Int): Float {
-    val room = PAGE_WIDTH.roundToPx() - Space.pageStart.roundToPx()
+internal fun Density.rowScroll(focused: Int, count: Int, start: Dp = Space.pageStart): Float {
+    val room = PAGE_WIDTH.roundToPx() - start.roundToPx()
     val furthest = (count - 1) * cardStep() + cardWidth.roundToPx() + rowEnd.roundToPx() - room
     return ((focused - 1) * cardStep()).coerceAtMost(furthest).coerceAtLeast(0f)
 }

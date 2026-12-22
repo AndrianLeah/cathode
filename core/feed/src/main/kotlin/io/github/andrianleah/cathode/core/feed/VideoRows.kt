@@ -35,6 +35,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
 import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
 import io.github.andrianleah.cathode.core.designsystem.component.cardHeight
@@ -59,6 +60,9 @@ private val CARDS_READY = ((cardWidth + Space.cardGap) * 2).let { LazyLayoutCach
  * Rows of videos, moved by the remote alone. The row you are on stands at the top of the page and its card in the first
  * or second place; [state] knows which. [onNearEnd] says that a row is about to run out of videos. The active card takes
  * the focus as the rows show, unless [takesFocus] is false, and whenever the focus comes into them.
+ *
+ * The first card stands [start] from the screen's side and the first title [top] from its top. While the rows are
+ * [resting] none of them shows the focus and nothing takes it; when they wake, the active card grows and takes it.
  */
 @Composable
 fun VideoRows(
@@ -68,14 +72,20 @@ fun VideoRows(
     onNearEnd: (row: Int) -> Unit,
     modifier: Modifier = Modifier,
     takesFocus: Boolean = true,
+    start: Dp = Space.pageStart,
+    top: Dp = Space.pageTop,
+    resting: Boolean = false,
 ) {
-    state.fit(rows, LocalDensity.current)
-    LaunchedEffect(state) { if (takesFocus) state.requestFocus() }
+    state.fit(rows, LocalDensity.current, start, resting)
+    LaunchedEffect(state, resting) {
+        state.wake(!resting)
+        if (takesFocus) state.requestFocus()
+    }
 
     val currentNearEnd by rememberUpdatedState(onNearEnd)
     val row = state.activeRow
     val left = rows.getOrNull(row)?.run { videos.lastIndex - state.activeCard(row) }
-    LaunchedEffect(row, left) { if (left != null && left <= FEW_LEFT) currentNearEnd(row) }
+    LaunchedEffect(row, left, resting) { if (!resting && left != null && left <= FEW_LEFT) currentNearEnd(row) }
 
     val currentRows by rememberUpdatedState(rows)
     val currentOpen by rememberUpdatedState(onOpen)
@@ -92,14 +102,14 @@ fun VideoRows(
             modifier = modifier
                 .fillMaxSize()
                 .onFocusChanged { state.hasFocus = it.hasFocus }
-                .focusProperties { onEnter = { state.requestFocus() } }
+                .focusProperties { onEnter = { if (resting) cancelFocusChange() else state.requestFocus() } }
                 .focusGroup()
                 .onKeyEvent { it.type == KeyEventType.KeyDown && state.press(it, currentNearEnd) },
-            contentPadding = PaddingValues(top = Space.pageTop),
+            contentPadding = PaddingValues(top = top),
             userScrollEnabled = false,
             cacheWindow = ROWS_READY,
         ) {
-            items(rows.size) { index -> Row(rows[index], index, state, open) }
+            items(rows.size) { index -> Row(rows[index], index, state, start, resting, open) }
             // So that the last row, too, can stand at the top.
             item { Spacer(Modifier.fillParentMaxHeight()) }
         }
@@ -107,30 +117,31 @@ fun VideoRows(
 }
 
 /**
- * What a key does. Left on the first card does nothing here, so that the page around can open its rail; Right on the last
- * one asks for more, should those already asked for have failed to come: once, however long it is held.
+ * What a key does. Left on the first card and Up on the first row do nothing here: they are for the page around, whose
+ * rail opens. Right on the last card asks for more, should those already asked for have failed to come: once, however long
+ * it is held.
  */
 private fun RowsState.press(event: KeyEvent, onEnd: (row: Int) -> Unit): Boolean = when (event.key) {
     Key.DirectionLeft -> move(cardsRight = -1)
     Key.DirectionRight -> { if (!move(cardsRight = 1) && !event.isRepeated) onEnd(activeRow); true }
-    Key.DirectionUp -> { move(rowsDown = -1); true }
+    Key.DirectionUp -> move(rowsDown = -1)
     Key.DirectionDown -> { move(rowsDown = 1); true }
     else -> false
 }
 
 @Composable
-private fun Row(row: VideoRow, index: Int, state: RowsState, onOpen: () -> Unit) {
+private fun Row(row: VideoRow, index: Int, state: RowsState, start: Dp, resting: Boolean, onOpen: () -> Unit) {
     val density = LocalDensity.current
     val own = state.row(index)
     val active by remember(state, index) { derivedStateOf { state.activeRow == index } }
     Column(Modifier.height(with(density) { own.height.toDp() })) {
-        RowTitle(row.title, active, Modifier.padding(start = Space.pageStart, end = Space.playerSide))
+        RowTitle(row.title, active && !resting, Modifier.padding(start = start, end = Space.playerSide))
         Spacer(Modifier.height(Space.rowTitle))
         // The row begins where the focused card's tone does: what has gone by is cut there, clear of the rail.
         LazyRow(
             state = own.list,
             modifier = Modifier
-                .padding(start = Space.pageStart - Space.focusInset)
+                .padding(start = start - Space.focusInset)
                 .fillMaxWidth()
                 .height(cardHeight(own.hasWave)),
             contentPadding = PaddingValues(start = Space.focusInset, end = rowEnd),
