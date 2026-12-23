@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -53,6 +54,11 @@ internal fun Modifier.choice(
     remote: Remote, chosen: Boolean, onChoose: () -> Unit, role: Role = Role.RadioButton,
 ) = with(remote) {
     watched().selectable(chosen, source, indication = null, role = role, onClick = onChoose)
+}
+
+/** One of several that can all be on. */
+internal fun Modifier.check(remote: Remote, checked: Boolean, onToggle: () -> Unit) = with(remote) {
+    watched().toggleable(checked, source, indication = null, role = Role.Checkbox) { onToggle() }
 }
 
 /**

@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import io.github.andrianleah.cathode.core.designsystem.component.ActionButton
 import io.github.andrianleah.cathode.core.designsystem.component.AvatarButton
 import io.github.andrianleah.cathode.core.designsystem.component.ExactText
 import io.github.andrianleah.cathode.core.designsystem.component.IconButton
@@ -184,12 +183,7 @@ internal fun BoxScope.Buttons(state: PlayerState, player: Player, screen: Player
             stringResource(R.string.player_description), { screen.open(Showing.Description) },
             opener(Showing.Description, "description"), enabled = state.offers(Showing.Description),
         )
-        if (yours != null) {
-            ActionButton(
-                stringResource(if (yours.subscribed) R.string.player_subscribed else R.string.player_subscribe),
-                { player.setSubscribed(!yours.subscribed) }, Modifier.testTag("subscribe"), chosen = yours.subscribed,
-            )
-        }
+        if (yours != null) SubscribeButton(yours.subscribed, player, Modifier.testTag("subscribe"))
     }
     Row(Modifier.align(Alignment.Center), row, Alignment.CenterVertically) {
         IconButton(

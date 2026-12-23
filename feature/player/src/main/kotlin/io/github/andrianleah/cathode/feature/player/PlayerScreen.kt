@@ -31,6 +31,7 @@ import io.github.andrianleah.cathode.core.designsystem.component.VideoScrim
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
+import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
 import kotlinx.coroutines.delay
@@ -40,10 +41,10 @@ private const val AHEAD_MS = 1_000L
 
 /**
  * What [player] plays, and over it what the remote calls for. [video] fills the box it is given, which already has the
- * picture's proportions; that box is moved and scaled by a layer.
+ * picture's proportions; that box is moved and scaled by a layer. [onChannel] leaves the video for a channel's page.
  */
 @Composable
-fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifier) -> Unit) {
+fun PlayerScreen(player: Player, onLeave: () -> Unit, onChannel: (Channel) -> Unit, video: @Composable (Modifier) -> Unit) {
     val scope = rememberCoroutineScope()
     val screen = remember(player) { PlayerScreenState(player, scope) }
     val state by player.state.collectAsStateWithLifecycle()
@@ -101,7 +102,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
                     Timeline(state, aim, seeking = false)
                 }
             },
-        ) { Beside(it, state, player, places.pane) }
+        ) { Beside(it, state, player, places.pane, onChannel) }
 
         val titled = showing == Showing.Controls || showing == Showing.UpNext
         Fading(titled, ahead = ready) { VideoScrim(ScrimPlace.Top) }

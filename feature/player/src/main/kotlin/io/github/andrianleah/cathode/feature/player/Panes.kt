@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.andrianleah.cathode.core.designsystem.component.OptionColumn
 import io.github.andrianleah.cathode.core.designsystem.component.OptionRow
 import io.github.andrianleah.cathode.core.designsystem.token.Space
+import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Quality
@@ -33,15 +34,15 @@ private val SPEEDS = listOf(0.75f, NORMAL, 1.25f, 1.5f, 2f)
 
 /** What stands beside the video; [entry] gives it the focus. */
 @Composable
-internal fun Beside(pane: Showing, state: PlayerState, player: Player, entry: FocusRequester) {
+internal fun Beside(pane: Showing, state: PlayerState, player: Player, entry: FocusRequester, onChannel: (Channel) -> Unit) {
     when (pane) {
         Showing.Settings -> SettingsPane(state, player, entry)
         Showing.Captions -> CaptionsPane(state, player, entry)
         Showing.Comments -> TitleAlone(R.string.player_comments, "comments pane", entry)
         Showing.Chat -> TitleAlone(R.string.player_chat, "chat pane", entry)
         Showing.Description -> TitleAlone(R.string.player_description, "description pane", entry)
-        Showing.Save -> TitleAlone(R.string.player_save_to, "save pane", entry)
-        Showing.Channel -> TitleAlone(R.string.player_description, "channel pane", entry)
+        Showing.Save -> SavePane(player, entry)
+        Showing.Channel -> ChannelPane(state, player, entry, onChannel)
         else -> Unit
     }
 }

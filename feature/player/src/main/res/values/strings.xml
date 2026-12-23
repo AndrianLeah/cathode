@@ -21,6 +21,10 @@
     <string name="player_chat">Live chat</string>
     <!-- Over the playlists to choose from. -->
     <string name="player_save_to">Save to</string>
+    <string name="player_save_none">No playlists yet.</string>
+    <string name="player_save_failed">Your playlists didn\'t load. Check the connection, or try again in a moment.</string>
+    <string name="player_try_again">Try again</string>
+    <string name="player_go_to_channel">Go to channel</string>
 
     <!-- The button for the channel of the video: what OK does, or what you are. -->
     <string name="player_subscribe">Subscribe</string>

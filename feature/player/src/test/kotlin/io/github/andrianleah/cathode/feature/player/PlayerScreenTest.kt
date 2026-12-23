@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.testing.FakePlayer
 import io.github.andrianleah.cathode.core.testing.Samples
@@ -35,10 +36,11 @@ abstract class PlayerScreenTest {
 
     protected val player = FakePlayer()
     protected var leaves = 0
+    protected val channels = mutableListOf<Channel>()
 
     /** The video has played [forMs], by default for so long that what may come over it is ready. */
     protected fun show(forMs: Long = 2_200, video: @Composable (Modifier) -> Unit = { Box(it.background(Color.DarkGray)) }) {
-        tv.show { CathodeTheme { PlayerScreen(player, onLeave = { leaves++ }) { video(it.testTag("video")) } } }
+        tv.show { CathodeTheme { PlayerScreen(player, onLeave = { leaves++ }, onChannel = { channels += it }) { video(it.testTag("video")) } } }
         later(forMs)
     }
 

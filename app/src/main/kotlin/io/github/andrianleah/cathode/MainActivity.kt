@@ -9,6 +9,7 @@ import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.engine.DataSourceGuard
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
 import io.github.andrianleah.cathode.core.model.Accounts
+import io.github.andrianleah.cathode.core.navigation.ChannelCall
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.shell.Shell
@@ -24,22 +25,30 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var features: Set<@JvmSuppressWildcards FeatureEntry>
     @Inject lateinit var accounts: Accounts
     @Inject lateinit var searchKey: SearchKey
+    @Inject lateinit var channelCall: ChannelCall
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_Cathode)
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handle(intent)
         val showOpening = savedInstanceState == null && !intent.hasExtra(EXTRA_VIDEO_ID) &&
-            !intent.getBooleanExtra(EXTRA_SMOKE, false)
+            !intent.getBooleanExtra(EXTRA_SMOKE, false) && intent.channel == null
         setContent {
             CathodeTheme {
-                Shell(features, accounts, searchKey)
+                Shell(features, accounts, searchKey, channelCall)
                 if (showOpening) Opening()
             }
         }
     }
 
+    /** From the player, for the page of a channel: the pages are as they were left under it. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.channel?.let(channelCall::call)
+    }
+
     private fun handle(intent: Intent) {
+        intent.channel?.let(channelCall::call)
         if (intent.hasExtra(EXTRA_DATA_SOURCE)) DataSourceGuard.storeRaw(this, intent.getIntExtra(EXTRA_DATA_SOURCE, 0))
         intent.getStringExtra(EXTRA_VIDEO_ID)?.let { EnginePlayback.open(this, it) }
         if (intent.getBooleanExtra(EXTRA_SMOKE, false)) (application as CathodeApp).smoke.start(this)

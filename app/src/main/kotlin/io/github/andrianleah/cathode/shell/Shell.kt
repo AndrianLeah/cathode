@@ -27,7 +27,10 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import io.github.andrianleah.cathode.core.designsystem.component.DrawnAhead
@@ -40,20 +43,24 @@ import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.navigation.AccountsRoute
+import io.github.andrianleah.cathode.core.navigation.ChannelCall
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.FullScreen
 import io.github.andrianleah.cathode.core.navigation.HomeRoute
 import io.github.andrianleah.cathode.core.navigation.LocalFullScreen
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.core.navigation.SignInRoute
+import io.github.andrianleah.cathode.core.navigation.show
+import kotlinx.coroutines.flow.filterNotNull
 
 /**
  * The app: its features' pages, and the rail over them. Pages know nothing of the rail: it opens on a Left that nothing
  * in the page used, and gives the focus back where it was. Nor do they know who is signed in, which its first item says:
- * when that changes they start again. On any of them [searchKey] shows Search, which then listens.
+ * when that changes they start again. On any of them [searchKey] shows Search, which then listens, and [channelCall] the
+ * page of the channel that was asked for from the player.
  */
 @Composable
-fun Shell(features: Set<FeatureEntry>, accounts: Accounts, searchKey: SearchKey) {
+fun Shell(features: Set<FeatureEntry>, accounts: Accounts, searchKey: SearchKey, channelCall: ChannelCall) {
     val navController = rememberNavController()
     val rail = rememberRailState(
         remember(features) { features.mapNotNull { it.railEntry }.sortedBy { it.order } }, navController,
@@ -62,6 +69,13 @@ fun Shell(features: Set<FeatureEntry>, accounts: Accounts, searchKey: SearchKey)
     val signedIn by accounts.state.collectAsStateWithLifecycle()
     val account = (signedIn as? AccountsState.Known)?.current
     LaunchedEffect(rail, accounts) { rail.follow(accounts.state) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, navController, channelCall) {
+        // Not before the pages are back from under the player.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            channelCall.waiting.filterNotNull().collect { channelCall.take()?.let(navController::show) }
+        }
+    }
     val page = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     val close: () -> Unit = {

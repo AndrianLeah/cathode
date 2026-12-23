@@ -7,12 +7,12 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -20,6 +20,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -37,8 +38,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.andrianleah.cathode.core.designsystem.R
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
@@ -50,9 +53,21 @@ import androidx.compose.ui.geometry.Size as Area
 @Composable
 fun Option(label: String, chosen: Boolean, onChoose: () -> Unit, modifier: Modifier = Modifier) {
     val remote = rememberRemote()
-    Box(
+    OptionLook(label, chosen, remote, modifier.choice(remote, chosen, onChoose))
+}
+
+/** One of several that can all be on: the same, with a check after its label while it is [checked]. */
+@Composable
+private fun CheckOption(label: String, checked: Boolean, onToggle: () -> Unit, modifier: Modifier) {
+    val remote = rememberRemote()
+    OptionLook(label, checked, remote, modifier.check(remote, checked, onToggle), checked)
+}
+
+@Composable
+private fun OptionLook(label: String, chosen: Boolean, remote: Remote, modifier: Modifier, withCheck: Boolean = false) {
+    val color = remote.content(if (chosen) SysColor.onPrimaryContainer else SysColor.onSurface)
+    Row(
         modifier = modifier
-            .choice(remote, chosen, onChoose)
             .height(Size.buttonSmall)
             .container(
                 remote,
@@ -61,13 +76,16 @@ fun Option(label: String, chosen: Boolean, onChoose: () -> Unit, modifier: Modif
                 pressed = Corner.small,
             )
             .padding(horizontal = Space.step8),
-        contentAlignment = Alignment.CenterStart,
+        horizontalArrangement = Arrangement.spacedBy(Space.step3),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         ExactText(
             text = label,
             style = if (chosen || remote.focused) Type.titleMediumEmphasized else Type.titleMedium,
-            color = remote.content(if (chosen) SysColor.onPrimaryContainer else SysColor.onSurface),
+            color = color,
+            modifier = Modifier.weight(1f, fill = false),
         )
+        if (withCheck) Icon(painterResource(R.drawable.symbol_check), contentDescription = null, Modifier.size(Size.iconButtonSmall), color)
     }
 }
 
@@ -111,8 +129,21 @@ fun OptionRow(label: String, options: List<String>, chosen: Int, onChoose: (Int)
 
 /** Values under each other: only those that show are there. Coming to it, the focus lands on the [chosen] one. */
 @Composable
-fun OptionColumn(options: List<String>, chosen: Int, onChoose: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val first = chosen.coerceIn(0, options.lastIndex.coerceAtLeast(0))
+fun OptionColumn(options: List<String>, chosen: Int, onChoose: (Int) -> Unit, modifier: Modifier = Modifier) =
+    Options(options.size, chosen.coerceIn(0, options.lastIndex.coerceAtLeast(0)), modifier.selectableGroup()) { index, place ->
+        Option(options[index], index == chosen, { onChoose(index) }, place)
+    }
+
+/** The same for values that can all be on: each of the [chosen] has a check. Coming to it, the focus lands on the first. */
+@Composable
+fun OptionColumn(options: List<String>, chosen: Set<Int>, onChoose: (Int) -> Unit, modifier: Modifier = Modifier) =
+    Options(options.size, first = 0, modifier) { index, place ->
+        CheckOption(options[index], index in chosen, { onChoose(index) }, place)
+    }
+
+/** So many options, where the focus lands on the [first]. */
+@Composable
+private fun Options(count: Int, first: Int, modifier: Modifier, option: @Composable (index: Int, place: Modifier) -> Unit) {
     val fade = with(LocalDensity.current) { Size.paneFade.roundToPx() }
     val list = rememberLazyListState(first, initialFirstVisibleItemScrollOffset = -fade)
     val start = remember { FocusRequester() }
@@ -121,17 +152,11 @@ fun OptionColumn(options: List<String>, chosen: Int, onChoose: (Int) -> Unit, mo
             modifier = modifier
                 .focusProperties { onEnter = { start.requestFocus() } }
                 .focusGroup()
-                .fading(list, Orientation.Vertical, Size.paneFade)
-                .selectableGroup(),
+                .fading(list, Orientation.Vertical, Size.paneFade),
             state = list,
             verticalArrangement = Arrangement.spacedBy(Space.step2),
         ) {
-            items(options.size) { index ->
-                Option(
-                    options[index], index == chosen, { onChoose(index) },
-                    if (index == first) Modifier.focusRequester(start) else Modifier,
-                )
-            }
+            items(count) { index -> option(index, if (index == first) Modifier.focusRequester(start) else Modifier) }
         }
     }
 }
