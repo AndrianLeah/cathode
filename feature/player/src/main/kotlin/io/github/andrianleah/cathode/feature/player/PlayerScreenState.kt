@@ -24,7 +24,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** What stands over the video. */
-internal enum class Showing { Video, Controls, Seeking, UpNext, Settings, Captions }
+internal enum class Showing {
+    Video, Controls, Seeking, UpNext, Settings, Captions, Comments, Chat, Description, Save, Channel;
+
+    /** The video makes room for it. */
+    val isBeside: Boolean get() = this >= Settings
+
+    /** It is about one video, and goes with it. */
+    val isAbout: Boolean get() = this >= Comments
+}
 
 /** How long the controls stay without a key, while the video plays. */
 private const val ALONE_MS = 3_000L
@@ -49,6 +57,9 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
     var before = Showing.Video
         private set
 
+    /** Where Back from the channel's card leads: it can be opened from a description, too. */
+    private var beforeChannel = Showing.Controls
+
     val notices = Notices(player, scope, onMessage = { show(Showing.Video) })
     val seek = SeekState(
         player, scope,
@@ -66,7 +77,20 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
     private val used = mutableSetOf<Key>()
     private var alone: Job? = null
 
+    /** Whether something stands beside the video, or did when you began to seek: then it comes back. */
+    private val reading get() = showing.isBeside || showing == Showing.Seeking && before.isBeside
+
     init {
+        scope.launch {
+            var last: String? = null
+            player.state.collect { state ->
+                when {
+                    state.video?.id != last && showing.isAbout -> show(Showing.Video)
+                    showing == Showing.Save && state.yours == null -> show(Showing.Controls)
+                }
+                last = state.video?.id
+            }
+        }
         scope.launch {
             combine(player.state.map { it.segments }, player.progress) { parts, progress -> parts.at(progress.positionMs) }
                 .distinctUntilChanged().collect { part = it }
@@ -99,7 +123,8 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
             Showing.Video -> return false
             Showing.Controls -> show(Showing.Video)
             Showing.Seeking -> { seek.cancel(); show(before) }
-            Showing.UpNext, Showing.Settings, Showing.Captions -> show(Showing.Controls)
+            Showing.Channel -> show(beforeChannel)
+            else -> show(Showing.Controls)
         }
         return true
     }
@@ -119,9 +144,11 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
         show(Showing.Video)
     }
 
-    fun openSettings() = show(Showing.Settings)
-
-    fun openCaptions() = show(Showing.Captions)
+    /** Opens one of those that stand beside the video. */
+    fun open(pane: Showing) {
+        if (pane == Showing.Channel) beforeChannel = if (showing == Showing.Description) showing else Showing.Controls
+        show(pane)
+    }
 
     /** Says whether [key] did something. */
     private fun press(key: Key): Boolean {
@@ -160,7 +187,7 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
                 Key.DirectionUp -> show(Showing.Controls)
                 else -> return false
             }
-            Showing.Settings, Showing.Captions -> return false
+            else -> return false
         }
         return true
     }
@@ -185,10 +212,12 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
     private fun show(next: Showing) {
         val last = showing
         if (next == last) return
+        val read = reading
         if (last == Showing.UpNext) player.browsing(false)
         if (next == Showing.UpNext) player.browsing(true)
         if (next == Showing.Controls || next == Showing.Seeking) before = last
         showing = next
+        if (reading != read) player.reading(reading)
         stayAWhile()
     }
 

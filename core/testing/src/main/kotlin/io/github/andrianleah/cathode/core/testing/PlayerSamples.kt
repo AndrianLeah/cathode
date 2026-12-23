@@ -5,6 +5,8 @@ import io.github.andrianleah.cathode.core.model.Badge
 import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.Chapter
 import io.github.andrianleah.cathode.core.model.Figure
+import io.github.andrianleah.cathode.core.model.Page
+import io.github.andrianleah.cathode.core.model.Pages
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.PlaylistChoice
@@ -15,6 +17,7 @@ import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.model.Track
 import io.github.andrianleah.cathode.core.model.Tracks
 import io.github.andrianleah.cathode.core.model.VideoRow
+import kotlinx.coroutines.flow.emptyFlow
 
 /** What plays in the player's approved drawings. */
 object PlayerSamples {
@@ -129,6 +132,11 @@ object PlayerSamples {
         live = true,
         upNext = upNext,
         quality = Quality(1080, listOf(720, 480)),
+        about = About(
+            channel = Channel("harbour cam", "Harbour Cam", "310K subscribers", null),
+            likes = "2.1K", views = Figure("1.1K watching", "1.1K"), published = Figure("Started streaming on 12 Aug 2026", "12 Aug 2026"),
+            description = "The harbour, all day and all night.", comments = null, chat = emptyFlow(),
+        ),
     )
     val liveProgress = Progress(positionMs = 20_467_000, durationMs = 20_467_000, bufferedMs = 20_467_000)
 
@@ -141,6 +149,11 @@ object PlayerSamples {
         upNext = upNext,
         quality = Quality(1080, listOf(720, 480)),
         captions = Tracks(listOf(english)),
+        about = About(
+            channel = Channel("quiet hours", "Quiet Hours", "3.4M subscribers", null),
+            likes = "120K", views = Figure("5.6M views", "5.6M"), published = Figure("Published on 14 Jun 2024", "14 Jun 2024"),
+            description = "Ten hours, one beach, nobody.", comments = Pages { Page(emptyList(), null) }, chat = null,
+        ),
     )
     val beachProgress = Progress(positionMs = 13_338_000, durationMs = 36_000_000, bufferedMs = 18_105_000)
 }

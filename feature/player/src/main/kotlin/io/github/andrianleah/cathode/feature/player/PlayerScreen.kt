@@ -67,10 +67,9 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
             screen.notices.message != null -> Unit // Its button takes the focus.
             screen.offered != null -> places.skip.requestFocus()
             showing == Showing.Video || showing == Showing.Seeking -> places.screen.requestFocus()
-            showing == Showing.Settings || showing == Showing.Captions -> places.pane.requestFocus()
+            showing.isBeside -> places.pane.requestFocus()
             showing != Showing.Controls -> Unit
-            screen.before == Showing.Settings -> places.settings.requestFocus()
-            screen.before == Showing.Captions && state.captions.all.isNotEmpty() -> places.captions.requestFocus()
+            state.offers(screen.before) -> places.of(screen.before).requestFocus()
             else -> places.play.requestFocus()
         }
     }
@@ -88,7 +87,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
         // out to it, and nothing here would hear of it.
         Spacer(Modifier.matchParentSize().focusRequester(places.screen).focusable())
         Stage(
-            beside = showing.takeIf { it == Showing.Settings || it == Showing.Captions },
+            beside = showing.takeIf { it.isBeside },
             state.aspect,
             video = {
                 video(it)
@@ -102,7 +101,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
                     Timeline(state, aim, seeking = false)
                 }
             },
-        ) { pane -> if (pane == Showing.Settings) SettingsPane(state, player, places.pane) else CaptionsPane(state, player, places.pane) }
+        ) { Beside(it, state, player, places.pane) }
 
         val titled = showing == Showing.Controls || showing == Showing.UpNext
         Fading(titled, ahead = ready) { VideoScrim(ScrimPlace.Top) }

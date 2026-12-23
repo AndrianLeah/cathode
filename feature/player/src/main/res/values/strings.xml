@@ -11,6 +11,16 @@
     <string name="player_dislike_back">Take back your dislike</string>
     <string name="player_captions">Captions</string>
     <string name="player_settings">Settings</string>
+    <!-- About a channel: its name. -->
+    <string name="player_channel">About %1$s</string>
+    <string name="player_save">Save to a playlist</string>
+
+    <!-- What stands beside the video: on its button, and over it. -->
+    <string name="player_description">Description</string>
+    <string name="player_comments">Comments</string>
+    <string name="player_chat">Live chat</string>
+    <!-- Over the playlists to choose from. -->
+    <string name="player_save_to">Save to</string>
 
     <!-- The button for the channel of the video: what OK does, or what you are. -->
     <string name="player_subscribe">Subscribe</string>
