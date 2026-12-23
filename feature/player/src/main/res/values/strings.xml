@@ -17,6 +17,13 @@
 
     <!-- What stands beside the video: on its button, and over it. -->
     <string name="player_description">Description</string>
+    <!-- Each stands under a number, or a date, large: 84K likes, 2.3M views, 21 Aug 2026 published. -->
+    <string name="player_likes">likes</string>
+    <string name="player_views">views</string>
+    <string name="player_published">published</string>
+    <!-- The same of a live stream: 1.1K watching, 12 Aug 2026 started. -->
+    <string name="player_watching">watching</string>
+    <string name="player_started">started</string>
     <string name="player_comments">Comments</string>
     <string name="player_chat">Live chat</string>
     <!-- Over the playlists to choose from. -->

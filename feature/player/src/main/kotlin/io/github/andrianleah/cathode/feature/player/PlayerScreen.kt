@@ -102,7 +102,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, onChannel: (Channel) -> Un
                     Timeline(state, aim, seeking = false)
                 }
             },
-        ) { Beside(it, state, player, places.pane, onChannel) }
+        ) { Beside(it, state, player, screen, places.pane, onChannel) }
 
         val titled = showing == Showing.Controls || showing == Showing.UpNext
         Fading(titled, ahead = ready) { VideoScrim(ScrimPlace.Top) }

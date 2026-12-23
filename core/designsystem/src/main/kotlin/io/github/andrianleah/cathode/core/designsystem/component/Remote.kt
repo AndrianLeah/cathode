@@ -67,7 +67,7 @@ internal fun Modifier.check(remote: Remote, checked: Boolean, onToggle: () -> Un
  * modifier is the same as long as the words are: another would have Android go through everything once more.
  */
 @Composable
-internal fun Modifier.saysAll(words: String): Modifier =
+fun Modifier.saysAll(words: String): Modifier =
     then(remember(words) { Modifier.clearAndSetSemantics { contentDescription = words } })
 
 /** The colour behind a button, which is white with the focus; without a colour of its own, null, the white fades in. */

@@ -37,6 +37,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
@@ -181,16 +182,27 @@ private fun ClearOf(fade: Dp, content: @Composable () -> Unit) {
 private fun Modifier.fading(state: ScrollableState, orientation: Orientation, fade: Dp) = drawWithContent {
     drawContent()
     val horizontal = orientation == Orientation.Horizontal
+    if (state.canScrollBackward) edge(horizontal, atStart = true, fade.toPx())
+    if (state.canScrollForward) edge(horizontal, atStart = false, fade.toPx())
+}
+
+/** The same for what is moved by hand beside the video: [before] and [after] say how many px of it are past either end. */
+fun Modifier.fadingAtEnds(before: () -> Float, after: () -> Float) = drawWithContent {
+    drawContent()
+    edge(horizontal = false, atStart = true, before().coerceIn(0f, Size.paneFade.toPx()))
+    edge(horizontal = false, atStart = false, after().coerceIn(0f, Size.paneFade.toPx()))
+}
+
+/** Black over one end, gone after [length] px. */
+private fun DrawScope.edge(horizontal: Boolean, atStart: Boolean, length: Float) {
+    if (length <= 0f) return
     val end = if (horizontal) size.width else size.height
-    fun edge(from: Float, to: Float) {
-        val colors = listOf(SysColor.surface, SysColor.surface.copy(alpha = 0f))
-        val length = fade.toPx()
-        if (horizontal) {
-            drawRect(Brush.horizontalGradient(colors, from, to), Offset(minOf(from, to), 0f), Area(length, size.height))
-        } else {
-            drawRect(Brush.verticalGradient(colors, from, to), Offset(0f, minOf(from, to)), Area(size.width, length))
-        }
+    val from = if (atStart) 0f else end
+    val to = if (atStart) length else end - length
+    val colors = listOf(SysColor.surface, SysColor.surface.copy(alpha = 0f))
+    if (horizontal) {
+        drawRect(Brush.horizontalGradient(colors, from, to), Offset(minOf(from, to), 0f), Area(length, size.height))
+    } else {
+        drawRect(Brush.verticalGradient(colors, from, to), Offset(0f, minOf(from, to)), Area(size.width, length))
     }
-    if (state.canScrollBackward) edge(from = 0f, to = fade.toPx())
-    if (state.canScrollForward) edge(from = end, to = end - fade.toPx())
 }
