@@ -15,30 +15,30 @@ import kotlinx.coroutines.withContext
 private const val PLAYLIST = "VL"
 private const val CHANNEL = "UC"
 
-/** This item as a card, or null when it is none. It is known by its ids: what the service finds has no type. */
-internal fun MediaItem.toCard(): Card? {
+/**
+ * This item as a card, or null when it is none. It is known by its ids: what the service finds has no type. On the [page]
+ * of a channel, what does not say whose it is is that channel's, and the channel itself is only a tab of the page.
+ */
+internal fun MediaItem.toCard(page: Channel? = null): Card? {
     val id = channelId.orEmpty()
     return when {
-        id.startsWith(PLAYLIST) -> toPlaylist(id)
-        !videoId.isNullOrBlank() -> asVideo()
-        id.startsWith(CHANNEL) -> toChannel(id)
+        id.startsWith(PLAYLIST) -> toPlaylist(id, page)
+        !videoId.isNullOrBlank() -> asVideo(page)
+        id.startsWith(CHANNEL) && id != page?.id -> toChannel(id)
         else -> null
     }
 }
 
 private fun MediaItem.name(): String? = title?.takeIf(String::isNotBlank)
 
-/** The parts of the second title, without the handle ("@slowtimber") that Cathode never shows. */
-private fun MediaItem.said(): List<String> = secondTitle.parts().filterNot { it.startsWith("@") }
-
 /** "@slowtimber • 412K subscribers". */
-private fun MediaItem.toChannel(id: String): Channel? = name()?.let { Channel(id, it, said().lastOrNull().orEmpty(), picture()) }
+private fun MediaItem.toChannel(id: String): Channel? = name()?.let { Channel(id, it, secondTitle.said().lastOrNull().orEmpty(), picture()) }
 
-/** "Slow Timber" with "17 videos" on the picture; of an album "Room Tone • Album • 21 songs". */
-private fun MediaItem.toPlaylist(id: String): Playlist? = name()?.let {
-    val said = said()
+/** "Slow Timber" with "17 videos" on the picture; on a channel's page "4.7K views"; of an album "Room Tone • Album • 21 songs". */
+private fun MediaItem.toPlaylist(id: String, page: Channel?): Playlist? = name()?.let {
+    val said = secondTitle.said()
     val count = badgeText?.takeIf(String::isNotBlank) ?: said.getOrNull(2)
-    Playlist(id, it, by = said.firstOrNull().orEmpty(), count, picture())
+    Playlist(id, it, by = if (page != null && said.size < 3) page.title else said.firstOrNull().orEmpty(), count, picture())
 }
 
 /**

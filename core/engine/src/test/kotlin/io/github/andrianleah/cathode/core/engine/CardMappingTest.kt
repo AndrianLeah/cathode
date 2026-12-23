@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode.core.engine
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.Playlist
 import io.github.andrianleah.cathode.core.model.Video
@@ -59,5 +60,46 @@ class CardMappingTest {
         assertNull(foundItem("", "412K subscribers", channel = "UCslow").toCard())
         assertNull(foundItem(null, "Slow Timber", channel = "VLPLweeks").toCard())
         assertNull(foundItem("Movies", null, channel = "FEmovies").toCard())
+    }
+
+    // On a channel's page
+
+    private val page = Channel("UCslow", "Slow Timber", "412K subscribers", null)
+    private fun there(second: String?, live: Boolean = false): Pair<String, String> {
+        val video = assertIs<Video>(item("v", second = second, author = "4K", live = live).toCard(page))
+        return video.channel to video.details
+    }
+
+    @Test
+    fun `a video there is the channel's, whose name the service leaves out`() {
+        assertEquals("Slow Timber" to "371K views · 1 month ago", there("371K views • 1 month ago"))
+        assertEquals("Slow Timber" to "99 watching", there("99 watching", live = true))
+        assertEquals("Slow Timber" to "", there(null))
+    }
+
+    @Test
+    fun `a video of others there names them`() {
+        assertEquals("Quiet Hours" to "177K views · 7 days ago", there("Quiet Hours • 177K views • 7 days ago"))
+        assertEquals("Quiet Hours" to "43 watching", there("Quiet Hours • 43 watching", live = true))
+    }
+
+    @Test
+    fun `a video there may have the channel's name and nothing else`() {
+        assertEquals("Slow Timber" to "", there("Slow Timber • @slowtimber", live = true))
+        assertEquals("Slow Timber" to "2 days ago", there("Slow Timber • 2 days ago"))
+    }
+
+    @Test
+    fun `a playlist there is the channel's, but for an album`() {
+        val weeks = item(null, "Weeks", "4.7K views", badge = "13 videos", channel = "VLPLweeks", type = MediaItem.TYPE_PLAYLIST)
+        assertEquals(Playlist("VLPLweeks", "Weeks", "Slow Timber", "13 videos", null), weeks.toCard(page))
+
+        val album = item(null, "Late sessions", "Room Tone • Album • 21 songs", channel = "VLOLlate", type = MediaItem.TYPE_PLAYLIST)
+        assertEquals(Playlist("VLOLlate", "Late sessions", "Room Tone", "21 songs", null), album.toCard(page))
+    }
+
+    @Test
+    fun `the channel itself is no card on its own page`() {
+        assertNull(item(null, "Videos", null, channel = "UCslow", type = MediaItem.TYPE_CHANNEL).toCard(page))
     }
 }

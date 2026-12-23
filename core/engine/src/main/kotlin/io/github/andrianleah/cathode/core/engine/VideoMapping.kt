@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.core.engine
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import io.github.andrianleah.cathode.core.model.Badge
+import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.PlaylistPlace
 import io.github.andrianleah.cathode.core.model.Video
 
@@ -11,7 +12,7 @@ private val SEPARATOR = Regex("•|[\\s\u00A0]{3,}")
 /** Invisible marks the service wraps names in, to keep their direction in a sentence of another one. */
 private val DIRECTION_MARKS = Regex("[\u200E\u200F\u202A-\u202E\u2066-\u2069]")
 
-internal fun CharSequence?.parts(): List<String> =
+private fun CharSequence?.parts(): List<String> =
     (this ?: "").replace(DIRECTION_MARKS, "").split(SEPARATOR).map(String::trim).filter(String::isNotEmpty)
 
 /** Who made a video, and what else its second title says: "Channel • 2.3M views • 4 months ago". */
@@ -20,6 +21,19 @@ private fun texts(second: CharSequence?, author: String?): Pair<String, String> 
     // An episode comes before its channel, and then the author names the latter.
     val channel = author.parts().firstOrNull()?.takeIf { it in texts } ?: texts.firstOrNull().orEmpty()
     return channel to (texts - channel).joinToString(" · ")
+}
+
+/** The parts without the handle ("@slowtimber"), which Cathode never shows. */
+internal fun CharSequence?.said(): List<String> = parts().filterNot { it.startsWith("@") }
+
+/**
+ * The same on the page of [channel]. There the service leaves its name out of its own videos, which have two parts then,
+ * and live ones a single part: "371K views • 1 month ago", "99 watching". With one more, the first names somebody.
+ */
+private fun textsOn(channel: Channel, second: CharSequence?, live: Boolean): Pair<String, String> {
+    val said = second.said()
+    val isNamed = said.firstOrNull() == channel.title || said.size > if (live) 1 else 2
+    return (if (isNamed) said.first() else channel.title) to (if (isNamed) said.drop(1) else said).joinToString(" · ")
 }
 
 internal fun MediaItem.picture(): String? = cardImageUrl?.takeIf(String::isNotBlank)
@@ -33,11 +47,11 @@ private fun watched(live: Boolean, percent: Float): Float? =
 /** This item as a video, or null when it is none. */
 internal fun MediaItem.toVideo(): Video? = if (type == MediaItem.TYPE_VIDEO) asVideo() else null
 
-/** The same for one whose type the engine does not know. Shorts are hidden in every feed (the design). */
-internal fun MediaItem.asVideo(): Video? {
+/** The same for one whose type the engine does not know, maybe on a channel's [page]. Shorts are hidden in every feed (the design). */
+internal fun MediaItem.asVideo(page: Channel? = null): Video? {
     val id = videoId
     if (id.isNullOrBlank() || isShorts) return null
-    val (channel, details) = texts(secondTitle, author)
+    val (channel, details) = if (page != null) textsOn(page, secondTitle, isLive) else texts(secondTitle, author)
     return Video(
         id = id,
         title = title.orEmpty(),

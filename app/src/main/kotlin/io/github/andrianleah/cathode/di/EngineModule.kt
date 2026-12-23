@@ -8,10 +8,12 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.andrianleah.cathode.core.engine.EngineAccounts
+import io.github.andrianleah.cathode.core.engine.EngineChannels
 import io.github.andrianleah.cathode.core.engine.EngineFeeds
 import io.github.andrianleah.cathode.core.engine.EngineOpener
 import io.github.andrianleah.cathode.core.engine.EngineSearch
 import io.github.andrianleah.cathode.core.model.Accounts
+import io.github.andrianleah.cathode.core.model.Channels
 import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.Feeds
 import io.github.andrianleah.cathode.core.model.Lists
@@ -43,6 +45,10 @@ internal object EngineModule {
     @Provides
     @Singleton
     fun search(accounts: EngineAccounts): Search = EngineSearch(accounts)
+
+    @Provides
+    @Singleton
+    fun channels(accounts: EngineAccounts): Channels = EngineChannels(accounts)
 
     @Provides
     @Singleton

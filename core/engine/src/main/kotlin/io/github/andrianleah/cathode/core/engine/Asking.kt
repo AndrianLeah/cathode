@@ -4,6 +4,7 @@ import com.liskovsoft.mediaserviceinterfaces.ContentService
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import io.github.andrianleah.cathode.core.model.Card
 import io.github.andrianleah.cathode.core.model.CardRow
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -16,7 +17,11 @@ import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.runningReduce
 
 /** How the engine is asked for anything: once it is known who is signed in, and as them. */
-internal class Asking(private val content: () -> ContentService, private val session: Session) {
+internal class Asking(
+    private val content: () -> ContentService,
+    private val session: Session,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) {
     /**
      * What [answer] has from the engine. When the service no longer takes the sign-in of who is signed in, it is asked for
      * once more, as anybody sees it.
@@ -24,14 +29,14 @@ internal class Asking(private val content: () -> ContentService, private val ses
     fun <T> asYou(answer: (ContentService) -> Flow<T>): Flow<T> = asAnybody(answer)
         .onEach { session.onAnswer() }
         .retryWhen { error, before -> before == 0L && session.putAside(error) }
-        .flowOn(Dispatchers.IO)
+        .flowOn(io)
 
     /** The same, of an [answer] that leaves the account out by itself: nobody has to be known to the service for it. */
     fun <T> asAnybody(answer: (ContentService) -> Flow<T>): Flow<T> = flow {
         // Off the main thread: the first lookup starts the engine.
         session.ready()
         emitAll(answer(content()))
-    }.flowOn(Dispatchers.IO)
+    }.flowOn(io)
 }
 
 /**

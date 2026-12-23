@@ -1,6 +1,5 @@
 package io.github.andrianleah.cathode.core.engine
 
-import android.util.Log
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import io.github.andrianleah.cathode.core.model.Opinion
@@ -8,7 +7,6 @@ import io.github.andrianleah.cathode.core.model.VideoList.Kind
 import io.github.andrianleah.cathode.core.model.YourSide
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -52,48 +50,18 @@ internal class Opinions(
     }
 
     private inner class Side(val video: String, known: YourSide, requests: YourRequests) {
-        val subscribed = Wish(known.subscribed) { _, to ->
+        val subscribed: Wish<Boolean> = Wish(known.subscribed, scope, { showBoth() }) { _, to ->
             requests.setSubscribed(to)
             changed(Kind.Channel)
         }
-        val opinion = Wish(known.opinion) { from, to ->
+        val opinion: Wish<Opinion> = Wish(known.opinion, scope, { showBoth() }) { from, to ->
             requests.setOpinion(from, to)
             if (Opinion.Liked in listOf(from, to)) changed(Kind.Liked)
         }
         val isWaiting get() = subscribed.isWaiting || opinion.isWaiting
 
-        /** One thing you can change: what you want, and what the service has. */
-        inner class Wish<T>(private var known: T, private val ask: suspend (from: T, to: T) -> Unit) {
-            private var wanted = known
-            var isWaiting = false
-                private set
-
-            fun set(value: T) {
-                want(value)
-                if (isWaiting) return
-                isWaiting = true
-                scope.launch {
-                    while (wanted != known) send(wanted)
-                    isWaiting = false
-                }
-            }
-
-            private suspend fun send(value: T) {
-                try {
-                    ask(known, value)
-                    known = value
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.w("CathodePlayer", "The service did not take it: ${e.javaClass.simpleName}")
-                    if (wanted == value) want(known)
-                }
-            }
-
-            private fun want(value: T) {
-                wanted = value
-                if (current === this@Side) show(YourSide(subscribed.wanted, opinion.wanted))
-            }
+        private fun showBoth() {
+            if (current === this) show(YourSide(subscribed.wanted, opinion.wanted))
         }
     }
 }
@@ -101,8 +69,10 @@ internal class Opinions(
 /** The engine's own requests about [item]. It says nothing when the service answers with an error, only without one. */
 internal class EngineRequests(private val service: MediaItemService, private val item: MediaItem) : YourRequests {
     override suspend fun setSubscribed(subscribed: Boolean) = withContext(Dispatchers.IO) {
-        checkNotNull(item.channelId) { "The channel is not known" }
+        val channel = checkNotNull(item.channelId) { "The channel is not known" }
         if (subscribed) service.subscribe(item) else service.unsubscribe(item)
+        subscribedTo.tryEmit(channel to subscribed)
+        Unit
     }
 
     override suspend fun setOpinion(from: Opinion, to: Opinion) = withContext(Dispatchers.IO) {
