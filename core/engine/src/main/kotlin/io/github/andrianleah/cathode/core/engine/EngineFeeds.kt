@@ -11,20 +11,13 @@ import io.github.andrianleah.cathode.core.model.VideoList
 import io.github.andrianleah.cathode.core.model.VideoList.Kind
 import io.github.andrianleah.cathode.core.model.VideoRow
 import io.reactivex.Observable
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onEmpty
-import kotlinx.coroutines.flow.retryWhen
-import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.rx2.asFlow
 import java.text.Collator
 
@@ -33,11 +26,13 @@ internal val changed = MutableSharedFlow<Kind>(extraBufferCapacity = Kind.entrie
 
 /** The engine's pages and an account's lists as rows, with Shorts and anything that is not a video left out. */
 class EngineFeeds internal constructor(
-    private val content: () -> ContentService,
-    private val session: Session,
+    content: () -> ContentService,
+    session: Session,
     private val playing: () -> MediaItemService = { YouTubeServiceManager.instance().mediaItemService },
 ) : Feeds, Lists {
     constructor(accounts: EngineAccounts) : this({ YouTubeServiceManager.instance().contentService }, accounts.session)
+
+    private val asking = Asking(content, session)
 
     override fun home(): Flow<List<VideoRow>> = rows(section = ContentService::getHomeObserve)
 
@@ -45,7 +40,7 @@ class EngineFeeds internal constructor(
 
     override val outdated: SharedFlow<Kind> = changed.asSharedFlow()
 
-    override suspend fun channels(): List<VideoList> = asked { service -> flow { emit(service.channels()) } }.first()
+    override suspend fun channels(): List<VideoList> = asking.asYou { service -> flow { emit(service.channels()) } }.first()
 
     private fun ContentService.channels(): List<VideoList> {
         // Who follows nobody may get no answer here, as when it could not be read; then All tells one from the other.
@@ -55,7 +50,7 @@ class EngineFeeds internal constructor(
         return (listOf(VideoList("all", Kind.All)) + new + others.sortedWith(compareBy(Collator.getInstance()) { it.title })).distinctBy { it.id }
     }
 
-    override suspend fun library(): List<VideoList> = asked { service ->
+    override suspend fun library(): List<VideoList> = asking.asYou { service ->
         service.playlistsObserve.asFlow().map { first ->
             // The service has two of the first three among the playlists, wherever they come.
             (listOf(VideoList("history", Kind.History), VideoList(WATCH_LATER, Kind.WatchLater), VideoList(LIKED, Kind.Liked)) + service.playlists(first))
@@ -90,32 +85,11 @@ class EngineFeeds internal constructor(
         video.suggestions.orEmpty().filter { row -> row.mediaItems.orEmpty().any { it.playlistId == id } }
     }
 
-    /**
-     * The engine sends a page in parts (a page, a section it fetched on its own): each is added to the rows before it.
-     * The service sometimes sends a visitor who is not signed in a Home of empty sections, which the engine ends without
-     * a single part: then the page is one empty list, so a screen can say so instead of waiting. A row without a video in
-     * its first [pages] is left out.
-     */
-    private fun rows(pages: Int = 1, section: (ContentService) -> Observable<List<MediaGroup>>): Flow<List<VideoRow>> = asked { service ->
-        section(service).asFlow()
-            .map { groups -> groups.mapNotNull { it.toRow(service, pages) } }
-            .runningReduce { before, part -> before + part }
-            .onEmpty { emit(emptyList()) }
+    /** The page that [section] is; a row without a video in its first [pages] is left out. */
+    private fun rows(pages: Int = 1, section: (ContentService) -> Observable<List<MediaGroup>>): Flow<List<VideoRow>> = asking.asYou { service ->
+        val rows = Rows(service::continueGroup, MediaItem::toVideo)
+        section(service).asFlow().asPage { groups -> groups.mapNotNull { rows.row(it, pages) } }
     }
-
-    /**
-     * What [answer] has from the engine, once it is known who is signed in. When the service no longer takes their
-     * sign-in, it is asked for once more, as anybody sees it.
-     */
-    private fun <T> asked(answer: (ContentService) -> Flow<T>): Flow<T> =
-        // Off the main thread: the first lookup starts the engine.
-        flow {
-            session.ready()
-            emitAll(answer(content()))
-        }
-            .onEach { session.onAnswer() }
-            .retryWhen { error, before -> before == 0L && session.putAside(error) }
-            .flowOn(Dispatchers.IO)
 
     private companion object {
         /** Of a list that begins with Shorts alone: a page has some 15, and who watches them watches many. */
@@ -131,4 +105,4 @@ class EngineFeeds internal constructor(
 
 /** One of the engine's lists, or null when it has no [id] to ask for its videos with. */
 private fun MediaItem.toList(kind: Kind, id: String?): VideoList? =
-    id?.takeIf(String::isNotBlank)?.let { VideoList(it, kind, title.orEmpty(), cardImageUrl?.takeIf(String::isNotBlank), hasNewContent()) }
+    id?.takeIf(String::isNotBlank)?.let { VideoList(it, kind, title.orEmpty(), picture(), hasNewContent()) }

@@ -21,6 +21,8 @@ androidxTestCore = "1.7.0"
 asm = "9.9"
 # The engine's RxJava; common declares it runtime-only.
 rxjava2 = "2.2.21"
+# The engine's Retrofit, which its search is asked through.
+retrofit = "2.5.0"
 # The engine's WorkManager; the app provides its configuration.
 work = "2.9.1"
 # Security floors: the lowest version Cathode accepts of a library the engine brings in, each past the versions a
@@ -49,6 +51,7 @@ coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-androi
 coroutines-rx2 = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-rx2", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 rxjava2 = { module = "io.reactivex.rxjava2:rxjava", version.ref = "rxjava2" }
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }

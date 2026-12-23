@@ -1,16 +1,9 @@
 package io.github.andrianleah.cathode.core.engine
 
-import com.liskovsoft.mediaserviceinterfaces.ContentService
-import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import io.github.andrianleah.cathode.core.model.Badge
-import io.github.andrianleah.cathode.core.model.NextPage
 import io.github.andrianleah.cathode.core.model.PlaylistPlace
 import io.github.andrianleah.cathode.core.model.Video
-import io.github.andrianleah.cathode.core.model.VideoPage
-import io.github.andrianleah.cathode.core.model.VideoRow
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** What stands between the parts of a second title and of an author: a dot, or in some answers a wide gap. */
 private val SEPARATOR = Regex("•|[\\s\u00A0]{3,}")
@@ -18,7 +11,7 @@ private val SEPARATOR = Regex("•|[\\s\u00A0]{3,}")
 /** Invisible marks the service wraps names in, to keep their direction in a sentence of another one. */
 private val DIRECTION_MARKS = Regex("[\u200E\u200F\u202A-\u202E\u2066-\u2069]")
 
-private fun CharSequence?.parts(): List<String> =
+internal fun CharSequence?.parts(): List<String> =
     (this ?: "").replace(DIRECTION_MARKS, "").split(SEPARATOR).map(String::trim).filter(String::isNotEmpty)
 
 /** Who made a video, and what else its second title says: "Channel • 2.3M views • 4 months ago". */
@@ -29,16 +22,21 @@ private fun texts(second: CharSequence?, author: String?): Pair<String, String> 
     return channel to (texts - channel).joinToString(" · ")
 }
 
+internal fun MediaItem.picture(): String? = cardImageUrl?.takeIf(String::isNotBlank)
+
 private fun badge(live: Boolean, text: String?): Badge? =
     if (live) Badge.Live else text?.takeIf(String::isNotBlank)?.let(Badge::Text)
 
 private fun watched(live: Boolean, percent: Float): Float? =
     if (live) null else percent.takeIf { it > 0 }?.let { (it / 100f).coerceAtMost(1f) }
 
-/** This item as a video, or null when it is none. Shorts are hidden in every feed (the design). */
-internal fun MediaItem.toVideo(): Video? {
+/** This item as a video, or null when it is none. */
+internal fun MediaItem.toVideo(): Video? = if (type == MediaItem.TYPE_VIDEO) asVideo() else null
+
+/** The same for one whose type the engine does not know. Shorts are hidden in every feed (the design). */
+internal fun MediaItem.asVideo(): Video? {
     val id = videoId
-    if (type != MediaItem.TYPE_VIDEO || id.isNullOrBlank() || isShorts) return null
+    if (id.isNullOrBlank() || isShorts) return null
     val (channel, details) = texts(secondTitle, author)
     return Video(
         id = id,
@@ -47,7 +45,7 @@ internal fun MediaItem.toVideo(): Video? {
         details = details,
         badge = badge(isLive, badgeText),
         watched = watched(isLive, percentWatched.toFloat()),
-        pictureUrl = cardImageUrl?.takeIf(String::isNotBlank),
+        pictureUrl = picture(),
         place = playlistId?.takeIf(String::isNotBlank)?.let { PlaylistPlace(it, playlistIndex) },
     )
 }
@@ -93,28 +91,4 @@ private fun EngineVideo.shownAs(title: String, second: CharSequence?): Video {
         watched = watched(isLive, percentWatched),
         pictureUrl = cardImageUrl?.takeIf(String::isNotBlank),
     )
-}
-
-private fun MediaGroup.videos(): List<Video> = mediaItems.orEmpty().mapNotNull(MediaItem::toVideo)
-
-/** This group as a row, from the first of its [pages] with a video in it, or null when none has one: Shorts are left out. */
-internal tailrec fun MediaGroup.toRow(content: ContentService, pages: Int = 1): VideoRow? {
-    val videos = videos()
-    if (videos.isNotEmpty()) return VideoRow(title.orEmpty(), videos, nextPage(content))
-    if (pages <= 1 || nextPageKey.isNullOrBlank()) return null
-    return (content.continueGroup(this) ?: return null).toRow(content, pages - 1)
-}
-
-/**
- * The engine's plain call, not its observable: at a row's end the call returns null, while the observable ends with
- * the same kind of error as a lost connection.
- */
-private fun MediaGroup.nextPage(content: ContentService): NextPage<Video>? {
-    if (nextPageKey.isNullOrBlank()) return null
-    return NextPage {
-        withContext(Dispatchers.IO) {
-            val group = content.continueGroup(this@nextPage)
-            VideoPage(group?.videos().orEmpty(), group?.nextPage(content))
-        }
-    }
 }

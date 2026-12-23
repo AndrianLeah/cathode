@@ -10,10 +10,12 @@ import dagger.hilt.components.SingletonComponent
 import io.github.andrianleah.cathode.core.engine.EngineAccounts
 import io.github.andrianleah.cathode.core.engine.EngineFeeds
 import io.github.andrianleah.cathode.core.engine.EngineOpener
+import io.github.andrianleah.cathode.core.engine.EngineSearch
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.Feeds
 import io.github.andrianleah.cathode.core.model.Lists
+import io.github.andrianleah.cathode.core.model.Search
 import io.github.andrianleah.cathode.core.model.VideoOpener
 import javax.inject.Singleton
 
@@ -37,6 +39,10 @@ internal object EngineModule {
 
     @Provides
     fun lists(feeds: EngineFeeds): Lists = feeds
+
+    @Provides
+    @Singleton
+    fun search(accounts: EngineAccounts): Search = EngineSearch(accounts)
 
     @Provides
     @Singleton
