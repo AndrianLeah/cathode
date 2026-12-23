@@ -32,10 +32,11 @@ device="${CATHODE_DEVICE:-emulator-5580}"
 adb=$(sdk_tool platform-tools/adb)
 script=$(python3 "$(cathode_root)/scripts/smoothness.py" keys $what | tr -d '\r')
 
-# Opens a video, by default the first of the smoke run's, and waits up to 60 s until Android hears that it plays.
+# Opens a video, by default the smoke run's with much to read beside it, and waits up to 60 s until Android hears that
+# it plays.
 start_video() {
   local id=${1:-} deadline=$((SECONDS + 60))
-  [ -n "$id" ] || id=$(sed -n 's/.*BIG_BUCK_BUNNY = "\(.*\)"/\1/p' "$(cathode_root)/app/src/main/kotlin/io/github/andrianleah/cathode/TestVideos.kt")
+  [ -n "$id" ] || id=$(sed -n 's/.*SINTEL = "\(.*\)"/\1/p' "$(cathode_root)/app/src/main/kotlin/io/github/andrianleah/cathode/TestVideos.kt")
   "$adb" -s "$device" shell am start -S -W -n "$cathode_package/.MainActivity" --es videoId "$id" > /dev/null
   until "$adb" -s "$device" shell dumpsys media_session | grep -A 12 "$cathode_package/player" | grep -q "state=3"; do
     [ "$SECONDS" -lt "$deadline" ] || return 1
@@ -56,6 +57,7 @@ forget_searched() {
 }
 
 check_device "$device" "$shield_ok"
+trap 'close_cathode "$device"' EXIT
 install_apk "$device" "$apk"
 "$adb" -s "$device" shell input keyevent KEYCODE_WAKEUP
 # The first run after an install does not count: the graphics driver compiles, once, what draws each shape.

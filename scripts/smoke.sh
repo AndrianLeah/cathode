@@ -28,6 +28,7 @@ adb=$(sdk_tool platform-tools/adb)
 package=$cathode_package
 
 check_device "$device" "$shield_ok"
+trap 'close_cathode "$device"' EXIT
 install_apk "$device" "$apk"
 start_cathode "$device" || { echo "FAIL screen: no video card with the focus within 60 s"; exit 1; }
 echo "PASS screen"
@@ -38,7 +39,7 @@ log=$(mktemp)
 "$adb" -s "$device" logcat -c || true  # hygiene only: lines are told apart by PID
 "$adb" -s "$device" logcat -v brief -s CathodeSmoke:* > "$log" 2>&1 &
 logcat_pid=$!
-trap 'kill "$logcat_pid" 2>/dev/null || true; rm -f "$log"' EXIT
+trap 'kill "$logcat_pid" 2>/dev/null || true; rm -f "$log"; close_cathode "$device"' EXIT
 
 "$adb" -s "$device" shell am start -S -W -n "$package/.MainActivity" --ez smoke true "$@" > /dev/null
 # Only this run's process counts: logcat -c does not always clear the last run's lines before the stream starts.
