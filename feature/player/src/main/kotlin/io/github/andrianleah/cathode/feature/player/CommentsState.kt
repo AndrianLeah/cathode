@@ -115,7 +115,7 @@ internal class CommentList(
     private val motion = Animatable(0f)
     private var target = 0f
 
-    val isThere: Boolean by derivedStateOf { placed.size > first }
+    val isThere: Boolean get() = placed.size > first
     val on: Comment? get() = placed.getOrNull(current)?.laid?.comment
 
     operator fun get(index: Int): LaidComment = placed[index].laid

@@ -28,6 +28,7 @@ import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Quality
 import io.github.andrianleah.cathode.core.model.Track
+import kotlinx.coroutines.flow.emptyFlow
 
 private const val NORMAL = 1f
 private val SPEEDS = listOf(0.75f, NORMAL, 1.25f, 1.5f, 2f)
@@ -43,7 +44,7 @@ internal fun Beside(
         Showing.Captions -> CaptionsPane(state, player, entry)
         Showing.Comments ->
             if (comments == null) TitleAlone(R.string.player_comments, "comments pane", entry) else CommentsPane(comments, entry)
-        Showing.Chat -> TitleAlone(R.string.player_chat, "chat pane", entry)
+        Showing.Chat -> ChatPane(state.about?.chat ?: emptyFlow(), entry)
         Showing.Description -> DescriptionPane(state, entry) { screen.open(Showing.Channel) }
         Showing.Save -> SavePane(player, entry)
         Showing.Channel -> ChannelPane(state, player, entry, onChannel)

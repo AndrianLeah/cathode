@@ -4,6 +4,7 @@ import io.github.andrianleah.cathode.core.model.About
 import io.github.andrianleah.cathode.core.model.Badge
 import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.Chapter
+import io.github.andrianleah.cathode.core.model.ChatMessage
 import io.github.andrianleah.cathode.core.model.Comment
 import io.github.andrianleah.cathode.core.model.Figure
 import io.github.andrianleah.cathode.core.model.Page
@@ -164,6 +165,18 @@ object PlayerSamples {
 
     /** 12:34 of 30:10. */
     val progress = Progress(positionMs = 754_000, durationMs = 1_810_000, bufferedMs = 910_000)
+
+    /** Drawing 21's, the newest last. */
+    val chat = listOf(
+        "Early Kettle" to "good morning from a very cold kitchen",
+        "Nan's Radio" to "who else has this on while they work",
+        "Tide Table" to "high water in ten minutes",
+        "Gull Counter" to "the loud one is on the left mast again",
+        "Small Harbour" to "that sunrise though",
+        "Marsh Lantern" to "I come here every day before the school run, it's the best part of the morning",
+        "Tide Table" to "the red boat is back!",
+        "Two Sugars" to "look at the light on the water now",
+    ).mapIndexed { index, (author, text) -> ChatMessage("$index", author, null, text) }
 
     /** Drawing 12's stream, 5:41:07 in. */
     val live: PlayerState = PlayerState(
