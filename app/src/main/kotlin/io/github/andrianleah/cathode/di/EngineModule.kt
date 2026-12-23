@@ -13,11 +13,13 @@ import io.github.andrianleah.cathode.core.engine.EngineFeeds
 import io.github.andrianleah.cathode.core.engine.EngineOpener
 import io.github.andrianleah.cathode.core.engine.EngineSearch
 import io.github.andrianleah.cathode.core.model.Accounts
+import io.github.andrianleah.cathode.core.model.AppVersion
 import io.github.andrianleah.cathode.core.model.Channels
 import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.Feeds
 import io.github.andrianleah.cathode.core.model.Lists
 import io.github.andrianleah.cathode.core.model.Search
+import io.github.andrianleah.cathode.core.model.Settings
 import io.github.andrianleah.cathode.core.model.VideoOpener
 import javax.inject.Singleton
 
@@ -57,4 +59,15 @@ internal object EngineModule {
     @Provides
     @Singleton
     fun connection(@ApplicationContext context: Context): Connection = AndroidConnection(context)
+
+    @Provides
+    @Singleton
+    fun keptSettings(@ApplicationContext context: Context) = KeptSettings(context)
+
+    @Provides
+    fun settings(settings: KeptSettings): Settings = settings
+
+    @Provides
+    fun version(@ApplicationContext context: Context) =
+        AppVersion(context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty())
 }
