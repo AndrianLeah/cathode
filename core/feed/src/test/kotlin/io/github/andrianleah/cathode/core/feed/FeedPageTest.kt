@@ -20,14 +20,12 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.testing.FakeConnection
+import io.github.andrianleah.cathode.core.testing.FakeScreen
 import io.github.andrianleah.cathode.core.testing.TvRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,9 +51,7 @@ class FeedPageTest {
 
     private val rows = List(3) { row -> VideoRow("row $row", List(6) { Video("$row $it", "$row $it", "", "", null, null, null) }) }
 
-    private val screen = object : LifecycleOwner {
-        override val lifecycle = LifecycleRegistry(this)
-    }
+    private val screen = FakeScreen()
 
     private fun load() = FeedLoader(
         source = { loads++; parts.transformWhile { if (it != null) emit(it); it != null } },
@@ -66,7 +62,6 @@ class FeedPageTest {
 
     private fun show(state: @Composable () -> RowsState) {
         loader = load()
-        screen.lifecycle.currentState = Lifecycle.State.RESUMED
         tv.show {
             CompositionLocalProvider(LocalLifecycleOwner provides screen) {
                 CathodeTheme {
@@ -257,11 +252,11 @@ class FeedPageTest {
     @Test
     fun `a page you come back to after an hour loads again`() = waiting {
         send(rows)
-        screen.lifecycle.currentState = Lifecycle.State.CREATED
+        screen.leave()
         clock += 60 * 60 * 1000 + 1
         assertEquals(1, loads)
 
-        screen.lifecycle.currentState = Lifecycle.State.RESUMED
+        screen.comeBack()
         tv.compose.mainClock.advanceTimeBy(100)
 
         assertEquals(2, loads)

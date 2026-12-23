@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import io.github.andrianleah.cathode.core.designsystem.component.Key as KeyButton
 import io.github.andrianleah.cathode.core.designsystem.component.KeyFace
+import io.github.andrianleah.cathode.core.designsystem.component.OK
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
@@ -35,7 +36,7 @@ import io.github.andrianleah.cathode.core.designsystem.R as Symbols
 /**
  * Cathode's own keyboard, with the [suggestions] for [words] beside it. It takes the focus as it comes, or is called back;
  * while it only stands [ready], out of sight, it never does. The remote moves through both; Left from the first key and Down from the last line are for the page
- * around. A real keyboard plugged into the TV types too. Without [onVoice] the TV has nothing to hear you with.
+ * around. A real keyboard plugged into the TV types too.
  */
 @Composable
 internal fun Keyboard(
@@ -47,7 +48,7 @@ internal fun Keyboard(
     onChoose: (String) -> Unit,
     onForget: (Suggestion) -> Unit,
     onAndroidKeyboard: () -> Unit,
-    onVoice: (() -> Unit)?,
+    onVoice: () -> Unit,
     modifier: Modifier = Modifier,
     ready: Boolean = false,
 ) {
@@ -74,7 +75,7 @@ internal fun Keyboard(
                 Does.Digits -> state.toggle(Signs.Digits)
                 Does.NextLetters -> state.nextLetters()
                 Does.AndroidKeyboard -> onAndroidKeyboard()
-                Does.Voice -> onVoice?.invoke()
+                Does.Voice -> onVoice()
             }
         }
         SuggestionList(state, words, suggestions, onChoose, onForget, Modifier.weight(1f))
@@ -114,10 +115,6 @@ private class Hand(private val state: KeyboardState) {
         }
         if (event.type != KeyEventType.KeyDown) return false
         return state.pace.tooSoon(event) || state.move(down, right, event.isRepeated)
-    }
-
-    private companion object {
-        val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
     }
 }
 

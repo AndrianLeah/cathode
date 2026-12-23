@@ -5,6 +5,15 @@
     <string name="search_nothing">Nothing found</string>
     <string name="search_nothing_body">Check the spelling, or try fewer words.</string>
     <string name="search_nothing_change">Change the words</string>
+    <!-- The page that hears you: while it does, when it understood nothing, and when Android does not let it. -->
+    <string name="search_listening">Listening</string>
+    <string name="search_listening_hint">Say a title, a channel or a topic</string>
+    <string name="search_not_understood">Didn\'t catch that</string>
+    <string name="search_not_understood_body">Say it again, close to the remote\'s microphone.</string>
+    <string name="search_not_understood_again">Try again</string>
+    <string name="search_not_allowed">Cathode can\'t hear you</string>
+    <string name="search_not_allowed_body">Allow the microphone in Android\'s settings to search by voice.</string>
+    <string name="search_not_allowed_settings">Open settings</string>
     <!-- What the keyboard's keys are called, for those who have the screen read to them. -->
     <string name="search_key_voice">Speak</string>
     <string name="search_key_next_letters">Next letters</string>

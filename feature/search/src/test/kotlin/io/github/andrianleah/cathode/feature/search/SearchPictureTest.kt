@@ -8,6 +8,7 @@ import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.model.Card
 import io.github.andrianleah.cathode.core.model.CardRow
+import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.core.testing.FakeConnection
 import io.github.andrianleah.cathode.core.testing.FakeSearch
 import io.github.andrianleah.cathode.core.testing.RailSamples
@@ -30,6 +31,8 @@ class SearchPictureTest {
     @get:Rule val tv = TvRule()
 
     private lateinit var model: SearchModel
+    private val ear = FakeEar()
+    private val searchKey = SearchKey()
 
     private fun show(past: List<String> = emptyList(), suggested: List<String> = emptyList(), found: List<CardRow<Card>> = emptyList()) {
         val search = FakeSearch(past)
@@ -42,7 +45,7 @@ class SearchPictureTest {
         model = SearchModel(search, FakeConnection(), SavedStateHandle())
         tv.show {
             CathodeTheme {
-                SearchPage(model, onOpen = {}, onVoice = {})
+                SearchPage(model, ear, searchKey, onOpen = {})
                 Rail(RailSamples.signedIn, selected = 1, open = false, onSelect = {})
             }
         }
@@ -127,6 +130,22 @@ class SearchPictureTest {
         tv.compose.runOnIdle { model.choose("cabni bye hnad") }
         pass()
         tv.savePicture("07-search-nothing-found")
+    }
+
+    @Test
+    fun `by voice`() {
+        show()
+        tv.compose.runOnIdle { searchKey.press() }
+        pass()
+        ear.says(Heard.Level(1f))
+        pass()
+        tv.savePicture("08-search-listening")
+        ear.says(Heard.SoFar("cabin in the"))
+        pass()
+        tv.savePicture("08-search-the-words-as-you-say-them")
+        ear.fails(Deaf.Why.NotUnderstood)
+        pass()
+        tv.savePicture("09-search-not-understood")
     }
 
     @Test

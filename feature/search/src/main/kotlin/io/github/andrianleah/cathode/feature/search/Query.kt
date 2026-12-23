@@ -24,7 +24,7 @@ import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 
 /** The sizes of what you search for, the first that fits; past the last one its start fades out. */
-private val SIZES = listOf(Type.displayLargeEmphasized, Type.displayMediumEmphasized, Type.displaySmallEmphasized)
+internal val SIZES = listOf(Type.displayLargeEmphasized, Type.displayMediumEmphasized, Type.displaySmallEmphasized)
 
 /** How tall the headline is, whatever the size of its words. */
 internal val queryHeight = SIZES.first().lineHeight.value.dp

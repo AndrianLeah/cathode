@@ -127,6 +127,9 @@ private val KINDS = listOf<@Composable () -> Unit>({ NewToAndroid() }) + CARDS +
     { ColumnRow("Name", RowPicture.Person(SAMPLE_PICTURE), new = false, chosen = true, onChoose = {}) },
     { LoadingShape() },
     { AccountCard("Name", "Address", SAMPLE_PICTURE, inUse = true, busy = false, onChoose = {}) },
+    { ListeningSign { 0.5f } },
+    { Key(KeyFace.Voice, "Name", onPress = {}) },
+    { SuggestionRow("Title", typed = 2, past = true, onChoose = {}) },
 )
 
 /** Ways to mix two pictures, none of which leaves only one of them. */

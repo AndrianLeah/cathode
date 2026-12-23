@@ -27,6 +27,9 @@ import java.io.IOException
 import java.text.BreakIterator
 import javax.inject.Inject
 
+/** Past these no letter is typed: nothing is searched for with more. */
+internal const val MOST_LETTERS = 200
+
 /** What was found with [words]. */
 internal class Found(val words: String, val feed: FeedLoader<Card>, private val scope: CoroutineScope) {
     /** Nothing more of it is loaded. */
@@ -82,6 +85,11 @@ internal class SearchModel @Inject constructor(
     fun type(text: String) {
         val longer = words.value + text
         if (longer.length <= MOST_LETTERS) saved[WORDS] = longer
+    }
+
+    /** Has [text] in place of the words. */
+    fun rewrite(text: String) {
+        saved[WORDS] = text.take(MOST_LETTERS)
     }
 
     /** Takes the last letter away, with its accents, or a whole emoji. */
@@ -173,7 +181,6 @@ internal class SearchModel @Inject constructor(
         const val TAG = "CathodeSearch"
         const val WORDS = "words"
         const val STAGE = "stage"
-        const val MOST_LETTERS = 200
         const val SUGGEST_AFTER_MS = 150L
         const val SEARCH_AFTER_MS = 500L
     }

@@ -9,6 +9,7 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import io.github.andrianleah.cathode.core.designsystem.component.OK
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
@@ -31,7 +32,6 @@ private const val ALONE_MS = 3_000L
 /** A marked part that ends this near the video's end runs to it: where that is was marked by hand. */
 private const val TO_THE_END_MS = 1_000L
 
-private val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 private val ARROWS = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
 private val BACKWARD = setOf(Key.DirectionLeft, Key.MediaRewind)
 private val FORWARD = setOf(Key.DirectionRight, Key.MediaFastForward)

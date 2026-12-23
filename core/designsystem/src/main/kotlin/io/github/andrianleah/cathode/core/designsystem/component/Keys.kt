@@ -9,6 +9,9 @@ import androidx.compose.ui.input.key.type
 /** Whether this comes from a key that is being held, and not from a new press. */
 val KeyEvent.isRepeated: Boolean get() = nativeKeyEvent.repeatCount > 0
 
+/** The keys that say OK, on a remote or a keyboard. */
+val OK: Set<Key> = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
+
 fun KeyEvent.isDown(key: Key): Boolean = type == KeyEventType.KeyDown && this.key == key
 
 /** A held key comes every 50 ms: one that comes this soon after the last it moved for, in ms, is one too many. */

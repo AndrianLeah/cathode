@@ -25,9 +25,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.andrianleah.cathode.core.designsystem.component.RowPicture
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
@@ -36,6 +33,7 @@ import io.github.andrianleah.cathode.core.model.VideoList
 import io.github.andrianleah.cathode.core.model.VideoList.Kind
 import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.testing.FakeConnection
+import io.github.andrianleah.cathode.core.testing.FakeScreen
 import io.github.andrianleah.cathode.core.testing.TvRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -73,9 +71,7 @@ class ListsPageTest {
     private val aside = FocusRequester()
     private val page = FocusRequester()
 
-    private val screen = object : LifecycleOwner {
-        override val lifecycle = LifecycleRegistry(this)
-    }
+    private val screen = FakeScreen()
 
     private fun playlists(count: Int) = List(count) { VideoList("$it", Kind.Playlist, "List $it") }
     private fun row(list: String, count: Int = 9) =
@@ -91,7 +87,6 @@ class ListsPageTest {
             scope = CoroutineScope(Dispatchers.Main.immediate),
             now = { 0 },
         )
-        screen.lifecycle.currentState = Lifecycle.State.RESUMED
         tv.show {
             CompositionLocalProvider(LocalLifecycleOwner provides screen) {
                 CathodeTheme {
@@ -367,12 +362,12 @@ class ListsPageTest {
         settle()
         press("down")
         assertFocused("card 1 0")
-        screen.lifecycle.currentState = Lifecycle.State.CREATED
+        screen.leave()
         outdated.tryEmit(Kind.History)
         settle()
         assertEquals(listOf("history"), asked)
 
-        screen.lifecycle.currentState = Lifecycle.State.RESUMED
+        screen.comeBack()
         settle()
         assertFocused("feed")
         rows.tryEmit(listOf(row("history")))

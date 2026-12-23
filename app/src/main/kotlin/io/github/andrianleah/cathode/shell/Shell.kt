@@ -44,15 +44,16 @@ import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.FullScreen
 import io.github.andrianleah.cathode.core.navigation.HomeRoute
 import io.github.andrianleah.cathode.core.navigation.LocalFullScreen
+import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.core.navigation.SignInRoute
 
 /**
  * The app: its features' pages, and the rail over them. Pages know nothing of the rail: it opens on a Left that nothing
  * in the page used, and gives the focus back where it was. Nor do they know who is signed in, which its first item says:
- * when that changes they start again.
+ * when that changes they start again. On any of them [searchKey] shows Search, which then listens.
  */
 @Composable
-fun Shell(features: Set<FeatureEntry>, accounts: Accounts) {
+fun Shell(features: Set<FeatureEntry>, accounts: Accounts, searchKey: SearchKey) {
     val navController = rememberNavController()
     val rail = rememberRailState(
         remember(features) { features.mapNotNull { it.railEntry }.sortedBy { it.order } }, navController,
@@ -70,7 +71,17 @@ fun Shell(features: Set<FeatureEntry>, accounts: Accounts) {
 
     // Before the pages, so that theirs come first.
     BackHandler(enabled = !rail.atHome) { rail.goHome() }
-    Box(Modifier.fillMaxSize().background(SysColor.background)) {
+    Box(
+        Modifier.fillMaxSize().background(SysColor.background).onKeyEvent { event ->
+            event.isPress(Key.Search).also { search ->
+                if (search && !event.isRepeated) {
+                    close()
+                    rail.goSearch()
+                    searchKey.press()
+                }
+            }
+        },
+    ) {
         DrawnAhead()
         CompositionLocalProvider(LocalFullScreen provides fullScreen) {
             NavHost(

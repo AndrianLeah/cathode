@@ -29,6 +29,7 @@ import io.github.andrianleah.cathode.core.model.Card
 import io.github.andrianleah.cathode.core.model.CardRow
 import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.navigation.ChannelRoute
+import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.core.navigation.SearchRoute
 import io.github.andrianleah.cathode.core.navigation.open
 import io.github.andrianleah.cathode.core.navigation.page
@@ -63,7 +64,7 @@ class SearchPageTest {
 
     private fun show() {
         model = SearchModel(search, connection, SavedStateHandle())
-        tv.show { CathodeTheme { SearchPage(model, onOpen = { opened += it }) } }
+        tv.show { CathodeTheme { SearchPage(model, FakeEar(isThere = false), SearchKey(), onOpen = { opened += it }) } }
     }
 
     /** The page in an app that has a channel's too, which is a single thing to focus on. */
@@ -73,7 +74,7 @@ class SearchPageTest {
             NavHost(navController, SearchRoute) {
                 page<SearchRoute> {
                     model = viewModel { SearchModel(search, connection, createSavedStateHandle()) }
-                    SearchPage(model, onOpen = { card -> navController.open(card) { opened += it } })
+                    SearchPage(model, FakeEar(isThere = false), SearchKey(), onOpen = { card -> navController.open(card) { opened += it } })
                 }
                 page<ChannelRoute> {
                     val channel = remember { FocusRequester() }
