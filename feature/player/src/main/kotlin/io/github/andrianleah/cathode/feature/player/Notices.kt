@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.github.andrianleah.cathode.core.designsystem.component.Fading
 import io.github.andrianleah.cathode.core.designsystem.component.Loading
 import io.github.andrianleah.cathode.core.designsystem.component.Message
 import io.github.andrianleah.cathode.core.designsystem.component.MessageKind

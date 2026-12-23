@@ -5,8 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -157,6 +161,22 @@ class FeedPageTest {
         send(rows)
 
         tv.compose.onNodeWithTag("card 0 0").assertIsFocused()
+    }
+
+    @Test
+    fun `other rows on the same page start from their first card`() {
+        var of by mutableStateOf("some")
+        waiting({ rememberRowsState(of) }) {
+            send(rows)
+            tv.press(Key.DirectionDown)
+            tv.compose.mainClock.advanceTimeBy(1_000)
+            tv.compose.onNodeWithTag("card 1 0").assertIsFocused()
+
+            of = "others"
+            Snapshot.sendApplyNotifications()
+            tv.compose.mainClock.advanceTimeBy(1_000)
+            tv.compose.onNodeWithTag("card 0 0").assertIsFocused()
+        }
     }
 
     @Test

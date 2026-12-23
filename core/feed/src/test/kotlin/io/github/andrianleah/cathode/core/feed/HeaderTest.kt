@@ -8,6 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -54,6 +56,10 @@ class HeaderTest {
     private val rows = List(3) { row -> VideoRow("row $row", List(6) { Video("$row $it", "$row $it", "", "", null, null, null) }) }
     private var above by mutableStateOf(header(takesFocus = true))
     private lateinit var state: RowsState
+    private var empty = EmptyText("Nothing", "Not yet.", R.drawable.symbol_schedule)
+    private var resting by mutableStateOf(false)
+    private val page = FocusRequester()
+    private val aside = FocusRequester()
 
     /** The keys the page had no use for. */
     private val passed = mutableListOf<Key>()
@@ -72,7 +78,8 @@ class HeaderTest {
             CathodeTheme {
                 state = rememberRowsState()
                 Box(Modifier.onKeyEvent { event -> event.type == KeyEventType.KeyDown && passed.add(event.key) }) {
-                    FeedPage(loader, onOpen = {}, state = state, above = above, empty = EmptyText("Nothing", "Not yet.", R.drawable.symbol_schedule))
+                    FeedPage(loader, onOpen = {}, Modifier.focusRequester(page), state, above, empty, resting)
+                    Box(Modifier.size(10.dp).focusRequester(aside).focusable().testTag("aside"))
                 }
             }
         }
@@ -240,5 +247,32 @@ class HeaderTest {
 
         assertFocused("button")
         assertEquals(279f, height("card 0 0"), 1f)
+    }
+
+    @Test
+    fun `a page with nothing may have a button that does something about it`() {
+        var pressed = 0
+        above = header(takesFocus = false)
+        empty = empty.copy(action = "Look elsewhere", onAction = { pressed++ })
+        show {
+            send(null)
+            assertFocused("action")
+            tv.compose.onNodeWithText("Look elsewhere").assertExists()
+            press(Key.DirectionCenter)
+            assertEquals(1, pressed)
+        }
+    }
+
+    @Test
+    fun `while its rows rest nothing on the page takes the focus`() = show {
+        send(rows)
+        aside.requestFocus()
+        resting = true
+        Snapshot.sendApplyNotifications()
+        pass()
+        assertEquals(279f, height("card 0 0"), 1f)
+        page.requestFocus()
+        pass()
+        assertFocused("aside")
     }
 }

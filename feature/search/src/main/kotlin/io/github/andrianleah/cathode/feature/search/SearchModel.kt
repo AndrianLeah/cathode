@@ -19,9 +19,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.text.BreakIterator
@@ -33,9 +33,17 @@ internal class Found(val words: String, val feed: FeedLoader<Card>, private val 
     fun end() = scope.cancel()
 }
 
+/** What you are at. */
+internal enum class Stage {
+    /** At the keyboard, with what the words find under it. */
+    Typing,
+    Results,
+}
+
 /**
  * What you type, and what comes of it: suggestions and results, asked for once you stop, without your account. What newer
- * words bring takes the place of what older ones did, and until it comes that stays.
+ * words bring takes the place of what older ones did, and until it comes that stays. A search you mean, instead, is made at
+ * once and with your account, and is on the page before it has found anything.
  */
 @HiltViewModel
 internal class SearchModel @Inject constructor(
@@ -44,6 +52,7 @@ internal class SearchModel @Inject constructor(
     private val saved: SavedStateHandle,
 ) : ViewModel() {
     val words: StateFlow<String> = saved.getStateFlow(WORDS, "")
+    val stage: StateFlow<Stage> = saved.getStateFlow(STAGE, Stage.Typing)
 
     private var past = emptyList<String>()
 
@@ -54,15 +63,20 @@ internal class SearchModel @Inject constructor(
 
     private val shown = MutableStateFlow<Found?>(null)
 
-    /** The results of the last words that brought any; null before the first, and with nothing typed. */
+    /** The results of the last search you meant, or of the last words since that brought any; null with nothing typed. */
     val found: StateFlow<Found?> = shown.asStateFlow()
 
     init {
+        // Android had stopped the app at these results.
+        if (stage.value == Stage.Results) show(find(words.value, quiet = true))
         viewModelScope.launch {
             past = search.past()
             words.collectLatest(::suggestFor)
         }
-        viewModelScope.launch { words.map(String::trim).distinctUntilChanged().collectLatest(::findAsTyped) }
+        viewModelScope.launch {
+            combine(words, stage) { words, stage -> words.trim().takeIf { stage == Stage.Typing } }
+                .distinctUntilChanged().collectLatest { if (it != null) findAsTyped(it) }
+        }
     }
 
     fun type(text: String) {
@@ -77,13 +91,40 @@ internal class SearchModel @Inject constructor(
         saved[WORDS] = words.value.take(letters.previous().coerceAtLeast(0))
     }
 
+    /** Searches for [words], and goes to what that finds. */
+    fun choose(words: String) {
+        val meant = words.trim().take(MOST_LETTERS)
+        if (meant.isEmpty()) return
+        show(find(meant, quiet = false))
+        saved[WORDS] = meant
+        saved[STAGE] = Stage.Results
+    }
+
+    /** Goes to what the words have found, which stays as it is, or else searches for them. */
+    fun toResults() {
+        val typed = words.value.trim()
+        if (typed.isEmpty() || typed != shown.value?.words) return choose(typed)
+        saved[STAGE] = Stage.Results
+        viewModelScope.launch { search.keep(typed) }
+    }
+
+    /** Goes back to the words, to change them. */
+    fun toKeyboard() {
+        saved[STAGE] = Stage.Typing
+        viewModelScope.launch { readPast() }
+    }
+
     /** Takes a past search off this TV. */
     fun forget(gone: Suggestion) {
         viewModelScope.launch {
             search.forget(gone.text)
-            past = search.past()
-            offer()
+            readPast()
         }
+    }
+
+    private suspend fun readPast() {
+        past = search.past()
+        offer()
     }
 
     private suspend fun suggestFor(words: String) {
@@ -109,7 +150,7 @@ internal class SearchModel @Inject constructor(
         if (words.isEmpty()) return show(null)
         if (words == shown.value?.words) return
         delay(SEARCH_AFTER_MS)
-        val newer = find(words)
+        val newer = find(words, quiet = true)
         try {
             newer.feed.state.first { it is FeedState.Rows }
             show(newer)
@@ -118,9 +159,9 @@ internal class SearchModel @Inject constructor(
         }
     }
 
-    private fun find(words: String): Found {
+    private fun find(words: String, quiet: Boolean): Found {
         val scope = CoroutineScope(viewModelScope.coroutineContext + SupervisorJob(viewModelScope.coroutineContext[Job]))
-        return Found(words, FeedLoader({ search.results(words, quiet = true) }, connection, scope), scope)
+        return Found(words, FeedLoader({ search.results(words, quiet) }, connection, scope), scope)
     }
 
     private fun show(newer: Found?) {
@@ -131,6 +172,7 @@ internal class SearchModel @Inject constructor(
     private companion object {
         const val TAG = "CathodeSearch"
         const val WORDS = "words"
+        const val STAGE = "stage"
         const val MOST_LETTERS = 200
         const val SUGGEST_AFTER_MS = 150L
         const val SEARCH_AFTER_MS = 500L

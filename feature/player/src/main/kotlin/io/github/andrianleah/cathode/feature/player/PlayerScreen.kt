@@ -25,6 +25,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.keepScreenOn
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.andrianleah.cathode.core.designsystem.component.Fading
 import io.github.andrianleah.cathode.core.designsystem.component.ScrimPlace
 import io.github.andrianleah.cathode.core.designsystem.component.VideoScrim
 import io.github.andrianleah.cathode.core.designsystem.token.Space

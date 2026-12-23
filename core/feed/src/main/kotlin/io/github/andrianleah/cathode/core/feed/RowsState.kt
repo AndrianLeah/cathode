@@ -21,11 +21,14 @@ import io.github.andrianleah.cathode.core.model.Video
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.roundToInt
 
-/** The state of a page of rows, kept while the page is away and when the app has to stop. */
+/**
+ * The state of a page of rows, kept while the page is away and when the app has to stop. For a page whose rows may give way
+ * to others, [of] says which these are: with others it starts again from the first card.
+ */
 @Composable
-fun rememberRowsState(): RowsState {
+fun rememberRowsState(of: Any? = null): RowsState {
     val scope = rememberCoroutineScope()
-    return rememberSaveable(saver = listSaver(save = { it.save() }, restore = { RowsState(scope, it) })) {
+    return rememberSaveable(of, saver = listSaver(save = { it.save() }, restore = { RowsState(scope, it) })) {
         RowsState(scope, emptyList())
     }
 }

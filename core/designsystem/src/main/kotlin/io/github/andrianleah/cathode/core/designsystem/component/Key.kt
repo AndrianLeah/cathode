@@ -62,7 +62,7 @@ fun Key(face: KeyFace, says: String, onPress: () -> Unit, modifier: Modifier = M
             )
             is KeyFace.Symbol -> Symbol(face.icon, remote.content(SysColor.onSurface))
             KeyFace.Space -> Line(remote.content(SysColor.onSurfaceVariant))
-            KeyFace.Voice -> Symbol(R.drawable.symbol_mic, remote.content(SysColor.onPrimary))
+            KeyFace.Voice -> Symbol(R.drawable.symbol_mic_filled, remote.content(SysColor.onPrimary))
         }
     }
 }

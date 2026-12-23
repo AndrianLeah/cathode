@@ -2,6 +2,9 @@
 <resources>
     <!-- The page's name on the rail, and in grey where the words will be, before any is typed. -->
     <string name="search">Search</string>
+    <string name="search_nothing">Nothing found</string>
+    <string name="search_nothing_body">Check the spelling, or try fewer words.</string>
+    <string name="search_nothing_change">Change the words</string>
     <!-- What the keyboard's keys are called, for those who have the screen read to them. -->
     <string name="search_key_voice">Speak</string>
     <string name="search_key_next_letters">Next letters</string>

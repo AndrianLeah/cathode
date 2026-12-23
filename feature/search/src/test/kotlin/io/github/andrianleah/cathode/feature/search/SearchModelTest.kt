@@ -30,6 +30,7 @@ import org.robolectric.RobolectricTestRunner
 import java.io.IOException
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -263,5 +264,100 @@ class SearchModelTest {
         after(500)
         assertEquals(listOf("cab one", "cab two"), model.offered())
         assertEquals("cab" to listOf("cab"), model.shown())
+    }
+
+    @Test
+    fun `a search you mean is made at once, with your account, and is on the page before it has found anything`() = runTest {
+        search.found = { words -> flow { delay(1_000); emit(listOf(row(words))) } }
+        val model = model()
+        model.typeAll("cab")
+        model.choose("cable car")
+        after(0)
+        assertEquals("cable car", model.words.value)
+        assertEquals(Stage.Results, model.stage.value)
+        assertEquals(listOf("cable car" to false), search.asked)
+        assertEquals(FeedState.Loading, model.found.value?.feed?.state?.value)
+
+        after(1_000)
+        assertEquals("cable car" to listOf("cable car"), model.shown())
+    }
+
+    @Test
+    fun `it ends the one that was on its way for the letters typed before`() = runTest {
+        search.found = { words -> flow { delay(1_000); emit(listOf(row(words))) } }
+        val model = model()
+        model.typeAll("cab")
+        after(600)
+        model.choose("cab") // The same words: only that it is meant is new.
+        after(3_000)
+        assertEquals(listOf("cab" to true, "cab" to false), search.asked)
+        assertEquals("cab" to listOf("cab"), model.shown())
+    }
+
+    @Test
+    fun `going down to the results of what you typed keeps them, and the words among the past searches`() = runTest {
+        val model = model()
+        model.typeAll("cab ")
+        after(500)
+        val typed = model.found.value
+        model.toResults()
+        after(1_000)
+        assertEquals(Stage.Results, model.stage.value)
+        assertSame(typed, model.found.value)
+        assertEquals(listOf("cab" to true), search.asked)
+        assertEquals(listOf("cab"), search.kept)
+    }
+
+    @Test
+    fun `going down before they are there searches for what you typed`() = runTest {
+        val model = model()
+        model.typeAll("cab")
+        after(500)
+        model.type("i")
+        model.toResults()
+        after(1_000)
+        assertEquals(Stage.Results, model.stage.value)
+        assertEquals(listOf("cab" to true, "cabi" to false), search.asked)
+        assertEquals("cabi" to listOf("cabi"), model.shown())
+    }
+
+    @Test
+    fun `with nothing typed there is nowhere to go down to`() = runTest {
+        val model = model()
+        model.typeAll("  ")
+        model.toResults()
+        after(1_000)
+        assertEquals(Stage.Typing, model.stage.value)
+        assertEquals(emptyList(), search.asked)
+    }
+
+    @Test
+    fun `back at the keyboard the words and what they found are still there, and the search is a past one`() = runTest {
+        val model = model()
+        model.choose("cabin by hand")
+        after(1_000)
+        model.toKeyboard()
+        after(1_000)
+        assertEquals(Stage.Typing, model.stage.value)
+        assertEquals("cabin by hand", model.words.value)
+        assertEquals("cabin by hand" to listOf("cabin by hand"), model.shown())
+        assertEquals(listOf("cabin by hand" to false), search.asked)
+
+        repeat(13) { model.erase() }
+        after(0)
+        assertEquals(listOf(Suggestion("cabin by hand", past = true)), model.suggestions.value)
+    }
+
+    @Test
+    fun `results you were at are asked for again after Android stopped the app, at once and quietly`() = runTest {
+        model().choose("cabin by hand")
+        after(1_000)
+        search.asked.clear()
+
+        val again = model()
+        assertEquals(Stage.Results, again.stage.value)
+        assertEquals("cabin by hand", again.words.value)
+        assertEquals(listOf("cabin by hand" to true), search.asked)
+        assertEquals("cabin by hand" to listOf("cabin by hand"), again.shown())
     }
 }

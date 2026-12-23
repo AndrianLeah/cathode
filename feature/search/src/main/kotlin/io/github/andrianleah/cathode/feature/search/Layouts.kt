@@ -44,6 +44,9 @@ internal class KeyPlace(val does: Does, val columns: IntRange)
 
 internal const val COLUMNS = 11
 
+/** Three lines of letters, and the one with the space bar. */
+internal const val LINES = 4
+
 /** The keyboard's four rows. Without [voice] the TV has nothing to hear you with. */
 internal fun keys(letters: Letters, signs: Signs, voice: Boolean): List<List<KeyPlace>> {
     val rows = when (signs) {

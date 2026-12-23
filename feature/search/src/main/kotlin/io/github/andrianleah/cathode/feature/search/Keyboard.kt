@@ -33,8 +33,8 @@ import io.github.andrianleah.cathode.core.feed.arrowsLeadNowhere
 import io.github.andrianleah.cathode.core.designsystem.R as Symbols
 
 /**
- * Cathode's own keyboard, with the [suggestions] for [words] beside it. It takes the focus when it shows, unless not to
- * ([takesFocus]). The remote moves through both; Left from the first key and Down from the last line are for the page
+ * Cathode's own keyboard, with the [suggestions] for [words] beside it. It takes the focus as it comes, or is called back;
+ * while it only stands [ready], out of sight, it never does. The remote moves through both; Left from the first key and Down from the last line are for the page
  * around. A real keyboard plugged into the TV types too. Without [onVoice] the TV has nothing to hear you with.
  */
 @Composable
@@ -49,10 +49,10 @@ internal fun Keyboard(
     onAndroidKeyboard: () -> Unit,
     onVoice: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    takesFocus: Boolean = true,
+    ready: Boolean = false,
 ) {
     state.fit(suggestions)
-    LaunchedEffect(state) { if (takesFocus) state.requestFocus() }
+    LaunchedEffect(state, ready) { if (!ready) state.requestFocus() }
     if (state.focusOwed) LaunchedEffect(state.place) { state.requestFocus() }
     val hand = remember(state) { Hand(state) }
     Row(
@@ -61,7 +61,7 @@ internal fun Keyboard(
             .onFocusChanged { state.hasFocus = it.hasFocus }
             .onPreviewKeyEvent { hand.types(it, onType, onErase) }
             .onKeyEvent(hand::moves)
-            .focusProperties { onEnter = { state.requestFocus() } }
+            .focusProperties { onEnter = { if (ready) cancelFocusChange() else state.requestFocus() } }
             .focusGroup(),
         Arrangement.spacedBy(Space.step8),
     ) {
@@ -148,6 +148,9 @@ private fun Key(place: KeyPlace, row: Int, state: KeyboardState, onPress: (Does)
 }
 
 private val KEY_GAP = Space.step2
+
+/** How tall the keyboard is, whatever its signs. */
+internal val keyboardHeight = Size.key * LINES + KEY_GAP * (LINES - 1)
 
 private fun Does.face(state: KeyboardState): KeyFace = when (this) {
     is Does.Type -> KeyFace.Sign(sign)

@@ -10,7 +10,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size as DrawnSize
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -18,6 +17,7 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
@@ -25,6 +25,9 @@ import io.github.andrianleah.cathode.core.designsystem.token.Type
 
 /** The sizes of what you search for, the first that fits; past the last one its start fades out. */
 private val SIZES = listOf(Type.displayLargeEmphasized, Type.displayMediumEmphasized, Type.displaySmallEmphasized)
+
+/** How tall the headline is, whatever the size of its words. */
+internal val queryHeight = SIZES.first().lineHeight.value.dp
 
 /** What you search for, large, and while you type a [caret] after it: with nothing typed, that and "Search" in grey. */
 @Composable
@@ -35,7 +38,7 @@ internal fun Query(words: String, caret: Boolean, modifier: Modifier = Modifier)
     Spacer(
         modifier
             .fillMaxWidth()
-            .height(with(LocalDensity.current) { SIZES.first().lineHeight.toDp() })
+            .height(queryHeight)
             .semantics {
                 text = AnnotatedString(spoken)
                 heading()
