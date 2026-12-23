@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Installs a release APK and says how smoothly its first page moves, or with --player what comes over a video that plays,
-# with --lists the page of an account's channels, which needs somebody signed in, or with --search the way from the
-# keyboard to what a word finds, into a channel and back: a remote's keys are tapped and held in many ways, and Android
-# tells how long each frame took. The word is searched for without the account, and taken off the past searches after.
+# and beside it, with --lists the page of an account's channels, which needs somebody signed in, with --search the way
+# from the keyboard to what a word finds, into a channel and back, or with --chat half a minute of the live chat of a
+# stream, which must be live: a remote's keys are tapped and held in many ways, and Android tells how long each frame
+# took. The word is searched for without the account, and taken off the past searches after; the videos stay out of the
+# history of whoever is signed in.
 # Run it for every change to what a page or the player draws.
 # Only the Shield's result counts, an emulator's is the PC's; keep the screen's mirror (scrcpy) closed, which costs the
 # Shield frames.
 #
-# Usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search] <apk>
+# Usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search | --chat <video id>] <apk>
 # Device: as scripts/smoke.sh, but not Android 8, whose `hid` cannot be a remote. It wakes the Shield, and with it the
 # TV: put it back to sleep after.
 # Takes about two minutes; prints a table and "Smoothness: PASS" or FAIL (the limits are in smoothness.py).
@@ -19,17 +21,21 @@ export MSYS_NO_PATHCONV=1
 shield_ok=0
 what=
 if [ "${1:-}" = "--shield-ok" ]; then shield_ok=1; shift; fi
-case "${1:-}" in --player | --lists | --search) what=$1; shift ;; esac
-apk=${1:?usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search] <apk>}
+stream=
+case "${1:-}" in
+  --player | --lists | --search) what=$1; shift ;;
+  --chat) what=$1; stream=${2:-}; shift; [ $# -eq 0 ] || shift ;;
+esac
+apk=${1:?usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search | --chat <video id>] <apk>}
 if command -v cygpath > /dev/null; then apk=$(cygpath -m "$apk"); fi
 device="${CATHODE_DEVICE:-emulator-5580}"
 adb=$(sdk_tool platform-tools/adb)
 script=$(python3 "$(cathode_root)/scripts/smoothness.py" keys $what | tr -d '\r')
 
-# Opens the first of the smoke run's videos and waits up to 60 s until Android hears that it plays.
+# Opens a video, by default the first of the smoke run's, and waits up to 60 s until Android hears that it plays.
 start_video() {
-  local id deadline=$((SECONDS + 60))
-  id=$(sed -n 's/.*BIG_BUCK_BUNNY = "\(.*\)"/\1/p' "$(cathode_root)/app/src/main/kotlin/io/github/andrianleah/cathode/TestVideos.kt")
+  local id=${1:-} deadline=$((SECONDS + 60))
+  [ -n "$id" ] || id=$(sed -n 's/.*BIG_BUCK_BUNNY = "\(.*\)"/\1/p' "$(cathode_root)/app/src/main/kotlin/io/github/andrianleah/cathode/TestVideos.kt")
   "$adb" -s "$device" shell am start -S -W -n "$cathode_package/.MainActivity" --es videoId "$id" > /dev/null
   until "$adb" -s "$device" shell dumpsys media_session | grep -A 12 "$cathode_package/player" | grep -q "state=3"; do
     [ "$SECONDS" -lt "$deadline" ] || return 1
@@ -54,8 +60,8 @@ install_apk "$device" "$apk"
 "$adb" -s "$device" shell input keyevent KEYCODE_WAKEUP
 # The first run after an install does not count: the graphics driver compiles, once, what draws each shape.
 for _ in uncounted counted; do
-  if [ "$what" = --player ]; then
-    start_video || { echo "FAIL smoothness: no video plays within 60 s"; exit 1; }
+  if [ "$what" = --player ] || [ "$what" = --chat ]; then
+    start_video "$stream" || { echo "FAIL smoothness: no video plays within 60 s"; exit 1; }
   else
     start_cathode "$device" || { echo "FAIL smoothness: no video card with the focus within 60 s"; exit 1; }
   fi

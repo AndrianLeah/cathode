@@ -235,10 +235,10 @@ the same cards as Home. What you search for is the page's headline, very large; 
 - **Control row** (Andrian marked it on a screenshot of the service's TV app): on the left the channel's avatar,
   Description, Subscribe; in the centre previous, play/pause (larger), next; on the right like, dislike, comments, save
   (Watch later and playlists), then captions and settings (quality, speed, audio track). On a live stream the button
-  for comments opens the live chat instead. Not there: Ask, shopping, Thanks, Join. A button comes with the plan that
-  makes it work: what needs an account (Subscribe, like, dislike) with sign-in, what opens beside the video with those
-  panes. Subscribe, like and dislike are there only for somebody signed in; each shows at once, OK on one that is on
-  takes it back, and what does not reach the service goes back to what it was.
+  for comments opens the live chat instead. Not there: Ask, shopping, Thanks, Join. Subscribe, like, dislike and save
+  are there only for somebody signed in; each shows at once, OK on one that is on takes it back, and what does not reach
+  the service goes back to what it was. The bookmark is filled while the video is in one of your playlists; new playlists
+  are not made here. For a video without comments their button is dim.
 - Down from the controls brings up "Up next": the controls step away and the videos that follow stand in one row over
   the video. Right or Left with the controls hidden seeks, with a strip of chapter thumbnails, the one you are in
   larger, and the time under the seek bar's handle. A video without chapters shows one picture of the moment, over the
@@ -253,17 +253,29 @@ the same cards as Home. What you search for is the page's headline, very large; 
 ### Side panels: comments, description, live chat
 
 - One pattern for all three, the player's settings': the video steps aside to the left and keeps playing, and the text
-  stands on black beside it, 360 dp wide, with no panel or cards behind it.
+  stands on black beside it, 360 dp wide, with no panel or cards behind it. Back returns to the button that opened it.
+  Play and pause work meanwhile, and leave it open.
+- **The next video waits while something is open beside this one,** settings and captions too, and starts when you close
+  it. If you go to another video yourself, what was said of the one before closes; settings and captions stay.
+- What has not come yet, did not come or is not there says so in the same place, with "Try again" where that may help.
 - **Comments:** read-only, so there is no "Comment as" field and the focus starts on the first comment. The comment you
   are on is larger and whole, with its likes and its replies; the others show three lines at most. OK shows the
-  replies in the comments' place, and Back returns to them. No count at the top: the engine does not give one.
-- **Description:** likes, views and date; the channel (opens the channel card); the description text.
-- **Live chat** for live streams: read-only, scrolling as messages arrive.
+  replies in the comments' place, and Back returns to them. No count at the top: the engine does not give one. They are
+  the service's top ones, twenty at a time; one longer than the pane scrolls to its end before the next. Opened again for
+  the same video they are as you left them.
+- **Description:** likes, views and date; the channel (opens the channel card); the description text, which Down scrolls.
+  The service sends sentences: the figure or the date is found in them by the rules of the TV's language and shows large,
+  over Cathode's own word; where none can be told apart the sentence shows whole, small. Links and times in the text are
+  only text.
+- **Live chat** for live streams: read-only, scrolling as messages arrive. The engine has them in lots; they come in one by
+  one, four a second at most, and when more are waiting the oldest are skipped. Left out, as in SmartTube: who is named
+  after a website, and a message of custom pictures alone, which the engine does not give.
 
 ### Channel
 
 - The channel card (from the player's avatar or the description): avatar, name, subscribers, Go to channel, Subscribe.
-  It stands beside the video, as the side panels do. No handle: the engine does not give one.
+  It stands beside the video, as the side panels do. No handle: the engine does not give one. Go to channel closes the
+  player; Back on the channel's page leads to where the video was opened from.
 - The channel page: avatar, name and subscribers, Subscribe, then the service's rows in its order, without Shorts and
   posts: what is live, videos, past streams, playlists, other channels. A playlist opens a page of its own. No
   video plays in its background, as one does in the service's TV app: moving things cost the Shield CPU, as Xtra TV

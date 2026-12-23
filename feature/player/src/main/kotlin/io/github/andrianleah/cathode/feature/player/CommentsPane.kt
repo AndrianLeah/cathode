@@ -1,6 +1,5 @@
 package io.github.andrianleah.cathode.feature.player
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -35,7 +34,6 @@ import io.github.andrianleah.cathode.core.designsystem.R as Look
 internal fun CommentsPane(state: CommentsState, entry: FocusRequester) {
     val list = state.list
     val of = list.of
-    BackHandler(enabled = of != null) { state.back() }
     LaunchedEffect(state) { state.list.open() }
     val title = if (of == null) stringResource(R.string.player_comments) else of.repliesSaid()
     Pane(title, Modifier.testTag("comments pane")) {

@@ -30,11 +30,14 @@ assert_contains "$keys" "hid -" "it presses the keys of a remote"
 assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "with a script that a shell can read"
 keys=$(python3 "$here/../smoothness.py" keys --player | tr -d '\r')
 assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "and so is the player's"
+player=$keys
+chat=$(python3 "$here/../smoothness.py" keys --chat | tr -d '\r')
+assert_eq "" "$(bash -n <<<"$chat" 2>&1)" "and a live chat's"
 keys=$(python3 "$here/../smoothness.py" keys --lists | tr -d '\r')
 assert_contains "$keys" "hid -" "an account's lists have their own ways of moving too"
 assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "in a script that a shell can read"
 assert_contains "$({ smooth; part 0 10; } | python3 "$here/../smoothness.py" report --lists)" "FAIL smoothness: 10 of 9" "and are measured whole"
-assert_contains "$(bash "$here/../smoothness.sh" --lists 2>&1)" "usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search] <apk>" "smoothness.sh knows them"
+assert_contains "$(bash "$here/../smoothness.sh" --lists 2>&1)" "usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search | --chat <video id>] <apk>" "smoothness.sh knows them"
 keys=$(python3 "$here/../smoothness.py" keys --search | tr -d '\r')
 assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "a search has a script that a shell can read"
 # N, A, S and A as a keyboard sends them.
@@ -43,7 +46,7 @@ searched=$(for _ in {1..13}; do part 0 10; done)
 assert_contains "$(python3 "$here/../smoothness.py" report --search <<<"$searched")" "Smoothness: PASS" "and is measured whole"
 assert_contains "$(python3 "$here/../smoothness.py" report --search <<<"$searched
 a video opened")" "FAIL smoothness: the first result is a video" "unless it opens a video, not a channel"
-# On a device that shows $1, and does the rest in no time: the ways it measured.
+# On a device that shows $1, and does the rest in no time: the ways it measured, of $2 or of a search.
 ways_with() {
   (
     screen=$1
@@ -51,10 +54,18 @@ ways_with() {
     dumpsys() { :; }
     hid() { cat > /dev/null; }
     uiautomator() { [ "$2" != /dev/stdout ] || echo "$screen"; } # /dev/tty is not what a script reads.
-    eval "$keys"
+    input() { :; }
+    eval "${2:-$keys}"
   ) | grep -c "@@"
 }
 assert_eq 13 "$(ways_with '<node content-desc="NASA, 15.2M subscribers" focused="true" />')" "it goes down to what was found while typing"
 assert_eq 9 "$(ways_with '<node content-desc="NASA, 15.2M subscribers" focused="false" />')" "and presses OK on the channel alone: on a key it would type"
 assert_eq 6 "$(ways_with '<node content-desc="nasa live" />')" "and stops before, should that not be there: it would search as who is signed in"
 assert_contains "$(bash "$here/../smoothness.sh" --search 2>&1)" "usage: scripts/smoothness.sh" "smoothness.sh knows it"
+beside='<node content-desc="Description" focused="true" /><node content-desc="Comments" focused="true" />'
+assert_eq 19 "$(ways_with "$beside" "$player")" "over a video it goes to the comments and the description, too"
+assert_eq 12 "$(ways_with '<node content-desc="Comments" focused="false" />' "$player")" "and stops before, should the focus not get there"
+assert_eq 12 "$(ways_with '' "$player")" "or the screen not be told"
+assert_eq 17 "$(ways_with '<node content-desc="Live chat" focused="true" />' "$chat")" "a live chat is measured for thirty seconds"
+assert_eq 1 "$(ways_with "$beside" "$chat")" "unless the video has none"
+assert_contains "$(bash "$here/../smoothness.sh" --chat 2>&1)" "usage: scripts/smoothness.sh" "smoothness.sh asks which stream"

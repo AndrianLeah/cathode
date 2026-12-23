@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode.feature.player
 
+import android.text.BidiFormatter
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -93,7 +94,9 @@ internal fun PlayerState.offers(pane: Showing): Boolean = when (pane) {
 internal fun Title(video: Video?, style: TextStyle, detailsColor: Color, modifier: Modifier = Modifier) = Column(modifier) {
     ExactText(video?.title.orEmpty(), style, SysColor.onSurface, Modifier.testTag("video title"))
     Spacer(Modifier.height(Space.step1))
-    val details = listOfNotNull(video?.channel, video?.details).filter(String::isNotEmpty).joinToString(" · ")
+    // A name may be written from right to left, and would take the figures after it along.
+    val channel = video?.channel?.let(BidiFormatter.getInstance()::unicodeWrap)
+    val details = listOfNotNull(channel, video?.details).filter(String::isNotEmpty).joinToString(" · ")
     ExactText(details, Type.bodyMedium, detailsColor, Modifier.testTag("video details"))
 }
 

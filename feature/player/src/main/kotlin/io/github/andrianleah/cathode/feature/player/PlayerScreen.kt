@@ -52,7 +52,11 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, onChannel: (Channel) -> Un
     val aim = remember(screen) { { progress.value.run { copy(positionMs = screen.seek.targetMs ?: positionMs) } } }
     val showing = screen.showing
     val comments = rememberComments(state.about?.comments)
-    BackHandler { if (!screen.onBack()) onLeave() }
+    BackHandler {
+        // Asked now, not by what was last drawn: Back may come right after the OK that opened the replies.
+        val wentBack = screen.showing == Showing.Comments && comments?.back() == true || screen.onBack()
+        if (!wentBack) onLeave()
+    }
 
     // Made only when called for, the controls would hold their first frame for a tenth of a second on the Shield.
     val ready by produceState(false, state.hasPicture) {
@@ -119,6 +123,12 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, onChannel: (Channel) -> Un
         }
         // What is ready for the bar and for Up next is how they are over the video alone, which is out of sight.
         val alone = Showing.Video.takeIf { ready }
+        // Under the buttons: over them it would hide them from a service that reads the screen, for all it reaches up there.
+        val following = state.upNext?.takeIf { it.cards.isNotEmpty() }
+        Fading(
+            following?.takeIf { titled }?.let { UpNext(it, showing) }, Modifier.fillMaxSize(),
+            ahead = alone?.let { following?.let { row -> UpNext(row, it) } },
+        ) { UpNextRow(it, screen::open) }
         Fading(showing.takeIf { it == Showing.Controls || it == Showing.Seeking }, Modifier.fillMaxSize(), ahead = alone) {
             Bar(state, aim, it)
         }
@@ -134,11 +144,6 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, onChannel: (Channel) -> Un
             Caption(player, Type.caption, bottom = clear)
         }
         Fading(screen.offered, Modifier.fillMaxSize()) { SkipButton(it, screen::skip, places.skip) }
-        val following = state.upNext?.takeIf { it.cards.isNotEmpty() }
-        Fading(
-            following?.takeIf { titled }?.let { UpNext(it, showing) }, Modifier.fillMaxSize(),
-            ahead = alone?.let { following?.let { row -> UpNext(row, it) } },
-        ) { UpNextRow(it, screen::open) }
         NoticeMessage(screen.notices, onLeave)
     }
 }

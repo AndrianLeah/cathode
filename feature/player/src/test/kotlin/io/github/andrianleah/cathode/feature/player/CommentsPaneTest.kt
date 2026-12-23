@@ -114,6 +114,20 @@ class CommentsPaneTest : PlayerScreenTest() {
     }
 
     @Test
+    fun `Back right after OK, before the replies have shown, returns to the comments all the same`() {
+        showComments()
+        areThere(least = 4)
+        tv.compose.mainClock.autoAdvance = false
+        tv.press(Key.DirectionCenter)
+        tv.back()
+        tv.compose.mainClock.autoAdvance = true
+
+        tv.compose.onNodeWithText("Comments").assertExists()
+        assertHasFocus()
+        assertCalls()
+    }
+
+    @Test
     fun `opened again they are as they were left, until another video plays`() {
         var asked = 0
         showComments { asked++; Page(PlayerSamples.comments, null) }

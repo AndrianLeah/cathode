@@ -59,6 +59,27 @@ class ControlsTest : PlayerScreenTest() {
     }
 
     @Test
+    fun `a service that reads the screen hears of every button, though Up next waits under them`() {
+        tv.turnOnService()
+        show()
+        pressOk()
+        later(1_000)
+
+        val buttons = listOf("channel button", "description", "previous", "play", "next", "comments", "captions", "settings")
+        assertEquals(buttons, buttons.filter(tv::isHeard))
+    }
+
+    @Test
+    fun `a name written from right to left leaves the figures after it as they are`() {
+        show()
+        change { it.copy(video = it.video?.copy(channel = "Music - \u0645\u0632\u064A\u0643\u0627", details = "201M views")) }
+        pressOk()
+
+        // Without the mark after the name, "201" would go before it, as one more of its words.
+        tv.compose.onNodeWithTag("video details").assertTextEquals("Music - \u0645\u0632\u064A\u0643\u0627\u200E · 201M views")
+    }
+
+    @Test
     fun `on the controls, Left and Right go from button to button and OK presses them`() {
         show()
         pressOk()

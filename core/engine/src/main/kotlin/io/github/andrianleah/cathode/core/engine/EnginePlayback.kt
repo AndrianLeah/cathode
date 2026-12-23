@@ -135,7 +135,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     /** The player goes even if the engine had blocked its release on stop: this screen will not come back. */
     fun onDestroy() {
         releasePlayer()
-        if (hasTurn) presenter.onViewDestroyed()
+        if (hasTurn) presenter.leave(forGood = activity.isFinishing)
         turn.leave(this)
     }
 
@@ -383,7 +383,18 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         /** Opens a video in the player screen registered with [EngineSetup.install]. */
         fun open(context: Context, video: Video) = PlaybackPresenter.instance(context).openVideo(video.toEngine())
 
-        /** Opens a video of which only the id is known. */
-        fun open(context: Context, videoId: String) = PlaybackPresenter.instance(context).openVideo(videoId)
+        /** Opens a video for a script, which knows only its id (see [forScript]). */
+        fun open(context: Context, videoId: String) = PlaybackPresenter.instance(context).openVideo(forScript(videoId))
     }
+}
+
+/**
+ * What a script plays: neither it nor what plays after it, until the player is left, joins the history of who is signed in.
+ */
+internal fun forScript(videoId: String): EngineVideo = EngineVideo.from(videoId).apply { incognito = true }
+
+/** Tells the engine as SmartTube's own player does: only when left [forGood] does it forget what was for this session alone. */
+internal fun PlaybackPresenter.leave(forGood: Boolean) {
+    if (forGood) onFinish()
+    onViewDestroyed()
 }

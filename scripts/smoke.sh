@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Installs an APK, starts it and waits for a video card with the focus on its screen, then runs the smoke run (SmokeRun
-# in the app): Home loads, then a video plays past two seconds, then a second one plays in the same player screen, then
-# the lists of whoever is signed in load or, with nobody signed in, a search and the page of a channel. Last, the
-# remote's pause key stops the video and brings the controls, with the focus on the play button.
+# in the app): Home loads, then a video plays past two seconds, its comments, the replies to one and its description
+# load, then a second one plays in the same player screen, then the lists of whoever is signed in load or, with nobody
+# signed in, a search and the page of a channel. Last, the remote's pause key stops the video and brings the controls,
+# with the focus on the play button. The videos stay out of the history of whoever is signed in.
 #
 # Usage: scripts/smoke.sh [--shield-ok] <apk> [extra am-start arguments, e.g. --ei dataSource 2]
 # Device: $CATHODE_DEVICE, default emulator-5580 (Cathode_API30). An emulator must be Cathode_API30 or Cathode_API26;

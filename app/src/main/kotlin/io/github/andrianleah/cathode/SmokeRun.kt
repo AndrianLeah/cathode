@@ -3,6 +3,7 @@ package io.github.andrianleah.cathode
 import android.content.Context
 import android.util.Log
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
+import io.github.andrianleah.cathode.core.model.About
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.model.Channel
@@ -30,10 +31,11 @@ import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * A check of the whole chain on a device, started by `MainActivity --ez smoke true` (scripts/smoke.sh): Home loads,
- * then a video plays past two seconds, then a second one plays in the same player screen, then the lists of whoever is
- * signed in load or, with nobody signed in, what a search finds and the page of a channel in it: of these it says how
- * much there is and nothing else. It reports to logcat under [TAG]: `PASS <step> …`, `SKIP <step>: <reason>` or
- * `FAIL <step>: <reason>`, then `DONE`. The same check runs on any APK, shrunk or not.
+ * then a video plays past two seconds, its comments, the replies to one and its description load, then a second video
+ * plays in the same player screen, then the lists of whoever is signed in load or, with nobody signed in, what a search
+ * finds and the page of a channel in it: of all that loads it says how much there is and nothing else. It reports to
+ * logcat under [TAG]: `PASS <step> …`, `SKIP <step>: <reason>` or `FAIL <step>: <reason>`, then `DONE`. The same check
+ * runs on any APK, shrunk or not.
  */
 class SmokeRun(
     private val feeds: Feeds,
@@ -44,6 +46,9 @@ class SmokeRun(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val playback = MutableStateFlow<Shown?>(null)
+
+    /** Apart from [Shown], which a FAIL prints: what people write goes in no log. */
+    private val about = MutableStateFlow<About?>(null)
     private var job: Job? = null
     private var screensOpened = 0
 
@@ -55,6 +60,7 @@ class SmokeRun(
     /** The player screen reports here. */
     fun publish(state: PlayerState, progress: Progress) {
         playback.value = Shown(state.video?.id, state.phase, progress.positionMs)
+        about.value = state.about
     }
 
     private data class Shown(val video: String?, val phase: Phase, val positionMs: Long)
@@ -63,7 +69,10 @@ class SmokeRun(
         if (job?.isActive == true) return
         job = scope.launch {
             checkHome()
-            if (checkPlayback(context)) checkNext(context)
+            if (checkPlayback(context)) {
+                checkBeside()
+                checkNext(context)
+            }
             if (accounts.state.filterIsInstance<AccountsState.Known>().first().current == null) {
                 Log.w(TAG, "SKIP lists: nobody is signed in")
                 checkSearch()
@@ -108,6 +117,15 @@ class SmokeRun(
         playback.value = null
         EnginePlayback.open(context, video)
         return reportPlayed("playback", video, playsFor(video))
+    }
+
+    /** What stands beside the video that plays: the first of its comments, the replies to one of them, its description. */
+    private suspend fun checkBeside() = count("beside") {
+        val known = about.filterNotNull().first { it.comments != null }
+        val comments = checkNotNull(known.comments).load().items
+        val replies = comments.firstNotNullOf { it.replies }.pages.load().items
+        check(replies.isNotEmpty() && known.description.isNotEmpty())
+        "comments=${comments.size} replies=${replies.size} description=${known.description.length}"
     }
 
     /** Opens Sintel while Big Buck Bunny plays: the engine must play it in the same player screen, not a new one. */
