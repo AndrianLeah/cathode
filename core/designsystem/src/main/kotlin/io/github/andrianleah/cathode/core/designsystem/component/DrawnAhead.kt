@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -28,6 +29,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.testTag
@@ -120,6 +122,14 @@ private fun OpenRail(opening: Float) = Row(Modifier.fillMaxSize().drawBehind { d
     AvatarShape.entries.forEach { Avatar("Name", SAMPLE_PICTURE, Size.avatarRail, shape = it) }
 }
 
+/** A row whose switch turns once: on its way it is drawn otherwise than at either end. */
+@Composable
+private fun TurningRow() {
+    var on by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { on = true }
+    ListRow("Name", Trailing.Switch(on), onPress = {})
+}
+
 /** So much of what fades at its ends is past them that it fades whole. */
 private const val FAR = 1_000f
 
@@ -128,6 +138,10 @@ private val KINDS = listOf<@Composable () -> Unit>({ NewToAndroid() }) + CARDS +
     { OpenRail(0.5f) },
     { ColumnRow("Name", RowPicture.Person(SAMPLE_PICTURE), new = true, chosen = false, onChoose = {}) },
     { ColumnRow("Name", RowPicture.Person(SAMPLE_PICTURE), new = false, chosen = true, onChoose = {}) },
+    { ListRow("Name", Trailing.Value("Value"), onPress = {}, chosen = true) },
+    { ListRow("Name", Trailing.Switch(false), onPress = {}) },
+    { TurningRow() },
+    { HomePreview(cards = 3, Modifier.testTag("small Home")) },
     { LoadingShape() },
     { AccountCard("Name", "Address", SAMPLE_PICTURE, inUse = true, busy = false, onChoose = {}) },
     { ListeningSign { 0.5f } },
