@@ -14,6 +14,7 @@ import com.google.android.exoplayer2.text.TextOutput
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.video.VideoListener
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController
@@ -23,6 +24,8 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomO
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
 import io.github.andrianleah.cathode.core.model.Opinion
+import io.github.andrianleah.cathode.core.model.Page
+import io.github.andrianleah.cathode.core.model.Pages
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Preview
@@ -37,6 +40,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -85,6 +89,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         initializer = ExoPlayerInitializer(activity)
         controller = ExoPlayerController(activity, presenter)
         tracks = TrackChoices(activity, controller, channels)
+        ear.joinTo(presenter)
         screen = EngineScreen(activity, controller, suggestions, Host())
         presenter.setView(screen) // calls back getVideo(): the controller must exist first
         presenter.onViewInitialized()
@@ -245,6 +250,11 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
 
     private fun showTracks() = shown.onTracks(tracks.quality, tracks.audio, tracks.captions)
 
+    private fun onMetadata(metadata: MediaItemMetadata) = shown.onAbout(
+        metadata.videoId,
+        metadata.toAbout(comments = { Pages { Page(emptyList(), null) } }, chat = { emptyFlow() }),
+    )
+
     /** Asked for only once the media opens: before, nobody knows whether the video is live, which has none. */
     private fun loadSegments() {
         val video = controller.video?.takeUnless { it.isLive } ?: return
@@ -342,6 +352,9 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     companion object {
         private const val REFRESH_MS = 500L
         private val turn = Turn<EnginePlayback>()
+
+        /** One for all player screens: the engine tells the presenter's listeners, and has no way to leave them. */
+        private val ear = EngineEar { turn.holder?.onMetadata(it) }
 
         /** For what is asked of the service just before the player closes. */
         private val sending = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

@@ -62,6 +62,8 @@ data class PlayerState(
     val captions: Tracks = Tracks(),
     /** Null with nobody signed in, or until it is known. */
     val yours: YourSide? = null,
+    /** Null until the service has said it. */
+    val about: About? = null,
 )
 
 /** How whoever is signed in stands with a video: whether they subscribe to its channel, and what they think of it. */

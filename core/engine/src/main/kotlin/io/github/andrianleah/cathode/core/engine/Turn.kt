@@ -6,7 +6,8 @@ package io.github.andrianleah.cathode.core.engine
  * release or close the new screen's video. Main thread only.
  */
 internal class Turn<T : Any> {
-    private var holder: T? = null
+    var holder: T? = null
+        private set
 
     fun take(owner: T) {
         holder = owner

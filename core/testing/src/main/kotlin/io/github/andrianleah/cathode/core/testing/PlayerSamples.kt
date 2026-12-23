@@ -1,7 +1,10 @@
 package io.github.andrianleah.cathode.core.testing
 
+import io.github.andrianleah.cathode.core.model.About
 import io.github.andrianleah.cathode.core.model.Badge
+import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.Chapter
+import io.github.andrianleah.cathode.core.model.Figure
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Progress
@@ -59,6 +62,36 @@ object PlayerSamples {
         ),
     )
 
+    /** Drawings 20 and 22's: what the service says of drawing 11's video. */
+    val about = About(
+        channel = Channel("polar notes", "Polar Notes", "1.2M subscribers", null),
+        likes = "84K",
+        views = Figure("2.3M views", "2.3M"),
+        published = Figure("Published on 21 Aug 2026", "21 Aug 2026"),
+        description = """
+            Nine nights of cloud, and then this. I walked to the same rock every evening with one camera and a flask of coffee, until the sky opened.
+
+            Everything is in real time, with no music, only the sound of the lake.
+
+            0:00 Waiting for the dark
+            4:58 The first lights
+            14:31 The whole sky moves
+            21:47 Out on the ice
+
+            Thank you to everyone who lent me a boat, a sofa or a dry pair of gloves.
+
+            Filmed over nine nights at the end of August with one camera and one lens. Nothing is sped up. The stars you see near the end are not a second exposure: the ice was that clear.
+
+            I am asked most weeks where this is. The people who live on that shore were kind to me and it has one road, so I will only say that it is north, and that there are many lakes like it.
+
+            If you go looking for one: take more batteries than you think, tell somebody where you are, and stay for the hour after you want to leave.
+
+            Next month: the same lake, frozen.
+        """.trimIndent(),
+        comments = null,
+        chat = null,
+    )
+
     private val english = Track("en", "English")
     private val italian = Track("it", "Italian")
     private val german = Track("de", "German")
@@ -73,6 +106,7 @@ object PlayerSamples {
         quality = Quality(2160, listOf(1440, 1080, 720, 480, 360)),
         audio = Tracks(listOf(english, italian, german), english),
         captions = Tracks(listOf(english, Track("en-auto", "English", automatic = true), italian, german)),
+        about = about,
     )
 
     /** 12:34 of 30:10. */
