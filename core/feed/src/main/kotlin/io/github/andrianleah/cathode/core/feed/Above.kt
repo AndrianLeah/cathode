@@ -13,12 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
+import io.github.andrianleah.cathode.core.designsystem.component.isDown
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 
 /**
@@ -54,5 +51,3 @@ internal fun BoxScope.Header(above: Above, state: RowsState, onDown: () -> Unit)
             .onKeyEvent { event -> event.isDown(Key.DirectionDown).also { if (it) onDown() } },
     ) { above.content(Modifier.aboveFocus(state)) }
 }
-
-internal fun KeyEvent.isDown(key: Key): Boolean = type == KeyEventType.KeyDown && this.key == key

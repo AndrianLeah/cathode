@@ -18,6 +18,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.testTag
 import io.github.andrianleah.cathode.core.designsystem.component.Message
 import io.github.andrianleah.cathode.core.designsystem.component.MessageKind
+import io.github.andrianleah.cathode.core.designsystem.component.isDown
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.model.Card
 

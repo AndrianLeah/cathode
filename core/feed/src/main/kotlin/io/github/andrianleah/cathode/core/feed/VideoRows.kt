@@ -102,7 +102,7 @@ fun <T : Card> VideoRows(
                 .onKeyEvent { event ->
                     state.key.hear(event)
                     // A step down brings a whole row; one to the right a single card, which can keep up with the key.
-                    fun move(down: Int, right: Int) = down != 0 && state.key.tooSoon(event) || state.move(down, right, held = event.isRepeated)
+                    fun move(down: Int, right: Int) = down != 0 && state.key.pace.tooSoon(event) || state.move(down, right, held = event.isRepeated)
                     // Right on the last card asks for more, should those already asked for have failed to come.
                     event.moves(::move) { key -> if (key == Key.DirectionRight && !state.isAbove) currentNearEnd(state.activeRow) }
                 },

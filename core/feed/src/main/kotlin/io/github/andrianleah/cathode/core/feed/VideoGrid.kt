@@ -80,7 +80,7 @@ fun VideoGrid(
                 .onKeyEvent { event ->
                     state.key.hear(event)
                     // Down on the last line asks for more, should those already asked for have failed to come.
-                    event.moves({ down, right -> state.key.tooSoon(event) || state.move(down, right, event.isRepeated) }) { key ->
+                    event.moves({ down, right -> state.key.pace.tooSoon(event) || state.move(down, right, event.isRepeated) }) { key ->
                         if (key == Key.DirectionDown) currentNearEnd()
                     }
                 },

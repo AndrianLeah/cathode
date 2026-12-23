@@ -39,5 +39,6 @@ include(
     ":feature:library",
     ":feature:live",
     ":feature:player",
+    ":feature:search",
     ":feature:subscriptions",
 )
