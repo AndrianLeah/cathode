@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
+import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.feature.player.PlayerScreen
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
@@ -30,11 +31,16 @@ class PlaybackActivity : ComponentActivity() {
         lifecycleScope.launch { combine(playback.state, playback.progress, smoke::publish).collect() }
         setContent {
             CathodeTheme {
-                PlayerScreen(playback, onLeave = ::finish) { modifier ->
+                PlayerScreen(playback, onLeave = ::finish, onChannel = ::leaveFor) { modifier ->
                     AndroidView({ SurfaceView(it).also(playback::attachSurface) }, modifier)
                 }
             }
         }
+    }
+
+    private fun leaveFor(channel: Channel) {
+        startActivity(pageOf(channel))
+        finish()
     }
 
     override fun onStart() {

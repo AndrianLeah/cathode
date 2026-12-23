@@ -1,11 +1,12 @@
 package io.github.andrianleah.cathode.feature.player
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -19,21 +20,41 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import io.github.andrianleah.cathode.core.designsystem.component.ExactText
 import io.github.andrianleah.cathode.core.designsystem.component.OptionColumn
 import io.github.andrianleah.cathode.core.designsystem.component.OptionRow
 import io.github.andrianleah.cathode.core.designsystem.token.Space
-import io.github.andrianleah.cathode.core.designsystem.token.SysColor
-import io.github.andrianleah.cathode.core.designsystem.token.Type
+import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Quality
 import io.github.andrianleah.cathode.core.model.Track
+import kotlinx.coroutines.flow.emptyFlow
 
 private const val NORMAL = 1f
 private val SPEEDS = listOf(0.75f, NORMAL, 1.25f, 1.5f, 2f)
+
+/** What stands beside the video; [entry] gives it the focus. */
+@Composable
+internal fun Beside(
+    pane: Showing, state: PlayerState, comments: CommentsState?, player: Player, screen: PlayerScreenState, entry: FocusRequester,
+    onChannel: (Channel) -> Unit,
+) {
+    when (pane) {
+        Showing.Settings -> SettingsPane(state, player, entry)
+        Showing.Captions -> CaptionsPane(state, player, entry)
+        Showing.Comments ->
+            if (comments == null) TitleAlone(R.string.player_comments, "comments pane", entry) else CommentsPane(comments, entry)
+        Showing.Chat -> ChatPane(state.about?.chat ?: emptyFlow(), entry)
+        Showing.Description -> DescriptionPane(state, entry) { screen.open(Showing.Channel) }
+        Showing.Save -> SavePane(player, entry)
+        Showing.Channel -> ChannelPane(state, player, entry, onChannel)
+        else -> Unit
+    }
+}
+
+@Composable
+private fun TitleAlone(@StringRes title: Int, tag: String, entry: FocusRequester) =
+    Pane(stringResource(title), Modifier.testTag(tag)) { Spacer(Modifier.fillMaxSize().focusRequester(entry).focusable()) }
 
 /** What [entry] gives the focus to: the setting it was last on, or the nearest one that is left. */
 @Composable
@@ -42,7 +63,7 @@ internal fun SettingsPane(state: PlayerState, player: Player, entry: FocusReques
         .filter { it.options.size > 1 }
     var last by remember { mutableIntStateOf(0) }
     val places = remember { List(3) { FocusRequester() } }
-    Pane(stringResource(R.string.player_settings), Modifier.testTag("settings pane")) {
+    Pane(stringResource(R.string.player_settings), Modifier.testTag("settings pane"), Space.step10) {
         Column(
             Modifier
                 .focusRequester(entry)
@@ -64,7 +85,7 @@ internal fun SettingsPane(state: PlayerState, player: Player, entry: FocusReques
 
 @Composable
 internal fun CaptionsPane(state: PlayerState, player: Player, entry: FocusRequester) =
-    Pane(stringResource(R.string.player_captions), Modifier.testTag("captions pane")) {
+    Pane(stringResource(R.string.player_captions), Modifier.testTag("captions pane"), Space.step10) {
         val all = state.captions.all
         // Another video's start again from its chosen one.
         key(all) {
@@ -76,13 +97,6 @@ internal fun CaptionsPane(state: PlayerState, player: Player, entry: FocusReques
             )
         }
     }
-
-@Composable
-private fun Pane(title: String, modifier: Modifier, content: @Composable () -> Unit) = Column(modifier) {
-    ExactText(title, Type.headlineLargeEmphasized, SysColor.onSurface, Modifier.semantics { heading() })
-    Spacer(Modifier.height(Space.step10))
-    content()
-}
 
 private class Setting(val name: String, val options: List<String>, val chosen: Int, val onChoose: (Int) -> Unit)
 

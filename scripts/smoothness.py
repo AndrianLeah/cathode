@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """What scripts/smoothness.sh asks of a device, and what it makes of the answer.
 
-Usage: smoothness.py keys [--player | --lists | --search]
+Usage: smoothness.py keys [--player | --lists | --search | --chat]
            prints the script to run on the device: it presses a remote's keys, in many ways of moving through a page of
-           rows, over a video that plays, from the first page to an account's channels and through their videos, or to
-           Search, through what a word finds and into the channel it finds first, and prints what Android says of the
-           frames of each
-       smoothness.py report [--player | --lists | --search]
+           rows, over a video that plays and through what stands beside it, from the first page to an account's channels
+           and through their videos, or to Search, through what a word finds and into the channel it finds first, or it
+           watches a live chat, and prints what Android says of the frames of each
+       smoothness.py report [--player | --lists | --search | --chat]
            reads that on stdin and prints a table; exits 1 past the limits below
 """
 import json
@@ -56,6 +56,22 @@ PAGE = {
     "menu": (tap(LEFT, 1, 0.7) + tap(RIGHT, 1, 0.7), ""),
     "quick mix": (tap(DOWN, 3, 0.08) + tap(RIGHT, 4, 0.08) + tap(UP, 3, 0.08) + tap(LEFT, 3, 0.08), ""),
 }
+
+
+def go_to(button):
+    """Goes to a button of the player's controls, or behind what is beside the video, from the last one on, and stops
+    where there is none: which are there depends on who is signed in. The video waits from here on, or the screen could
+    not be looked at: [PLAY] once something is open."""
+    look = "seen=$(uiautomator dump /dev/stdout 2> /dev/null); "
+    # A button that is an icon is described, one that is a word has it in the node that follows.
+    focused = f"""desc="{button}"[^>]*focused="true"|focused="true"[^>]*><node[^>]* text="{button}\""""
+    there = f"""echo "$seen" | grep -qE '{focused}' && break; """
+    way = f"""case "$seen" in "") continue ;; *'="{button}"'*) {tap(LEFT, 1)};; *) {tap(BACK, 1, 1)};; esac; """
+    return f"input keyevent KEYCODE_MEDIA_PAUSE; sleep 1; {tap(RIGHT, 8, 0.1)}at=; for at in $(seq 12) lost; do {look}{there}{way}done; " + \
+        '[ "$at" != lost ] || exit 1; '
+
+
+PLAY = "input keyevent KEYCODE_MEDIA_PLAY; "  # Beside the video, that is: over it, it puts the controls away.
 JUMP = "sleep 3; "  # The video goes where you aimed, and loads there.
 PLAYER = {
     "controls come": (tap(UP, 1, 0.6), ""),
@@ -66,10 +82,23 @@ PLAYER = {
     "up next": (tap(DOWN, 1, 0.7), ""),
     "its row": (tap(RIGHT, 5), ""),
     "its row held": (hold(LEFT, 1.4), ""),
-    "controls again": (tap(UP, 1, 0.7), tap(RIGHT, 3)),
+    "controls again": (tap(UP, 1, 0.7), tap(RIGHT, 8)),
     "step aside": (tap(OK, 1, 1), ""),
     "settings": (tap(RIGHT, 2) + tap(DOWN, 2) + tap(UP, 2), ""),
-    "step back": (tap(BACK, 1, 1), ""),
+    "step back": (tap(BACK, 1, 1), go_to("Comments")),
+    "comments": (tap(OK, 1, 1), PLAY + "sleep 3; "),
+    "down them": (tap(DOWN, 8, 0.4), ""),
+    "held up": (hold(UP, 1.6), "sleep 1; "),
+    "replies": (tap(OK, 1, 2) + tap(DOWN, 2, 0.4) + tap(BACK, 1, 0.8), go_to("Description")),
+    "description": (tap(OK, 1, 1), PLAY + "sleep 0.5; "),
+    "down it": (tap(DOWN, 4) + hold(DOWN, 1.2) + hold(UP, 1), ""),
+    "and back": (tap(BACK, 1, 1), ""),
+}
+# Half a minute of it, in parts: Android keeps no more than two seconds.
+CHAT = {
+    "controls come": (tap(UP, 1, 0.6), go_to("Live chat")),
+    "chat opens": (tap(OK, 1, 1.5), PLAY + "sleep 2; "),
+    **{f"chat {part}": ("sleep 1.5; ", "") for part in range(1, 16)},
 }
 
 LISTS = {
@@ -166,7 +195,8 @@ def report(moves, answer):
 
 if __name__ == "__main__":
     asked, *of = sys.argv[1:] or [""]
-    ways = {(): PAGE, ("--player",): PLAYER, ("--lists",): LISTS, ("--search",): SEARCH}.get(tuple(of))
+    ways = {(): PAGE, ("--player",): PLAYER, ("--lists",): LISTS, ("--search",): SEARCH,
+            ("--chat",): CHAT}.get(tuple(of))
     if asked == "keys" and ways:
         print(keys(ways))
     elif asked == "report" and ways:

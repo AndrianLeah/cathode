@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Installs an APK, starts it and waits for a video card with the focus on its screen, then runs the smoke run (SmokeRun
-# in the app): Home loads, then a video plays past two seconds, then a second one plays in the same player screen, then
-# the lists of whoever is signed in load or, with nobody signed in, a search and the page of a channel. Last, the
-# remote's pause key stops the video and brings the controls, with the focus on the play button.
+# in the app): Home loads, then a video plays past two seconds, its comments, the replies to one and its description
+# load, then a second one plays in the same player screen, then the lists of whoever is signed in load or, with nobody
+# signed in, a search and the page of a channel. Last, the remote's pause key stops the video and brings the controls,
+# with the focus on the play button. The videos stay out of the history of whoever is signed in.
 #
 # Usage: scripts/smoke.sh [--shield-ok] <apk> [extra am-start arguments, e.g. --ei dataSource 2]
 # Device: $CATHODE_DEVICE, default emulator-5580 (Cathode_API30). An emulator must be Cathode_API30 or Cathode_API26;
@@ -27,6 +28,7 @@ adb=$(sdk_tool platform-tools/adb)
 package=$cathode_package
 
 check_device "$device" "$shield_ok"
+trap 'close_cathode "$device"' EXIT
 install_apk "$device" "$apk"
 start_cathode "$device" || { echo "FAIL screen: no video card with the focus within 60 s"; exit 1; }
 echo "PASS screen"
@@ -37,7 +39,7 @@ log=$(mktemp)
 "$adb" -s "$device" logcat -c || true  # hygiene only: lines are told apart by PID
 "$adb" -s "$device" logcat -v brief -s CathodeSmoke:* > "$log" 2>&1 &
 logcat_pid=$!
-trap 'kill "$logcat_pid" 2>/dev/null || true; rm -f "$log"' EXIT
+trap 'kill "$logcat_pid" 2>/dev/null || true; rm -f "$log"; close_cathode "$device"' EXIT
 
 "$adb" -s "$device" shell am start -S -W -n "$package/.MainActivity" --ez smoke true "$@" > /dev/null
 # Only this run's process counts: logcat -c does not always clear the last run's lines before the stream starts.

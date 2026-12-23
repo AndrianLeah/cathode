@@ -17,6 +17,7 @@ fun Loading(modifier: Modifier = Modifier, start: Dp = Space.pageStart) {
     PageMiddle(modifier, start) { LoadingShape() }
 }
 
+/** Those shapes alone, where only a part of a page is on its way. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun LoadingShape() = LoadingIndicator(Modifier.size(Size.loadingContainer).testTag("loading"), SysColor.primary)
+fun LoadingShape() = LoadingIndicator(Modifier.size(Size.loadingContainer).testTag("loading"), SysColor.primary)

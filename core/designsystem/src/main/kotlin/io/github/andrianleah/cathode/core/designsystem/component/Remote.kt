@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -55,13 +56,18 @@ internal fun Modifier.choice(
     watched().selectable(chosen, source, indication = null, role = role, onClick = onChoose)
 }
 
+/** One of several that can all be on. */
+internal fun Modifier.check(remote: Remote, checked: Boolean, onToggle: () -> Unit) = with(remote) {
+    watched().toggleable(checked, source, indication = null, role = Role.Checkbox) { onToggle() }
+}
+
 /**
  * Says [words] for all that is inside. With a service on that reads the screen, or only the remote's keys, Android goes
  * through everything on it many times a second: what takes the focus must be one thing to it, not one with its parts. The
  * modifier is the same as long as the words are: another would have Android go through everything once more.
  */
 @Composable
-internal fun Modifier.saysAll(words: String): Modifier =
+fun Modifier.saysAll(words: String): Modifier =
     then(remember(words) { Modifier.clearAndSetSemantics { contentDescription = words } })
 
 /** The colour behind a button, which is white with the focus; without a colour of its own, null, the white fades in. */

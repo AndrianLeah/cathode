@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.testing.FakePlayer
 import io.github.andrianleah.cathode.core.testing.Samples
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.update
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.math.abs
 import kotlin.test.assertEquals
 
 /** What every test of the player's screen starts from: the drawings' video, which plays, and nothing over it. */
@@ -34,10 +36,11 @@ abstract class PlayerScreenTest {
 
     protected val player = FakePlayer()
     protected var leaves = 0
+    protected val channels = mutableListOf<Channel>()
 
     /** The video has played [forMs], by default for so long that what may come over it is ready. */
     protected fun show(forMs: Long = 2_200, video: @Composable (Modifier) -> Unit = { Box(it.background(Color.DarkGray)) }) {
-        tv.show { CathodeTheme { PlayerScreen(player, onLeave = { leaves++ }) { video(it.testTag("video")) } } }
+        tv.show { CathodeTheme { PlayerScreen(player, onLeave = { leaves++ }, onChannel = { channels += it }) { video(it.testTag("video")) } } }
         later(forMs)
     }
 
@@ -69,7 +72,7 @@ abstract class PlayerScreenTest {
     protected fun assertVideo() = assertGone("video title", "bar", "play", "captions", "settings", "message title")
 
     protected fun assertControls(focus: String = "play") {
-        assertThere("video title", "bar", "previous", "play", "next", "captions", "settings")
+        assertThere("video title", "bar", "channel button", "description", "previous", "play", "next", "captions", "settings")
         assertFocused(focus)
     }
 
@@ -84,17 +87,25 @@ abstract class PlayerScreenTest {
         assertGone("bar", "play")
     }
 
-    protected fun openSettings() {
-        pressOk()
-        tv.press(Key.DirectionRight, times = 3)
-        pressOk()
+    /** Goes along the controls to the button tagged [tag]. */
+    protected fun goTo(tag: String) {
+        val to = tv.bounds(tag).center.x
+        fun at() = tv.compose.onNode(isFocused()).fetchSemanticsNode().boundsInRoot.center.x
+        for (step in 1..12) if (abs(at() - to) > 8) tv.press(if (to < at()) Key.DirectionLeft else Key.DirectionRight)
+        assertFocused(tag)
     }
 
-    protected fun openCaptions() {
+    /** From the video alone, by the button tagged [tag]; the player hears that something is read. */
+    protected fun open(tag: String) {
         pressOk()
-        tv.press(Key.DirectionRight, times = 2)
+        goTo(tag)
         pressOk()
+        assertEquals("reading true", calls().last())
     }
+
+    protected fun openSettings() = open("settings")
+
+    protected fun openCaptions() = open("captions")
 
     protected fun assertPane(tag: String) {
         assertThere(tag, "video title", "bar")

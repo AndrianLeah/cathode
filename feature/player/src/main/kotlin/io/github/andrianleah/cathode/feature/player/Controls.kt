@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode.feature.player
 
+import android.text.BidiFormatter
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +29,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import io.github.andrianleah.cathode.core.designsystem.component.ActionButton
+import io.github.andrianleah.cathode.core.designsystem.component.AvatarButton
 import io.github.andrianleah.cathode.core.designsystem.component.ExactText
 import io.github.andrianleah.cathode.core.designsystem.component.IconButton
 import io.github.andrianleah.cathode.core.designsystem.component.IconButtonSize
@@ -36,6 +37,7 @@ import io.github.andrianleah.cathode.core.designsystem.component.Mark
 import io.github.andrianleah.cathode.core.designsystem.component.PlayButton
 import io.github.andrianleah.cathode.core.designsystem.component.SeekBar
 import io.github.andrianleah.cathode.core.designsystem.component.SeekTimes
+import io.github.andrianleah.cathode.core.designsystem.component.TextButton
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
@@ -67,11 +69,24 @@ internal class Places {
     val screen = FocusRequester()
     val skip = FocusRequester()
     val play = FocusRequester()
-    val captions = FocusRequester()
-    val settings = FocusRequester()
 
     /** What stands beside the video. */
     val pane = FocusRequester()
+    private val openers = mutableMapOf<Showing, FocusRequester>()
+
+    /** The button that opens [pane]; the comments and the chat have the same one. */
+    fun of(pane: Showing): FocusRequester = openers.getOrPut(if (pane == Showing.Chat) Showing.Comments else pane, ::FocusRequester)
+}
+
+/** Whether this video has [pane] to open. */
+internal fun PlayerState.offers(pane: Showing): Boolean = when (pane) {
+    Showing.Settings -> true
+    Showing.Captions -> captions.all.isNotEmpty()
+    Showing.Comments, Showing.Chat -> about?.run { comments ?: chat } != null
+    Showing.Description -> about != null
+    Showing.Save -> yours != null
+    Showing.Channel -> about?.channel != null
+    else -> false
 }
 
 /** What plays, and who made it. */
@@ -79,7 +94,9 @@ internal class Places {
 internal fun Title(video: Video?, style: TextStyle, detailsColor: Color, modifier: Modifier = Modifier) = Column(modifier) {
     ExactText(video?.title.orEmpty(), style, SysColor.onSurface, Modifier.testTag("video title"))
     Spacer(Modifier.height(Space.step1))
-    val details = listOfNotNull(video?.channel, video?.details).filter(String::isNotEmpty).joinToString(" · ")
+    // A name may be written from right to left, and would take the figures after it along.
+    val channel = video?.channel?.let(BidiFormatter.getInstance()::unicodeWrap)
+    val details = listOfNotNull(channel, video?.details).filter(String::isNotEmpty).joinToString(" · ")
     ExactText(details, Type.bodyMedium, detailsColor, Modifier.testTag("video details"))
 }
 
@@ -146,7 +163,7 @@ private val Progress.isNow: Boolean get() = durationMs - positionMs <= LIVE_EDGE
 /** How far along [whole] this is, 0 to 1; NaN when nobody knows its length. */
 private fun Long.partOf(whole: Long): Float = if (whole > 0) toFloat() / whole else Float.NaN
 
-/** Play and what goes with it in the middle; what you think of the video, and what it has to choose from, at the sides. */
+/** Play and what goes with it in the middle; at the sides whose the video is, what you think of it, and what it can show beside it. */
 @Composable
 internal fun BoxScope.Buttons(state: PlayerState, player: Player, screen: PlayerScreenState, places: Places) = Box(
     Modifier
@@ -157,12 +174,19 @@ internal fun BoxScope.Buttons(state: PlayerState, player: Player, screen: Player
 ) {
     val row = Arrangement.spacedBy(Space.step6)
     val yours = state.yours
-    if (yours != null) {
-        ActionButton(
-            stringResource(if (yours.subscribed) R.string.player_subscribed else R.string.player_subscribe),
-            { player.setSubscribed(!yours.subscribed) },
-            Modifier.testTag("subscribe").align(Alignment.CenterStart), chosen = yours.subscribed,
+    fun opener(pane: Showing, tag: String) = Modifier.testTag(tag).focusRequester(places.of(pane))
+    Row(Modifier.align(Alignment.CenterStart), Arrangement.spacedBy(Space.step2), Alignment.CenterVertically) {
+        val channel = state.about?.channel
+        val name = channel?.title?.ifEmpty { null } ?: state.video?.channel.orEmpty()
+        AvatarButton(
+            name, channel?.pictureUrl, stringResource(R.string.player_channel, name), { screen.open(Showing.Channel) },
+            opener(Showing.Channel, "channel button"), enabled = state.offers(Showing.Channel),
         )
+        TextButton(
+            stringResource(R.string.player_description), { screen.open(Showing.Description) },
+            opener(Showing.Description, "description"), enabled = state.offers(Showing.Description),
+        )
+        if (yours != null) SubscribeButton(yours.subscribed, player, Modifier.testTag("subscribe"))
     }
     Row(Modifier.align(Alignment.Center), row, Alignment.CenterVertically) {
         IconButton(
@@ -194,14 +218,26 @@ internal fun BoxScope.Buttons(state: PlayerState, player: Player, screen: Player
                 { player.setOpinion(if (disliked) Opinion.None else Opinion.Disliked) }, Modifier.testTag("dislike"), on = disliked,
             )
         }
+        val talk = if (state.about?.chat != null) Showing.Chat else Showing.Comments
+        IconButton(
+            if (talk == Showing.Chat) Look.drawable.symbol_forum else Look.drawable.symbol_comment,
+            stringResource(if (talk == Showing.Chat) R.string.player_chat else R.string.player_comments), { screen.open(talk) },
+            opener(talk, "comments"), enabled = state.offers(talk),
+        )
+        if (yours != null) {
+            IconButton(
+                if (state.saved) Look.drawable.symbol_bookmark_filled else Look.drawable.symbol_bookmark,
+                stringResource(R.string.player_save), { screen.open(Showing.Save) }, opener(Showing.Save, "save"), on = state.saved,
+            )
+        }
         val captions = if (state.captions.chosen == null) Look.drawable.symbol_closed_caption else Look.drawable.symbol_closed_caption_filled
         IconButton(
-            captions, stringResource(R.string.player_captions), screen::openCaptions,
-            Modifier.testTag("captions").focusRequester(places.captions), enabled = state.captions.all.isNotEmpty(),
+            captions, stringResource(R.string.player_captions), { screen.open(Showing.Captions) },
+            opener(Showing.Captions, "captions"), enabled = state.offers(Showing.Captions),
         )
         IconButton(
-            Look.drawable.symbol_settings, stringResource(R.string.player_settings), screen::openSettings,
-            Modifier.testTag("settings").focusRequester(places.settings),
+            Look.drawable.symbol_settings, stringResource(R.string.player_settings), { screen.open(Showing.Settings) },
+            opener(Showing.Settings, "settings"),
         )
     }
 }

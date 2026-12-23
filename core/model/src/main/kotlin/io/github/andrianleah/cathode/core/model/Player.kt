@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode.core.model
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /** What plays, and what can be asked of it. Called and read on the main thread. */
@@ -38,6 +39,15 @@ interface Player {
     fun setSubscribed(subscribed: Boolean)
     fun setOpinion(opinion: Opinion)
 
+    /** Your playlists, Watch later first, again at each change; it fails when they cannot be read. Only with [PlayerState.yours]. */
+    fun playlists(): Flow<List<PlaylistChoice>>
+
+    /** Puts the video in one of [playlists], or takes it out. It shows at once; what the service does not take goes back. */
+    fun setSaved(playlist: PlaylistChoice, saved: Boolean)
+
+    /** Says whether something is read beside the video: until it no longer is, the video that follows waits. */
+    fun reading(beside: Boolean)
+
     /** The small picture of that moment, or null when the video has none. */
     suspend fun preview(positionMs: Long): Preview?
 }
@@ -62,10 +72,17 @@ data class PlayerState(
     val captions: Tracks = Tracks(),
     /** Null with nobody signed in, or until it is known. */
     val yours: YourSide? = null,
+    /** Whether the video is in one of your playlists, as far as is known. */
+    val saved: Boolean = false,
+    /** Null until the service has said it. */
+    val about: About? = null,
 )
 
 /** How whoever is signed in stands with a video: whether they subscribe to its channel, and what they think of it. */
 data class YourSide(val subscribed: Boolean, val opinion: Opinion)
+
+/** One of your playlists, and whether it [has] the video. */
+data class PlaylistChoice(val id: String, val title: String, val has: Boolean)
 
 enum class Opinion { None, Liked, Disliked }
 

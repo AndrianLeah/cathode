@@ -120,6 +120,9 @@ private fun OpenRail(opening: Float) = Row(Modifier.fillMaxSize().drawBehind { d
     AvatarShape.entries.forEach { Avatar("Name", SAMPLE_PICTURE, Size.avatarRail, shape = it) }
 }
 
+/** So much of what fades at its ends is past them that it fades whole. */
+private const val FAR = 1_000f
+
 private val KINDS = listOf<@Composable () -> Unit>({ NewToAndroid() }) + CARDS + listOf<@Composable () -> Unit>(
     { OpenRail(1f) },
     { OpenRail(0.5f) },
@@ -130,6 +133,8 @@ private val KINDS = listOf<@Composable () -> Unit>({ NewToAndroid() }) + CARDS +
     { ListeningSign { 0.5f } },
     { Key(KeyFace.Voice, "Name", onPress = {}) },
     { SuggestionRow("Title", typed = 2, past = true, onChoose = {}) },
+    { ChannelButton(PERSON, onClick = {}) },
+    { Box(Modifier.size(Space.step16).fadingAtEnds(before = { FAR }, after = { FAR })) },
 )
 
 /** Ways to mix two pictures, none of which leaves only one of them. */

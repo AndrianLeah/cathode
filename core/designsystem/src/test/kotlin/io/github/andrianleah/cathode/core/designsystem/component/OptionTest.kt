@@ -24,11 +24,14 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
@@ -43,6 +46,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import androidx.compose.ui.geometry.Size as Area
 
 /** Drawing 16's settings and a long column of languages, where the drawings have them, in px. */
 @RunWith(RobolectricTestRunner::class)
@@ -255,6 +259,55 @@ class OptionTest {
         val focused = bounds("Language 114")
         assertNear(focused, tv.drawn(focused, white))
         assertTrue(focused.top >= 216f + 159, "$focused")
+    }
+
+    private val on = mutableStateListOf(1, 3)
+
+    private fun showLists() {
+        tv.show {
+            CathodeTheme {
+                OptionColumn(
+                    listOf("Watch later", "Night skies", "Quiet evenings", "A list with a name that goes on for longer than there is room"), on.toSet(),
+                    { if (!on.remove(it)) on += it },
+                    Modifier.offset(568.dp, 108.dp).width(Size.pane).height(432.dp).testTag("lists").focusRequester(entry),
+                )
+            }
+        }
+        enter()
+    }
+
+    private fun list(name: String) = tv.compose.onNode(hasText(name, substring = true) and isToggleable())
+
+    private fun listBounds(name: String) = list(name).fetchSemanticsNode().run { Rect(positionInRoot, Area(size.width.toFloat(), size.height.toFloat())) }
+
+    @Test
+    fun `of several that can all be on, those that are have a check, as drawn`() {
+        showLists()
+
+        list("Watch later").assertIsFocused().assertIsOff()
+        list("Night skies").assertIsOn()
+        assertNear(Rect(1136f, 216f, 1373f, 296f), listBounds("Watch later"), px = 3f)
+        assertNear(Rect(1136f, 304f, 1418f, 384f), listBounds("Night skies"), px = 3f)
+        val night = listBounds("Night skies")
+        assertNear(night, tv.drawn(night, deepRed))
+        assertNear(Rect(1352f, 334f, 1380f, 354f), tv.drawn(Rect(1342f, 312f, 1410f, 376f)) { it == SysColor.onPrimaryContainer }, px = 5f)
+        val long = listBounds("A list")
+        assertEquals(1856f, long.right, 1f)
+        assertNear(Rect(1790f, 510f, 1818f, 530f), tv.drawn(Rect(1784f, 488f, 1850f, 552f)) { it == SysColor.onPrimaryContainer }, px = 5f)
+    }
+
+    @Test
+    fun `OK checks one and unchecks it, whatever the others are, and the focus stays`() {
+        showLists()
+        tv.press(Key.DirectionCenter)
+        assertEquals(setOf(0, 1, 3), on.toSet())
+        list("Watch later").assertIsFocused().assertIsOn()
+
+        tv.press(Key.DirectionDown)
+        tv.press(Key.DirectionCenter)
+
+        assertEquals(setOf(0, 3), on.toSet())
+        list("Night skies").assertIsFocused().assertIsOff()
     }
 
     @Test

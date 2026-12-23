@@ -121,6 +121,12 @@ install_apk() {
   "$adb" -s "$1" install-multiple -r "$2" ${profile:+"$profile"} > /dev/null
 }
 
+# Ends Cathode's process: until then the engine keeps what plays after a script's video out of the history, too, and that
+# may be what somebody watches next. Android may show Home again, in a new process. Usage: close_cathode <device>
+close_cathode() {
+  "$(sdk_tool platform-tools/adb)" -s "$1" shell am force-stop "$cathode_package" || true
+}
+
 # Starts Cathode and waits up to 60 s for a video card with the focus; fails when none comes. Usage: start_cathode <device>
 start_cathode() {
   "$(sdk_tool platform-tools/adb)" -s "$1" shell am start -S -W -n "$cathode_package/.MainActivity" > /dev/null

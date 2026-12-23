@@ -3,14 +3,18 @@ package io.github.andrianleah.cathode.feature.player
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.andrianleah.cathode.core.designsystem.token.CathodeColor
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
+import io.github.andrianleah.cathode.core.model.Opinion
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Progress
 import io.github.andrianleah.cathode.core.model.Tracks
+import io.github.andrianleah.cathode.core.model.YourSide
 import io.github.andrianleah.cathode.core.testing.PlayerSamples
 import io.github.andrianleah.cathode.core.testing.assertNear
 import io.github.andrianleah.cathode.core.testing.isAbout
@@ -55,6 +59,27 @@ class ControlsTest : PlayerScreenTest() {
     }
 
     @Test
+    fun `a service that reads the screen hears of every button, though Up next waits under them`() {
+        tv.turnOnService()
+        show()
+        pressOk()
+        later(1_000)
+
+        val buttons = listOf("channel button", "description", "previous", "play", "next", "comments", "captions", "settings")
+        assertEquals(buttons, buttons.filter(tv::isHeard))
+    }
+
+    @Test
+    fun `a name written from right to left leaves the figures after it as they are`() {
+        show()
+        change { it.copy(video = it.video?.copy(channel = "Music - \u0645\u0632\u064A\u0643\u0627", details = "201M views")) }
+        pressOk()
+
+        // Without the mark after the name, "201" would go before it, as one more of its words.
+        tv.compose.onNodeWithTag("video details").assertTextEquals("Music - \u0645\u0632\u064A\u0643\u0627\u200E · 201M views")
+    }
+
+    @Test
     fun `on the controls, Left and Right go from button to button and OK presses them`() {
         show()
         pressOk()
@@ -65,8 +90,10 @@ class ControlsTest : PlayerScreenTest() {
         assertFocused("previous")
         pressOk()
         tv.press(Key.DirectionLeft)
-        assertFocused("previous")
-        tv.press(Key.DirectionRight, times = 3)
+        assertFocused("description")
+        tv.press(Key.DirectionLeft, times = 2)
+        assertFocused("channel button")
+        tv.press(Key.DirectionRight, times = 5)
         assertFocused("captions")
         tv.press(Key.DirectionRight, times = 2)
         assertFocused("settings")
@@ -180,6 +207,87 @@ class ControlsTest : PlayerScreenTest() {
         assertControls()
     }
 
+    // What they open
+
+    @Test
+    fun `each button opens what stands beside the video, and Back comes back to it`() {
+        player.state.value = PlayerSamples.beach.copy(yours = YourSide(subscribed = true, Opinion.None))
+        show()
+        pressOk()
+        for (tag in listOf("channel button", "description", "comments", "save", "captions", "settings")) {
+            goTo(tag)
+            pressOk()
+            assertPane("${tag.substringBefore(' ')} pane")
+            assertHasFocus()
+            assertCalls("reading true")
+
+            tv.back()
+
+            assertControls(focus = tag)
+            assertCalls("reading false")
+        }
+    }
+
+    @Test
+    fun `a chat takes the place of the comments`() {
+        player.state.value = PlayerSamples.live
+        show()
+        pressOk()
+        goTo("comments")
+        tv.compose.onNodeWithTag("comments").assertContentDescriptionEquals("Live chat")
+        pressOk()
+        assertPane("chat pane")
+
+        change { it.copy(about = it.about?.copy(chat = null, comments = PlayerSamples.beach.about?.comments)) }
+        tv.back()
+
+        assertControls(focus = "comments")
+        tv.compose.onNodeWithTag("comments").assertContentDescriptionEquals("Comments")
+    }
+
+    @Test
+    fun `until the service has told of the video there is nothing to open`() {
+        player.state.value = PlayerSamples.beach.copy(about = null)
+        show()
+        pressOk()
+        listOf("channel button", "description", "comments").forEach { tv.compose.onNodeWithTag(it).assertIsNotEnabled() }
+        assertEquals("Q", tv.compose.onNodeWithTag("initial", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].single().text)
+        tv.press(Key.DirectionLeft, times = 3)
+        assertFocused("previous")
+
+        change { PlayerSamples.beach }
+
+        tv.press(Key.DirectionLeft, times = 2)
+        assertFocused("channel button")
+        tv.compose.onNodeWithTag("channel button").assertContentDescriptionEquals("About Quiet Hours")
+    }
+
+    @Test
+    fun `a video without comments has nothing behind their button`() {
+        player.state.value = PlayerSamples.beach.run { copy(about = about?.copy(comments = null)) }
+        show()
+        pressOk()
+
+        tv.compose.onNodeWithTag("comments").assertIsNotEnabled()
+        tv.press(Key.DirectionRight, times = 2)
+        assertFocused("captions")
+    }
+
+    @Test
+    fun `play and pause from a pane leave it open`() {
+        player.state.value = PlayerSamples.beach
+        show()
+        open("comments")
+        tv.press(Key.MediaPlayPause)
+        change { it.copy(phase = Phase.Paused) }
+        tv.press(Key.MediaPlay)
+        change { it.copy(phase = Phase.Playing) }
+        later(10_000)
+
+        assertPane("comments pane")
+        assertCalls("pause", "play")
+    }
+
     // When they come and go
 
     @Test
@@ -264,6 +372,8 @@ class ControlsTest : PlayerScreenTest() {
         assertEquals(96f to 132f, tv.bounds("video details").run { left to top })
         assertNear(Rect(96f, 740f, 1824f, 796f), tv.bounds("bar"))
         assertEquals(800f to 848f, tv.bounds("position").center.y.let { it - 24f to it + 24f })
+        assertNear(Rect(96f, 888f, 176f, 968f), tv.bounds("channel button"))
+        assertNear(Rect(184f, 888f, 401f, 968f), tv.bounds("description"), px = 2f)
         assertNear(Rect(744f, 872f, 856f, 984f), tv.bounds("previous"))
         assertNear(Rect(880f, 848f, 1040f, 1008f), tv.bounds("play"))
         assertNear(Rect(1064f, 872f, 1176f, 984f), tv.bounds("next"))
@@ -351,6 +461,7 @@ class ControlsTest : PlayerScreenTest() {
         player.progress.value = PlayerSamples.liveProgress
         showPicture("beach-noon-cam")
         pressOk()
+        goTo("channel button")
         tv.savePicture("live-controls")
     }
 }

@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.core.engine
 
 import com.google.android.exoplayer2.Player as Exo
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup
+import io.github.andrianleah.cathode.core.model.About
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Progress
 import io.github.andrianleah.cathode.core.model.Quality
@@ -112,6 +113,25 @@ internal class Shown(private val playing: Playing, private val suggestions: Sugg
         _state.update { it.copy(quality = quality, audio = audio, captions = captions) }
 
     fun onYours(yours: YourSide) = _state.update { it.copy(yours = yours) }
+
+    fun onSaved(saved: Boolean) = _state.update { it.copy(saved = saved) }
+
+    /**
+     * What the service says of [videoId]; without one it is the video that plays, as the engine drops what it asked about
+     * the one before. It says it again now and then: the comments and the chat are then the ones that may be open.
+     */
+    fun onAbout(videoId: String?, about: About) {
+        if (videoId != null && videoId != playing.video?.videoId) return
+        _state.update { state ->
+            val open = state.about
+            state.copy(
+                about = about.copy(
+                    comments = about.comments?.let { open?.comments ?: it },
+                    chat = about.chat?.let { open?.chat ?: it },
+                ),
+            )
+        }
+    }
 
     fun onSegments(found: List<Segment>) = _state.update { it.copy(segments = found) }
 

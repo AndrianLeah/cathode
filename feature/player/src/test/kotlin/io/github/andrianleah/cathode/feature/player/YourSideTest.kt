@@ -11,6 +11,7 @@ import io.github.andrianleah.cathode.core.testing.PlayerSamples
 import io.github.andrianleah.cathode.core.testing.assertNear
 import io.github.andrianleah.cathode.core.testing.isAbout
 import org.junit.Test
+import kotlin.test.assertTrue
 
 /** Subscribe, like and dislike among the controls: they are there once it is known how you stand with the video. */
 class YourSideTest : PlayerScreenTest() {
@@ -32,23 +33,25 @@ class YourSideTest : PlayerScreenTest() {
     @Test
     fun `everything stands where it is drawn`() {
         showControls(stranger)
-        assertNear(Rect(96f, 888f, 300f, 968f), tv.bounds("subscribe"), px = 2f)
+        assertNear(Rect(409f, 888f, 613f, 968f), tv.bounds("subscribe"), px = 2f)
         assertNear(tv.bounds("subscribe"), tv.drawn(tv.bounds("subscribe")) { it.isAbout(SysColor.primary) })
-        assertNear(Rect(1432f, 888f, 1512f, 968f), tv.bounds("like"))
-        assertNear(Rect(1536f, 888f, 1616f, 968f), tv.bounds("dislike"))
+        assertNear(Rect(1224f, 888f, 1304f, 968f), tv.bounds("like"))
+        assertNear(Rect(1328f, 888f, 1408f, 968f), tv.bounds("dislike"))
+        assertNear(Rect(1432f, 888f, 1512f, 968f), tv.bounds("comments"))
+        assertNear(Rect(1536f, 888f, 1616f, 968f), tv.bounds("save"))
         assertNear(Rect(1640f, 888f, 1720f, 968f), tv.bounds("captions"))
         assertNear(Rect(1744f, 888f, 1824f, 968f), tv.bounds("settings"))
         assertNear(Rect(880f, 848f, 1040f, 1008f), tv.bounds("play"))
 
         stand(fan)
-        assertNear(Rect(96f, 888f, 318f, 968f), tv.bounds("subscribe"), px = 2f)
+        assertNear(Rect(409f, 888f, 631f, 968f), tv.bounds("subscribe"), px = 2f)
         listOf("subscribe", "like").forEach { tag ->
             assertNear(tv.bounds(tag), tv.drawn(tv.bounds(tag)) { it.isAbout(SysColor.primaryContainer) })
         }
     }
 
     @Test
-    fun `Subscribe is the first at the left, and takes back what it did`() {
+    fun `Subscribe is the last at the left, and takes back what it did`() {
         showControls(stranger)
         tv.press(Key.DirectionLeft, times = 2)
         assertFocused("subscribe")
@@ -86,16 +89,19 @@ class YourSideTest : PlayerScreenTest() {
         pressOk()
         assertCalls("setOpinion None")
         tv.press(Key.DirectionRight)
-        assertFocused("captions")
+        assertFocused("comments")
     }
 
     @Test
     fun `with nobody signed in they are not there`() {
         showControls(null)
-        assertGone("subscribe", "like", "dislike")
-        tv.press(Key.DirectionLeft, times = 3)
-        assertFocused("previous")
-        tv.press(Key.DirectionRight, times = 3)
+        assertGone("subscribe", "like", "dislike", "save")
+        assertNear(Rect(1536f, 888f, 1616f, 968f), tv.bounds("comments"))
+        tv.press(Key.DirectionLeft, times = 2)
+        assertFocused("description")
+        tv.press(Key.DirectionRight, times = 4)
+        assertFocused("comments")
+        tv.press(Key.DirectionRight)
         assertFocused("captions")
     }
 
@@ -107,8 +113,7 @@ class YourSideTest : PlayerScreenTest() {
         assertFocused("play")
         stand(null)
 
-        tv.press(Key.DirectionRight, times = 2)
-        assertFocused("captions")
+        goTo("captions")
         stand(fan)
         assertFocused("captions")
         stand(null)
@@ -126,6 +131,30 @@ class YourSideTest : PlayerScreenTest() {
 
             assertFocused("play")
         }
+    }
+
+    @Test
+    fun `the bookmark is filled, on deep red, while the video is in one of your playlists`() {
+        showControls(stranger)
+        assertTrue(runCatching { tv.drawn(tv.bounds("save")) { it.isAbout(SysColor.primaryContainer) } }.isFailure)
+
+        change { it.copy(saved = true) }
+
+        assertNear(tv.bounds("save"), tv.drawn(tv.bounds("save")) { it.isAbout(SysColor.primaryContainer) })
+        describes("save", "Save to a playlist")
+    }
+
+    @Test
+    fun `saved, and without comments, is draft 07`() {
+        showControls(fan.copy(opinion = Opinion.None))
+        change { it.copy(saved = true, about = it.about?.copy(comments = null)) }
+        tv.savePicture("controls-saved")
+    }
+
+    @Test
+    fun `nobody signed in is draft 08`() {
+        showControls(null)
+        tv.savePicture("controls-signed-out")
     }
 
     @Test

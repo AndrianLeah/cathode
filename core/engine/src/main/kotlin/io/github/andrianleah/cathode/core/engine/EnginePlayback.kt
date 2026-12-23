@@ -14,6 +14,7 @@ import com.google.android.exoplayer2.text.TextOutput
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.video.VideoListener
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController
@@ -25,6 +26,7 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
 import io.github.andrianleah.cathode.core.model.Opinion
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.PlayerState
+import io.github.andrianleah.cathode.core.model.PlaylistChoice
 import io.github.andrianleah.cathode.core.model.Preview
 import io.github.andrianleah.cathode.core.model.Progress
 import io.github.andrianleah.cathode.core.model.Track
@@ -36,6 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -54,6 +57,9 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     override val caption: StateFlow<String> get() = shown.caption
 
     private val presenter: PlaybackPresenter by lazy { PlaybackPresenter.instance(activity) }
+
+    /** A player that has been stopped or has no more to play: the engine's controller stops some videos at their end. */
+    private val end by lazy { HeldEnd(presenter) { (player?.playbackState ?: Exo.STATE_IDLE) in listOf(Exo.STATE_ENDED, Exo.STATE_IDLE) } }
     private lateinit var initializer: ExoPlayerInitializer
     private lateinit var controller: ExoPlayerController
     private lateinit var tracks: TrackChoices
@@ -67,6 +73,10 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     }
     private var segments: Job? = null
     private val opinions = Opinions(sending, show = shown::onYours, changed = { changed.tryEmit(it) })
+    private val saves = Saves(sending, show = shown::onSaved, changed = { changed.tryEmit(it) })
+
+    private val comments = EngineComments({ YouTubeServiceManager.instance().commentsService })
+    private val chat = EngineChat(EngineChatDoor())
 
     private val service get() = YouTubeServiceManager.instance().mediaItemService
 
@@ -83,8 +93,9 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     fun onCreate() {
         turn.take(this)
         initializer = ExoPlayerInitializer(activity)
-        controller = ExoPlayerController(activity, presenter)
+        controller = ExoPlayerController(activity, end)
         tracks = TrackChoices(activity, controller, channels)
+        ear.joinTo(presenter)
         screen = EngineScreen(activity, controller, suggestions, Host())
         presenter.setView(screen) // calls back getVideo(): the controller must exist first
         presenter.onViewInitialized()
@@ -124,7 +135,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     /** The player goes even if the engine had blocked its release on stop: this screen will not come back. */
     fun onDestroy() {
         releasePlayer()
-        if (hasTurn) presenter.onViewDestroyed()
+        if (hasTurn) presenter.leave(forGood = activity.isFinishing)
         turn.leave(this)
     }
 
@@ -162,6 +173,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         initializer.release()
         controller.release()
         player = null
+        end.forget()
         tracks.selector = null
         shown.onPlayer()
     }
@@ -230,6 +242,14 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
 
     override fun setOpinion(opinion: Opinion) = opinions.setOpinion(opinion)
 
+    override fun playlists(): Flow<List<PlaylistChoice>> = saves.playlists()
+
+    override fun setSaved(playlist: PlaylistChoice, saved: Boolean) = saves.setSaved(playlist, saved)
+
+    override fun reading(beside: Boolean) {
+        end.held = beside
+    }
+
     override suspend fun preview(positionMs: Long): Preview? {
         val video = state.value.video ?: return null
         if (state.value.live) return null
@@ -244,6 +264,11 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     }
 
     private fun showTracks() = shown.onTracks(tracks.quality, tracks.audio, tracks.captions)
+
+    private fun onMetadata(metadata: MediaItemMetadata) = shown.onAbout(
+        metadata.videoId,
+        metadata.toAbout(comments::of, chat::of),
+    )
 
     /** Asked for only once the media opens: before, nobody knows whether the video is live, which has none. */
     private fun loadSegments() {
@@ -275,6 +300,8 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
             segments?.cancel()
             segments = null
             opinions.onNewVideo()
+            saves.onNewVideo()
+            end.forget()
             shown.onNewVideo()
         }
 
@@ -301,9 +328,13 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         override fun onYours(yours: YourSide) {
             val video = controller.video ?: return
             if (YouTubeServiceManager.instance().signInService.isSigned) {
-                opinions.onKnown(video.videoId, yours, EngineRequests(service, video.toMediaItem()))
+                val item = video.toMediaItem()
+                opinions.onKnown(video.videoId, yours, EngineRequests(service, item))
+                saves.onVideo(video.videoId, EngineSaves(service, item))
             }
         }
+
+        override fun onSaved(saved: Boolean) = saves.onKnown(saved)
 
         override fun restart() {
             DataSourceGuard.enforce(activity)
@@ -343,13 +374,27 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         private const val REFRESH_MS = 500L
         private val turn = Turn<EnginePlayback>()
 
+        /** One for all player screens: the engine tells the presenter's listeners, and has no way to leave them. */
+        private val ear = EngineEar { turn.holder?.onMetadata(it) }
+
         /** For what is asked of the service just before the player closes. */
         private val sending = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
         /** Opens a video in the player screen registered with [EngineSetup.install]. */
         fun open(context: Context, video: Video) = PlaybackPresenter.instance(context).openVideo(video.toEngine())
 
-        /** Opens a video of which only the id is known. */
-        fun open(context: Context, videoId: String) = PlaybackPresenter.instance(context).openVideo(videoId)
+        /** Opens a video for a script, which knows only its id (see [forScript]). */
+        fun open(context: Context, videoId: String) = PlaybackPresenter.instance(context).openVideo(forScript(videoId))
     }
+}
+
+/**
+ * What a script plays: neither it nor what plays after it, until the player is left, joins the history of who is signed in.
+ */
+internal fun forScript(videoId: String): EngineVideo = EngineVideo.from(videoId).apply { incognito = true }
+
+/** Tells the engine as SmartTube's own player does: only when left [forGood] does it forget what was for this session alone. */
+internal fun PlaybackPresenter.leave(forGood: Boolean) {
+    if (forGood) onFinish()
+    onViewDestroyed()
 }

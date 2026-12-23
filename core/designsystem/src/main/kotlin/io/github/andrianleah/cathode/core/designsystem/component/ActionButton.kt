@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
+import io.github.andrianleah.cathode.core.designsystem.token.Opacity
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
@@ -28,12 +29,12 @@ fun ActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifi
 
 /** What else there is to do: its label alone. */
 @Composable
-fun TextButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
-    Small(label, ButtonLook.Text, onClick, modifier)
+fun TextButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
+    Small(label, ButtonLook.Text, onClick, modifier, enabled)
 
 @Composable
-private fun Small(label: String, look: ButtonLook, onClick: () -> Unit, modifier: Modifier) =
-    Button(look, Size.buttonSmall, Space.step8, Corner.small, onClick, modifier) { focused, color ->
+private fun Small(label: String, look: ButtonLook, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) =
+    Button(look, Size.buttonSmall, Space.step8, Corner.small, onClick, modifier, enabled) { focused, color ->
         ExactText(label, if (focused || look != ButtonLook.Text) Type.labelLargeEmphasized else Type.labelLarge, color)
     }
 
@@ -61,16 +62,17 @@ private fun Button(
     pressed: Dp,
     onClick: () -> Unit,
     modifier: Modifier,
+    enabled: Boolean = true,
     content: @Composable RowScope.(focused: Boolean, color: Color) -> Unit,
 ) {
     val remote = rememberRemote()
     Row(
         modifier = modifier
-            .button(remote, onClick = onClick)
+            .button(remote, enabled, onClick)
             .height(height)
             .container(remote, look.behind, if (look == ButtonLook.Chosen) Corner.medium else height / 2, pressed)
             .padding(horizontal = sides),
         horizontalArrangement = Arrangement.spacedBy(Space.step4),
         verticalAlignment = Alignment.CenterVertically,
-    ) { content(remote.focused, remote.content(look.words)) }
+    ) { content(remote.focused, remote.content(if (enabled) look.words else look.words.copy(alpha = Opacity.disabled))) }
 }

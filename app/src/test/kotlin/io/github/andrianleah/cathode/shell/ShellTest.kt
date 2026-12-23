@@ -37,15 +37,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.toRoute
 import io.github.andrianleah.cathode.core.designsystem.R
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.feed.FeedLoader
 import io.github.andrianleah.cathode.core.feed.FeedPage
 import io.github.andrianleah.cathode.core.model.Account
 import io.github.andrianleah.cathode.core.model.AccountsState
+import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.navigation.AccountsRoute
+import io.github.andrianleah.cathode.core.navigation.ChannelCall
+import io.github.andrianleah.cathode.core.navigation.ChannelRoute
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.HomeRoute
 import io.github.andrianleah.cathode.core.navigation.RailEntry
@@ -102,7 +107,7 @@ class ShellTest {
         }
     }
 
-    private val requesters = listOf("home", "other", "whole", "accounts", "search", "found").associateWith { List(6) { FocusRequester() } }
+    private val requesters = listOf("home", "other", "whole", "accounts", "search", "found", "one", "two").associateWith { List(6) { FocusRequester() } }
     /** What a page has loaded, for as long as it is kept. */
     private inner class Load(private val page: String) : ViewModel() {
         init {
@@ -119,6 +124,7 @@ class ShellTest {
 
     private val accounts = FakeAccounts()
     private val searchKey = SearchKey()
+    private val channelCall = ChannelCall()
     private var homeUsesBack by mutableStateOf(false)
     private lateinit var navController: NavController
 
@@ -174,8 +180,15 @@ class ShellTest {
         }
     }
 
+    private val channel = object : FeatureEntry {
+        override fun NavGraphBuilder.register(navController: NavController) {
+            this@ShellTest.navController = navController
+            page<ChannelRoute> { Page(rememberSaveable { navController.currentBackStackEntry!!.toRoute<ChannelRoute>().id }) }
+        }
+    }
+
     private fun show(vararg features: FeatureEntry = arrayOf(other, home, whole)) =
-        tv.show { CathodeTheme { Shell(features.toSet(), accounts, searchKey) } }
+        tv.show { CathodeTheme { Shell(features.toSet(), accounts, searchKey, channelCall) } }
 
     /** Home at its fourth box, then the other page at its second, each as it was left. */
     private fun showBothMoved() {
@@ -209,6 +222,58 @@ class ShellTest {
         tv.press(Key.DirectionDown)
         tv.press(Key.DirectionCenter)
         assertFocused("other 0")
+    }
+
+    private fun call(id: String) {
+        tv.compose.runOnIdle { channelCall.call(Channel(id, id, "", null)) }
+        tv.compose.waitForIdle()
+    }
+
+    /** The channels whose pages are open, the one that shows last. */
+    private fun open() = tv.compose.runOnIdle {
+        navController.currentBackStack.value.filter { it.destination.hasRoute<ChannelRoute>() }.map { it.toRoute<ChannelRoute>().id }
+    }
+
+    @Test
+    fun `a channel asked for from the player opens over the page the video was opened from, and Back leads there`() {
+        show(other, home, channel)
+        toOther()
+        tv.press(Key.DirectionRight)
+
+        call("one")
+        assertEquals(listOf("one"), open())
+        assertFocused("one 0")
+
+        tv.back()
+        assertFocused("other 1")
+        assertEquals(emptyList(), open())
+    }
+
+    @Test
+    fun `the page that already shows is not opened again, another channel's is`() {
+        show(other, home, channel)
+        call("one")
+        tv.press(Key.DirectionRight)
+
+        call("one")
+        assertEquals(listOf("one"), open())
+        assertFocused("one 1")
+
+        call("two")
+        assertEquals(listOf("one", "two"), open())
+        tv.back()
+        assertFocused("one 1")
+    }
+
+    @Test
+    fun `one asked for while Android had stopped the pages opens as they come back`() {
+        channelCall.call(Channel("one", "one", "", null))
+        show(other, home, channel)
+
+        assertEquals(listOf("one"), open())
+        assertEquals(null, channelCall.waiting.value)
+        tv.back()
+        assertFocused("home 0")
     }
 
     @Test
@@ -597,7 +662,7 @@ class ShellTest {
         }
         val clock = tv.compose.mainClock
         clock.autoAdvance = false // While it waits the page turns for ever.
-        tv.show { CathodeTheme { Shell(setOf(feature), accounts, searchKey) } }
+        tv.show { CathodeTheme { Shell(setOf(feature), accounts, searchKey, channelCall) } }
         clock.advanceTimeBy(1_000)
         assertFocused("feed")
         tv.press(Key.DirectionLeft)

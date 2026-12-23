@@ -11,6 +11,36 @@
     <string name="player_dislike_back">Take back your dislike</string>
     <string name="player_captions">Captions</string>
     <string name="player_settings">Settings</string>
+    <!-- About a channel: its name. -->
+    <string name="player_channel">About %1$s</string>
+    <string name="player_save">Save to a playlist</string>
+
+    <!-- What stands beside the video: on its button, and over it. -->
+    <string name="player_description">Description</string>
+    <!-- Each stands under a number, or a date, large: 84K likes, 2.3M views, 21 Aug 2026 published. -->
+    <string name="player_likes">likes</string>
+    <string name="player_views">views</string>
+    <string name="player_published">published</string>
+    <!-- The same of a live stream: 1.1K watching, 12 Aug 2026 started. -->
+    <string name="player_watching">watching</string>
+    <string name="player_started">started</string>
+    <string name="player_comments">Comments</string>
+    <string name="player_comments_none">No comments yet.</string>
+    <string name="player_comments_failed">The comments didn\'t load. Check the connection, or try again in a moment.</string>
+    <!-- To a comment, when the service does not say how many there are: it says "24 replies". -->
+    <string name="player_replies">Replies</string>
+    <string name="player_replies_none">No replies yet.</string>
+    <string name="player_replies_failed">The replies didn\'t load. Check the connection, or try again in a moment.</string>
+    <!-- Read aloud, of a comment: 1.2K likes. -->
+    <string name="player_likes_said">%1$s likes</string>
+    <string name="player_chat">Live chat</string>
+    <string name="player_chat_quiet">Nothing yet. What people write shows here.</string>
+    <!-- Over the playlists to choose from. -->
+    <string name="player_save_to">Save to</string>
+    <string name="player_save_none">No playlists yet.</string>
+    <string name="player_save_failed">Your playlists didn\'t load. Check the connection, or try again in a moment.</string>
+    <string name="player_try_again">Try again</string>
+    <string name="player_go_to_channel">Go to channel</string>
 
     <!-- The button for the channel of the video: what OK does, or what you are. -->
     <string name="player_subscribe">Subscribe</string>

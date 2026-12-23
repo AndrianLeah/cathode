@@ -1,7 +1,12 @@
 package io.github.andrianleah.cathode.core.engine
 
 import com.google.android.exoplayer2.Player as Exo
+import io.github.andrianleah.cathode.core.model.About
+import io.github.andrianleah.cathode.core.model.ChatMessage
+import io.github.andrianleah.cathode.core.model.Comment
 import io.github.andrianleah.cathode.core.model.Opinion
+import io.github.andrianleah.cathode.core.model.Page
+import io.github.andrianleah.cathode.core.model.Pages
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Progress
@@ -11,10 +16,14 @@ import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.model.Track
 import io.github.andrianleah.cathode.core.model.Tracks
 import io.github.andrianleah.cathode.core.model.YourSide
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 
 @RunWith(RobolectricTestRunner::class)
 class ShownTest {
@@ -49,6 +58,9 @@ class ShownTest {
         shown.onSuggestions()
     }
 
+    private fun about(description: String, comments: Pages<Comment>? = null, chat: Flow<ChatMessage>? = null) =
+        About(null, null, null, null, description, comments, chat)
+
     private fun upNext() = state.upNext?.cards?.map { it.id }
 
     @Test
@@ -64,7 +76,9 @@ class ShownTest {
         shown.onAspect(0.5f)
         shown.onSpeed(1.5f)
         shown.onYours(YourSide(subscribed = true, Opinion.Liked))
+        shown.onAbout("a", about("Nine nights"))
         shown.onCues(listOf("Over the lake"))
+        assertEquals("Nine nights", state.about?.description)
         assertEquals(listOf("Over the lake", 2, 1, true), listOf(shown.caption.value, state.chapters.size, state.segments.size, state.hasPicture))
         assertEquals(YourSide(subscribed = true, Opinion.Liked), state.yours)
 
@@ -75,6 +89,35 @@ class ShownTest {
         assertEquals("b", state.video?.id)
         assertEquals(1.5f, state.speed)
         assertEquals(PlayerState(video = state.video, speed = 1.5f), state)
+    }
+
+    @Test
+    fun `what the service says is of the video that plays, never of the one before`() {
+        open(engineVideo("a"))
+        open(engineVideo("b"))
+
+        shown.onAbout("a", about("The one before"))
+        assertEquals(null, state.about)
+        shown.onAbout("b", about("This one"))
+        assertEquals("This one", state.about?.description)
+        shown.onAbout(null, about("The service left the id out"))
+        assertEquals("The service left the id out", state.about?.description)
+    }
+
+    @Test
+    fun `when the service says it again, the comments and the chat that may be open stay`() {
+        val comments = Pages { Page(emptyList<Comment>(), null) }
+        val chat = flowOf<ChatMessage>()
+        open(engineVideo("a"))
+        shown.onAbout("a", about("One", comments, chat))
+
+        shown.onAbout("a", about("Two", { Page(emptyList(), null) }, emptyFlow()))
+        assertEquals("Two", state.about?.description)
+        assertSame(comments, state.about?.comments)
+        assertSame(chat, state.about?.chat)
+
+        shown.onAbout("a", about("Turned off, and over"))
+        assertEquals(about("Turned off, and over"), state.about)
     }
 
     @Test

@@ -31,6 +31,7 @@ import io.github.andrianleah.cathode.core.designsystem.component.VideoScrim
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
+import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
 import kotlinx.coroutines.delay
@@ -40,17 +41,22 @@ private const val AHEAD_MS = 1_000L
 
 /**
  * What [player] plays, and over it what the remote calls for. [video] fills the box it is given, which already has the
- * picture's proportions; that box is moved and scaled by a layer.
+ * picture's proportions; that box is moved and scaled by a layer. [onChannel] leaves the video for a channel's page.
  */
 @Composable
-fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifier) -> Unit) {
+fun PlayerScreen(player: Player, onLeave: () -> Unit, onChannel: (Channel) -> Unit, video: @Composable (Modifier) -> Unit) {
     val scope = rememberCoroutineScope()
     val screen = remember(player) { PlayerScreenState(player, scope) }
     val state by player.state.collectAsStateWithLifecycle()
     val progress = player.progress.collectAsStateWithLifecycle()
     val aim = remember(screen) { { progress.value.run { copy(positionMs = screen.seek.targetMs ?: positionMs) } } }
     val showing = screen.showing
-    BackHandler { if (!screen.onBack()) onLeave() }
+    val comments = rememberComments(state.about?.comments)
+    BackHandler {
+        // Asked now, not by what was last drawn: Back may come right after the OK that opened the replies.
+        val wentBack = screen.showing == Showing.Comments && comments?.back() == true || screen.onBack()
+        if (!wentBack) onLeave()
+    }
 
     // Made only when called for, the controls would hold their first frame for a tenth of a second on the Shield.
     val ready by produceState(false, state.hasPicture) {
@@ -67,10 +73,9 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
             screen.notices.message != null -> Unit // Its button takes the focus.
             screen.offered != null -> places.skip.requestFocus()
             showing == Showing.Video || showing == Showing.Seeking -> places.screen.requestFocus()
-            showing == Showing.Settings || showing == Showing.Captions -> places.pane.requestFocus()
+            showing.isBeside -> places.pane.requestFocus()
             showing != Showing.Controls -> Unit
-            screen.before == Showing.Settings -> places.settings.requestFocus()
-            screen.before == Showing.Captions && state.captions.all.isNotEmpty() -> places.captions.requestFocus()
+            state.offers(screen.before) -> places.of(screen.before).requestFocus()
             else -> places.play.requestFocus()
         }
     }
@@ -88,7 +93,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
         // out to it, and nothing here would hear of it.
         Spacer(Modifier.matchParentSize().focusRequester(places.screen).focusable())
         Stage(
-            beside = showing.takeIf { it == Showing.Settings || it == Showing.Captions },
+            beside = showing.takeIf { it.isBeside },
             state.aspect,
             video = {
                 video(it)
@@ -102,7 +107,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
                     Timeline(state, aim, seeking = false)
                 }
             },
-        ) { pane -> if (pane == Showing.Settings) SettingsPane(state, player, places.pane) else CaptionsPane(state, player, places.pane) }
+        ) { Beside(it, state, comments, player, screen, places.pane, onChannel) }
 
         val titled = showing == Showing.Controls || showing == Showing.UpNext
         Fading(titled, ahead = ready) { VideoScrim(ScrimPlace.Top) }
@@ -118,6 +123,12 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
         }
         // What is ready for the bar and for Up next is how they are over the video alone, which is out of sight.
         val alone = Showing.Video.takeIf { ready }
+        // Under the buttons: over them it would hide them from a service that reads the screen, for all it reaches up there.
+        val following = state.upNext?.takeIf { it.cards.isNotEmpty() }
+        Fading(
+            following?.takeIf { titled }?.let { UpNext(it, showing) }, Modifier.fillMaxSize(),
+            ahead = alone?.let { following?.let { row -> UpNext(row, it) } },
+        ) { UpNextRow(it, screen::open) }
         Fading(showing.takeIf { it == Showing.Controls || it == Showing.Seeking }, Modifier.fillMaxSize(), ahead = alone) {
             Bar(state, aim, it)
         }
@@ -133,11 +144,6 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
             Caption(player, Type.caption, bottom = clear)
         }
         Fading(screen.offered, Modifier.fillMaxSize()) { SkipButton(it, screen::skip, places.skip) }
-        val following = state.upNext?.takeIf { it.cards.isNotEmpty() }
-        Fading(
-            following?.takeIf { titled }?.let { UpNext(it, showing) }, Modifier.fillMaxSize(),
-            ahead = alone?.let { following?.let { row -> UpNext(row, it) } },
-        ) { UpNextRow(it, screen::open) }
         NoticeMessage(screen.notices, onLeave)
     }
 }
