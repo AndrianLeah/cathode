@@ -84,6 +84,12 @@ LISTS = {
     "to the column": (tap(LEFT, 1, 0.7) + tap(RIGHT, 1, 0.7), ""),
 }
 
+def stop_unless_channel(focused=""):
+    """Stops where the channel searched for does not show or, if asked, is not [focused]."""
+    return f"uiautomator dump /dev/stdout 2> /dev/null | grep -qiE 'desc=\"{SEARCHED}, [^>]*{focused}' || exit 1; "
+
+
+# What is found may be a single row: more of them are gone through in the channel.
 SEARCH = {
     "page opens": (tap(LEFT, 1, 0.7) + tap(UP, 1, 0.5) + tap(OK, 1, 2), "sleep 1; "),
     "hold right": (hold(RIGHT, 1.5), ""),
@@ -91,15 +97,10 @@ SEARCH = {
     "keys up, down": (tap(DOWN, 3) + tap(UP, 3), ""),
     "types": (type_letters(SEARCHED[:-1]), ""),
     # Down before there are results would be a search of the account's, if somebody is signed in.
-    "results come": (
-        type_letters(SEARCHED[-1]) + "sleep 3; ",
-        f"uiautomator dump /dev/tty 2> /dev/null | grep -qi 'desc=\"{SEARCHED}, ' || exit 1; ",
-    ),
+    "results come": (type_letters(SEARCHED[-1]) + "sleep 3; ", stop_unless_channel()),
     "down to them": (tap(DOWN, 4, 0.6), ""),
     "hold right 2": (hold(RIGHT, 1.5), hold(LEFT, 1.8)),
-    "hold down": (hold(DOWN, 1.4), ""),
-    "hold up": (hold(UP, 1.4), ""),
-    "to the keys": (tap(UP, 1, 1) + tap(DOWN, 1, 1), ""),
+    "to the keys": (tap(UP, 1, 1) + tap(DOWN, 1, 1), stop_unless_channel('focused="true"')),
     "a channel": (
         tap(OK, 1, 2),
         f"sleep 2; dumpsys activity activities | grep -q 'ResumedActivity.*PlaybackActivity' && echo '{VIDEO_OPENED}' >&3; ",

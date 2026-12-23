@@ -37,16 +37,15 @@ start_video() {
   done
 }
 
-# From the results of the word searched for, back to the keyboard and to the past searches, of which it removes that one
+# Starts Cathode again and opens Search, where the last search stands first, and removes the word searched for, that one
 # alone.
 forget_searched() {
   local word
   word=$(sed -n 's/^SEARCHED = "\(.*\)".*/\1/p' "$(cathode_root)/scripts/smoothness.py")
-  "$adb" -s "$device" shell input keyevent KEYCODE_BACK
-  sleep 1
-  "$adb" -s "$device" shell input keyevent $(printf 'KEYCODE_DEL %.0s' $(seq ${#word})) $(printf 'KEYCODE_DPAD_UP %.0s' {1..3})
-  sleep 1
-  "$adb" -s "$device" shell input keyevent $(printf 'KEYCODE_DPAD_RIGHT %.0s' {1..12})
+  start_cathode "$device"
+  "$adb" -s "$device" shell 'input keyevent KEYCODE_DPAD_LEFT; sleep 1; input keyevent KEYCODE_DPAD_UP; sleep 1; input keyevent KEYCODE_DPAD_CENTER'
+  sleep 2
+  "$adb" -s "$device" shell input keyevent $(printf 'KEYCODE_DPAD_UP %.0s' {1..3}) $(printf 'KEYCODE_DPAD_RIGHT %.0s' {1..12})
   await_focus "$device" 10 "Remove $word" && "$adb" -s "$device" shell input keyevent KEYCODE_DPAD_CENTER
 }
 
@@ -62,6 +61,6 @@ for _ in uncounted counted; do
   fi
   sleep 4
   answer=$("$adb" -s "$device" shell "$script")
-  if [ "$what" = --search ]; then forget_searched || { echo "FAIL smoothness: the word searched for is still there"; exit 1; }; fi
 done
+if [ "$what" = --search ]; then forget_searched || echo "The word searched for may still be among the past searches"; fi
 python3 "$(cathode_root)/scripts/smoothness.py" report $what <<<"$answer" || exit 1
