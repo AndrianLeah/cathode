@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.core.engine
 
 import androidx.activity.ComponentActivity
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata
+import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.PlayerUIController
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController
@@ -18,6 +19,7 @@ import kotlin.test.assertEquals
 @RunWith(RobolectricTestRunner::class)
 class EngineScreenTest {
     private val yours = mutableListOf<YourSide>()
+    private val saved = mutableListOf<Boolean>()
 
     private inner class Host : ScreenHost {
         override val isReady = true
@@ -29,6 +31,7 @@ class EngineScreenTest {
         override fun onTitle(title: String?) = Unit
         override fun onAspect(ratio: Float) = Unit
         override fun onYours(yours: YourSide) { this@EngineScreenTest.yours += yours }
+        override fun onSaved(saved: Boolean) { this@EngineScreenTest.saved += saved }
         override fun restart() = Unit
         override fun reload() = Unit
     }
@@ -57,5 +60,23 @@ class EngineScreenTest {
         tell(MediaItemMetadata.LIKE_STATUS_INDIFFERENT, subscribed = false)
         tell(MediaItemMetadata.LIKE_STATUS_DISLIKE, subscribed = false)
         assertEquals(listOf(YourSide(false, Opinion.None), YourSide(false, Opinion.Disliked)), yours.drop(1))
+    }
+
+    /** As the engine does once it has the playlists, which it asks for by itself. */
+    private fun tellPlaylists(vararg has: Boolean) {
+        fun field(name: String) = PlayerUIController::class.java.getDeclaredField(name).apply { isAccessible = true }
+        field("mPlaylistInfos").set(buttons, has.map { fake<PlaylistInfo>("isSelected" to it) })
+        (field("mSetPlaylistAddButtonState").get(buttons) as Runnable).run()
+    }
+
+    @Test
+    fun `a video is saved when it is in one of your playlists`() {
+        buttons.onNewVideo(engineVideo("a"))
+        assertEquals(false, saved.last())
+
+        tellPlaylists(false, true)
+        assertEquals(true, saved.last())
+        tellPlaylists(false, false)
+        assertEquals(false, saved.last())
     }
 }

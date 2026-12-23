@@ -39,6 +39,9 @@ internal interface ScreenHost {
 
     /** The service has said how whoever is signed in, or a visitor, stands with the video. */
     fun onYours(yours: YourSide)
+
+    /** The engine has found the video in one of the playlists of whoever is signed in, or in none. */
+    fun onSaved(saved: Boolean)
     fun restart()
     fun reload()
 }
@@ -159,6 +162,7 @@ internal class EngineScreen(
     override fun setButtonState(buttonId: Int, buttonState: Int) {
         if (buttonState == PlayerUI.BUTTON_ON) lit += buttonId else lit -= buttonId
         if (buttonId == R.id.action_afr) host.onYours(yours)
+        if (buttonId == R.id.action_playlist_add) host.onSaved(buttonId in lit) // This one follows by itself, later.
     }
     private val lit = mutableSetOf<Int>()
     private val yours: YourSide

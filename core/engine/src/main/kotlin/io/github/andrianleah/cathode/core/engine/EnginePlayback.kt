@@ -26,6 +26,7 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
 import io.github.andrianleah.cathode.core.model.Opinion
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.PlayerState
+import io.github.andrianleah.cathode.core.model.PlaylistChoice
 import io.github.andrianleah.cathode.core.model.Preview
 import io.github.andrianleah.cathode.core.model.Progress
 import io.github.andrianleah.cathode.core.model.Track
@@ -37,6 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -55,6 +57,9 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     override val caption: StateFlow<String> get() = shown.caption
 
     private val presenter: PlaybackPresenter by lazy { PlaybackPresenter.instance(activity) }
+
+    /** A player that has been stopped or has no more to play: the engine's controller stops some videos at their end. */
+    private val end by lazy { HeldEnd(presenter) { (player?.playbackState ?: Exo.STATE_IDLE) in listOf(Exo.STATE_ENDED, Exo.STATE_IDLE) } }
     private lateinit var initializer: ExoPlayerInitializer
     private lateinit var controller: ExoPlayerController
     private lateinit var tracks: TrackChoices
@@ -68,6 +73,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     }
     private var segments: Job? = null
     private val opinions = Opinions(sending, show = shown::onYours, changed = { changed.tryEmit(it) })
+    private val saves = Saves(sending, show = shown::onSaved, changed = { changed.tryEmit(it) })
 
     private val comments = EngineComments({ YouTubeServiceManager.instance().commentsService })
     private val chat = EngineChat({ YouTubeServiceManager.instance().liveChatService })
@@ -87,7 +93,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     fun onCreate() {
         turn.take(this)
         initializer = ExoPlayerInitializer(activity)
-        controller = ExoPlayerController(activity, presenter)
+        controller = ExoPlayerController(activity, end)
         tracks = TrackChoices(activity, controller, channels)
         ear.joinTo(presenter)
         screen = EngineScreen(activity, controller, suggestions, Host())
@@ -167,6 +173,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         initializer.release()
         controller.release()
         player = null
+        end.forget()
         tracks.selector = null
         shown.onPlayer()
     }
@@ -235,6 +242,14 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
 
     override fun setOpinion(opinion: Opinion) = opinions.setOpinion(opinion)
 
+    override fun playlists(): Flow<List<PlaylistChoice>> = saves.playlists()
+
+    override fun setSaved(playlist: PlaylistChoice, saved: Boolean) = saves.setSaved(playlist, saved)
+
+    override fun reading(beside: Boolean) {
+        end.held = beside
+    }
+
     override suspend fun preview(positionMs: Long): Preview? {
         val video = state.value.video ?: return null
         if (state.value.live) return null
@@ -285,6 +300,8 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
             segments?.cancel()
             segments = null
             opinions.onNewVideo()
+            saves.onNewVideo()
+            end.forget()
             shown.onNewVideo()
         }
 
@@ -311,9 +328,13 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         override fun onYours(yours: YourSide) {
             val video = controller.video ?: return
             if (YouTubeServiceManager.instance().signInService.isSigned) {
-                opinions.onKnown(video.videoId, yours, EngineRequests(service, video.toMediaItem()))
+                val item = video.toMediaItem()
+                opinions.onKnown(video.videoId, yours, EngineRequests(service, item))
+                saves.onVideo(video.videoId, EngineSaves(service, item))
             }
         }
+
+        override fun onSaved(saved: Boolean) = saves.onKnown(saved)
 
         override fun restart() {
             DataSourceGuard.enforce(activity)

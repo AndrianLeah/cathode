@@ -114,6 +114,8 @@ internal class Shown(private val playing: Playing, private val suggestions: Sugg
 
     fun onYours(yours: YourSide) = _state.update { it.copy(yours = yours) }
 
+    fun onSaved(saved: Boolean) = _state.update { it.copy(saved = saved) }
+
     /**
      * What the service says of [videoId]; without one it is the video that plays, as the engine drops what it asked about
      * the one before. It says it again now and then: the comments and the chat are then the ones that may be open.

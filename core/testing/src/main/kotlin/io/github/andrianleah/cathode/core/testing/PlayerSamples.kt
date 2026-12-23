@@ -7,6 +7,7 @@ import io.github.andrianleah.cathode.core.model.Chapter
 import io.github.andrianleah.cathode.core.model.Figure
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.PlayerState
+import io.github.andrianleah.cathode.core.model.PlaylistChoice
 import io.github.andrianleah.cathode.core.model.Progress
 import io.github.andrianleah.cathode.core.model.Quality
 import io.github.andrianleah.cathode.core.model.Segment
@@ -90,6 +91,14 @@ object PlayerSamples {
         """.trimIndent(),
         comments = null,
         chat = null,
+    )
+
+    /** Drawing 19's. */
+    val playlists = listOf(
+        PlaylistChoice("WL", "Watch later", has = false),
+        PlaylistChoice("night-skies", "Night skies", has = true),
+        PlaylistChoice("quiet-evenings", "Quiet evenings", has = false),
+        PlaylistChoice("weekend-trips", "Weekend trips", has = false),
     )
 
     private val english = Track("en", "English")
