@@ -28,7 +28,7 @@ git-ignored, all made of approved components and icons); they go into `design/ca
 | 02 A past search | with the focus on it, a `backspace` button at its right takes it off the list |
 | 03, 04 Digits and signs, accents | the same keys with other signs; the key that brought them says `abc` |
 | 05 On their way | the headline stays, the moving shape under it |
-| 06 A channel and a playlist | a channel is its round picture, large, with its words in the middle; a playlist is a card whose badge counts its videos |
+| 06 A channel and a playlist | a channel is its picture, large and in a shape of its own (one of five of Material's), with its words in the middle; a playlist is a card whose badge counts its videos |
 | 07 Nothing found | "Change the words" goes back to the keyboard |
 | 08 to 10 Voice | the words as you say them; "Didn't catch that"; the microphone not allowed |
 | 11 Not subscribed | the channel's page with the focus on Subscribe |
@@ -290,7 +290,7 @@ button ever does is known only on the Shield (Task 9).
   ```
 
 - [ ] **Step 1: Write the failing tests:**
-  - *The channel's card,* as drafts 06 and 12: the picture round, 128 dp in the middle of where a video has its own, 152 dp with
+  - *The channel's card,* as drafts 06 and 12: the picture in the channel's own shape, 128 dp in the middle of where a video has its own, 152 dp with
     the focus; name and subscribers in the middle; the tone from its picture; it says "Blue Door, 412K subscribers" as one
     node. *A playlist's:* the count in the badge, whose it is, "Playlist".
   - `open` navigates once, however quick a second OK is, and the rail keeps its section.
@@ -301,8 +301,8 @@ button ever does is known only on the Shield (Task 9).
   - Channel → channel → channel, then Back three times: each page with the card it was left on.
 - [ ] **Step 2: Run them:** `./gradlew :core:designsystem:testDebugUnitTest :core:navigation:testDebugUnitTest
   :feature:channel:testDebugUnitTest --offline` → FAIL to compile. **Step 3: Implement.** `VideoCard`, `FeedCard` and what
-  `WordsAhead` reads share one description of a card's words, so a new kind is added in one place. `DrawnAhead` gains a round
-  card at rest, halfway and with the focus. **Step 4: Run them** → PASS.
+  `WordsAhead` reads share one description of a card's words, so a new kind is added in one place. `DrawnAhead` gains a
+  channel's card at rest, halfway and with the focus. **Step 4: Run them** → PASS.
 - [ ] **Step 5: Compare** the pictures with drawing 23 and drafts 11 to 13; `scripts/check.sh --quick` → PASS.
 - [ ] **Step 6: Commit:** `git commit -m "A channel and a playlist have their own pages"`
 

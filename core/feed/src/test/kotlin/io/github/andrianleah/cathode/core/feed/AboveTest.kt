@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -78,6 +79,20 @@ class AboveTest {
         tv.press(Key.DirectionDown)
         assertFocused("card 0 1")
         assertEquals(329f, height(card = 1), 1f)
+    }
+
+    @Test
+    fun `while it has the focus the first row's title steps back, as those of the other rows`() {
+        show()
+        val title = Rect(176f, 176f, 900f, 240f)
+        fun height() = tv.drawn(title) { it.red > 0.4f }.height
+        val large = height()
+
+        tv.press(Key.DirectionUp)
+        assertTrue(height() < 0.8f * large, "from $large to ${height()}")
+
+        tv.press(Key.DirectionDown)
+        assertEquals(large, height())
     }
 
     @Test

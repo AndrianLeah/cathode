@@ -249,8 +249,9 @@ step further (`small`, or `medium` for a medium button) on the fast spatial spri
 **M3E's shapes** (`MaterialShapes`), used where rule 5 allows: Cookie12Sided for play and pause and for Listening,
 Cookie9Sided for the voice key, for the avatar of a channel with new videos, for the account you are on and behind the
 offline message's icon, Sunny behind an error's, Cookie7Sided when nobody is signed in, Cookie6Sided for an empty list,
-SoftBurst as the loading indicator's first. The avatar of the account in use is a rounded square; the others are
-circles.
+SoftBurst as the loading indicator's first. The avatar of the account in use is a rounded square. A channel
+among videos and on its own page has a shape of its own, always the same: Cookie4Sided, Cookie6Sided, Cookie7Sided,
+Clover4Leaf or Clover8Leaf, which leave most of its picture. The other avatars, small ones all, are circles.
 
 ## md.sys.motion.spring
 
@@ -349,7 +350,7 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.avatar/new` | 72 | a scalloped avatar in the channels' column: larger, so its lobes add to the circle instead of cutting it |
 | `cathode.size.avatar/row` | 80 | the channel's avatar in the player's controls and in a description (40 dp) |
 | `cathode.size.avatar/row-focused` | 104 | the white around the channel's avatar in the player's controls, with the focus: `focus-inset` on each side |
-| `cathode.size.avatar/page` | 192 | the avatar of the channel card and of a channel's page (96 dp) |
+| `cathode.size.avatar/page` | 192 | the avatar of the channel card, and a channel's picture on its own page (96 dp) |
 | `cathode.size.avatar/card` | 256 | a channel among videos: its picture, in the middle of where a video has its own (128 dp) |
 | `cathode.size.avatar/card-focused` | 304 | the same, with the focus (152 dp) |
 | `cathode.size.avatar/focused` | 240 | the avatar of the account you are on, Cookie9Sided (120 dp) |
@@ -508,7 +509,8 @@ never copies. Text that changes from copy to copy is a text property. In code ea
 | `Stat` | | Value, Label | headline-small emphasized over body-small |
 | `Channel link` | `State=Rest, Focused` | Name, Subscribers | `button/medium` tall: an `Avatar`, title-medium, body-small; OK opens the channel card |
 | `Chat message` | | Name, Text | `pane` wide: a `Message` avatar, the name in body-small, the text in body-medium |
-| `Channel header` | | Name, Subscribers | a `Page` avatar beside the name in display-medium emphasized; under it Subscribe and the subscribers. A playlist's page has its name so too, and under it whose it is and how many videos, body-medium in `on-surface-variant` |
+| `Channel picture` | `Shape=Cookie 4, Cookie 6, Cookie 7, Clover 4, Clover 8` | Initial | a channel's picture, or its initial on one of the avatars' colours, in the channel's own shape; as it grows with the focus the shape turns by one lobe, and then stands as before; the picture and the letter do not turn |
+| `Channel header` | | Name, Subscribers | a `Channel picture` at `avatar/page` beside the name in display-medium emphasized; under it Subscribe and the subscribers. A playlist's page has its name so too, and under it whose it is and how many videos, body-medium in `on-surface-variant` |
 | `Account` | `Kind=Person, Add` × `State=Rest, Focused`; `Kind=Person` × `State=Selected, Selected focused` | Name, Address | `account` wide: a `Page` avatar, with `extra-large` corners when in use, or the `Focused` one; to add one, `person_add` at `icon/message` on the same shapes in `surface-container-high`; the name in a pill `button/small` tall, title-medium; with the focus its address in body-small |
 | `Step` | | Number, Text | headline-small emphasized in `on-surface-variant` beside title-medium |
 | `Waiting` | | Label | a `Loading indicator` beside title-medium: Cathode goes on by itself once the phone is done |

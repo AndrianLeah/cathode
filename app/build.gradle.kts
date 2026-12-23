@@ -46,6 +46,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:navigation"))
     implementation(project(":feature:account"))
+    implementation(project(":feature:channel"))
     implementation(project(":feature:home"))
     implementation(project(":feature:library"))
     implementation(project(":feature:live"))

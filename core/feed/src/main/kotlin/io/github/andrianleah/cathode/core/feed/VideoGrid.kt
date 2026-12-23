@@ -26,7 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Constraints
 import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
-import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
+import io.github.andrianleah.cathode.core.designsystem.component.FeedCard
 import io.github.andrianleah.cathode.core.designsystem.component.WordsAhead
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Space
@@ -129,8 +129,8 @@ private fun Card(video: Video, index: Int, tag: String, narrowWords: Boolean, st
     // A held key takes Android's focus along only where it stops: on its way it is worth nothing, and moving it is slow.
     val awaited by remember(state, index) { derivedStateOf { state.focusOwed && !state.key.runs && state.active == index } }
     val look = state.cardLook(index)
-    VideoCard(
-        video = video,
+    FeedCard(
+        card = video,
         focus = { look.focus },
         onOpen = onOpen,
         modifier = Modifier

@@ -29,16 +29,15 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
-import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
-import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
 import io.github.andrianleah.cathode.core.designsystem.component.CardSize
+import io.github.andrianleah.cathode.core.designsystem.component.FeedCard
+import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
 import io.github.andrianleah.cathode.core.designsystem.component.WordsAhead
 import io.github.andrianleah.cathode.core.designsystem.component.faded
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.model.Card
 import io.github.andrianleah.cathode.core.model.CardRow
-import io.github.andrianleah.cathode.core.model.Video
 import kotlinx.coroutines.flow.first
 
 /** A row asks for more cards when this many or fewer are left after the one you are on. */
@@ -90,7 +89,7 @@ fun <T : Card> VideoRows(
             if (active != null) currentOpen(active)
         }
     }
-    WordsAhead(remember(rows) { rows.flatMap { it.cards }.filterIsInstance<Video>() })
+    WordsAhead(remember(rows) { rows.flatMap { it.cards } })
     CompositionLocalProvider(LocalBringIntoViewSpec provides NeverByFocus) {
         LazyColumn(
             state = state.list,
@@ -122,7 +121,7 @@ fun <T : Card> VideoRows(
 private fun Row(row: CardRow<*>, index: Int, state: RowsState, start: Dp, onOpen: () -> Unit, above: Above?) {
     val density = LocalDensity.current
     val own = state.row(index)
-    val active by remember(state, index) { derivedStateOf { state.activeRow == index } }
+    val active by remember(state, index) { derivedStateOf { state.activeRow == index && !state.isAbove } }
     // A row that a held key runs past needs no card beyond the screen's edge: they come once the key is up.
     val ready by produceState(!state.key.runs, state) { snapshotFlow { state.key.runs }.first { !it }.also { value = true } }
     val turns = rememberTurns(first = own.active, atOnce = 1, onScreen = CARDS_ON_SCREEN)
@@ -150,8 +149,8 @@ private fun CardInRow(shown: Card, row: Int, card: Int, state: RowsState, onOpen
     val requester = remember(state, row, card) { state.row(row).requester(card) }
     // A held key takes Android's focus along only where it stops, as in a grid.
     val awaited by remember(state, row, card) { derivedStateOf { state.focusOwed && !state.key.runs && state.isActive(row, card) } }
-    if (shown is Video) VideoCard(
-        video = shown,
+    FeedCard(
+        card = shown,
         focus = { state.focusOf(row, card) },
         onOpen = onOpen,
         modifier = Modifier
