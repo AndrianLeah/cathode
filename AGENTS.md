@@ -19,15 +19,17 @@
 - **Modules:**
   - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run.
   - `:feature:home`, `:feature:live`, `:feature:subscriptions`, `:feature:library`, `:feature:account` (Sign in and
-    Accounts): the pages, one module each, on core modules only, never on another feature.
+    Accounts), `:feature:search` (its keyboard, voice, results), `:feature:channel` (a channel's page and a playlist's):
+    the pages, one module each, on core modules only, never on another feature.
   - `:feature:player`: the player's screen, over any `Player` of `:core:model`. It has no `FeatureEntry`: no page
     navigates to it, the engine opens it in `:app`'s `PlaybackActivity`.
-  - `:core:feed`: videos in rows (`FeedPage`), or in a grid beside the column of an account's lists (`ListsPage`): how
+  - `:core:feed`: cards in rows (`FeedPage`), or in a grid beside the column of an account's lists (`ListsPage`): how
     they load, wait, fail and move with the focus. A page that needs somebody signed in stands in `WithAccount`.
   - `:core:navigation`: what a feature gives the shell (`FeatureEntry`) and the routes features share. A page that
     covers the rail too says so with `TakeFullScreen`.
   - `:core:designsystem`: tokens, generated from `design/tokens.json`, and components.
-  - `:core:model`: the types and interfaces all of them speak, without Android.
+  - `:core:model`: the types and interfaces all of them speak, without Android. What stands in a row is a `Card`: a
+    `Video`, a `Channel` or a `Playlist`; `NavController.open(card)` of `:core:navigation` leads to each.
   - `:core:engine`: the bridge.
   - `:core:testing`: the remote, the screen and the sample videos of the tests.
 - **A new page** is a new `:feature:` module (plugin `cathode.android.feature`) with a Hilt module that gives its
@@ -36,12 +38,12 @@
 - **What can take the focus never stands around what can:** Compose would spend Back on moving the focus out to it, and
   the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.
 - **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--player` over a video that
-  plays or with `--lists` through an account's channels, and says how long each frame took; run it for every change to
-  what either draws. A page keeps to it by drawing again only what a step changes (each card has its own `CardLook`), by
-  composing nothing that does not show yet, and by being few nodes to an accessibility service: the Shield has one on
-  for the remote's keys, and Android goes through every node many times a second. Over a video, where nothing moves
-  until a key is pressed, what the first key brings is made ahead, out of sight (`Fading`'s `ahead`), and drawn once,
-  too faint to be seen.
+  plays, with `--lists` through an account's channels or with `--search` through Search and a channel's page, and says
+  how long each frame took; run it for every change to what these draw. A page keeps to it by drawing again only what a
+  step changes (each card has its own `CardLook`), by composing nothing that does not show yet, and by being few nodes to
+  an accessibility service: the Shield has one on for the remote's keys, and Android goes through every node many times a
+  second. Over a video, where nothing moves until a key is pressed, what the first key brings is made ahead, out of
+  sight (`Fading`'s `ahead`), and drawn once, too faint to be seen.
 - **Each kind of drawing once as the app starts:** the first time an app draws a kind of shape, picture or word Android
   gets a program for it ready, for up to 0.16 s, and what it keeps from one start to the next is little. So `DrawnAhead`
   draws one of each under the black, and opens the fonts of other alphabets; a page that draws what it does not have yet
@@ -74,6 +76,9 @@
 - **A real account stays on its device:** no code, token, name, address or title of a video of one goes in a log, a commit
   or a message; a failed sign-in logs the error's class only, since the engine's text has the code in it. Who signs in
   types it themself. Tests use `maya@example.com`, `service.example/activate` and `KVQ-TMB-RWX`.
+- **What is searched for goes in no log,** typed or said, nor what is found. While typing it is asked without the account
+  (`Search.results(quiet = true)`); a search that is not quiet joins the account's history, so tests on a device are made
+  signed out.
 - **No service names:** the code, the docs, the labels, the app's name and its icon name no video service; SmartTube
   appears only as the engine's source. Only the engine's own package and class names, inside `:core:engine`, carry
   one; its modules are published under neutral names (`scripts/check-names.sh` checks).

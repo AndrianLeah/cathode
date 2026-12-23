@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Installs a release APK and says how smoothly its first page moves, or with --player what comes over a video that plays,
-# or with --lists the page of an account's channels, which needs somebody signed in: a remote's keys are tapped and held
-# in many ways, and Android tells how long each frame took. Run it for every change to what a page or the player draws.
+# with --lists the page of an account's channels, which needs somebody signed in, or with --search the way from the
+# keyboard to what a word finds, into a channel and back: a remote's keys are tapped and held in many ways, and Android
+# tells how long each frame took. The word is searched for without the account, and taken off the past searches after.
+# Run it for every change to what a page or the player draws.
 # Only the Shield's result counts, an emulator's is the PC's; keep the screen's mirror (scrcpy) closed, which costs the
 # Shield frames.
 #
-# Usage: scripts/smoothness.sh [--shield-ok] [--player | --lists] <apk>
-# Device: as scripts/smoke.sh. It wakes the Shield, and with it the TV: put it back to sleep after.
+# Usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search] <apk>
+# Device: as scripts/smoke.sh, but not Android 8, whose `hid` cannot be a remote. It wakes the Shield, and with it the
+# TV: put it back to sleep after.
 # Takes about two minutes; prints a table and "Smoothness: PASS" or FAIL (the limits are in smoothness.py).
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
@@ -16,8 +19,8 @@ export MSYS_NO_PATHCONV=1
 shield_ok=0
 what=
 if [ "${1:-}" = "--shield-ok" ]; then shield_ok=1; shift; fi
-case "${1:-}" in --player | --lists) what=$1; shift ;; esac
-apk=${1:?usage: scripts/smoothness.sh [--shield-ok] [--player | --lists] <apk>}
+case "${1:-}" in --player | --lists | --search) what=$1; shift ;; esac
+apk=${1:?usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search] <apk>}
 if command -v cygpath > /dev/null; then apk=$(cygpath -m "$apk"); fi
 device="${CATHODE_DEVICE:-emulator-5580}"
 adb=$(sdk_tool platform-tools/adb)
@@ -34,6 +37,19 @@ start_video() {
   done
 }
 
+# From the results of the word searched for, back to the keyboard and to the past searches, of which it removes that one
+# alone.
+forget_searched() {
+  local word
+  word=$(sed -n 's/^SEARCHED = "\(.*\)".*/\1/p' "$(cathode_root)/scripts/smoothness.py")
+  "$adb" -s "$device" shell input keyevent KEYCODE_BACK
+  sleep 1
+  "$adb" -s "$device" shell input keyevent $(printf 'KEYCODE_DEL %.0s' $(seq ${#word})) $(printf 'KEYCODE_DPAD_UP %.0s' {1..3})
+  sleep 1
+  "$adb" -s "$device" shell input keyevent $(printf 'KEYCODE_DPAD_RIGHT %.0s' {1..12})
+  await_focus "$device" 10 "Remove $word" && "$adb" -s "$device" shell input keyevent KEYCODE_DPAD_CENTER
+}
+
 check_device "$device" "$shield_ok"
 install_apk "$device" "$apk"
 "$adb" -s "$device" shell input keyevent KEYCODE_WAKEUP
@@ -46,5 +62,6 @@ for _ in uncounted counted; do
   fi
   sleep 4
   answer=$("$adb" -s "$device" shell "$script")
+  if [ "$what" = --search ]; then forget_searched || { echo "FAIL smoothness: the word searched for is still there"; exit 1; }; fi
 done
 python3 "$(cathode_root)/scripts/smoothness.py" report $what <<<"$answer" || exit 1

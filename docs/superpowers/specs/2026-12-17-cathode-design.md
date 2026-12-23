@@ -202,6 +202,22 @@ and Chinese, which need an input method. A voice button using the system's speec
 remote's microphone button; suggestions beside the keyboard while typing, with the results already under it; results in
 the same cards as Home. What you search for is the page's headline, very large; there is no search box.
 
+- **Typing and searching are not the same.** While you type, suggestions and results are asked without your account and
+  written nowhere. Going down to those results keeps them, and writes the words into the past searches of this TV. A
+  suggestion, your voice, or Enter on Android's keyboard is a search of your account's, as in the service's own app, and
+  joins its search history.
+- **Suggestions,** four at most: past searches that begin with your words, two at most, then the service's; with nothing
+  typed, your last four. Each account has its own on this TV, and can take one off it.
+- **Letters:** the keyboard opens on those of the TV's language: Latin, Russian or Ukrainian. Digits, signs and the
+  accents of eight languages take the letters' place. A real keyboard plugged into the TV types too, and
+  its Enter searches.
+- **Voice** is the TV's own recogniser. The words show as you say them; OK, or ten seconds with no new one, ends it. On a
+  TV without one there is no voice key.
+- **Channels and playlists** stand among the videos, where the service puts them. A channel is its picture, large and in
+  a shape of its own, always the same: one of five of Material's (Andrian chose it over round pictures and over one
+  shape for all: "B, una per canale"); small avatars stay round.
+- Search stays as you left it, words, results and card, also when Android has stopped Cathode meanwhile.
+
 ### Subscriptions
 
 - A column of channels on the left (All, then the channels with new videos, marked by a dot, then the others by name), the
@@ -248,7 +264,8 @@ the same cards as Home. What you search for is the page's headline, very large; 
 
 - The channel card (from the player's avatar or the description): avatar, name, subscribers, Go to channel, Subscribe.
   It stands beside the video, as the side panels do. No handle: the engine does not give one.
-- The channel page: avatar, name and subscribers, Subscribe, then rows of its videos, lives and playlists. No
+- The channel page: avatar, name and subscribers, Subscribe, then the service's rows in its order, without Shorts and
+  posts: what is live, videos, past streams, playlists, other channels. A playlist opens a page of its own. No
   video plays in its background, as one does in the service's TV app: moving things cost the Shield CPU, as Xtra TV
   measured.
 
