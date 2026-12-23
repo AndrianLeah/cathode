@@ -55,6 +55,26 @@ class ChatPaneTest : PlayerScreenTest() {
         tv.savePicture("live-chat")
     }
 
+    /** All in one frame they would hold it, and with it the video, which may still be on its way to the side. */
+    @Test
+    fun `the first ones are made one with each frame, from the newest up, each in its place`() {
+        showChat()
+        tv.compose.mainClock.autoAdvance = false
+        write(*PlayerSamples.chat.toTypedArray())
+
+        val made = mutableListOf(emptyList<Float>())
+        val end = System.currentTimeMillis() + 5_000
+        while (made.last().size < 8 && System.currentTimeMillis() < end) {
+            tv.compose.mainClock.advanceTimeByFrame()
+            Thread.sleep(5) // They are laid out on a thread of their own.
+            val now = messages().map { it.positionInRoot.y }
+            if (now != made.last()) made += now
+        }
+
+        assertEquals((0..8).toList(), made.map { it.size })
+        for (some in made) assertEquals(made.last().takeLast(some.size), some)
+    }
+
     @Test
     fun `a new message comes in at the bottom, and all go up together`() {
         showChat()

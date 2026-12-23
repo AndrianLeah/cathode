@@ -7,9 +7,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -60,15 +64,24 @@ internal fun ChatPane(chat: Flow<ChatMessage>, entry: FocusRequester) =
         }
     }
 
-/** The newest at the bottom. One that comes in has the others placed anew, and one layer moves them all to where they are then. */
+/**
+ * The newest at the bottom. One that comes in has the others placed anew, and one layer moves them all to where they are then.
+ * The first ones, there all at once, are made one with each frame, from the newest up: together they would hold a frame, and
+ * so the video, which may still be on its way to the side.
+ */
 @Composable
 private fun Messages(state: ChatState, modifier: Modifier) {
     val rise = remember { Animatable(state.written) }
     LaunchedEffect(state) { snapshotFlow { state.written }.collectLatest { rise.animateTo(it, Springs.defaultSpatial(), rise.velocity) } }
-    val messages = state.messages
+    var made by remember { mutableIntStateOf(1) }
+    LaunchedEffect(state) {
+        while (made < state.messages.size) withFrameNanos { made++ }
+        made = Int.MAX_VALUE
+    }
+    val messages = state.messages.takeLast(made)
     val under = with(LocalDensity.current) { UNDER.toPx() }
     val gap = with(LocalDensity.current) { Space.step6.toPx() }
-    val all = messages.sumOf { it.height + gap.toDouble() }.toFloat() - gap
+    val all = state.messages.sumOf { it.height + gap.toDouble() }.toFloat() - gap
     val room = remember { floatArrayOf(0f) } // As drawn last: the drawing alone reads it.
     val last = messages.last().message
     Box(
