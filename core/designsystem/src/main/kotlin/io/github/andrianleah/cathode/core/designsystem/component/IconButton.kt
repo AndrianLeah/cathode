@@ -15,6 +15,7 @@ import io.github.andrianleah.cathode.core.designsystem.token.CathodeColor
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
 import io.github.andrianleah.cathode.core.designsystem.token.Opacity
 import io.github.andrianleah.cathode.core.designsystem.token.Size
+import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 
 /** How large an [IconButton] is, and its icon in it. */
 enum class IconButtonSize(internal val button: Dp, internal val icon: Dp, internal val pressed: Dp) {
@@ -22,7 +23,10 @@ enum class IconButtonSize(internal val button: Dp, internal val icon: Dp, intern
     Medium(Size.buttonMedium, Size.iconTransport, Corner.medium),
 }
 
-/** A button over a video: its icon alone, in a white circle with the focus. [description] says what OK does. */
+/**
+ * A button over a video: its icon alone, in a white circle with the focus. [description] says what OK does. One that
+ * is [on] stands on deep red, squarer.
+ */
 @Composable
 fun IconButton(
     @DrawableRes icon: Int,
@@ -31,6 +35,7 @@ fun IconButton(
     modifier: Modifier = Modifier,
     size: IconButtonSize = IconButtonSize.Small,
     enabled: Boolean = true,
+    on: Boolean = false,
 ) {
     val remote = rememberRemote()
     Box(
@@ -38,10 +43,19 @@ fun IconButton(
             .semantics { contentDescription = description }
             .button(remote, enabled, onClick)
             .size(size.button)
-            .container(remote, rest = null, corner = size.button / 2, pressed = size.pressed),
+            .container(
+                remote,
+                rest = if (on) SysColor.primaryContainer else null,
+                corner = if (on) Corner.medium else size.button / 2,
+                pressed = size.pressed,
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        val rest = if (enabled) CathodeColor.onVideo else CathodeColor.onVideo.copy(alpha = Opacity.disabled)
+        val rest = when {
+            on -> SysColor.onPrimaryContainer
+            enabled -> CathodeColor.onVideo
+            else -> CathodeColor.onVideo.copy(alpha = Opacity.disabled)
+        }
         Icon(painterResource(icon), contentDescription = null, Modifier.size(size.icon), remote.content(rest))
     }
 }

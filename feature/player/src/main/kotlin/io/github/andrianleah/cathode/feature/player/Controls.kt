@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import io.github.andrianleah.cathode.core.designsystem.component.ActionButton
 import io.github.andrianleah.cathode.core.designsystem.component.ExactText
 import io.github.andrianleah.cathode.core.designsystem.component.IconButton
 import io.github.andrianleah.cathode.core.designsystem.component.IconButtonSize
@@ -40,6 +41,7 @@ import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
+import io.github.andrianleah.cathode.core.model.Opinion
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.PlayerState
@@ -144,7 +146,7 @@ private val Progress.isNow: Boolean get() = durationMs - positionMs <= LIVE_EDGE
 /** How far along [whole] this is, 0 to 1; NaN when nobody knows its length. */
 private fun Long.partOf(whole: Long): Float = if (whole > 0) toFloat() / whole else Float.NaN
 
-/** Play and what goes with it in the middle, what the video has to choose from at the right. */
+/** Play and what goes with it in the middle; what you think of the video, and what it has to choose from, at the sides. */
 @Composable
 internal fun BoxScope.Buttons(state: PlayerState, player: Player, screen: PlayerScreenState, places: Places) = Box(
     Modifier
@@ -154,6 +156,14 @@ internal fun BoxScope.Buttons(state: PlayerState, player: Player, screen: Player
         .height(Size.buttonPlay),
 ) {
     val row = Arrangement.spacedBy(Space.step6)
+    val yours = state.yours
+    if (yours != null) {
+        ActionButton(
+            stringResource(if (yours.subscribed) R.string.player_subscribed else R.string.player_subscribe),
+            { player.setSubscribed(!yours.subscribed) },
+            Modifier.testTag("subscribe").align(Alignment.CenterStart), chosen = yours.subscribed,
+        )
+    }
     Row(Modifier.align(Alignment.Center), row, Alignment.CenterVertically) {
         IconButton(
             Look.drawable.symbol_skip_previous_filled, stringResource(R.string.player_previous), player::previous,
@@ -170,6 +180,20 @@ internal fun BoxScope.Buttons(state: PlayerState, player: Player, screen: Player
         )
     }
     Row(Modifier.align(Alignment.CenterEnd), row) {
+        if (yours != null) {
+            val liked = yours.opinion == Opinion.Liked
+            IconButton(
+                if (liked) Look.drawable.symbol_thumb_up_filled else Look.drawable.symbol_thumb_up,
+                stringResource(if (liked) R.string.player_like_back else R.string.player_like),
+                { player.setOpinion(if (liked) Opinion.None else Opinion.Liked) }, Modifier.testTag("like"), on = liked,
+            )
+            val disliked = yours.opinion == Opinion.Disliked
+            IconButton(
+                if (disliked) Look.drawable.symbol_thumb_down_filled else Look.drawable.symbol_thumb_down,
+                stringResource(if (disliked) R.string.player_dislike_back else R.string.player_dislike),
+                { player.setOpinion(if (disliked) Opinion.None else Opinion.Disliked) }, Modifier.testTag("dislike"), on = disliked,
+            )
+        }
         val captions = if (state.captions.chosen == null) Look.drawable.symbol_closed_caption else Look.drawable.symbol_closed_caption_filled
         IconButton(
             captions, stringResource(R.string.player_captions), screen::openCaptions,

@@ -5,8 +5,16 @@
     <string name="player_pause">Pause</string>
     <string name="player_previous">Previous</string>
     <string name="player_next">Next</string>
+    <string name="player_like">Like</string>
+    <string name="player_like_back">Take back your like</string>
+    <string name="player_dislike">Dislike</string>
+    <string name="player_dislike_back">Take back your dislike</string>
     <string name="player_captions">Captions</string>
     <string name="player_settings">Settings</string>
+
+    <!-- The button for the channel of the video: what OK does, or what you are. -->
+    <string name="player_subscribe">Subscribe</string>
+    <string name="player_subscribed">Subscribed</string>
 
     <!-- The button that goes past a part of the video that its viewers marked. -->
     <string name="player_skip_sponsor">Skip sponsor</string>

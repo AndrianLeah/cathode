@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
@@ -17,12 +18,12 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * A video's picture, decoded once at the size this is laid out in and cropped to it. Until it is there its place is a
- * plain surface; one that cannot be loaded is asked for again while the card is on the page, less and less often, so that
+ * A video's picture, decoded once at the size this is laid out in and cropped to it. Until it is there its place is the
+ * plain [ground]; one that cannot be loaded is asked for again while the card is on the page, less and less often, so that
  * it comes by itself once the connection is back.
  */
 @Composable
-fun CardPicture(address: String?, modifier: Modifier = Modifier) {
+fun CardPicture(address: String?, modifier: Modifier = Modifier, ground: Color = SysColor.surfaceContainerHighest) {
     var tries by remember(address) { mutableIntStateOf(1) }
     var failed by remember(address) { mutableStateOf(false) }
     if (failed) {
@@ -36,7 +37,7 @@ fun CardPicture(address: String?, modifier: Modifier = Modifier) {
         AsyncImage(
             model = address,
             contentDescription = null,
-            modifier = modifier.background(SysColor.surfaceContainerHighest),
+            modifier = modifier.background(ground),
             onError = { failed = address != null },
             contentScale = ContentScale.Crop,
         )

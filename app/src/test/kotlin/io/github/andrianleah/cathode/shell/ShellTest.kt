@@ -1,10 +1,12 @@
 package io.github.andrianleah.cathode.shell
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -18,45 +20,68 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import io.github.andrianleah.cathode.core.designsystem.R
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.feed.FeedLoader
 import io.github.andrianleah.cathode.core.feed.FeedPage
+import io.github.andrianleah.cathode.core.model.Account
+import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.model.VideoRow
+import io.github.andrianleah.cathode.core.navigation.AccountsRoute
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.HomeRoute
 import io.github.andrianleah.cathode.core.navigation.RailEntry
+import io.github.andrianleah.cathode.core.navigation.SignInRoute
+import io.github.andrianleah.cathode.core.navigation.TakeFullScreen
+import io.github.andrianleah.cathode.core.navigation.page
+import io.github.andrianleah.cathode.core.testing.AccountSamples.livingRoom
+import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
+import io.github.andrianleah.cathode.core.testing.FakeAccounts
 import io.github.andrianleah.cathode.core.testing.FakeConnection
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 class ShellTest {
     @get:Rule val tv = TvRule()
 
     @Serializable internal data object OtherRoute
+    @Serializable internal data object WholeRoute
 
     /** Two rows of three boxes; it takes the focus where it left it, as every page does. */
     @Composable
     private fun Page(name: String) {
+        viewModel { Load(name) }
         var last by rememberSaveable { mutableIntStateOf(0) }
         val own = requesters.getValue(name)
         LaunchedEffect(Unit) { own[last].requestFocus() }
@@ -75,14 +100,30 @@ class ShellTest {
         }
     }
 
-    private val requesters = listOf("home", "other").associateWith { List(6) { FocusRequester() } }
+    private val requesters = listOf("home", "other", "whole", "accounts").associateWith { List(6) { FocusRequester() } }
+    /** What a page has loaded, for as long as it is kept. */
+    private inner class Load(private val page: String) : ViewModel() {
+        init {
+            loaded += page
+        }
+
+        override fun onCleared() {
+            ended += page
+        }
+    }
+
+    private val loaded = mutableListOf<String>()
+    private val ended = mutableListOf<String>()
+
+    private val accounts = FakeAccounts()
     private var homeUsesBack by mutableStateOf(false)
+    private lateinit var navController: NavController
 
     private val home = object : FeatureEntry {
         override val railEntry = RailEntry(HomeRoute, android.R.string.ok, R.drawable.symbol_home, R.drawable.symbol_home_filled, 2)
 
         override fun NavGraphBuilder.register(navController: NavController) {
-            composable<HomeRoute> {
+            page<HomeRoute> {
                 Page("home")
                 BackHandler(homeUsesBack) { homeUsesBack = false }
             }
@@ -93,11 +134,60 @@ class ShellTest {
             RailEntry(OtherRoute, android.R.string.cancel, R.drawable.symbol_live_tv, R.drawable.symbol_live_tv_filled, 4)
 
         override fun NavGraphBuilder.register(navController: NavController) {
-            composable<OtherRoute> { Page("other") }
+            page<OtherRoute> { Page("other") }
+        }
+    }
+    private val whole = object : FeatureEntry {
+        override fun NavGraphBuilder.register(navController: NavController) {
+            this@ShellTest.navController = navController
+            page<WholeRoute> {
+                Page("whole")
+                TakeFullScreen()
+            }
         }
     }
 
-    private fun show() = tv.show { CathodeTheme { Shell(setOf(other, home)) } }
+    private val account = object : FeatureEntry {
+        override val railEntry =
+            RailEntry(AccountsRoute, android.R.string.copy, R.drawable.symbol_person_add, R.drawable.symbol_person_add, 0)
+
+        override fun NavGraphBuilder.register(navController: NavController) {
+            this@ShellTest.navController = navController
+            page<AccountsRoute> { Page("accounts") }
+            page<SignInRoute> {
+                Page("whole")
+                TakeFullScreen()
+            }
+        }
+    }
+
+    private fun show(vararg features: FeatureEntry = arrayOf(other, home, whole)) =
+        tv.show { CathodeTheme { Shell(features.toSet(), accounts) } }
+
+    /** Home at its fourth box, then the other page at its second, each as it was left. */
+    private fun showBothMoved() {
+        show(other, home, account)
+        tv.press(Key.DirectionDown)
+        choose(2)
+        assertFocused("other 0")
+        tv.press(Key.DirectionRight)
+    }
+
+    /** Opens the rail from a page's first column or its second, and goes to its item at [index]. */
+    private fun choose(index: Int) {
+        tv.press(Key.DirectionLeft)
+        if (tv.compose.onAllNodes(isFocused() and hasAnyAncestor(hasTestTag("rail"))).fetchSemanticsNodes().isEmpty()) {
+            tv.press(Key.DirectionLeft)
+        }
+        tv.press(Key.DirectionUp, times = 2)
+        tv.press(Key.DirectionDown, times = index)
+        tv.press(Key.DirectionCenter)
+    }
+
+    private fun change(what: (AccountsState.Known) -> AccountsState.Known) =
+        tv.compose.runOnIdle { accounts.state.update { what(it as AccountsState.Known) } }
+
+    private fun signedIn(vararg all: Account) = change { AccountsState.Known(all.toList(), all.first()) }
 
     private fun assertFocused(tag: String) = tv.compose.onNodeWithTag(tag).assertIsFocused().let { }
 
@@ -106,6 +196,40 @@ class ShellTest {
         tv.press(Key.DirectionDown)
         tv.press(Key.DirectionCenter)
         assertFocused("other 0")
+    }
+
+    @Test
+    fun `what the pages draw later is drawn once as the app starts`() {
+        val clock = tv.compose.mainClock
+        clock.autoAdvance = false
+        show()
+        clock.advanceTimeBy(500)
+        assertEquals(1, tv.placed(hasTestTag("drawn ahead")).size)
+        assertFocused("home 0")
+    }
+
+    @Test
+    fun `a page comes out of the black, and the one before is gone at once`() {
+        val pages = object : FeatureEntry {
+            override val railEntry = home.railEntry
+
+            override fun NavGraphBuilder.register(navController: NavController) {
+                this@ShellTest.navController = navController
+                page<HomeRoute> { Box(Modifier.fillMaxSize().background(Color.Red)) }
+                page<OtherRoute> { Box(Modifier.fillMaxSize().background(Color.Blue)) }
+            }
+        }
+        show(pages)
+        val middle = Offset(960f, 540f)
+        assertEquals(Color.Red, tv.colorAt(middle))
+
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.runOnIdle { navController.navigate(OtherRoute) }
+        val seen = List(40) { tv.compose.mainClock.advanceTimeByFrame().run { tv.colorAt(middle) } }.dropWhile { it == Color.Red }
+        assertEquals(setOf(0f), seen.map { it.red }.toSet())
+        assertTrue(seen.first().blue < 0.1f, "${seen.first()}")
+        assertEquals(seen.map { it.blue }.sorted(), seen.map { it.blue })
+        assertEquals(Color.Blue, seen.last())
     }
 
     @Test
@@ -252,6 +376,28 @@ class ShellTest {
     }
 
     @Test
+    fun `beside a page that takes the whole screen there is no rail, and Left does not open it`() {
+        show()
+        tv.press(Key.DirectionDown)
+        tv.compose.onNodeWithTag("rail item 0").assertExists()
+
+        tv.compose.runOnIdle { navController.navigate(WholeRoute) }
+        assertFocused("whole 0")
+        tv.compose.onNodeWithTag("rail item 0").assertDoesNotExist()
+        tv.press(Key.DirectionLeft)
+        assertFocused("whole 0")
+
+        tv.restore()
+        assertFocused("whole 0")
+        tv.compose.onNodeWithTag("rail item 0").assertDoesNotExist()
+
+        tv.back()
+        assertFocused("home 3")
+        tv.press(Key.DirectionLeft)
+        assertFocused("rail item 0")
+    }
+
+    @Test
     fun `an app that had to stop comes back on its section`() {
         show()
         toOther()
@@ -265,6 +411,132 @@ class ShellTest {
     }
 
     @Test
+    fun `with nobody signed in the rail begins with the sign-in, which leads back to where it was opened`() {
+        show(other, home, account)
+        tv.press(Key.DirectionDown)
+        choose(0)
+        assertFocused("whole 0")
+        tv.compose.onNodeWithTag("rail item 0").assertDoesNotExist()
+
+        tv.back()
+        assertFocused("home 3")
+        tv.press(Key.DirectionLeft)
+        assertFocused("rail item 1")
+        tv.compose.onNodeWithContentDescription("Copy").assertExists()
+    }
+
+    @Test
+    fun `signed in it begins with your name, which leads to Accounts, and Back from there goes Home`() {
+        signedIn(maya)
+        show(other, home, account)
+        choose(0)
+        assertFocused("accounts 0")
+        tv.press(Key.DirectionLeft)
+        assertFocused("rail item 0")
+        tv.compose.onNodeWithTag("rail item 0").assertIsSelected().assertContentDescriptionEquals("Maya")
+        listOf(1, 2).forEach { tv.compose.onNodeWithTag("rail item $it").assertIsNotSelected() }
+
+        tv.press(Key.DirectionRight)
+        tv.back()
+        assertFocused("home 0")
+    }
+
+    @Test
+    fun `another account shows Home, and starts every page again as it shows`() {
+        signedIn(maya, livingRoom)
+        showBothMoved()
+        choose(0)
+        assertFocused("accounts 0")
+        assertEquals(listOf("home", "other", "accounts"), loaded)
+        assertEquals(emptyList(), ended)
+
+        change { it.copy(current = livingRoom) }
+
+        assertFocused("home 0")
+        assertEquals(setOf("home", "other", "accounts"), ended.toSet())
+        assertEquals(listOf("home", "other", "accounts", "home"), loaded)
+        choose(2)
+        assertFocused("other 0")
+        assertEquals("other", loaded.last())
+        assertEquals(3, ended.size)
+    }
+
+    @Test
+    fun `whoever signs in is back where they were, on a page that is new`() {
+        showBothMoved()
+        choose(0)
+        assertFocused("whole 0")
+
+        tv.compose.runOnIdle { accounts.finish(maya) }
+
+        assertFocused("other 0")
+        tv.compose.onNodeWithTag("rail item 0").assertExists()
+        assertEquals(2, loaded.count { it == "other" })
+        tv.back()
+        assertFocused("home 0")
+        assertEquals(2, loaded.count { it == "home" })
+    }
+
+    @Test
+    fun `an account added from Accounts shows its Home`() {
+        signedIn(maya)
+        show(other, home, account)
+        choose(0)
+        tv.compose.runOnIdle { navController.navigate(SignInRoute) }
+        assertFocused("whole 0")
+
+        tv.compose.runOnIdle { accounts.finish(livingRoom) }
+
+        assertFocused("home 0")
+        assertEquals(2, loaded.count { it == "home" })
+    }
+
+    @Test
+    fun `an account that is removed leaves you on Accounts, unless it was the last`() {
+        signedIn(maya, livingRoom)
+        show(other, home, account)
+        choose(0)
+        tv.press(Key.DirectionRight)
+
+        change { AccountsState.Known(listOf(livingRoom), livingRoom) }
+        assertFocused("accounts 1")
+        assertEquals(listOf("home", "accounts"), loaded)
+
+        change { AccountsState.Known(emptyList(), null) }
+        assertFocused("home 0")
+        assertEquals(setOf("home", "accounts"), ended.toSet())
+        assertEquals(listOf("home", "accounts", "home"), loaded)
+    }
+
+    @Test
+    fun `nothing starts again for a new name, nor when it is only now known who is signed in`() {
+        accounts.state.value = AccountsState.Reading
+        show(other, home, account)
+        tv.press(Key.DirectionDown)
+        tv.compose.runOnIdle { accounts.state.value = AccountsState.Known(listOf(maya), maya) }
+        assertFocused("home 3")
+
+        val renamed = maya.copy(name = "Maya R.", pictureUrl = "https://service.example/maya.jpg")
+        signedIn(renamed)
+        change { it.copy(expired = true) }
+        assertFocused("home 3")
+        assertEquals(listOf("home"), loaded)
+        tv.press(Key.DirectionLeft)
+        tv.compose.onNodeWithTag("rail item 0").assertContentDescriptionEquals("Maya R.")
+    }
+
+    @Test
+    fun `signing in again, once the service no longer took it, starts the pages again`() {
+        accounts.state.value = AccountsState.Known(listOf(maya), maya, expired = true)
+        showBothMoved()
+
+        change { it.copy(expired = false) }
+
+        assertFocused("other 0")
+        assertEquals(listOf("home", "other", "other"), loaded)
+    }
+
+    @Test
     fun `rows that arrive while the rail is open take the focus when it closes`() {
         val rows = MutableSharedFlow<List<VideoRow>>(extraBufferCapacity = 1)
         val loader = FeedLoader({ rows }, FakeConnection(), CoroutineScope(Dispatchers.Main.immediate))
@@ -272,12 +544,12 @@ class ShellTest {
             override val railEntry = home.railEntry
 
             override fun NavGraphBuilder.register(navController: NavController) {
-                composable<HomeRoute> { FeedPage(loader, onOpen = {}) }
+                page<HomeRoute> { FeedPage(loader, onOpen = {}) }
             }
         }
         val clock = tv.compose.mainClock
         clock.autoAdvance = false // While it waits the page turns for ever.
-        tv.show { CathodeTheme { Shell(setOf(feature)) } }
+        tv.show { CathodeTheme { Shell(setOf(feature), accounts) } }
         clock.advanceTimeBy(1_000)
         assertFocused("feed")
         tv.press(Key.DirectionLeft)

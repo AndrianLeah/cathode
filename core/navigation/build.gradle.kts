@@ -8,4 +8,5 @@ plugins {
 dependencies {
     api(libs.navigation.compose)
     api(libs.serialization.json)
+    implementation(project(":core:designsystem"))
 }

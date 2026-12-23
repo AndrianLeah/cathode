@@ -13,6 +13,7 @@ androidxHilt = "1.4.0"
 navigation = "2.10.2"
 coil = "3.7.0"
 palette = "1.1.0"
+zxing = "3.5.4"
 serialization = "1.13.0"
 robolectric = "4.18.1"
 androidxTestCore = "1.7.0"
@@ -69,6 +70,7 @@ serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-jso
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 palette = { module = "androidx.palette:palette", version.ref = "palette" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTestCore" }

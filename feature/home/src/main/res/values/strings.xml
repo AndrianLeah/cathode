@@ -2,4 +2,8 @@
 <resources>
     <!-- The section on the rail. -->
     <string name="home_name">Home</string>
+    <!-- Over what is live, when the service has nothing to suggest; the button beside it says "Sign in". -->
+    <string name="home_sign_in">Sign in, and Home fills with videos for you</string>
+    <!-- The same when the service no longer takes the account's sign-in. -->
+    <string name="home_sign_in_again">Sign in again, and Home fills with videos for you</string>
 </resources>

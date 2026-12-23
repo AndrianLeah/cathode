@@ -14,13 +14,18 @@
   `gradle/linkage-allowed.txt`, under a comment that says why.
 - **Each piece of logic in one place:** shell helpers live in `scripts/lib.sh`, and `scripts/check.sh` is the one list
   of checks, run both locally and by CI.
+- **Between commits `scripts/check.sh --quick`** (the tests and every check but the release build's); the whole
+  `scripts/check.sh` before a push.
 - **Modules:**
   - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run.
-  - `:feature:home`, `:feature:live`: the pages, one module each, on core modules only, never on another feature.
+  - `:feature:home`, `:feature:live`, `:feature:subscriptions`, `:feature:library`, `:feature:account` (Sign in and
+    Accounts): the pages, one module each, on core modules only, never on another feature.
   - `:feature:player`: the player's screen, over any `Player` of `:core:model`. It has no `FeatureEntry`: no page
     navigates to it, the engine opens it in `:app`'s `PlaybackActivity`.
-  - `:core:feed`: rows of videos: how they load, wait, fail and move with the focus.
-  - `:core:navigation`: what a feature gives the shell (`FeatureEntry`) and the routes features share.
+  - `:core:feed`: videos in rows (`FeedPage`), or in a grid beside the column of an account's lists (`ListsPage`): how
+    they load, wait, fail and move with the focus. A page that needs somebody signed in stands in `WithAccount`.
+  - `:core:navigation`: what a feature gives the shell (`FeatureEntry`) and the routes features share. A page that
+    covers the rail too says so with `TakeFullScreen`.
   - `:core:designsystem`: tokens, generated from `design/tokens.json`, and components.
   - `:core:model`: the types and interfaces all of them speak, without Android.
   - `:core:engine`: the bridge.
@@ -30,13 +35,30 @@
 - **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.focusOf`.
 - **What can take the focus never stands around what can:** Compose would spend Back on moving the focus out to it, and
   the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.
-- **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, or with `--player` over a video that
-  plays, and says how long each frame took; run it for every change to what either draws. A page keeps to it by drawing
-  again only what a step changes (each card has its own `CardLook`), by composing nothing that does not show yet, and by
-  being few nodes to an accessibility service: the Shield has one on for the remote's keys, and Android goes through
-  every node many times a second. Over a video, where nothing moves until a key is pressed, what the first key brings is
-  made ahead, out of sight (`Fading`'s `ahead`), and drawn once, too faint to be seen: the first time an app draws a kind
-  of shape or picture, Android gets a program for it ready, for up to 0.1 s.
+- **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--player` over a video that
+  plays or with `--lists` through an account's channels, and says how long each frame took; run it for every change to
+  what either draws. A page keeps to it by drawing again only what a step changes (each card has its own `CardLook`), by
+  composing nothing that does not show yet, and by being few nodes to an accessibility service: the Shield has one on
+  for the remote's keys, and Android goes through every node many times a second. Over a video, where nothing moves
+  until a key is pressed, what the first key brings is made ahead, out of sight (`Fading`'s `ahead`), and drawn once,
+  too faint to be seen.
+- **Each kind of drawing once as the app starts:** the first time an app draws a kind of shape, picture or word Android
+  gets a program for it ready, for up to 0.16 s, and what it keeps from one start to the next is little. So `DrawnAhead`
+  draws one of each under the black, and opens the fonts of other alphabets; a page that draws what it does not have yet
+  adds it there.
+- **What fades is `faded`**, never a layer's own `alpha`: for that Android draws it on a picture apart first, at each
+  frame. For the same reason a page (`page<Route>` of `:core:navigation`, never `composable`) comes out of the black, and
+  does not fade into the one before.
+- **What is many comes little by little:** a list that fills the screen, or a row of cards, composes a few with each frame
+  (`Turns`); a held key goes through rows ten a second (`HeldKey`), and what it runs past gets neither tone nor larger
+  words (`passedBy`); pictures are read one at a time, into the app's own memory (`pictureLoader`).
+- **The letters of what comes are found before it is drawn:** for one that has not shown yet Android reads the font's file,
+  and the page waits. So `WordsAhead` measures the cards' words on another thread, as soon as the videos are known.
+- **A list keeps as much ready behind as ahead** (`ROWS_READY`): why is there. In a test it makes nothing ahead, unless
+  the test asks for it with `TvRule.makeAhead()`.
+- **One shape, one node:** with an accessibility service on, Compose goes through the whole page again whenever a layer
+  that clips gets another `Shape`, so one that changes as it moves is one object (`GrowingCorners`); and what takes the
+  focus is a single node that says it all (`saysAll`). What does not show, or is run past, is not read (`readAloud`).
 - **No large `Path` that changes from frame to frame:** Android paints one on the processor, as many pixels as it covers,
   and sends them to the graphics each time; on the Shield that cost up to 0.1 s. Draw rectangles, round ones and lines
   (`RoundCorners` in the player's `Stage`); a path is for what is small, or stays as it is.
@@ -49,6 +71,9 @@
   `design/cathode.figcraft`, for you to look at.
 - **Devices:** the emulator `Cathode_API30` only, started on port 5580 (`emulator-5580`); `Cathode_API26` on 5582 for
   Android 8. Never `XtraTV_API30` or `ShieldLauncherTV`. The Shield (192.168.1.142:5555) only with Andrian's OK in chat.
+- **A real account stays on its device:** no code, token, name, address or title of a video of one goes in a log, a commit
+  or a message; a failed sign-in logs the error's class only, since the engine's text has the code in it. Who signs in
+  types it themself. Tests use `maya@example.com`, `service.example/activate` and `KVQ-TMB-RWX`.
 - **No service names:** the code, the docs, the labels, the app's name and its icon name no video service; SmartTube
   appears only as the engine's source. Only the engine's own package and class names, inside `:core:engine`, carry
   one; its modules are published under neutral names (`scripts/check-names.sh` checks).

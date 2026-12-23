@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The title of the page. -->
+    <string name="sign_in_name">Sign in</string>
+    <!-- The three things to do on the phone. The address stands on a line of its own; the code stands under the second. -->
+    <string name="sign_in_step_open">Scan the QR code with your phone, or open\n%1$s</string>
+    <string name="sign_in_step_enter">Enter this code</string>
+    <string name="sign_in_step_choose">Choose the account to use on this TV</string>
+    <!-- Beside a shape that moves: before the code is there, and then until the phone has signed in. -->
+    <string name="sign_in_getting_code">Getting a code</string>
+    <string name="sign_in_waiting">Waiting for your phone</string>
+
+    <!-- The page of the accounts, and the line under its title. -->
+    <string name="accounts_name">Accounts</string>
+    <string name="accounts_note">Cathode opens with the last account you used.</string>
+    <string name="accounts_add">Add account</string>
+    <!-- Under the account you are on, and in the question that follows. -->
+    <string name="accounts_remove">Remove</string>
+    <!-- The question: the account's name. -->
+    <string name="accounts_remove_title">Remove %1$s from this TV?</string>
+    <string name="accounts_remove_body">This deletes only the sign-in kept on this TV: the account itself doesn\'t change. To use it here again, you sign in with a new code.</string>
+    <!-- Leaves the sign-in, and answers the question. -->
+    <string name="account_cancel">Cancel</string>
+</resources>

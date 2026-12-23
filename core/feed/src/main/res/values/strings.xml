@@ -8,4 +8,9 @@
     <string name="feed_error_body">Try again in a moment. If it keeps happening, restart Cathode.</string>
     <!-- The button under both. -->
     <string name="feed_try_again">Try again</string>
+    <!-- In place of a page when the service no longer takes the account's sign-in: its name. -->
+    <string name="feed_sign_in_again_title">Sign in again</string>
+    <string name="feed_sign_in_again_body">%1$s\'s sign-in no longer works. That happens when a password changes.</string>
+    <!-- The button of a page that needs an account. -->
+    <string name="feed_sign_in">Sign in</string>
 </resources>

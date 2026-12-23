@@ -30,3 +30,8 @@ assert_contains "$keys" "hid -" "it presses the keys of a remote"
 assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "with a script that a shell can read"
 keys=$(python3 "$here/../smoothness.py" keys --player | tr -d '\r')
 assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "and so is the player's"
+keys=$(python3 "$here/../smoothness.py" keys --lists | tr -d '\r')
+assert_contains "$keys" "hid -" "an account's lists have their own ways of moving too"
+assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "in a script that a shell can read"
+assert_contains "$({ smooth; part 0 10; } | python3 "$here/../smoothness.py" report --lists)" "FAIL smoothness: 10 of 9" "and are measured whole"
+assert_contains "$(bash "$here/../smoothness.sh" --lists 2>&1)" "usage: scripts/smoothness.sh [--shield-ok] [--player | --lists] <apk>" "smoothness.sh knows them"

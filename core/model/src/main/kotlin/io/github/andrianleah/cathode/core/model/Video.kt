@@ -11,7 +11,12 @@ data class Video(
     /** How much has been watched, above 0 and up to 1; null when nothing is known. */
     val watched: Float?,
     val pictureUrl: String?,
+    /** Where it stands in the playlist it was found in, so that the player goes on with the next one. */
+    val place: PlaylistPlace? = null,
 )
+
+/** The video at [index] of the playlist [id]. */
+data class PlaylistPlace(val id: String, val index: Int)
 
 /** What stands in the corner of a video's picture. */
 sealed interface Badge {

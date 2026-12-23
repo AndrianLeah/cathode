@@ -12,10 +12,11 @@ import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 
 /** A page that is on its way: Material's shapes, one after the other. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Loading(modifier: Modifier = Modifier, start: Dp = Space.pageStart) {
-    PageMiddle(modifier, start) {
-        LoadingIndicator(Modifier.size(Size.loadingContainer).testTag("loading"), SysColor.primary)
-    }
+    PageMiddle(modifier, start) { LoadingShape() }
 }
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun LoadingShape() = LoadingIndicator(Modifier.size(Size.loadingContainer).testTag("loading"), SysColor.primary)

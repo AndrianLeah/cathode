@@ -9,7 +9,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -54,8 +53,7 @@ private fun Look(text: String, style: TextStyle, color: Color, alpha: () -> Floa
         text = text,
         style = style,
         color = color,
-        modifier = Modifier.graphicsLayer {
-            this.alpha = alpha().coerceIn(0f, 1f) // The spring runs a little past its ends.
+        modifier = Modifier.faded(alpha) {
             scaleX = scale()
             scaleY = scale()
             transformOrigin = TransformOrigin(0f, 1f)

@@ -13,6 +13,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import coil3.compose.setSingletonImageLoaderFactory
+import io.github.andrianleah.cathode.core.designsystem.picture.pictureLoader
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
@@ -21,10 +23,12 @@ import io.github.andrianleah.cathode.core.designsystem.token.Type
  * Cathode's look for Material's components: the tokens' colours, shapes and type, with the Expressive springs. Text keeps
  * the drawings' size whatever the TV's text scale is: they are made for a room's distance, and every line has its place.
  * Everything runs from left to right on every TV, as the remote's keys do: no language of Cathode's runs the other way.
+ * Pictures come from one loader, the [pictureLoader].
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CathodeTheme(content: @Composable () -> Unit) {
+    setSingletonImageLoaderFactory(::pictureLoader)
     CompositionLocalProvider(
         LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f),
         LocalLayoutDirection provides LayoutDirection.Ltr,

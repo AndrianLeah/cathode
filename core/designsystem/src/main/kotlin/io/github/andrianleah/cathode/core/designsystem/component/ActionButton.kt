@@ -21,24 +21,41 @@ import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 
-/** A page's main action. */
+/** A page's main action; [chosen] once it is done and stays so, as for a channel you have subscribed to. */
 @Composable
-fun ActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
-    Filled(Size.buttonSmall, Space.step8, Corner.small, onClick, modifier.testTag("action")) { focused, color ->
-        ExactText(label, if (focused) Type.labelLargeEmphasized else Type.labelLarge, color)
+fun ActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, chosen: Boolean = false) =
+    Small(label, if (chosen) ButtonLook.Chosen else ButtonLook.Filled, onClick, modifier.testTag("action"))
+
+/** What else there is to do: its label alone. */
+@Composable
+fun TextButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    Small(label, ButtonLook.Text, onClick, modifier)
+
+@Composable
+private fun Small(label: String, look: ButtonLook, onClick: () -> Unit, modifier: Modifier) =
+    Button(look, Size.buttonSmall, Space.step8, Corner.small, onClick, modifier) { focused, color ->
+        ExactText(label, if (focused || look != ButtonLook.Text) Type.labelLargeEmphasized else Type.labelLarge, color)
     }
 
 /** The one thing to do over a video: larger, with an icon. */
 @Composable
 fun PillButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
-    Filled(Size.buttonMedium, Space.step12, Corner.medium, onClick, modifier) { focused, color ->
+    Button(ButtonLook.Filled, Size.buttonMedium, Space.step12, Corner.medium, onClick, modifier) { _, color ->
         Icon(painterResource(icon), contentDescription = null, Modifier.size(Size.iconButtonMedium), color)
-        ExactText(label, if (focused) Type.titleMediumEmphasized else Type.titleMedium, color)
+        ExactText(label, Type.titleMediumEmphasized, color)
     }
 
-/** Red, white while it has the focus, its corners tightening while it is pressed. */
+/** What a button has behind it without the focus, and the colour of its words. */
+private enum class ButtonLook(val behind: Color?, val words: Color) {
+    Filled(SysColor.primary, SysColor.onPrimary),
+    Chosen(SysColor.primaryContainer, SysColor.onPrimaryContainer),
+    Text(null, SysColor.onSurface),
+}
+
+/** White while it has the focus, its corners tightening while it is pressed; round, unless it is a chosen one. */
 @Composable
-private fun Filled(
+private fun Button(
+    look: ButtonLook,
     height: Dp,
     sides: Dp,
     pressed: Dp,
@@ -51,9 +68,9 @@ private fun Filled(
         modifier = modifier
             .button(remote, onClick = onClick)
             .height(height)
-            .container(remote, SysColor.primary, corner = height / 2, pressed)
+            .container(remote, look.behind, if (look == ButtonLook.Chosen) Corner.medium else height / 2, pressed)
             .padding(horizontal = sides),
         horizontalArrangement = Arrangement.spacedBy(Space.step4),
         verticalAlignment = Alignment.CenterVertically,
-    ) { content(remote.focused, remote.content(SysColor.onPrimary)) }
+    ) { content(remote.focused, remote.content(look.words)) }
 }

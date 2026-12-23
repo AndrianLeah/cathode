@@ -423,7 +423,7 @@ but at rest.
 | Rail item | icon in `md.sys.color.on-surface-variant` | the rail opens; a white pill (`full`) around the icon and its label | a deep red pill, icon filled: behind the icon, or around both when open | white pill, icon filled |
 | Your account, on the open rail | its avatar, and its name in `md.sys.color.on-surface-variant` | a white pill (`full`) around both | while Accounts is open: a deep red pill, the avatar a square with `avatar-chosen` corners | white pill, the avatar square |
 | Row title | `title-large` in `md.sys.color.on-surface-variant` | the row you are on: `headline-large` emphasized in `md.sys.color.on-surface` | | |
-| Video card | the thumbnail; text on black | grows (`card/width-focused`); its tone around picture and text, `extra-large` corners; what you have watched becomes a wave; title larger and emphasized; at the Default size the cards after it move aside, at Compact the two nearest narrow; the row keeps room for two lines of title, so nothing under it moves | | |
+| Video card | the thumbnail; text on black | grows (`card/width-focused`); its tone around picture and text, `extra-large` corners; what you have watched becomes a wave; title larger and emphasized; at the Default size the cards after it move aside, at Compact the two nearest narrow; the row keeps room for two lines of title, so nothing under it moves; in a grid, where the other two of its row narrow, the rows under it make room for its picture, 45 lower | | |
 | Option, in a pane or a page | its label | white, round | deep red, `medium` corners; a check when several can be chosen | white, `medium` corners |
 | Button | text: its label; the page's main action: filled in `md.sys.color.primary` | white, round | "Subscribed": deep red, `medium` corners | white, `medium` corners |
 | Icon button | its icon | white, round | deep red, `medium` corners, icon filled | white, `medium` corners, icon filled |
@@ -448,7 +448,8 @@ but at rest.
 when chosen or on, as M3E does. The main is 48 × 48 (24 dp) and its glyph scales with the instance; the glyph takes the
 colour role of what it sits on, and its size is a `cathode.size.icon/*` token. In the app they are
 vector drawables of these icons only, exported from the sets as Android's XML at 24 dp
-(`core/designsystem/src/main/res/drawable/symbol_<name>.xml`, filled `symbol_<name>_filled.xml`).
+(`core/designsystem/src/main/res/drawable/symbol_<name>.xml`, filled `symbol_<name>_filled.xml`, unless the glyph has
+nothing to fill, as `history` and `playlist_play`).
 
 | Where | Icons |
 |---|---|
@@ -511,7 +512,7 @@ never copies. Text that changes from copy to copy is a text property. In code ea
 | `Waiting` | | Label | a `Loading indicator` beside title-medium: Cathode goes on by itself once the phone is done |
 | `QR code` | | | `qr` square, `surface` on `on-surface` with `extra-large` corners: dark on light, since not every phone reads the opposite. In the app it holds the address the service sends with the code |
 | `Preview` | `Cards=3, 4` | | `preview/*`, `extra-large` corners in `outline-variant`: two rows of cards in `surface-container-high`, the one with the focus in white |
-| `Question` | | Title, Body | in place of a dialog, `dialog` wide from `page-start`, halfway down, on `surface`, which fades into the `scrim` over the page as the open rail does: headline-large emphasized, body-medium, a `Button` filled and a text one; the focus starts on the safe one (Cancel), or on the action when it undoes nothing (Update now) |
+| `Question` | | Title, Body | in place of a dialog, `dialog` wide from `page-start`, halfway down, on `surface`, which fades into the `scrim` over the page as the open rail does: headline-large emphasized, body-medium, and two `Button`s, the first with the focus: the one that changes nothing (Cancel, before Remove), or the action when it undoes nothing (Update now, filled) |
 | `Message` | `Kind=Offline, Error, Signed out, Empty` | Title, Body (and Button, on or off) | an M3E shape (Cookie9Sided, Sunny, Cookie7Sided, Cookie6Sided) at `message-shape` behind an icon at `icon/message`: `wifi_off`, `error`, or the page's own; display-small emphasized, body-medium, a `Button` with what to do |
 | `Loading indicator` | | | `loading/container`, its first shape (SoftBurst) at `loading/indicator` in `primary` |
 | `Listening` | | Title | `mic` at `icon/message` on Cookie12Sided in `primary`, `listening` wide, inside another in `primary-container` that swells with the voice; display-small emphasized |

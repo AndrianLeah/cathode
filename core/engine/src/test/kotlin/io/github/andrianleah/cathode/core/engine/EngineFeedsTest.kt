@@ -4,9 +4,13 @@ import com.liskovsoft.mediaserviceinterfaces.ContentService
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import io.github.andrianleah.cathode.core.model.VideoRow
 import io.reactivex.Observable
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import java.io.IOException
 import kotlin.test.Test
@@ -15,9 +19,14 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class EngineFeedsTest {
-    private fun home(parts: Observable<List<MediaGroup>>) = EngineFeeds { fake("getHomeObserve" to parts) }.home()
-    private fun live(parts: Observable<List<MediaGroup>>) = EngineFeeds { fake("getLiveObserve" to parts) }.live()
+    private val session = FakeSession()
+
+    private fun feeds(content: () -> ContentService) = EngineFeeds(content, session)
+
+    private fun home(parts: Observable<List<MediaGroup>>) = feeds { fake("getHomeObserve" to parts) }.home()
+    private fun live(parts: Observable<List<MediaGroup>>) = feeds { fake("getLiveObserve" to parts) }.live()
 
     /** Home and Live are read the same way: each case holds for both. */
     private fun bothFeeds(
@@ -84,7 +93,7 @@ class EngineFeedsTest {
         val service = object : ContentService by fake<ContentService>("getHomeObserve" to Observable.just(listOf(first))) {
             override fun continueGroup(mediaGroup: MediaGroup?): MediaGroup? = pages.single { it.first === mediaGroup }.second
         }
-        return EngineFeeds { service }.home().first().single()
+        return feeds { service }.home().first().single()
     }
 
     @Test
@@ -123,8 +132,61 @@ class EngineFeedsTest {
         val service = object : ContentService by fake<ContentService>("getHomeObserve" to Observable.just(listOf(first))) {
             override fun continueGroup(mediaGroup: MediaGroup?): MediaGroup = throw IllegalStateException("offline")
         }
-        val next = assertNotNull(EngineFeeds { service }.home().first().single().next)
+        val next = assertNotNull(feeds { service }.home().first().single().next)
 
         assertEquals("offline", assertFailsWith<IllegalStateException> { next.load() }.message)
+    }
+
+    @Test
+    fun `nothing is asked for before it is known who is signed in`() = runTest {
+        val reading = object : Session by session {
+            val read = CompletableDeferred<Unit>()
+            override suspend fun ready() = read.await()
+        }
+        var asked = 0
+        val service = fake<ContentService>("getHomeObserve" to Observable.just(part(group("One", item("a")))))
+        val rows = async { EngineFeeds({ asked++; service }, reading).home().first() }
+        runCurrent()
+        assertEquals(0, asked)
+
+        reading.read.complete(Unit)
+
+        assertEquals("One", rows.await().single().title)
+        assertEquals(1, asked)
+    }
+
+    @Test
+    fun `a sign-in the service refuses does not keep a page from showing what anybody sees`() = runTest {
+        val refused = IllegalStateException("AuthError: invalid_grant")
+        session.refused = refused
+        val answers = mutableListOf(Observable.error(refused), Observable.just(part(group("One", item("a")))))
+        val service = object : ContentService by fake<ContentService>() {
+            override fun getLiveObserve(): Observable<List<MediaGroup>> = answers.removeAt(0)
+        }
+
+        assertEquals(listOf("One"), feeds { service }.live().toList().single().map { it.title })
+    }
+
+    @Test
+    fun `a sign-in refused twice in a row ends the feed`() = runTest {
+        val refused = IllegalStateException("AuthError: invalid_grant")
+        session.refused = refused
+        var asked = 0
+        val service = object : ContentService by fake<ContentService>() {
+            override fun getHomeObserve(): Observable<List<MediaGroup>> {
+                asked++
+                return Observable.error(refused)
+            }
+        }
+
+        assertFailsWith<IllegalStateException> { feeds { service }.home().toList() }
+        assertEquals(2, asked)
+    }
+
+    @Test
+    fun `what the service answers as to nobody is not shown to who is signed in`() = runTest {
+        session.overlooked = true
+        assertFailsWith<IllegalStateException> { home(Observable.just(part(group("Popular", item("a"))))).first() }
+        assertFailsWith<IllegalStateException> { home(Observable.empty()).first() }
     }
 }

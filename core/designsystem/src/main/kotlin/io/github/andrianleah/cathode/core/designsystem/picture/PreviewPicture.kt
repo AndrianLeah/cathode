@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.toIntSize
 import coil3.BitmapImage
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import coil3.size.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
 import io.github.andrianleah.cathode.core.model.Preview
@@ -64,7 +65,8 @@ private class Shown {
     var on: ImageBitmap? = null
 }
 
+/** A sheet, unlike a card's picture, comes alone, and is large: it goes to the graphics by itself, before it is drawn. */
 private suspend fun load(context: Context, address: String): ImageBitmap? {
-    val request = ImageRequest.Builder(context).data(address).size(Size.ORIGINAL).build()
+    val request = ImageRequest.Builder(context).data(address).size(Size.ORIGINAL).allowHardware(true).build()
     return (SingletonImageLoader.get(context).execute(request).image as? BitmapImage)?.bitmap?.asImageBitmap()
 }

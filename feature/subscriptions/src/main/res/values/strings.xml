@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page's name on the rail. -->
+    <string name="subscriptions_name">Subscriptions</string>
+    <!-- The first in the column of channels: the videos of all of them. -->
+    <string name="subscriptions_all">All</string>
+    <!-- Over the videos that were already there. -->
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="one">Your last visit, %d minute ago</item>
+        <item quantity="other">Your last visit, %d minutes ago</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="one">Your last visit, %d hour ago</item>
+        <item quantity="other">Your last visit, %d hours ago</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="one">Your last visit, %d day ago</item>
+        <item quantity="other">Your last visit, %d days ago</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="one">Your last visit, %d week ago</item>
+        <item quantity="other">Your last visit, %d weeks ago</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="one">Your last visit, %d month ago</item>
+        <item quantity="other">Your last visit, %d months ago</item>
+    </plurals>
+    <!-- With nobody signed in; the button under it says "Sign in". -->
+    <string name="subscriptions_signed_out">Sign in to see your channels</string>
+    <!-- What the page is for, when there is nothing on it yet. -->
+    <string name="subscriptions_body">New videos from the channels you subscribe to show up here.</string>
+    <!-- For who follows no channel. -->
+    <string name="subscriptions_no_channels">No channels yet</string>
+    <!-- For a channel without videos. -->
+    <string name="subscriptions_no_videos">No videos yet</string>
+    <string name="subscriptions_no_videos_body">What this channel posts shows up here.</string>
+</resources>

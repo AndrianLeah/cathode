@@ -4,9 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.lerp
-import io.github.andrianleah.cathode.core.designsystem.component.cardHeight
-import io.github.andrianleah.cathode.core.designsystem.component.cardWidth
-import io.github.andrianleah.cathode.core.designsystem.token.Size
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 import kotlin.math.floor
@@ -25,10 +23,10 @@ data class StripSizes(val card: Dp, val growth: Dp, val gap: Dp, val start: Dp) 
 }
 
 /** How much wider a video's card is with the focus. */
-internal val growth: Dp = Size.cardWidthFocused - Size.cardWidth
+internal val growth: Dp = CardSize.Default.growth
 
 /** The sizes of a row of videos, on a page that starts at [start]. */
-internal fun videoSizes(start: Dp) = StripSizes(cardWidth, growth, Space.cardGap, start)
+internal fun videoSizes(start: Dp) = StripSizes(CardSize.Default.width, growth, Space.cardGap, start)
 
 /** What a title takes when its row has the focus. */
 internal val titleHeight: Dp = Dp(Type.headlineLargeEmphasized.lineHeight.value)
@@ -55,7 +53,7 @@ internal fun Density.rowScroll(focused: Int, count: Int, sizes: StripSizes): Flo
 
 /** From one row to the next: the title, the cards and what is between them. */
 internal fun Density.rowHeight(hasWave: Boolean): Float =
-    (cardsTop + cardHeight(hasWave) + underCard).roundToPx().toFloat()
+    (cardsTop + CardSize.Default.height(hasWave) + underCard).roundToPx().toFloat()
 
 /** How far the page is scrolled when the focus is on the row at [focused]: that row stands at its top. */
 internal fun pageScroll(focused: Int, heights: List<Float>): Float {

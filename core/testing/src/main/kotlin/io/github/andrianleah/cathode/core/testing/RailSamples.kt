@@ -2,10 +2,14 @@ package io.github.andrianleah.cathode.core.testing
 
 import io.github.andrianleah.cathode.core.designsystem.R
 import io.github.andrianleah.cathode.core.designsystem.component.RailItem
+import io.github.andrianleah.cathode.core.designsystem.component.RailPerson
 
-/** The rail's items as drawing 38 has them, with nobody signed in. */
+/** The rail's items as the drawings have them: with nobody signed in, 38's. */
 object RailSamples {
     val english = items("Sign in", "Search", "Home", "Subscriptions", "Live", "Library", "Settings")
+
+    /** Drawing 3's, with Maya signed in. */
+    val signedIn = english.mapIndexed { index, item -> if (index == 0) item.copy(label = "Maya", person = RailPerson(null)) else item }
 
     /** Drawing 40's, the longest labels. */
     val german = items("Anmelden", "Suche", "Startseite", "Abonnements", "Live", "Mediathek", "Einstellungen")

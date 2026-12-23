@@ -8,7 +8,6 @@ import androidx.compose.ui.input.key.Key
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.component.RailItem
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
-import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.testing.RailSamples
 import io.github.andrianleah.cathode.core.testing.Samples
@@ -37,9 +36,7 @@ class HomePictureTest {
             }
         }
         tv.press(Key.DirectionRight)
-        val tone = Rect(701f, 400f, 710f, 420f)
-        tv.compose.waitUntil(10_000) { runCatching { tv.drawn(tone) { it != SysColor.surfaceContainer } }.isSuccess }
-        tv.compose.waitForIdle()
+        tv.waitForTone(Rect(701f, 400f, 710f, 420f))
     }
 
     @Test

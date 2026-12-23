@@ -88,4 +88,16 @@ object PlayerSamples {
         quality = Quality(1080, listOf(720, 480)),
     )
     val liveProgress = Progress(positionMs = 20_467_000, durationMs = 20_467_000, bufferedMs = 20_467_000)
+
+    /** The video of the drawings with Subscribe, like and dislike, 3:42:18 in; how you stand with it is the test's to say. */
+    val beach: PlayerState = PlayerState(
+        video = Samples.video("beach-noon", "Ten hours on an empty beach", "Quiet Hours", "5.6M views · 2 years ago", Badge.Text("10:00:00")),
+        phase = Phase.Playing,
+        hasPicture = true,
+        chapters = listOf(0, 5_938, 13_250, 17_312, 26_000).mapIndexed { i, startS -> chapter("beach-noon", "Part ${i + 1}", startS) },
+        upNext = upNext,
+        quality = Quality(1080, listOf(720, 480)),
+        captions = Tracks(listOf(english)),
+    )
+    val beachProgress = Progress(positionMs = 13_338_000, durationMs = 36_000_000, bufferedMs = 18_105_000)
 }

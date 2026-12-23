@@ -54,11 +54,24 @@ enum class MessageKind(
         SysColor.surfaceContainerHigh,
         SysColor.onSurfaceVariant,
     ),
+    SignedOut(
+        R.drawable.symbol_subscriptions,
+        MaterialShapes.Cookie7Sided,
+        SysColor.surfaceContainerHigh,
+        SysColor.onSurfaceVariant,
+    ),
+    Empty(
+        R.drawable.symbol_schedule,
+        MaterialShapes.Cookie6Sided,
+        SysColor.surfaceContainerHigh,
+        SysColor.onSurfaceVariant,
+    ),
 }
 
 /**
- * A page with nothing to show says why, and what to do about it. Its button takes the focus, unless [takesFocus] is false.
- * It stands in the middle of the room beside the rail, or of what begins [start] from the screen's side.
+ * A page with nothing to show says why, and what to do about it, if anything. Its button takes the focus, unless
+ * [takesFocus] is false. It stands in the middle of the room beside the rail, or of what begins [start] from the
+ * screen's side.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -66,28 +79,31 @@ fun Message(
     kind: MessageKind,
     title: String,
     body: String,
-    action: String,
+    action: String?,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     takesFocus: Boolean = true,
     start: Dp = Space.pageStart,
+    @DrawableRes icon: Int = kind.icon,
 ) {
     val button = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (takesFocus) button.requestFocus() }
+    LaunchedEffect(Unit) { if (takesFocus && action != null) button.requestFocus() }
     PageMiddle(modifier, start) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier.size(Size.messageShape).background(kind.container, kind.shape.toShape()).testTag("message shape"),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(kind.icon), contentDescription = null, Modifier.size(Size.iconMessage), kind.content)
+                Icon(painterResource(icon), contentDescription = null, Modifier.size(Size.iconMessage), kind.content)
             }
             Spacer(Modifier.height(Space.step12))
             Words(title, Type.displaySmallEmphasized, SysColor.onSurface, Modifier.testTag("message title"))
             Spacer(Modifier.height(Space.step4))
             Words(body, Type.bodyMedium, SysColor.onSurfaceVariant, Modifier.testTag("message body"))
-            Spacer(Modifier.height(Space.step12))
-            ActionButton(action, onAction, Modifier.focusRequester(button))
+            if (action != null) {
+                Spacer(Modifier.height(Space.step12))
+                ActionButton(action, onAction, Modifier.focusRequester(button))
+            }
         }
     }
 }

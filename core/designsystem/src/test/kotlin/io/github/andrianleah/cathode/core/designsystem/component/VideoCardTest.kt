@@ -7,16 +7,18 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
@@ -26,17 +28,22 @@ import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
+import io.github.andrianleah.cathode.core.testing.isOneToRead
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class VideoCardTest {
     @get:Rule val tv = TvRule()
 
     private var focus by mutableFloatStateOf(0f)
+    private var squeeze by mutableFloatStateOf(0f)
+    private var narrow by mutableStateOf(false)
+    private var passedBy by mutableStateOf(false)
     private var video by mutableStateOf(Samples.home[0].videos[1].copy(pictureUrl = null)) // Two lines, watched.
 
     /** The card where drawing 01 has the one with the focus. */
@@ -48,6 +55,88 @@ class VideoCardTest {
                 Box(Modifier.offset(356.dp, 76.dp)) { VideoCard(this@VideoCardTest.video, { this@VideoCardTest.focus }, {}, Modifier.testTag("card")) }
             }
         }
+    }
+
+    /** A Compact one where drawing 09 has the first at rest; [measured] counts how often it was. */
+    private fun showCompact(measured: () -> Unit = {}) = tv.show {
+        CathodeTheme {
+            Box(Modifier.offset(300.dp, 24.dp)) {
+                VideoCard(
+                    video, { focus }, {},
+                    Modifier.testTag("card").layout { card, room -> measured(); card.measure(room).run { layout(width, height) { place(0, 0) } } },
+                    CardSize.Compact, { squeeze }, narrow, { passedBy },
+                )
+            }
+        }
+    }
+
+    private fun lines(look: String) = listOf("title", "channel", "details").map { line -> tv.bounds(line, inside = look).run { top to bottom } }
+
+    @Test
+    fun `a Compact one is smaller at rest and with the focus`() {
+        video = video.copy(watched = null)
+        showCompact()
+        assertNear(Rect(600f, 48f, 980f, 262f), tv.bounds("picture"), 0.5f)
+        assertEquals(listOf(282f to 362f, 370f to 402f, 402f to 434f), lines("at rest"))
+        assertEquals(968f to 250f, tv.bounds("badge").run { right to bottom })
+
+        focus = 1f
+        assertNear(Rect(600f, 48f, 1060f, 307f), tv.bounds("picture"), 0.5f)
+        assertEquals(listOf(327f to 407f, 415f to 447f, 447f to 479f), lines("with the focus"))
+        assertEquals(620f, tv.bounds("title", inside = "with the focus").left)
+        assertNear(Rect(588f, 36f, 1072f, 499f), tv.drawn(Rect(500f, 0f, 1200f, 700f)) { it == SysColor.surfaceContainer })
+        assertEquals(499f - 48f, tv.bounds("card").height)
+    }
+
+    @Test
+    fun `beside the one with the focus a Compact one is squeezed, its words laid out for that`() {
+        video = video.copy(watched = 0.5f, title = "The lookout at the last bend, an hour before sunset")
+        showCompact()
+        val wide = tv.bounds("title", inside = "at rest").width
+
+        narrow = true
+        squeeze = 1f
+        assertNear(Rect(600f, 48f, 940f, 239f), tv.bounds("picture"), 0.5f)
+        assertEquals(380f to 340f, wide to tv.bounds("title", inside = "at rest").width)
+        assertEquals(259f to 339f, lines("at rest")[0])
+        assertEquals(928f to 227f, tv.bounds("badge").run { right to bottom })
+        val watched = tv.drawn(Rect(500f, 200f, 1100f, 260f)) { it == SysColor.primary }
+        assertNear(Rect(607f, 231f, 769f, 239f), watched, 2f) // It begins inside the picture's round corner.
+    }
+
+    @Test
+    fun `nothing is measured again while a Compact one grows or is squeezed`() {
+        var measured = 0
+        focus = 0.1f
+        showCompact { measured++ }
+        tv.compose.waitForIdle()
+        val before = measured
+
+        repeat(8) { step ->
+            focus = 0.2f + step / 10f
+            squeeze = 0.8f - step / 10f
+            tv.compose.waitForIdle()
+        }
+
+        assertEquals(before, measured)
+    }
+
+    @Test
+    fun `while a card grows, a service that reads the screen does not make Compose go through all of it at every frame`() {
+        tv.turnOnService()
+        focus = 0.1f
+        showCompact()
+
+        val read = tv.timesReadThrough {
+            repeat(8) { step ->
+                focus = 0.2f + step / 10f
+                squeeze = 0.8f - step / 10f
+                tv.compose.waitForIdle()
+            }
+        }
+
+        assertTrue(read <= 1, "$read times") // By itself it does when things have moved, ten times a second at most.
+        assertTrue(tv.timesReadThrough { video = video.copy(title = "Another") } > 0)
     }
 
     private fun move(focus: Float) = tv.compose.runOnIdle { this.focus = focus }
@@ -65,6 +154,16 @@ class VideoCardTest {
             Rect(700f, 140f, 1308f, 725f),
             tv.drawn(Rect(600f, 100f, 1400f, 800f)) { it == SysColor.surfaceContainer },
         )
+    }
+
+    @Test
+    fun `its picture's corners get larger with it`() {
+        fun corner() = tv.bounds("picture").run { (0..60).first { tv.colorAt(topLeft + Offset(it + 0.5f, 0.5f)) == SysColor.surfaceContainerHighest } }
+        show(focus = 0f)
+        val atRest = corner()
+
+        move(1f)
+        assertTrue(corner() > atRest + 4, "from $atRest to ${corner()}")
     }
 
     @Test
@@ -161,10 +260,34 @@ class VideoCardTest {
     @Test
     fun `a service that reads the screen meets one node, not each of its parts`() {
         show(focus = 1f)
+        assertTrue(tv.isOneToRead("card"))
+    }
 
-        fun SemanticsNode.met(): Int = 1 + if (config.isClearingSemantics) 0 else children.sumOf { it.met() }
-        val card = tv.compose.onNodeWithTag("card", useUnmergedTree = true).fetchSemanticsNode()
-        assertEquals(2, card.met()) // The card, and the one in it that hides its parts.
+    @Test
+    fun `what a card says does not change with how it looks`() {
+        fun modifiers() = tv.placed(hasTestTag("card")).single().layoutInfo.getModifierInfo().map { it.modifier }
+        showCompact()
+        val before = modifiers()
+
+        narrow = true // Composes it again.
+        tv.compose.waitForIdle()
+        assertEquals(before, modifiers())
+    }
+
+    @Test
+    fun `while a held key runs past it a card only grows, and gets the rest once that stops`() {
+        video = video.copy(watched = null)
+        passedBy = true
+        focus = 1f
+        showCompact()
+        assertNear(Rect(600f, 48f, 1060f, 307f), tv.bounds("picture"), 0.5f)
+        tv.compose.onNodeWithTag("with the focus", useUnmergedTree = true).assertDoesNotExist()
+        assertEquals(Color.Black, tv.colorAt(Offset(594f, 150f)))
+
+        passedBy = false
+        tv.compose.waitForIdle()
+        tv.compose.onNodeWithTag("with the focus", useUnmergedTree = true).assertExists()
+        assertEquals(SysColor.surfaceContainer, tv.colorAt(Offset(594f, 150f)))
     }
 
     @Test

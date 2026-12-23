@@ -9,22 +9,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import io.github.andrianleah.cathode.core.designsystem.R
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
+import io.github.andrianleah.cathode.core.testing.get
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 @RunWith(RobolectricTestRunner::class)
 class MessageTest {
@@ -78,6 +82,36 @@ class MessageTest {
         assertEquals(960f, tv.bounds("action").center.x, 0.5f)
         assertEquals(960f, tv.drawn(shape) { it == SysColor.surfaceContainerHigh }.center.x, 2f)
         tv.drawn(shape) { it == SysColor.onSurfaceVariant }
+    }
+
+    @Test
+    fun `signed out and empty have their own shapes, with the page's icon in them`() {
+        var kind by mutableStateOf(MessageKind.SignedOut)
+        var icon by mutableStateOf(R.drawable.symbol_subscriptions)
+        tv.show { CathodeTheme { Message(kind, "Sign in to see your channels", "New videos show up here.", "Sign in", {}, icon = icon) } }
+        fun shown(): List<Boolean> {
+            val shape = tv.bounds("message shape")
+            assertEquals(310f, tv.drawn(shape) { it == SysColor.surfaceContainerHigh }.run { maxOf(width, height) }, 10f)
+            val screen = tv.screen()
+            return (0 until 1024).map { screen[Offset(shape.left + (it % 32) * 10f, shape.top + (it / 32) * 10f)] == SysColor.onSurfaceVariant }
+        }
+        val subscriptions = shown()
+        icon = R.drawable.symbol_video_library
+        val library = shown()
+        kind = MessageKind.Empty
+        val empty = shown()
+
+        assertNotEquals(subscriptions, library)
+        assertEquals(library, empty)
+    }
+
+    @Test
+    fun `without anything to do it has no button, and stands in the middle all the same`() {
+        tv.show { CathodeTheme { Message(MessageKind.Empty, "Nothing saved yet", "They wait here for you.", action = null, {}) } }
+
+        tv.compose.onNodeWithTag("action").assertDoesNotExist()
+        val top = tv.bounds("message shape").top
+        assertEquals(1080f - top, tv.bounds("message body").bottom)
     }
 
     @Test

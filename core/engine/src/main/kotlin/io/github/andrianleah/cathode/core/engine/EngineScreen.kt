@@ -4,12 +4,16 @@ import android.annotation.SuppressLint
 import android.view.View
 import androidx.activity.ComponentActivity
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.liskovsoft.smartyoutubetv2.common.R
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem
+import io.github.andrianleah.cathode.core.model.Opinion
+import io.github.andrianleah.cathode.core.model.YourSide
 import java.io.InputStream
 
 /** What the engine asks of [EnginePlayback] through its screen, beside what its controller and its rows do. */
@@ -32,6 +36,9 @@ internal interface ScreenHost {
 
     /** The picture's proportions as the service gives them, before the first picture. */
     fun onAspect(ratio: Float)
+
+    /** The service has said how whoever is signed in, or a visitor, stands with the video. */
+    fun onYours(yours: YourSide)
     fun restart()
     fun reload()
 }
@@ -144,7 +151,26 @@ internal class EngineScreen(
     override fun showControls(show: Boolean) = Unit
     override fun isControlsShown(): Boolean = false
     override fun getButtonState(buttonId: Int): Int = 0
-    override fun setButtonState(buttonId: Int, buttonState: Int) = Unit
+
+    /**
+     * The engine tells how you stand with a video only by the buttons it lights. It puts them out for a new video, and
+     * sets them again as the service tells of it: only then does the last of them follow.
+     */
+    override fun setButtonState(buttonId: Int, buttonState: Int) {
+        if (buttonState == PlayerUI.BUTTON_ON) lit += buttonId else lit -= buttonId
+        if (buttonId == R.id.action_afr) host.onYours(yours)
+    }
+    private val lit = mutableSetOf<Int>()
+    private val yours: YourSide
+        get() = YourSide(
+            subscribed = R.id.action_subscribe in lit,
+            opinion = when {
+                R.id.action_thumbs_up in lit -> Opinion.Liked
+                R.id.action_thumbs_down in lit -> Opinion.Disliked
+                else -> Opinion.None
+            },
+        )
+
     override fun setChannelIcon(iconUrl: String?) = Unit
     override fun setSeekPreviewTitle(title: String?) = Unit
     override fun setNextTitle(nextVideo: EngineVideo?) = Unit

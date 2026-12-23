@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.core.engine
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import io.github.andrianleah.cathode.core.model.Badge
+import io.github.andrianleah.cathode.core.model.PlaylistPlace
 import io.github.andrianleah.cathode.core.model.Video
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -89,5 +90,16 @@ class VideoMappingTest {
         assertNull(item("u", type = MediaItem.TYPE_UNDEFINED).toVideo())
         assertNull(item(null).toVideo())
         assertNull(item(" ").toVideo())
+    }
+
+    @Test
+    fun `a video of a playlist knows its place there, and the engine gets it back`() {
+        val video = item("a", playlist = "PL1", index = 3).toVideo()!!
+        assertEquals(PlaylistPlace("PL1", 3), video.place)
+        assertEquals("PL1" to 3, video.toEngine().run { playlistId to playlistIndex })
+
+        val alone = item("b").toVideo()!!
+        assertNull(alone.place)
+        assertEquals(null to -1, alone.toEngine().run { playlistId to playlistIndex })
     }
 }

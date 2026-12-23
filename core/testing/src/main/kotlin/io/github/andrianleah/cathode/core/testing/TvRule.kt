@@ -1,17 +1,20 @@
 package io.github.andrianleah.cathode.core.testing
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.graphics.Bitmap
 import android.view.KeyEvent
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
@@ -19,8 +22,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.platform.InspectableValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
@@ -36,19 +39,31 @@ import androidx.test.core.app.ApplicationProvider
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.annotation.DelicateCoilApi
+import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import kotlinx.coroutines.Dispatchers
 import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowBuild
+import org.robolectric.shadows.ShadowTrace
 import java.io.File
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * The TV of a test: a 1920 × 1080 screen (robolectric.properties beside this), driven by a remote. Everything it
  * measures is in the drawings' px. [compose] does the rest: the clock, finding nodes, asserting.
  */
-class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRule {
+@OptIn(ExperimentalTestApi::class)
+class TvRule(
+    // A test starts as if a finger were on the screen: then nothing takes the focus, and Android does not find it a new
+    // place by itself when what had it goes, as it does on a TV.
+    val compose: ComposeContentTestRule = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard)),
+) : TestRule {
     private val restorer = StateRestorationTester(compose)
     private lateinit var activity: ComponentActivity
 
@@ -67,10 +82,7 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
 
     /** Draws [content] on the black every page of Cathode stands on. */
     fun show(content: @Composable () -> Unit) = restorer.setContent {
-        // Robolectric starts as if a finger were on the screen, and then nothing takes the focus.
-        val inputMode = LocalInputModeManager.current
         activity = LocalContext.current as ComponentActivity
-        SideEffect { inputMode.requestInputMode(InputMode.Keyboard) }
         Box(Modifier.fillMaxSize().background(Color.Black)) { content() }
     }
 
@@ -78,11 +90,9 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
     fun restore() = restorer.emulateSavedInstanceStateRestore()
 
     /** Presses and releases [key], [times] times. */
-    @OptIn(ExperimentalTestApi::class)
     fun press(key: Key, times: Int = 1) = repeat(times) { compose.onRoot().performKeyInput { pressKey(key) } }
 
     /** Holds [key] down for [ms], which repeats it as a remote does. */
-    @OptIn(ExperimentalTestApi::class)
     fun hold(key: Key, ms: Long) = compose.onRoot().performKeyInput {
         keyDown(key)
         advanceEventTime(ms)
@@ -112,9 +122,14 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
         return tagged.findRootCoordinates().localBoundingBoxOf(tagged, clipBounds = false)
     }
 
+    /** What is on the screen now. */
+    fun screen(): PixelMap = compose.onRoot().captureToImage().toPixelMap()
+
+    fun colorAt(point: Offset): Color = screen()[point]
+
     /** The smallest rectangle around the pixels of [within] whose colour is [wanted], in px of the screen. */
     fun drawn(within: Rect, wanted: (Color) -> Boolean): Rect {
-        val screen = compose.onRoot().captureToImage().toPixelMap()
+        val screen = screen()
         val area = within.intersect(Rect(0f, 0f, screen.width.toFloat(), screen.height.toFloat()))
         var found: Rect? = null
         for (y in area.top.toInt() until area.bottom.toInt()) {
@@ -129,6 +144,43 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
         return checkNotNull(found) { "Nothing of that colour is drawn in $within" }
     }
 
+    /** Waits until the focused card has its picture's tone, which shows in [within], somewhere on it beside picture and text. */
+    fun waitForTone(within: Rect) {
+        compose.waitUntil(10_000) { runCatching { drawn(within) { it != SysColor.surfaceContainer } }.isSuccess }
+        compose.waitForIdle()
+    }
+
+    /** Turns on a service that reads the screen, as many a TV has one for its remote's keys: before anything is shown. */
+    fun turnOnService() {
+        val services = ApplicationProvider.getApplicationContext<Context>().getSystemService(AccessibilityManager::class.java)
+        shadowOf(services).run {
+            setEnabledAccessibilityServiceList(listOf(AccessibilityServiceInfo()))
+            setEnabled(true)
+        }
+    }
+
+    /**
+     * Lists make ready what is past the screen's edges, as on a TV: before anything is shown. In a test they do not, unless
+     * Compose is told another name than that of the tests' own Android. And as it puts off to the next frame what took
+     * longer than one, on a busy PC that would be for ever: here a frame lasts long enough for anything.
+     */
+    fun makeAhead() {
+        ShadowBuild.setFingerprint("a TV's")
+        Class.forName("androidx.compose.foundation.lazy.layout.AndroidPrefetchScheduler").getDeclaredField("frameIntervalNs")
+            .apply { isAccessible = true }.setLong(null, TimeUnit.SECONDS.toNanos(10))
+    }
+
+    /** How often Compose goes through everything on the screen for that service, during [moving]: time that frames need. */
+    fun timesReadThrough(moving: () -> Unit): Int {
+        compose.waitForIdle()
+        val before = readThrough()
+        moving()
+        compose.waitForIdle()
+        return readThrough() - before
+    }
+
+    private fun readThrough() = ShadowTrace.getPreviousSections().count { it == "Compose:semantics:checkForSemanticsChanges" }
+
     /** Writes the screen as `build/pictures/<name>.png`, to set beside the drawing of that name. */
     fun savePicture(name: String) {
         val picture = File("build/pictures/$name.png").apply { parentFile!!.mkdirs() }
@@ -138,9 +190,20 @@ class TvRule(val compose: ComposeContentTestRule = createComposeRule()) : TestRu
     }
 }
 
+operator fun PixelMap.get(point: Offset): Color = this[point.x.toInt(), point.y.toInt()]
+
+/** The point at [degrees] clockwise from the top, at [reach] of the way from the middle to the edge. */
+fun Rect.along(degrees: Float, reach: Float): Offset {
+    val angle = Math.toRadians(degrees.toDouble())
+    return center + Offset((sin(angle) * width / 2 * reach).toFloat(), (-cos(angle) * height / 2 * reach).toFloat())
+}
+
 /** Whether a colour that is drawn is [other], but for a step or two of 255: what fades in stops one before its own. */
 fun Color.isAbout(other: Color): Boolean =
     listOf(red - other.red, green - other.green, blue - other.blue).all { abs(it) < 0.01f }
+
+/** Whether a service that reads the screen finds the one thing tagged [tag] whole, and nothing more inside it. */
+fun TvRule.isOneToRead(tag: String): Boolean = placed(hasTestTag(tag)).single().config.isClearingSemantics
 
 /** Fails unless each side of [actual] is within [px] of [expected]'s: a drawn edge fades over a pixel. */
 fun assertNear(expected: Rect, actual: Rect, px: Float = 1f) {

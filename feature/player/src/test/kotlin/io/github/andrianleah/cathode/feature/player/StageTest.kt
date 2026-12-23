@@ -7,11 +7,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.onRoot
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.testing.PlayerSamples
@@ -24,7 +21,7 @@ class StageTest : PlayerScreenTest() {
     private val stage = Rect(64f, 96f, 1072f, 663f)
     private val screen = Rect(0f, 0f, 1920f, 1080f)
 
-    private fun at(x: Float, y: Float) = tv.compose.onRoot().captureToImage().toPixelMap()[x.toInt(), y.toInt()]
+    private fun at(x: Float, y: Float) = tv.colorAt(Offset(x, y))
 
     private fun showGreen() = show { Box(it.background(Color.Green)) }
 

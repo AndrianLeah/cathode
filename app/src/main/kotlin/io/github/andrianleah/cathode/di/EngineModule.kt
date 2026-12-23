@@ -1,15 +1,19 @@
 package io.github.andrianleah.cathode.di
 
+import android.app.Application
 import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.andrianleah.cathode.core.engine.EngineAccounts
 import io.github.andrianleah.cathode.core.engine.EngineFeeds
 import io.github.andrianleah.cathode.core.engine.EngineOpener
+import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.Feeds
+import io.github.andrianleah.cathode.core.model.Lists
 import io.github.andrianleah.cathode.core.model.VideoOpener
 import javax.inject.Singleton
 
@@ -19,7 +23,20 @@ import javax.inject.Singleton
 internal object EngineModule {
     @Provides
     @Singleton
-    fun feeds(): Feeds = EngineFeeds()
+    fun engineAccounts(app: Application) = EngineAccounts(app)
+
+    @Provides
+    fun accounts(accounts: EngineAccounts): Accounts = accounts
+
+    @Provides
+    @Singleton
+    fun engineFeeds(accounts: EngineAccounts) = EngineFeeds(accounts)
+
+    @Provides
+    fun feeds(feeds: EngineFeeds): Feeds = feeds
+
+    @Provides
+    fun lists(feeds: EngineFeeds): Lists = feeds
 
     @Provides
     @Singleton

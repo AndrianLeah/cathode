@@ -5,6 +5,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import io.github.andrianleah.cathode.core.model.Badge
 import io.github.andrianleah.cathode.core.model.NextPage
+import io.github.andrianleah.cathode.core.model.PlaylistPlace
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoPage
 import io.github.andrianleah.cathode.core.model.VideoRow
@@ -47,6 +48,7 @@ internal fun MediaItem.toVideo(): Video? {
         badge = badge(isLive, badgeText),
         watched = watched(isLive, percentWatched.toFloat()),
         pictureUrl = cardImageUrl?.takeIf(String::isNotBlank),
+        place = playlistId?.takeIf(String::isNotBlank)?.let { PlaylistPlace(it, playlistIndex) },
     )
 }
 
@@ -71,6 +73,10 @@ internal fun Video.toEngine(): EngineVideo = EngineVideo.from(id).also {
     it.isLive = badge == Badge.Live
     it.badge = (badge as? Badge.Text)?.text
     it.percentWatched = watched?.let { part -> part * 100 } ?: NOT_WATCHED
+    place?.let { place ->
+        it.playlistId = place.id
+        it.playlistIndex = place.index
+    }
 }
 
 /** As the engine has it when the service says nothing. */
@@ -91,10 +97,12 @@ private fun EngineVideo.shownAs(title: String, second: CharSequence?): Video {
 
 private fun MediaGroup.videos(): List<Video> = mediaItems.orEmpty().mapNotNull(MediaItem::toVideo)
 
-/** This group as a row, or null when no video is left in it. */
-internal fun MediaGroup.toRow(content: ContentService): VideoRow? {
+/** This group as a row, from the first of its [pages] with a video in it, or null when none has one: Shorts are left out. */
+internal tailrec fun MediaGroup.toRow(content: ContentService, pages: Int = 1): VideoRow? {
     val videos = videos()
-    return if (videos.isEmpty()) null else VideoRow(title.orEmpty(), videos, nextPage(content))
+    if (videos.isNotEmpty()) return VideoRow(title.orEmpty(), videos, nextPage(content))
+    if (pages <= 1 || nextPageKey.isNullOrBlank()) return null
+    return (content.continueGroup(this) ?: return null).toRow(content, pages - 1)
 }
 
 /**
