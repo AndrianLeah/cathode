@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
  * From the screen's bottom to the cards' tops: their words end at the margin there, and their tone reaches past it. As in
  * every row, the videos it starts with decide whether there is room for a wave: it does not move while you are on it.
  */
-private fun cards(row: VideoRow) = CardSize.Default.height(hasWave = row.videos.any { it.watched != null }) - Space.focusInsetBottom + Space.step12
+private fun cards(row: VideoRow) = CardSize.Default.height(hasWave = row.cards.any { it.watched != null }) - Space.focusInsetBottom + Space.step12
 
 /** The videos that follow: open, with only their tops under the controls, or [over] the video alone, only ready. */
 internal data class UpNext(val row: VideoRow, val over: Showing) {
@@ -49,7 +49,7 @@ internal data class UpNext(val row: VideoRow, val over: Showing) {
  * gone with the controls they start again from the first.
  */
 @Composable
-internal fun BoxScope.UpNextRow(upNext: UpNext, onOpen: (Video) -> Unit) = key(upNext.row.videos.first().id) {
+internal fun BoxScope.UpNextRow(upNext: UpNext, onOpen: (Video) -> Unit) = key(upNext.row.cards.first().id) {
     val scope = rememberCoroutineScope()
     val following = remember(upNext.row) { Following(upNext.row, scope) }
     val cards = remember(upNext.row) { cards(upNext.row) }

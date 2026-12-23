@@ -16,8 +16,10 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import io.github.andrianleah.cathode.core.model.VideoRow
+import io.github.andrianleah.cathode.core.model.CardRow
+import io.github.andrianleah.cathode.core.model.Video
 import kotlinx.coroutines.CoroutineScope
+import kotlin.math.roundToInt
 
 /** The state of a page of rows, kept while the page is away and when the app has to stop. */
 @Composable
@@ -44,8 +46,9 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         private set
     internal val aboveRequester = FocusRequester()
 
-    /** What that takes over the first row, in px: nothing when it is not there. */
+    /** What that takes over the first row, in px: nothing when it is not there; and whether something in it takes the focus. */
     private var aboveHeight by mutableFloatStateOf(0f)
+    private var aboveTakesFocus = false
 
     /** Whether you are on the first card of the first row. */
     val atStart: Boolean get() = !isAbove && activeRow == 0 && activeCard(0) == 0
@@ -58,6 +61,9 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
 
     /** Whether Android's focus is in the rows. */
     internal var hasFocus = false
+
+    /** The same of what stands above them, when it is there also without them (see [Header]). */
+    internal var headerHasFocus = false
 
     private var savedCards by mutableStateOf(saved.drop(1))
 
@@ -92,7 +98,7 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         rows.clear()
         activeRow = 0
         wantedRow = 0
-        isAbove = false
+        isAbove = headerHasFocus
         focusOwed = false
     }
 
@@ -115,15 +121,15 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
 
     /**
      * Takes note of what the page shows now, before it is laid out. Should there be less than before, it starts again.
-     * [start] and [resting] are those of [VideoRows], and here only for the first time it shows; [above] is how tall
-     * what stands over the first row is, 0 without it.
+     * [start] and [resting] are those of [VideoRows], and here only for the first time it shows.
      */
-    internal fun fit(shown: List<VideoRow>, density: Density, start: Dp, resting: Boolean, above: Dp) {
+    internal fun fit(shown: List<CardRow<*>>, density: Density, start: Dp, resting: Boolean, above: Above?) {
         this.density = density
-        aboveHeight = with(density) { above.roundToPx() }.toFloat()
-        val leaves = isAbove && aboveHeight == 0f
+        aboveHeight = with(density) { above?.height?.roundToPx() ?: 0 }.toFloat()
+        aboveTakesFocus = above?.takesFocus == true
+        val leaves = isAbove && !aboveTakesFocus
         if (leaves) isAbove = false
-        val less = rows.withIndex().any { (index, row) -> row.count > (shown.getOrNull(index)?.videos?.size ?: 0) }
+        val less = rows.withIndex().any { (index, row) -> row.count > (shown.getOrNull(index)?.cards?.size ?: 0) }
         if (less) {
             savedCards = rows.map { it.active }
             rows.clear()
@@ -135,7 +141,7 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         }
         shown.forEachIndexed { index, row ->
             val known = rows.getOrNull(index)
-            if (known != null) known.count = row.videos.size
+            if (known != null) known.count = row.cards.size
             else rows += RowState(savedCards.getOrElse(index) { 0 }, row, density, start)
         }
         val nearest = wantedRow.coerceIn(0, rows.lastIndex.coerceAtLeast(0))
@@ -145,7 +151,7 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         activeRow = nearest
         vertical = Cursor(if (isAbove) ABOVE else nearest)
         showFocus()
-        if (hasFocus && awake == true) focusOwed = true
+        if ((hasFocus || leaves && headerHasFocus) && awake == true) focusOwed = true
     }
 
     /** Moves by one place, with a key that may be [held]; false when there is none that way. */
@@ -155,8 +161,8 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
             return rowsDown > 0
         }
         val row = activeRow + rowsDown
-        if (row == ABOVE && aboveHeight > 0f) {
-            moveAbove()
+        if (row == ABOVE && aboveTakesFocus) {
+            toAbove()
             return true
         }
         if (row !in rows.indices) return false
@@ -174,7 +180,7 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
 
     /** The same, when it went to what stands above the first row. */
     internal fun onAboveFocused() {
-        if (isAbove) focusOwed = false else if (!focusOwed) moveAbove()
+        if (isAbove) focusOwed = false else if (!focusOwed) toAbove()
     }
 
     private fun moveTo(row: Int, card: Int) {
@@ -188,8 +194,8 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         if (elsewhere) goTo(row)
     }
 
-    /** The first row stays where it is, and its card lets the focus go. */
-    private fun moveAbove() {
+    /** Goes to what stands above the first row, which stays where it is, and its card lets the focus go. */
+    internal fun toAbove() {
         isAbove = true
         activeRow = 0
         wantedRow = 0
@@ -200,10 +206,15 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
     private fun goTo(place: Int) {
         vertical.go(place, scope) {
             val before = pageScroll(list.firstVisibleItemIndex, heights())
-            list.scrollTo(between(vertical.value, rows.size) { pageScroll(it, heights()) }, before)
+            list.scrollTo(scroll(), before)
             showFocus()
         }
     }
+
+    private fun scroll(): Float = between(vertical.value, rows.size) { pageScroll(it, heights()) }
+
+    /** How far the first row has gone up from the top of the page, in px, and what stands over it with it: for a layer to read. */
+    fun scrolledAway(): Float = scroll().roundToInt().toFloat() // As the list does it.
 
     /** How much of the rows' titles shows, from 0 while they rest to 1. */
     internal fun titles(): Float = attention.nearness(1)
@@ -238,11 +249,12 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
 
 /** A row of the page. */
 @Stable
-internal class RowState(active: Int, row: VideoRow, density: Density, start: Dp) :
-    Strip(active, row.videos.size, videoSizes(start), density) {
+internal class RowState(active: Int, row: CardRow<*>, density: Density, start: Dp) :
+    Strip(active, row.cards.size, videoSizes(start), density) {
     /** Whether there is room for the wave under a picture, decided by the videos the row starts with. */
-    val hasWave = row.videos.any { it.watched != null }
-    val height = density.rowHeight(hasWave)
+    val hasWave = row.cards.any { (it as? Video)?.watched != null }
+    val hasTitle = row.title.isNotBlank()
+    val height = density.rowHeight(hasWave, hasTitle)
     private val requesters = mutableMapOf<Int, FocusRequester>()
 
     fun requester(card: Int): FocusRequester = requesters.getOrPut(card) { FocusRequester() }

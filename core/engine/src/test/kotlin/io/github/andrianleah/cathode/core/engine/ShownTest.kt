@@ -49,7 +49,7 @@ class ShownTest {
         shown.onSuggestions()
     }
 
-    private fun upNext() = state.upNext?.videos?.map { it.id }
+    private fun upNext() = state.upNext?.cards?.map { it.id }
 
     @Test
     fun `a new video starts with nothing of the one before but its speed`() {

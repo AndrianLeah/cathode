@@ -526,7 +526,7 @@ class ListsPageTest {
 
     @Test
     fun `a page may divide a list's videos in sections`() {
-        show(sections = { _, row -> listOf(VideoRow("New", row.videos.take(1)), VideoRow("Before", row.videos.drop(1), row.next)) })
+        show(sections = { _, row -> listOf(VideoRow("New", row.cards.take(1)), VideoRow("Before", row.cards.drop(1), row.next)) })
 
         tv.compose.onNodeWithText("Before").assertExists()
         press("down", "ok")

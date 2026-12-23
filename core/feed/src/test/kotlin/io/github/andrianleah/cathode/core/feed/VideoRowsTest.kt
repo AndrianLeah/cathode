@@ -132,6 +132,24 @@ class VideoRowsTest {
     }
 
     @Test
+    fun `a row without a title begins with its cards, and the next one is as far as ever`() {
+        show(listOf(row("", 4), row("b", 4)))
+
+        assertEquals(48f, picture(0, 0).top, 1f)
+        assertEquals(813f - 104f, picture(1, 0).top, 1f)
+    }
+
+    @Test
+    fun `how far the first row has gone is told, for what stands over it`() {
+        show(listOf(row("a", 4), row("b", 4)))
+        assertEquals(0f, tv.compose.runOnIdle { state.scrolledAway() }, 1f)
+
+        tv.press(Key.DirectionDown)
+
+        assertEquals(661f, tv.compose.runOnIdle { state.scrolledAway() }, 1f)
+    }
+
+    @Test
     fun `from the third card on the focus stays in the second place, until the row ends`() {
         show(listOf(row("a", 6)))
         tv.press(Key.DirectionRight, times = 2)
@@ -350,7 +368,7 @@ class VideoRowsTest {
         tv.press(Key.DirectionDown)
         assertFocused(1, 0)
 
-        tv.compose.runOnIdle { rows = listOf(twice[0], twice[1].copy(videos = twice[1].videos + twice[0].videos)) }
+        tv.compose.runOnIdle { rows = listOf(twice[0], twice[1].copy(cards = twice[1].cards + twice[0].cards)) }
         assertFocused(1, 0)
         tv.press(Key.DirectionUp)
         assertFocused(0, 2)

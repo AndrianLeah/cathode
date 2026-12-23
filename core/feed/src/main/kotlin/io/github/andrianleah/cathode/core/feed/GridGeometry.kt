@@ -24,7 +24,7 @@ internal class GridLine(val first: Int, val videos: List<Video>, val title: Stri
 /** The lines of [sections], each section on lines of its own. */
 internal fun gridLines(sections: List<VideoRow>): List<GridLine> = buildList {
     var first = 0
-    for (section in sections) section.videos.chunked(COLUMNS).forEachIndexed { index, videos ->
+    for (section in sections) section.cards.chunked(COLUMNS).forEachIndexed { index, videos ->
         add(GridLine(first, videos, section.title.takeIf { index == 0 && it.isNotEmpty() }))
         first += videos.size
     }

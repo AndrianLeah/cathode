@@ -45,7 +45,7 @@ class FeedPageTest {
     private val opened = mutableListOf<Video>()
     private var loads = 0
     private var clock = 0L
-    private lateinit var loader: FeedLoader
+    private lateinit var loader: FeedLoader<Video>
 
     private val rows = List(3) { row -> VideoRow("row $row", List(6) { Video("$row $it", "$row $it", "", "", null, null, null) }) }
 

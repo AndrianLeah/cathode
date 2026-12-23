@@ -67,7 +67,7 @@ fun VideoGrid(
     // While a held key runs ahead, the card with Android's focus is not yet the one that looks it: OK is for the latter.
     val open = remember(state) { { state.video?.let { currentOpen(it) } ?: Unit } }
 
-    WordsAhead(remember(sections) { sections.flatMap { it.videos } }, CardSize.Compact)
+    WordsAhead(remember(sections) { sections.flatMap { it.cards } }, CardSize.Compact)
     CompositionLocalProvider(LocalBringIntoViewSpec provides NeverByFocus) {
         LazyColumn(
             state = state.list,

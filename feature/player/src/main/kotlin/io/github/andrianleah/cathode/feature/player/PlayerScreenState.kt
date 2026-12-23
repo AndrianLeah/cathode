@@ -147,7 +147,7 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
             }
             Showing.Controls -> when (key) {
                 Key.DirectionUp -> show(Showing.Seeking)
-                Key.DirectionDown -> if (!player.state.value.upNext?.videos.isNullOrEmpty()) show(Showing.UpNext)
+                Key.DirectionDown -> if (!player.state.value.upNext?.cards.isNullOrEmpty()) show(Showing.UpNext)
                 else -> return false
             }
             Showing.Seeking -> when (key) {

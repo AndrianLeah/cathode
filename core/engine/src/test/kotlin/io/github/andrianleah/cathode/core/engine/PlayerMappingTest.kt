@@ -127,7 +127,7 @@ class PlayerMappingTest {
 
         val row = assertNotNull(suggestions.upNext(playing = "x"))
 
-        assertEquals(listOf("a", "b"), row.videos.map { it.id })
+        assertEquals(listOf("a", "b"), row.cards.map { it.id })
         assertNull(row.next)
     }
 
@@ -136,8 +136,8 @@ class PlayerMappingTest {
         suggestions.update(engineGroup(1, listOf(engineVideo("a"), engineVideo("b"), engineVideo("c")), "Playlist"))
         suggestions.update(engineGroup(2, listOf(engineVideo("d"))))
 
-        assertEquals(listOf("c"), suggestions.upNext(playing = "b")?.videos?.map { it.id })
-        assertEquals(listOf("d"), suggestions.upNext(playing = "c")?.videos?.map { it.id })
+        assertEquals(listOf("c"), suggestions.upNext(playing = "b")?.cards?.map { it.id })
+        assertEquals(listOf("d"), suggestions.upNext(playing = "c")?.cards?.map { it.id })
     }
 
     @Test
@@ -163,7 +163,7 @@ class PlayerMappingTest {
 
         videos += engineVideo("c")
         suggestions.update(group)
-        assertEquals(listOf("c"), page.await().videos.map { it.id })
+        assertEquals(listOf("c"), page.await().cards.map { it.id })
         assertNotNull(page.await().next)
     }
 
@@ -174,7 +174,7 @@ class PlayerMappingTest {
         val page: VideoPage = assertNotNull(suggestions.upNext(playing = "x")?.next).load()
 
         assertEquals(10_000, currentTime)
-        assertEquals(emptyList(), page.videos)
+        assertEquals(emptyList(), page.cards)
         assertNotNull(page.next)
     }
 
@@ -211,11 +211,11 @@ class PlayerMappingTest {
         assertEquals(-1, suggestions.indexOf(engineGroup(3, emptyList())))
 
         suggestions.update(engineGroup(1, listOf(engineVideo("d"))).apply { action = VideoGroup.ACTION_REPLACE })
-        assertEquals(listOf("d"), suggestions.upNext(playing = "x")?.videos?.map { it.id })
+        assertEquals(listOf("d"), suggestions.upNext(playing = "x")?.cards?.map { it.id })
         assertEquals(0, suggestions.indexOf(group))
 
         suggestions.remove(engineGroup(1, listOf(engineVideo("d"))))
-        assertEquals(listOf("c"), suggestions.upNext(playing = "x")?.videos?.map { it.id })
+        assertEquals(listOf("c"), suggestions.upNext(playing = "x")?.cards?.map { it.id })
     }
 
     @Test

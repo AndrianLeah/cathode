@@ -141,7 +141,7 @@ class SeekingTest : PlayerScreenTest() {
         show()
         tv.press(Key.DirectionRight)
 
-        change { it.copy(video = PlayerSamples.upNext.videos[0], chapters = emptyList()) }
+        change { it.copy(video = PlayerSamples.upNext.cards[0], chapters = emptyList()) }
         later(1_000)
 
         assertVideo()

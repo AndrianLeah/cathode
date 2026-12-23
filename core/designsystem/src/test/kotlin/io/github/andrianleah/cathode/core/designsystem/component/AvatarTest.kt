@@ -96,7 +96,7 @@ class AvatarTest {
         show()
         assertTrue(isMayas(tv.colorAt(place.along(90f, 0.9f))))
 
-        picture = Samples.home[0].videos[1].pictureUrl // The loaf, on yellow.
+        picture = Samples.home[0].cards[1].pictureUrl // The loaf, on yellow.
         tv.compose.waitUntil(5_000) { !isMayas(tv.colorAt(place.along(90f, 0.9f))) }
         val left = runCatching { tv.drawn(place, ::isMayas) }.getOrNull()
         assertTrue(left == null || left.width < 2f, "$left")

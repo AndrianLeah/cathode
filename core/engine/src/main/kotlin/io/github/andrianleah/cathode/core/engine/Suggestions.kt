@@ -83,12 +83,12 @@ internal class Suggestions(private val askMore: (EngineVideo) -> Unit) {
         return videos.mapNotNull { video -> video.toVideo()?.also { given[it.id] = video } }
     }
 
-    private fun VideoGroup.next(): NextPage? = if (nextPageKey.isNullOrBlank()) null else More(id, videos.size)
+    private fun VideoGroup.next(): NextPage<Video>? = if (nextPageKey.isNullOrBlank()) null else More(id, videos.size)
 
     private fun changed() = changes.update { it + 1 }
 
     /** What a row holds after its first [known] videos. */
-    private inner class More(private val id: Int, private val known: Int) : NextPage {
+    private inner class More(private val id: Int, private val known: Int) : NextPage<Video> {
         private val row: VideoGroup? get() = rows.firstOrNull { it.id == id }
 
         override suspend fun load(): VideoPage {

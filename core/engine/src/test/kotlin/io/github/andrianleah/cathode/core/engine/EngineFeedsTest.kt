@@ -38,7 +38,7 @@ class EngineFeedsTest {
     }
 
     private fun part(vararg groups: MediaGroup): List<MediaGroup> = groups.toList()
-    private fun List<VideoRow>.ids() = map { row -> row.title to row.videos.map { it.id } }
+    private fun List<VideoRow>.ids() = map { row -> row.title to row.cards.map { it.id } }
 
     @Test
     fun `rows keep the engine's order and leave out what is not a video`() = bothFeeds(
@@ -104,9 +104,9 @@ class EngineFeedsTest {
         val row = rowWithPages(first, first to second, second to third)
 
         val page = assertNotNull(row.next).load()
-        assertEquals(listOf("b"), page.videos.map { it.id })
+        assertEquals(listOf("b"), page.cards.map { it.id })
         val last = assertNotNull(page.next).load()
-        assertEquals(listOf("c"), last.videos.map { it.id })
+        assertEquals(listOf("c"), last.cards.map { it.id })
         assertNull(last.next)
     }
 
@@ -122,7 +122,7 @@ class EngineFeedsTest {
 
         val page = assertNotNull(rowWithPages(first, first to null).next).load()
 
-        assertEquals(emptyList(), page.videos)
+        assertEquals(emptyList(), page.cards)
         assertNull(page.next)
     }
 

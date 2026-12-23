@@ -109,7 +109,7 @@ internal tailrec fun MediaGroup.toRow(content: ContentService, pages: Int = 1): 
  * The engine's plain call, not its observable: at a row's end the call returns null, while the observable ends with
  * the same kind of error as a lost connection.
  */
-private fun MediaGroup.nextPage(content: ContentService): NextPage? {
+private fun MediaGroup.nextPage(content: ContentService): NextPage<Video>? {
     if (nextPageKey.isNullOrBlank()) return null
     return NextPage {
         withContext(Dispatchers.IO) {

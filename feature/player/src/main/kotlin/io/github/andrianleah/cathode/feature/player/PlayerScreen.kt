@@ -132,7 +132,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
             Caption(player, Type.caption, bottom = clear)
         }
         Fading(screen.offered, Modifier.fillMaxSize()) { SkipButton(it, screen::skip, places.skip) }
-        val following = state.upNext?.takeIf { it.videos.isNotEmpty() }
+        val following = state.upNext?.takeIf { it.cards.isNotEmpty() }
         Fading(
             following?.takeIf { titled }?.let { UpNext(it, showing) }, Modifier.fillMaxSize(),
             ahead = alone?.let { following?.let { row -> UpNext(row, it) } },

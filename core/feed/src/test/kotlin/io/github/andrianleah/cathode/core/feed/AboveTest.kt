@@ -109,6 +109,29 @@ class AboveTest {
     }
 
     @Test
+    fun `with nothing in it that takes the focus, Up is for the page around`() {
+        above = Above(64.dp, takesFocus = false) { Box(Modifier.size(40.dp, 20.dp).testTag("above")) }
+        show()
+        assertEquals(152f + 128f, tv.bounds("picture", inside = "card 0 0").top, 1f)
+
+        tv.press(Key.DirectionUp)
+
+        assertEquals(listOf(Key.DirectionUp), passed)
+        assertFocused("card 0 0")
+    }
+
+    @Test
+    fun `once nothing in it takes the focus any more, that goes to the card`() {
+        show()
+        tv.press(Key.DirectionUp)
+
+        above = Above(64.dp, takesFocus = false) {}
+
+        assertFocused("card 0 0")
+        assertEquals(152f + 128f, tv.bounds("picture", inside = "card 0 0").top, 1f)
+    }
+
+    @Test
     fun `a held Up ends on it`() {
         show()
         tv.press(Key.DirectionDown)

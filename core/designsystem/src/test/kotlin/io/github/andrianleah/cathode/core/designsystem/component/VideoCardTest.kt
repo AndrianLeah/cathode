@@ -44,7 +44,7 @@ class VideoCardTest {
     private var squeeze by mutableFloatStateOf(0f)
     private var narrow by mutableStateOf(false)
     private var passedBy by mutableStateOf(false)
-    private var video by mutableStateOf(Samples.home[0].videos[1].copy(pictureUrl = null)) // Two lines, watched.
+    private var video by mutableStateOf(Samples.home[0].cards[1].copy(pictureUrl = null)) // Two lines, watched.
 
     /** The card where drawing 01 has the one with the focus. */
     private fun show(focus: Float = 0f, video: Video = this.video) {
@@ -302,7 +302,7 @@ class VideoCardTest {
 
     @Test
     fun `its tone is its picture's once it has had the focus`() {
-        show(focus = 1f, video = Samples.home[0].videos[1])
+        show(focus = 1f, video = Samples.home[0].cards[1])
         val aside = Rect(700f, 500f, 712f, 640f)
         val tone = Color(0xFF2E2712)
         tv.compose.waitUntil(5_000) { runCatching { tv.drawn(aside) { it == tone } }.isSuccess }

@@ -116,7 +116,7 @@ class SmokeRun(private val feeds: Feeds, private val accounts: Accounts, private
         }
         try {
             val found = withTimeoutOrNull(HOME_TIMEOUT_MS) {
-                listOf(lists.channels(), lists.library()).map { all -> all.size to lists.videos(all.first()).first().sumOf { it.videos.size } }
+                listOf(lists.channels(), lists.library()).map { all -> all.size to lists.videos(all.first()).first().sumOf { it.cards.size } }
             }
             when (found) {
                 null -> fail("lists", "not all within ${HOME_TIMEOUT_MS / 1000} s")
