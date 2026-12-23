@@ -24,8 +24,6 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomO
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
 import io.github.andrianleah.cathode.core.model.Opinion
-import io.github.andrianleah.cathode.core.model.Page
-import io.github.andrianleah.cathode.core.model.Pages
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Preview
@@ -40,7 +38,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -71,6 +68,9 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     }
     private var segments: Job? = null
     private val opinions = Opinions(sending, show = shown::onYours, changed = { changed.tryEmit(it) })
+
+    private val comments = EngineComments({ YouTubeServiceManager.instance().commentsService })
+    private val chat = EngineChat({ YouTubeServiceManager.instance().liveChatService })
 
     private val service get() = YouTubeServiceManager.instance().mediaItemService
 
@@ -252,7 +252,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
 
     private fun onMetadata(metadata: MediaItemMetadata) = shown.onAbout(
         metadata.videoId,
-        metadata.toAbout(comments = { Pages { Page(emptyList(), null) } }, chat = { emptyFlow() }),
+        metadata.toAbout(comments::of, chat::of),
     )
 
     /** Asked for only once the media opens: before, nobody knows whether the video is live, which has none. */
