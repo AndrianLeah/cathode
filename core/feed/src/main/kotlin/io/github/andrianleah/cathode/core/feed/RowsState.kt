@@ -144,7 +144,7 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         }
         shown.forEachIndexed { index, row ->
             val known = rows.getOrNull(index)
-            if (known != null) known.count = row.cards.size
+            if (known != null) known.grow(row.cards.size)
             else rows += RowState(savedCards.getOrElse(index) { 0 }, row, density, start)
         }
         val nearest = wantedRow.coerceIn(0, rows.lastIndex.coerceAtLeast(0))

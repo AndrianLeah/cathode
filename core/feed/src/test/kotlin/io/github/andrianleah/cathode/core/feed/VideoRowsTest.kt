@@ -40,6 +40,7 @@ import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
+import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -446,6 +447,52 @@ class VideoRowsTest {
         tv.press(Key.DirectionRight)
         assertFocused(0, 5)
         assertEquals(712f, picture(0, 5).left, 1f)
+    }
+
+    /** Where the pictures of the first row begin that the page has, by their places. */
+    private fun lefts() = (0..14).filter { tv.placed(hasTestTag(card(0, it))).isNotEmpty() }.associateWith { picture(0, it).left }
+
+    private fun furthest(before: Map<Int, Float>, after: Map<Int, Float>) =
+        before.keys.intersect(after.keys).maxOf { abs(after.getValue(it) - before.getValue(it)) }
+
+    /**
+     * Lets a row of five grow on its card at [from], or half way from there to the next, and then goes on: [down] or to the
+     * [right]. No key is pressed, since for the length of one a test goes through several frames at once.
+     */
+    private fun assertGrowsWithoutAJump(from: Int, onTheWay: Boolean, down: Int, right: Int, atMost: Float) {
+        val what = "from $from${if (onTheWay) " and a half" else ""}, then $down down and $right right"
+        tv.compose.runOnIdle { rows = listOf(row("a", 5), row("b", 5)) }
+        tv.compose.runOnIdle { state.toStart() }
+        tv.press(Key.DirectionRight, times = from)
+        tv.compose.waitForIdle()
+        tv.compose.mainClock.autoAdvance = false
+        if (onTheWay) {
+            tv.compose.runOnUiThread { state.move(cardsRight = 1) }
+            while (state.focusOf(0, from) > 0.5f) tv.compose.mainClock.advanceTimeByFrame()
+        }
+
+        var last = lefts()
+        fun assertAFrameMoves(atMost: Float) {
+            tv.compose.mainClock.advanceTimeByFrame()
+            val now = lefts()
+            assertTrue(furthest(last, now) < atMost, "$what: ${furthest(last, now)}")
+            last = now
+        }
+        tv.compose.runOnUiThread { rows = listOf(row("a", 15), row("b", 5)) }
+        repeat(2) { assertAFrameMoves(if (onTheWay) atMost / 2 else 1f) } // By the second one the page has heard of it.
+        assertTrue(tv.compose.runOnUiThread { state.move(down, right) }, what)
+        repeat(50) { assertAFrameMoves(atMost) }
+        tv.compose.mainClock.autoAdvance = true
+    }
+
+    @Test
+    fun `a row that grows while you are at its end does not jump, wherever you go next`() {
+        show(listOf(row("a", 5), row("b", 5)))
+        for ((down, right) in listOf(0 to 1, 0 to -1, 1 to 0)) {
+            assertGrowsWithoutAJump(from = 4, onTheWay = false, down, right, atMost = 268f)
+            assertGrowsWithoutAJump(from = 3, onTheWay = false, down, right, atMost = 268f)
+            assertGrowsWithoutAJump(from = 3, onTheWay = true, down, right, atMost = 268f)
+        }
     }
 
     @Test
