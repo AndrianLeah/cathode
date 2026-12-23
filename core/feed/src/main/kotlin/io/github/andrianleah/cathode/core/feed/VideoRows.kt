@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,8 +17,10 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
@@ -30,12 +33,21 @@ import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
 import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
 import io.github.andrianleah.cathode.core.designsystem.component.CardSize
+import io.github.andrianleah.cathode.core.designsystem.component.faded
+import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoRow
+import kotlinx.coroutines.flow.first
 
 /** A row asks for more videos when this many or fewer are left after the one you are on. */
 private const val FEW_LEFT = 4
+
+/** As many rows show at once, the last in part. */
+private const val ROWS_ON_SCREEN = 2
+
+/** As many cards of a row show at once, the last in part. */
+private const val CARDS_ON_SCREEN = 4
 
 /**
  * What a page has over its first row, and goes away with it: [height] tall, with what it leaves free under itself. In
@@ -89,12 +101,17 @@ fun VideoRows(
             state = state.list,
             modifier = modifier
                 .fillMaxSize()
+                .readAloud(!state.key.runs)
                 .onFocusChanged { state.hasFocus = it.hasFocus }
                 .focusProperties { onEnter = { if (resting) cancelFocusChange() else state.requestFocus() } }
                 .focusGroup()
                 .onKeyEvent { event ->
+                    state.key.hear(event)
+                    // A step down brings a whole row; one to the right a single card, which can keep up with the key.
+                    fun move(down: Int, right: Int) =
+                        if (down == 0) state.move(cardsRight = right) else state.key.tooSoon(event) || state.move(down, held = event.isRepeated)
                     // Right on the last card asks for more, should those already asked for have failed to come.
-                    event.moves(state::move) { key -> if (key == Key.DirectionRight && !state.isAbove) currentNearEnd(state.activeRow) }
+                    event.moves(::move) { key -> if (key == Key.DirectionRight && !state.isAbove) currentNearEnd(state.activeRow) }
                 },
             contentPadding = PaddingValues(top = Space.pageTop),
             userScrollEnabled = false,
@@ -112,7 +129,11 @@ private fun Row(row: VideoRow, index: Int, state: RowsState, start: Dp, onOpen: 
     val density = LocalDensity.current
     val own = state.row(index)
     val active by remember(state, index) { derivedStateOf { state.activeRow == index } }
-    Column(Modifier.height(with(density) { state.height(index).toDp() })) {
+    // A row that a held key runs past needs no card beyond the screen's edge: they come once the key is up.
+    val ready by produceState(!state.key.runs, state) { snapshotFlow { state.key.runs }.first { !it }.also { value = true } }
+    val turns = rememberTurns(first = own.active, atOnce = 1, onScreen = CARDS_ON_SCREEN)
+    val shows by remember(state, index) { derivedStateOf { index - state.activeRow in 0 until ROWS_ON_SCREEN } }
+    Column(Modifier.height(with(density) { state.height(index).toDp() }).then(turns).readAloud(shows)) {
         if (above != null) {
             Box(Modifier.height(above.height)) {
                 above.content(Modifier.focusOnce(state.focusOwed && state.isAbove, state.aboveRequester, state::onAboveFocused))
@@ -120,17 +141,21 @@ private fun Row(row: VideoRow, index: Int, state: RowsState, start: Dp, onOpen: 
         }
         RowTitle(
             row.title, active,
-            Modifier.graphicsLayer { alpha = state.titles().coerceIn(0f, 1f) }.padding(start = start, end = Space.playerSide),
+            Modifier.faded(state::titles).padding(start = start, end = Space.playerSide),
         )
         Spacer(Modifier.height(Space.rowTitle))
-        StripRow(own, row.videos.size, CardSize.Default.height(own.hasWave)) { card -> Card(row.videos[card], index, card, state, onOpen) }
+        val height = CardSize.Default.height(own.hasWave)
+        StripRow(own, row.videos.size, height, ready = ready) { card ->
+            turns.Item(card, room = Modifier.size(own.sizes.card, height)) { Card(row.videos[card], index, card, state, onOpen) }
+        }
     }
 }
 
 @Composable
 private fun Card(video: Video, row: Int, card: Int, state: RowsState, onOpen: () -> Unit) {
     val requester = remember(state, row, card) { state.row(row).requester(card) }
-    val awaited by remember(state, row, card) { derivedStateOf { state.focusOwed && state.isActive(row, card) } }
+    // A held key takes Android's focus along only where it stops, as in a grid.
+    val awaited by remember(state, row, card) { derivedStateOf { state.focusOwed && !state.key.runs && state.isActive(row, card) } }
     VideoCard(
         video = video,
         focus = { state.focusOf(row, card) },
@@ -139,5 +164,6 @@ private fun Card(video: Video, row: Int, card: Int, state: RowsState, onOpen: ()
             .graphicsLayer { translationX = growth.toPx() * state.asideOf(row, card) }
             .testTag("card $row $card")
             .cardFocus(requester, awaited) { state.onFocused(row, card) },
+        passedBy = remember(state) { { state.key.runs } },
     )
 }

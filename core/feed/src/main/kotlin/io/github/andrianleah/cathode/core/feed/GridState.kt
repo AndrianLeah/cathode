@@ -49,6 +49,8 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
         private set
     internal val activeLine: Int get() = lineOf(active)
 
+    internal val key = HeldKey(scope)
+
     /** The focus is to go to the active card, as soon as that is there to take it. */
     internal var focusOwed by mutableStateOf(false)
         private set
@@ -120,8 +122,8 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
         show()
     }
 
-    /** Moves by one place; false when there is none that way. */
-    internal fun move(linesDown: Int, right: Int): Boolean {
+    /** Moves by one place, with a key that may be [held]; false when there is none that way. */
+    internal fun move(linesDown: Int, right: Int, held: Boolean = false): Boolean {
         if (right != 0) {
             val to = active + right
             if (to < 0 || video == null || lineOf(to) != activeLine || to - lines[activeLine].first > lines[activeLine].videos.lastIndex) return false
@@ -129,6 +131,7 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
             moveTo(to)
         } else {
             val line = lines.getOrNull(activeLine + linesDown) ?: return false
+            key.moved(held)
             moveTo(line.first + column.coerceAtMost(line.videos.lastIndex))
         }
         return true
@@ -184,10 +187,11 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
 
     private fun moveTo(index: Int) {
         val line = activeLine
+        val before = columnOf(active)
         active = index
         wanted = index
         focusOwed = true
-        across.go(columnOf(index), scope, ::show)
+        if (columnOf(index) != before) across.go(columnOf(index), scope, ::show)
         if (activeLine != line) down.go(activeLine, scope) {
             list.scrollTo(between(down.value, lines.size, ::scrollOf), before = tops[list.firstVisibleItemIndex])
             show()
@@ -205,11 +209,12 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
     }
 
     private fun show(look: GridCardLook) {
-        val share = down.nearness(lineOf(look.index)) * attention.nearness(1)
+        val line = lineOf(look.index)
+        val share = down.nearness(line) * attention.nearness(1)
         // Never past the ends, where the three would no longer add up to the same width.
         val place = across.value.coerceIn(0f, COLUMNS - 1f)
         fun focus(column: Int) = share * (1f - abs(place - column)).coerceAtLeast(0f)
-        val column = columnOf(look.index)
+        val column = look.index - (lines.getOrNull(line)?.first ?: 0)
         look.focus = focus(column)
         look.squeeze = share - look.focus
         var aside = 0f
@@ -232,8 +237,9 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
 }
 
 /**
- * How the card at [index] of a grid looks while the focus moves, each heard only when it changes, as with [CardLook]: how much of the
- * focus it has, how much of its width it gives to the one that has it, both from 0 to 1, and how far aside it stands.
+ * How the card at [index] of a grid looks while the focus moves, each heard only when it changes, as with [CardLook]: how
+ * much of the focus it has, how much of its width it gives to the one that has it, both from 0 to 1, and how far aside it
+ * stands.
  */
 @Stable
 internal class GridCardLook(val index: Int) {

@@ -25,8 +25,11 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
@@ -185,6 +188,124 @@ class VideoRowsTest {
 
         assertFocused(0, 20)
         assertNear(Rect(712f, 152f, 1296f, 481f), picture(0, 20))
+    }
+
+    @Test
+    fun `a held Down goes through some ten rows a second, and a held Right past every card`() {
+        show(List(40) { row("r$it", 40) })
+        tv.hold(Key.DirectionDown, 1_500) // Repeated every 50 ms, from half a second on.
+        tv.compose.waitForIdle()
+        assertEquals(1 + 11, state.activeRow)
+
+        tv.hold(Key.DirectionRight, 1_500)
+        tv.compose.waitForIdle()
+        assertEquals(1 + 21, state.activeCard(state.activeRow))
+    }
+
+    @Test
+    fun `while Down is held the cards it runs past only grow, and the focus waits for where it stops`() {
+        show(List(40) { row("r$it", 3) })
+        fun largeWords() = tv.placed(hasTestTag("with the focus")).size
+        assertEquals(1, largeWords())
+
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.onRoot().performKeyInput {
+            keyDown(Key.DirectionDown)
+            advanceEventTime(900)
+        }
+        repeat(6) {
+            tv.compose.mainClock.advanceTimeByFrame()
+            assertEquals(0, largeWords())
+        }
+        assertTrue(state.activeRow > 3)
+        tv.compose.onNodeWithTag(card(1, 0), useUnmergedTree = true).assertIsFocused()
+
+        tv.compose.onRoot().performKeyInput { keyUp(Key.DirectionDown) }
+        tv.compose.mainClock.autoAdvance = true
+        tv.compose.waitForIdle()
+        assertFocused(state.activeRow, 0)
+        assertEquals(1, largeWords())
+    }
+
+    /** The cards that are made, on the screen or ready to come on it. */
+    private fun made(rows: Int, cards: Int) = (0 until rows).flatMap { row -> (0 until cards).map { row to it } }.filter { (row, card) ->
+        tv.compose.onAllNodes(hasTestTag(card(row, card)), useUnmergedTree = true)
+            .fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+    }
+
+    @Test
+    fun `the rows made ready below stay ready, as a step settles and as the next one starts`() {
+        tv.makeAhead()
+        show(List(12) { row("r$it", 6) })
+        tv.compose.waitForIdle()
+        tv.compose.mainClock.autoAdvance = false
+        repeat(3) {
+            val below = made(rows = 8, cards = 6).filter { (row) -> row > state.activeRow }
+            assertTrue(below.size >= 12, "$below")
+            tv.press(Key.DirectionDown)
+            repeat(40) {
+                assertEquals(emptyList<Pair<Int, Int>>(), below - made(rows = 8, cards = 6).toSet())
+                tv.compose.mainClock.advanceTimeByFrame()
+            }
+        }
+    }
+
+    @Test
+    fun `a row's cards come one with each frame, that with the focus first`() {
+        fun there() = made(rows = 1, cards = 6).map { (_, card) -> card }
+        tv.compose.mainClock.autoAdvance = false
+        show(listOf(row("a", 40)))
+        assertEquals(listOf(0), there())
+
+        val coming = List(6) { tv.compose.mainClock.advanceTimeByFrame().run { there().size } }
+        assertTrue((listOf(1) + coming).zipWithNext().all { (before, after) -> after - before in 0..1 }, "$coming")
+        assertEquals(listOf(0, 1, 2, 3), there())
+    }
+
+    @Test
+    fun `the cards of a row still to come are laid out as they are made, not all as it shows`() {
+        tv.makeAhead()
+        show(List(12) { row("r$it", 6) })
+        tv.compose.waitForIdle()
+        val widths = (0..3).map { tv.compose.onNodeWithTag(card(2, it), useUnmergedTree = true).fetchSemanticsNode().size.width }
+        assertEquals(List(4) { 496 }, widths)
+    }
+
+    @Test
+    fun `a service that reads the screen finds the two rows on it, not those that are ready around them`() {
+        tv.makeAhead()
+        show(List(12) { row("r$it", 6) })
+        fun toRead() = (0..11).filter { tv.compose.onAllNodes(hasTestTag(card(it, 0))).fetchSemanticsNodes(false).isNotEmpty() }
+        assertEquals(listOf(0, 1), toRead())
+
+        tv.press(Key.DirectionDown, times = 3)
+        assertEquals(listOf(3, 4), toRead())
+        assertTrue(made(rows = 12, cards = 1).size >= 5)
+    }
+
+    @Test
+    fun `what a held Down runs past has no more than shows, and is not read, until the key is up`() {
+        tv.makeAhead()
+        show(List(40) { row("r$it", 6) })
+        fun cards(row: Int) = (0..5).filter { tv.compose.onAllNodes(hasTestTag(card(row, it)), true).fetchSemanticsNodes(false).isNotEmpty() }
+        fun read() = (0..5).filter { tv.compose.onAllNodes(hasTestTag(card(state.activeRow, it))).fetchSemanticsNodes(false).isNotEmpty() }
+        tv.compose.waitForIdle()
+        assertEquals((0..5).toList() to (0..5).toList(), cards(0) to read())
+
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.onRoot().performKeyInput {
+            keyDown(Key.DirectionDown)
+            advanceEventTime(1_200)
+        }
+        repeat(6) {
+            tv.compose.mainClock.advanceTimeByFrame()
+            assertEquals(emptyList<Int>() to emptyList<Int>(), cards(state.activeRow).filter { it > 3 } to read())
+        }
+
+        tv.compose.onRoot().performKeyInput { keyUp(Key.DirectionDown) }
+        tv.compose.mainClock.autoAdvance = true
+        tv.compose.waitForIdle()
+        assertEquals((0..5).toList() to (0..5).toList(), cards(state.activeRow) to read())
     }
 
     @Test

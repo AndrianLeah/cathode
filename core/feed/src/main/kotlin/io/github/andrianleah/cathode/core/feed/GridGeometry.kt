@@ -32,8 +32,13 @@ internal fun gridLines(sections: List<VideoRow>): List<GridLine> = buildList {
 
 /** The line that has the video at [index]. Every frame of a move asks for it, and a list may have thousands of lines. */
 internal fun List<GridLine>.lineOf(index: Int): Int {
-    val found = binarySearchBy(index) { it.first }
-    return (if (found < 0) -found - 2 else found).coerceAtLeast(0) // Not found, it says where that would go: past its line.
+    var from = 0
+    var to = lastIndex
+    while (from < to) {
+        val middle = (from + to + 1) / 2
+        if (this[middle].first <= index) from = middle else to = middle - 1
+    }
+    return from
 }
 
 /** From one card of a line to the next. */

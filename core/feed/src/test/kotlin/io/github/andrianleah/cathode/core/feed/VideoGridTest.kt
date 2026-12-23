@@ -21,8 +21,12 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.model.Badge
@@ -35,6 +39,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The places are those of drawings 9 and 10, in their px. */
@@ -90,6 +95,88 @@ class VideoGridTest {
         val at = picture(line, column)
         assertEquals(left, at.left, 1f, "$line $column")
         assertEquals(right, at.right, 1f, "$line $column")
+    }
+
+    /** The lines whose words are laid out for a card beside the one with the focus. */
+    private fun narrowLines() = (0..9).filter { line ->
+        tv.placed(hasTestTag("title") and hasAnyAncestor(hasTestTag("card $line 2"))).any { it.size.width == 340 }
+    }
+
+    private fun largeWords() = tv.placed(hasTestTag("with the focus")).size
+
+    @Test
+    fun `while a key is held the lines it runs through only grow, and where it stops the words change`() {
+        show(section(1..90))
+        assertEquals(listOf(0) to 1, narrowLines() to largeWords())
+
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.onRoot().performKeyInput {
+            keyDown(Key.DirectionDown)
+            advanceEventTime(700)
+        }
+        repeat(6) {
+            tv.compose.mainClock.advanceTimeByFrame()
+            assertTrue(state.key.runs)
+            assertEquals(emptyList<Int>() to 0, narrowLines() to largeWords())
+        }
+
+        tv.compose.onRoot().performKeyInput { keyUp(Key.DirectionDown) }
+        tv.compose.mainClock.autoAdvance = true
+        tv.compose.waitForIdle()
+        assertEquals(listOf(state.activeLine) to 1, narrowLines() to largeWords())
+    }
+
+    @Test
+    fun `while a key is held Android's focus waits, and goes to where it stops`() {
+        show(section(1..90))
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.onRoot().performKeyInput {
+            keyDown(Key.DirectionDown)
+            advanceEventTime(900)
+        }
+        repeat(6) { tv.compose.mainClock.advanceTimeByFrame() }
+        assertTrue(state.activeLine > 3)
+        tv.compose.onNodeWithTag("card 1 0", useUnmergedTree = true).assertIsFocused()
+        // Nor is what it runs past read to anybody.
+        tv.compose.onNodeWithTag("card ${state.activeLine} 0").assertDoesNotExist()
+
+        tv.compose.onRoot().performKeyInput { keyUp(Key.DirectionDown) }
+        tv.compose.mainClock.autoAdvance = true
+        tv.compose.onNodeWithTag("card ${state.activeLine} 0").assertIsFocused()
+    }
+
+    @Test
+    fun `a held key goes through some ten lines a second, and no faster than they can be made`() {
+        show(section(1..90))
+        tv.hold(Key.DirectionDown, 1_500) // Repeated every 50 ms, from half a second on.
+        tv.compose.waitForIdle()
+        assertEquals(1 + 11, state.activeLine)
+    }
+
+    @Test
+    fun `as it first shows its lines come one with each frame, that with the focus first`() {
+        fun there() = (0..9).filter { tv.placed(hasTestTag("card $it 0")).isNotEmpty() }
+        tv.compose.mainClock.autoAdvance = false
+        show(section(1..90))
+        assertEquals(listOf(0), there())
+
+        val coming = List(6) { tv.compose.mainClock.advanceTimeByFrame().run { there().size } }
+        assertEquals(coming.sorted(), coming)
+        assertTrue((listOf(1) + coming).zipWithNext().all { (before, after) -> after - before <= 1 }, "$coming")
+        assertEquals(listOf(0, 1, 2), there())
+    }
+
+    @Test
+    fun `a key held on at the last line, or whose end is never heard, runs no more`() {
+        show(section(1..9))
+        tv.compose.onRoot().performKeyInput {
+            keyDown(Key.DirectionDown)
+            advanceEventTime(2_000)
+        }
+        tv.compose.waitForIdle()
+        assertEquals(2, state.activeLine)
+        assertFalse(state.key.runs)
+        assertEquals(listOf(2) to 1, narrowLines() to largeWords())
     }
 
     @Test

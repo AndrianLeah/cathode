@@ -81,7 +81,7 @@ class ListsPageTest {
     private fun row(list: String, count: Int = 9) =
         VideoRow("", List(count) { Video("$list-$it", "Video $it", "", "", null, null, null) })
 
-    private fun show(sections: (VideoList, VideoRow) -> List<VideoRow> = { _, row -> listOf(row) }) {
+    private fun show(settles: Boolean = true, sections: (VideoList, VideoRow) -> List<VideoRow> = { _, row -> listOf(row) }) {
         tv.compose.mainClock.autoAdvance = false
         val loader = ListsLoader(
             source = { listsAsked++; readLists() },
@@ -119,7 +119,7 @@ class ListsPageTest {
                 }
             }
         }
-        settle()
+        if (settles) settle()
     }
 
     private fun settle(ms: Long = 1_000) {
@@ -151,6 +151,16 @@ class ListsPageTest {
     private fun assertFirstVideo(of: String) {
         press("ok")
         assertEquals("$of-0", opened.last())
+    }
+
+    @Test
+    fun `as the page opens the names in the column come a few with each frame`() {
+        fun there() = (0..19).count { tv.placed(hasTestTag("list $it")).isNotEmpty() }
+        lists = playlists(20)
+        show(settles = false)
+        val coming = listOf(0, there()) + List(9) { tv.compose.mainClock.advanceTimeByFrame().run { there() } }
+        assertTrue(coming.zipWithNext().all { (before, after) -> after - before in 0..4 }, "$coming")
+        assertEquals(11, coming.last())
     }
 
     @Test

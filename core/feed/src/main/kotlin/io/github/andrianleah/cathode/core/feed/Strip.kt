@@ -31,6 +31,8 @@ import kotlin.math.roundToInt
 private fun ready(sizes: StripSizes) =
     ((sizes.card + sizes.gap) * 2).let { LazyLayoutCacheWindow(it, it, isNonScrollCachingEnabled = true) }
 
+private val NothingReady = LazyLayoutCacheWindow(Dp.Hairline, Dp.Hairline)
+
 /**
  * A row of [count] cards that nothing takes the focus in: the [active] one is larger, and stands in the second place as
  * long as the row does not end. Each [card] is told how much of the active one it is, from 0 to 1, to read as it draws.
@@ -54,10 +56,18 @@ fun CardStrip(
     }
 }
 
-/** The [count] cards of [strip], where it says. The row begins where the active card's tone does: what has gone by is cut there. */
+/**
+ * The [count] cards of [strip], where it says. The row begins where the active card's tone does: what has gone by is cut
+ * there. Unless it is to be [ready], only what shows is made.
+ */
 @Composable
 internal fun StripRow(
-    strip: Strip, count: Int, height: Dp, modifier: Modifier = Modifier, card: @Composable (index: Int) -> Unit,
+    strip: Strip,
+    count: Int,
+    height: Dp,
+    modifier: Modifier = Modifier,
+    ready: Boolean = true,
+    card: @Composable (index: Int) -> Unit,
 ) = LazyRow(
     state = strip.list,
     modifier = modifier
@@ -67,7 +77,7 @@ internal fun StripRow(
     contentPadding = PaddingValues(start = Space.focusInset, end = strip.sizes.end),
     horizontalArrangement = Arrangement.spacedBy(strip.sizes.gap),
     userScrollEnabled = false,
-    cacheWindow = remember(strip.sizes) { ready(strip.sizes) },
+    cacheWindow = remember(strip.sizes, ready) { if (ready) ready(strip.sizes) else NothingReady },
 ) {
     items(count) { card(it) }
 }

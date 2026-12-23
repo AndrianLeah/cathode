@@ -54,6 +54,8 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
     internal var focusOwed by mutableStateOf(false)
         private set
 
+    internal val key = HeldKey(scope)
+
     /** Whether Android's focus is in the rows. */
     internal var hasFocus = false
 
@@ -146,8 +148,8 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         if (hasFocus && awake == true) focusOwed = true
     }
 
-    /** Moves by one place; false when there is none that way. */
-    internal fun move(rowsDown: Int = 0, cardsRight: Int = 0): Boolean {
+    /** Moves by one place, with a key that may be [held]; false when there is none that way. */
+    internal fun move(rowsDown: Int = 0, cardsRight: Int = 0, held: Boolean = false): Boolean {
         if (isAbove) {
             if (rowsDown > 0) moveTo(activeRow, activeCard(activeRow))
             return rowsDown > 0
@@ -160,6 +162,7 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         if (row !in rows.indices) return false
         val card = rows[row].active + cardsRight
         if (card !in 0 until rows[row].count) return false
+        key.moved(held)
         moveTo(row, card)
         return true
     }

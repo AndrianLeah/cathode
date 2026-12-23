@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
@@ -59,6 +60,10 @@ data class EmptyText(val title: String, val body: String, @param:DrawableRes val
 
 /** How long the focus rests on a list before its videos are asked for: those only passed by are not. */
 private const val REST_MS = 300L
+
+/** As many names as show at once in the column, and how many come with each frame. */
+private const val NAMES_ON_SCREEN = 12
+private const val NAMES_AT_ONCE = 3
 
 /**
  * A page of [lists] in a column, and beside it the videos of the one you are on. It opens among the videos of the first;
@@ -146,6 +151,7 @@ private fun Column(all: List<VideoList>, place: ListsPlace, look: @Composable (V
         place.rest()
     }
     val top = with(LocalDensity.current) { Space.pageTop.toPx() }
+    val turns = rememberTurns(first = all.indexOfFirst { it.id == place.on }, NAMES_AT_ONCE, NAMES_ON_SCREEN)
     CompositionLocalProvider(LocalBringIntoViewSpec provides remember(top) { OneBeyond(top) }) {
         LazyColumn(
             Modifier
@@ -164,11 +170,13 @@ private fun Column(all: List<VideoList>, place: ListsPlace, look: @Composable (V
                 val list = all[index]
                 val chosen by remember(place) { derivedStateOf { place.among && place.on == list.id } }
                 val awaited by remember(place) { derivedStateOf { place.owed && place.on == list.id } }
-                val shown = look(list)
-                ColumnRow(
-                    shown.name, shown.picture, list.hasNew, chosen, onChoose,
-                    Modifier.testTag("list $index").focusOnce(awaited, place.row(list.id)) { place.onFocused(list.id) },
-                )
+                turns.Item(index, room = Modifier.size(Size.column, Size.listRow)) {
+                    val shown = look(list)
+                    ColumnRow(
+                        shown.name, shown.picture, list.hasNew, chosen, onChoose,
+                        Modifier.testTag("list $index").focusOnce(awaited, place.row(list.id)) { place.onFocused(list.id) },
+                    )
+                }
             }
         }
     }
