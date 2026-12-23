@@ -25,6 +25,14 @@
     <string name="player_watching">watching</string>
     <string name="player_started">started</string>
     <string name="player_comments">Comments</string>
+    <string name="player_comments_none">No comments yet.</string>
+    <string name="player_comments_failed">The comments didn\'t load. Check the connection, or try again in a moment.</string>
+    <!-- To a comment, when the service does not say how many there are: it says "24 replies". -->
+    <string name="player_replies">Replies</string>
+    <string name="player_replies_none">No replies yet.</string>
+    <string name="player_replies_failed">The replies didn\'t load. Check the connection, or try again in a moment.</string>
+    <!-- Read aloud, of a comment: 1.2K likes. -->
+    <string name="player_likes_said">%1$s likes</string>
     <string name="player_chat">Live chat</string>
     <!-- Over the playlists to choose from. -->
     <string name="player_save_to">Save to</string>

@@ -51,6 +51,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, onChannel: (Channel) -> Un
     val progress = player.progress.collectAsStateWithLifecycle()
     val aim = remember(screen) { { progress.value.run { copy(positionMs = screen.seek.targetMs ?: positionMs) } } }
     val showing = screen.showing
+    val comments = rememberComments(state.about?.comments)
     BackHandler { if (!screen.onBack()) onLeave() }
 
     // Made only when called for, the controls would hold their first frame for a tenth of a second on the Shield.
@@ -102,7 +103,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, onChannel: (Channel) -> Un
                     Timeline(state, aim, seeking = false)
                 }
             },
-        ) { Beside(it, state, player, screen, places.pane, onChannel) }
+        ) { Beside(it, state, comments, player, screen, places.pane, onChannel) }
 
         val titled = showing == Showing.Controls || showing == Showing.UpNext
         Fading(titled, ahead = ready) { VideoScrim(ScrimPlace.Top) }

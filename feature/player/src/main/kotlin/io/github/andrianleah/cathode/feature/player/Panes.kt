@@ -35,12 +35,14 @@ private val SPEEDS = listOf(0.75f, NORMAL, 1.25f, 1.5f, 2f)
 /** What stands beside the video; [entry] gives it the focus. */
 @Composable
 internal fun Beside(
-    pane: Showing, state: PlayerState, player: Player, screen: PlayerScreenState, entry: FocusRequester, onChannel: (Channel) -> Unit,
+    pane: Showing, state: PlayerState, comments: CommentsState?, player: Player, screen: PlayerScreenState, entry: FocusRequester,
+    onChannel: (Channel) -> Unit,
 ) {
     when (pane) {
         Showing.Settings -> SettingsPane(state, player, entry)
         Showing.Captions -> CaptionsPane(state, player, entry)
-        Showing.Comments -> TitleAlone(R.string.player_comments, "comments pane", entry)
+        Showing.Comments ->
+            if (comments == null) TitleAlone(R.string.player_comments, "comments pane", entry) else CommentsPane(comments, entry)
         Showing.Chat -> TitleAlone(R.string.player_chat, "chat pane", entry)
         Showing.Description -> DescriptionPane(state, entry) { screen.open(Showing.Channel) }
         Showing.Save -> SavePane(player, entry)

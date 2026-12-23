@@ -4,6 +4,7 @@ import io.github.andrianleah.cathode.core.model.About
 import io.github.andrianleah.cathode.core.model.Badge
 import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.Chapter
+import io.github.andrianleah.cathode.core.model.Comment
 import io.github.andrianleah.cathode.core.model.Figure
 import io.github.andrianleah.cathode.core.model.Page
 import io.github.andrianleah.cathode.core.model.Pages
@@ -12,6 +13,7 @@ import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.PlaylistChoice
 import io.github.andrianleah.cathode.core.model.Progress
 import io.github.andrianleah.cathode.core.model.Quality
+import io.github.andrianleah.cathode.core.model.Replies
 import io.github.andrianleah.cathode.core.model.Segment
 import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.model.Track
@@ -96,7 +98,46 @@ object PlayerSamples {
         chat = null,
     )
 
+    /** Those of draft 01, to drawing 19's first comment. */
+    val replies = listOf(
+        wrote("Polar Notes", "3 months ago", "That is the minute I dropped the flask. You can hear it if you turn it up.", likes = "310"),
+        wrote("Night Ferry", "3 months ago", "I heard it! I thought it was the ice."),
+        wrote(
+            "Marsh Lantern", "2 months ago",
+            "Where were you for those thirty years? We are an hour north of the lake and it does this maybe twice each winter.",
+        ),
+    )
+
     /** Drawing 19's. */
+    val comments = listOf(
+        wrote(
+            "Frost and Fern", "3 months ago",
+            "Paused at 14:31 and just sat there for a minute. Thirty years under this sky and I have never seen it do that.",
+            likes = "1.2K",
+        ).copy(replies = Replies("24 replies", Pages { Page(replies, null) })),
+        wrote(
+            "Marsh Lantern", "2 months ago",
+            "The reflection at the start isn't a trick. The lake really is that still in September, we camp on the far side every year.",
+        ),
+        wrote("Quiet Commuter", "4 months ago", "Nine nights! I would have gone home after two."),
+        wrote("Ada and the Kites", "3 weeks ago", "What lens was this? The stars stay sharp right into the corners."),
+    )
+
+    /** Draft 02's, taller than there is room. */
+    val longComment = wrote(
+        "Low Tide Diary", "2 weeks ago",
+        """
+            My father kept the light on the point for eleven years, and he used to say the sky up there has two kinds of quiet: the one before the snow and the one before this. I didn't believe him until I was nineteen.
+
+            We stood on the slip in our socks because nobody had thought to put boots on. My sister counted out loud how long the green stayed, and got to four hundred before she fell asleep on the nets.
+
+            He has been gone six years. I put this on tonight, turned the lamp off, and counted too. Four hundred and twelve, for what it's worth, before the cloud came back in over the hill and
+        """.trimIndent(),
+    )
+
+    private fun wrote(author: String, age: String, text: String, likes: String = "") = Comment("$author, $age", author, null, age, text, likes, null)
+
+    /** Drawing 17's. */
     val playlists = listOf(
         PlaylistChoice("WL", "Watch later", has = false),
         PlaylistChoice("night-skies", "Night skies", has = true),
