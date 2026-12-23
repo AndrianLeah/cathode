@@ -22,6 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onInterceptKeyBeforeSoftKeyboard
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
@@ -43,7 +48,7 @@ internal fun TypedByAndroid(words: String, onType: (String) -> Unit, onSearch: (
     val type by rememberUpdatedState(onType)
     LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect { type(it) } }
 
-    // Android's keyboard keeps Back for itself: that it is gone is all that Cathode hears of it.
+    // It may have a key of its own to go away with; before Android 11 it does not always say that it has.
     val open = WindowInsets.isImeVisible
     var opened by remember { mutableStateOf(false) }
     LaunchedEffect(open) { if (open) opened = true else if (opened) onDone() }
@@ -51,7 +56,15 @@ internal fun TypedByAndroid(words: String, onType: (String) -> Unit, onSearch: (
     BasicTextField(
         field,
         // Its line is taller than the headline, and stands around the same middle.
-        modifier.fillMaxWidth().height(queryHeight).wrapContentHeight(unbounded = true).focusRequester(focus),
+        modifier
+            .fillMaxWidth()
+            .height(queryHeight)
+            .wrapContentHeight(unbounded = true)
+            .focusRequester(focus)
+            // Back is heard before Android's keyboard has it, which would only go away, and leave the page as it is.
+            .onInterceptKeyBeforeSoftKeyboard { event ->
+                (event.key == Key.Back).also { if (it && event.type == KeyEventType.KeyUp) onDone() }
+            },
         inputTransformation = { if (length > MOST_LETTERS) revertAllChanges() },
         textStyle = SIZES.first().copy(color = SysColor.onSurface),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode.feature.search
 
+import android.view.KeyEvent
 import android.view.View
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalView
@@ -110,6 +111,17 @@ class TypedByAndroidTest {
         field.performTextInput("in")
         assertFalse(hasKeys())
         keyboard(shows = false)
+        assertBackAtKeys("cabin")
+    }
+
+    @Test
+    fun `one Back is enough where Android does not say that its keyboard is gone`() {
+        show("cab")
+        field.performTextInput("in")
+        // The way of a key before Android's keyboard has it.
+        listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { action ->
+            tv.compose.runOnIdle { assertTrue(view.dispatchKeyEventPreIme(KeyEvent(action, KeyEvent.KEYCODE_BACK))) }
+        }
         assertBackAtKeys("cabin")
     }
 

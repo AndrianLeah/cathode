@@ -143,6 +143,13 @@ class SearchPictureTest {
         ear.says(Heard.SoFar("cabin in the"))
         pass()
         tv.savePicture("08-search-the-words-as-you-say-them")
+    }
+
+    @Test
+    fun `by voice, not understood`() {
+        show()
+        tv.compose.runOnIdle { searchKey.press() }
+        pass()
         ear.fails(Deaf.Why.NotUnderstood)
         pass()
         tv.savePicture("09-search-not-understood")
