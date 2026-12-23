@@ -31,6 +31,7 @@ import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
+import io.github.andrianleah.cathode.core.testing.get
 import io.github.andrianleah.cathode.core.testing.isAbout
 import io.github.andrianleah.cathode.core.testing.isOneToRead
 import org.junit.Rule
@@ -162,7 +163,11 @@ class FeedCardTest {
 
     @Test
     fun `its picture's corners get larger with it`() {
-        fun corner() = tv.bounds("picture").run { (0..60).first { tv.colorAt(topLeft + Offset(it + 0.5f, 0.5f)) == SysColor.surfaceContainerHighest } }
+        fun corner(): Int {
+            val screen = tv.screen()
+            val edge = tv.bounds("picture").topLeft
+            return (0..60).first { screen[edge + Offset(it + 0.5f, 0.5f)] == SysColor.surfaceContainerHighest }
+        }
         show(focus = 0f)
         val atRest = corner()
 
