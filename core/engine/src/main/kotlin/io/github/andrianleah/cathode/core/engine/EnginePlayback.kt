@@ -76,7 +76,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     private val saves = Saves(sending, show = shown::onSaved, changed = { changed.tryEmit(it) })
 
     private val comments = EngineComments({ YouTubeServiceManager.instance().commentsService })
-    private val chat = EngineChat({ YouTubeServiceManager.instance().liveChatService })
+    private val chat = EngineChat(EngineChatDoor())
 
     private val service get() = YouTubeServiceManager.instance().mediaItemService
 

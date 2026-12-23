@@ -1,11 +1,9 @@
 package io.github.andrianleah.cathode.core.engine
 
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo
 import io.github.andrianleah.cathode.core.model.PlaylistChoice
 import io.github.andrianleah.cathode.core.model.VideoList.Kind
-import io.reactivex.Observable
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -187,17 +185,13 @@ class SavesTest {
 
     private val item = item("a")
     private var infos: List<PlaylistInfo>? = null
-    private val service = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(MediaItemService::class.java)) { _, method, args ->
+    private val service = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(MediaItemService::class.java)) { _, method, _ ->
         when (method.name) {
             "getPlaylistsInfo" -> infos
-            "addToPlaylistObserve", "removeFromPlaylistObserve" -> Observable.fromCallable<Void> {
-                asked += "${method.name} ${args[0]} ${(args[1] as? MediaItem)?.videoId ?: args[1]}"
-                null
-            }.onErrorResumeNext(Observable.empty())
             else -> throw UnsupportedOperationException(method.name)
         }
     } as MediaItemService
-    private val requests = EngineSaves(service, item, Dispatchers.Unconfined)
+    private val requests = EngineSaves(service, item, renew = {}, Dispatchers.Unconfined)
 
     private fun info(id: String?, title: String?, has: Boolean = false): PlaylistInfo =
         fake("getPlaylistId" to id, "getTitle" to title, "isSelected" to has)
@@ -212,13 +206,5 @@ class SavesTest {
     @Test
     fun `an engine without an answer has not read them`() {
         assertFailsWith<IllegalStateException> { runBlocking { requests.playlists() } }
-    }
-
-    @Test
-    fun `the engine puts the video in, or takes it out`() = runBlocking {
-        requests.setSaved("WL", true)
-        requests.setSaved("PLskies", false)
-
-        assertEquals(listOf("addToPlaylistObserve WL a", "removeFromPlaylistObserve PLskies a"), asked)
     }
 }

@@ -1,10 +1,12 @@
 package io.github.andrianleah.cathode.core.engine
 
+import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
+import com.liskovsoft.youtubeapi.playlist.PlaylistApi
+import com.liskovsoft.youtubeapi.playlist.PlaylistApiHelper
 import io.github.andrianleah.cathode.core.model.PlaylistChoice
 import io.github.andrianleah.cathode.core.model.VideoList.Kind
-import io.reactivex.Observable
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,8 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.rx2.await
 import kotlinx.coroutines.withContext
+import com.liskovsoft.youtubeapi.service.YouTubeSignInService as EngineSignIn
 
 /** The id every account's Watch later has. */
 private const val WATCH_LATER = "WL"
@@ -94,10 +96,14 @@ internal class Saves(
     }
 }
 
-/** The engine's own requests about [item]. */
+/**
+ * The engine's own requests about [item]. A change goes past its service, which ignores that the service refuses one and
+ * then keeps a copy of the playlist as it should have been. [renew] sees that whoever is signed in still is.
+ */
 internal class EngineSaves(
     private val service: MediaItemService,
     private val item: MediaItem,
+    private val renew: () -> Unit = { EngineSignIn.instance().checkAuth() },
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : SaveRequests {
     override suspend fun playlists(): List<PlaylistChoice> = withContext(io) {
@@ -107,8 +113,11 @@ internal class EngineSaves(
     }
 
     override suspend fun setSaved(playlist: String, saved: Boolean) = withContext(io) {
-        val request: Observable<Void> =
-            if (saved) service.addToPlaylistObserve(playlist, item) else service.removeFromPlaylistObserve(playlist, item.videoId)
-        request.ignoreElements().await()
+        renew()
+        val change =
+            if (saved) PlaylistApiHelper.getAddToPlaylistQuery(playlist, item.videoId)
+            else PlaylistApiHelper.getRemoveFromPlaylistsQuery(playlist, item.videoId)
+        val answer = RetrofitHelper.create(PlaylistApi::class.java).editPlaylist(change).execute()
+        check(answer.isSuccessful) { "The service answers ${answer.code()}" }
     }
 }

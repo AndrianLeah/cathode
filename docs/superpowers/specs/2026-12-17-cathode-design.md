@@ -269,7 +269,8 @@ the same cards as Home. What you search for is the page's headline, very large; 
   only text.
 - **Live chat** for live streams: read-only, scrolling as messages arrive. The engine has them in lots; they come in one by
   one, four a second at most, and when more are waiting the oldest are skipped. Left out, as in SmartTube: who is named
-  after a website, and a message of custom pictures alone, which the engine does not give.
+  after a website, and a message of custom pictures alone, which the engine does not give. It is asked for only while
+  it shows; when the service does not answer, again after five seconds.
 
 ### Channel
 

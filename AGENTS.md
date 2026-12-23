@@ -82,7 +82,10 @@
 - **What people write goes in no log:** no comment, message of a chat or description, nor who wrote it, nor the name of a
   playlist. An error there logs its class only, and the smoke run says only how much there is.
 - **What a script plays joins no history:** `EnginePlayback.open(context, videoId)` keeps it, and what plays after it until
-  the player is left, out of the history of who is signed in.
+  the player is left, out of the history of who is signed in. So the scripts close the app at their end.
+- **Not every service of the engine is used as it is:** some keep what is searched for, go on asking after they are left,
+  or say nothing when the service refuses. Then the bridge makes the engine's own requests itself (`EngineSearchDoor`,
+  `EngineChatDoor`, `EngineSaves`), tested over `EngineWire`, from which nothing leaves the computer.
 - **What the engine knows of a video beyond its card comes by `EngineEar`,** which joins the engine's own listeners, kept
   in a private field: when `EngineEarTest` fails after an alignment, look there first.
 - **What is searched for goes in no log,** typed or said, nor what is found. While typing it is asked without the account
