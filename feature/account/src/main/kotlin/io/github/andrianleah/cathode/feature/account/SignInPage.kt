@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.andrianleah.cathode.core.designsystem.component.ExactText
@@ -24,6 +23,7 @@ import io.github.andrianleah.cathode.core.designsystem.component.QrCode
 import io.github.andrianleah.cathode.core.designsystem.component.Step
 import io.github.andrianleah.cathode.core.designsystem.component.TextButton
 import io.github.andrianleah.cathode.core.designsystem.component.WaitingLine
+import io.github.andrianleah.cathode.core.designsystem.component.faded
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
@@ -57,7 +57,7 @@ private fun Code(code: SignInCode?, onCancel: () -> Unit) {
     val cancel = remember { FocusRequester() }
     LaunchedEffect(Unit) { cancel.requestFocus() }
     val there by animateFloatAsState(if (code == null) 0f else 1f, Springs.defaultEffects(), label = "code")
-    val appearing = Modifier.graphicsLayer { alpha = there }
+    val appearing = Modifier.faded({ there })
 
     Row(
         Modifier.fillMaxSize().padding(start = Space.pageStart, end = Space.step16 * 2),

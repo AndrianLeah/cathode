@@ -8,7 +8,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,6 +19,7 @@ import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.RailEntry
 import io.github.andrianleah.cathode.core.navigation.SignInRoute
 import io.github.andrianleah.cathode.core.navigation.TakeFullScreen
+import io.github.andrianleah.cathode.core.navigation.page
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -39,7 +39,7 @@ internal object AccountFeature {
     }
 }
 
-private fun NavGraphBuilder.accountsPage(navController: NavController) = composable<AccountsRoute> {
+private fun NavGraphBuilder.accountsPage(navController: NavController) = page<AccountsRoute> {
     val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     AccountsPage(
         hiltViewModel(),
@@ -50,7 +50,7 @@ private fun NavGraphBuilder.accountsPage(navController: NavController) = composa
 
 /** Sign in, over the page that opened it, which comes back when it is over. */
 internal fun NavGraphBuilder.signInPage(navController: NavController, model: @Composable () -> SignInViewModel) =
-    composable<SignInRoute> {
+    page<SignInRoute> {
         TakeFullScreen()
         val signIn = model()
         val state by signIn.state.collectAsStateWithLifecycle()

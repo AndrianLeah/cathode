@@ -1,10 +1,12 @@
 package io.github.andrianleah.cathode.shell
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -18,23 +20,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import io.github.andrianleah.cathode.core.designsystem.R
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.feed.FeedLoader
@@ -48,6 +51,7 @@ import io.github.andrianleah.cathode.core.navigation.HomeRoute
 import io.github.andrianleah.cathode.core.navigation.RailEntry
 import io.github.andrianleah.cathode.core.navigation.SignInRoute
 import io.github.andrianleah.cathode.core.navigation.TakeFullScreen
+import io.github.andrianleah.cathode.core.navigation.page
 import io.github.andrianleah.cathode.core.testing.AccountSamples.livingRoom
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
@@ -55,6 +59,7 @@ import io.github.andrianleah.cathode.core.testing.FakeConnection
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -118,7 +123,7 @@ class ShellTest {
         override val railEntry = RailEntry(HomeRoute, android.R.string.ok, R.drawable.symbol_home, R.drawable.symbol_home_filled, 2)
 
         override fun NavGraphBuilder.register(navController: NavController) {
-            composable<HomeRoute> {
+            page<HomeRoute> {
                 Page("home")
                 BackHandler(homeUsesBack) { homeUsesBack = false }
             }
@@ -129,13 +134,13 @@ class ShellTest {
             RailEntry(OtherRoute, android.R.string.cancel, R.drawable.symbol_live_tv, R.drawable.symbol_live_tv_filled, 4)
 
         override fun NavGraphBuilder.register(navController: NavController) {
-            composable<OtherRoute> { Page("other") }
+            page<OtherRoute> { Page("other") }
         }
     }
     private val whole = object : FeatureEntry {
         override fun NavGraphBuilder.register(navController: NavController) {
             this@ShellTest.navController = navController
-            composable<WholeRoute> {
+            page<WholeRoute> {
                 Page("whole")
                 TakeFullScreen()
             }
@@ -148,8 +153,8 @@ class ShellTest {
 
         override fun NavGraphBuilder.register(navController: NavController) {
             this@ShellTest.navController = navController
-            composable<AccountsRoute> { Page("accounts") }
-            composable<SignInRoute> {
+            page<AccountsRoute> { Page("accounts") }
+            page<SignInRoute> {
                 Page("whole")
                 TakeFullScreen()
             }
@@ -191,6 +196,40 @@ class ShellTest {
         tv.press(Key.DirectionDown)
         tv.press(Key.DirectionCenter)
         assertFocused("other 0")
+    }
+
+    @Test
+    fun `what the pages draw later is drawn once as the app starts`() {
+        val clock = tv.compose.mainClock
+        clock.autoAdvance = false
+        show()
+        clock.advanceTimeBy(500)
+        assertEquals(1, tv.placed(hasTestTag("drawn ahead")).size)
+        assertFocused("home 0")
+    }
+
+    @Test
+    fun `a page comes out of the black, and the one before is gone at once`() {
+        val pages = object : FeatureEntry {
+            override val railEntry = home.railEntry
+
+            override fun NavGraphBuilder.register(navController: NavController) {
+                this@ShellTest.navController = navController
+                page<HomeRoute> { Box(Modifier.fillMaxSize().background(Color.Red)) }
+                page<OtherRoute> { Box(Modifier.fillMaxSize().background(Color.Blue)) }
+            }
+        }
+        show(pages)
+        val middle = Offset(960f, 540f)
+        assertEquals(Color.Red, tv.colorAt(middle))
+
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.runOnIdle { navController.navigate(OtherRoute) }
+        val seen = List(40) { tv.compose.mainClock.advanceTimeByFrame().run { tv.colorAt(middle) } }.dropWhile { it == Color.Red }
+        assertEquals(setOf(0f), seen.map { it.red }.toSet())
+        assertTrue(seen.first().blue < 0.1f, "${seen.first()}")
+        assertEquals(seen.map { it.blue }.sorted(), seen.map { it.blue })
+        assertEquals(Color.Blue, seen.last())
     }
 
     @Test
@@ -383,7 +422,7 @@ class ShellTest {
         assertFocused("home 3")
         tv.press(Key.DirectionLeft)
         assertFocused("rail item 1")
-        tv.compose.onNodeWithText("Copy").assertExists()
+        tv.compose.onNodeWithContentDescription("Copy").assertExists()
     }
 
     @Test
@@ -394,7 +433,7 @@ class ShellTest {
         assertFocused("accounts 0")
         tv.press(Key.DirectionLeft)
         assertFocused("rail item 0")
-        tv.compose.onNodeWithTag("rail item 0").assertIsSelected().assertTextEquals("Maya")
+        tv.compose.onNodeWithTag("rail item 0").assertIsSelected().assertContentDescriptionEquals("Maya")
         listOf(1, 2).forEach { tv.compose.onNodeWithTag("rail item $it").assertIsNotSelected() }
 
         tv.press(Key.DirectionRight)
@@ -483,7 +522,7 @@ class ShellTest {
         assertFocused("home 3")
         assertEquals(listOf("home"), loaded)
         tv.press(Key.DirectionLeft)
-        tv.compose.onNodeWithTag("rail item 0").assertTextEquals("Maya R.")
+        tv.compose.onNodeWithTag("rail item 0").assertContentDescriptionEquals("Maya R.")
     }
 
     @Test
@@ -505,7 +544,7 @@ class ShellTest {
             override val railEntry = home.railEntry
 
             override fun NavGraphBuilder.register(navController: NavController) {
-                composable<HomeRoute> { FeedPage(loader, onOpen = {}) }
+                page<HomeRoute> { FeedPage(loader, onOpen = {}) }
             }
         }
         val clock = tv.compose.mainClock

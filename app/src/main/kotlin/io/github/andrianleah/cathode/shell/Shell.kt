@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import io.github.andrianleah.cathode.core.designsystem.component.DrawnAhead
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.component.RailItem
 import io.github.andrianleah.cathode.core.designsystem.component.RailPerson
@@ -70,6 +71,7 @@ fun Shell(features: Set<FeatureEntry>, accounts: Accounts) {
     // Before the pages, so that theirs come first.
     BackHandler(enabled = !rail.atHome) { rail.goHome() }
     Box(Modifier.fillMaxSize().background(SysColor.background)) {
+        DrawnAhead()
         CompositionLocalProvider(LocalFullScreen provides fullScreen) {
             NavHost(
                 navController = navController,
@@ -85,8 +87,6 @@ fun Shell(features: Set<FeatureEntry>, accounts: Accounts) {
                     .focusGroup()
                     .focusRestorer() // On a group of its own: it has its own onEnter.
                     .focusGroup(),
-                enterTransition = { fadeIn(Springs.defaultEffects()) },
-                exitTransition = { fadeOut(Springs.defaultEffects()) },
             ) {
                 features.forEach { feature -> with(feature) { register(navController) } }
             }

@@ -5,7 +5,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,6 +16,7 @@ import io.github.andrianleah.cathode.core.model.VideoOpener
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.RailEntry
 import io.github.andrianleah.cathode.core.navigation.SignInRoute
+import io.github.andrianleah.cathode.core.navigation.page
 import kotlinx.serialization.Serializable
 
 @Module
@@ -31,7 +31,7 @@ internal object SubscriptionsFeature {
         )
 
         override fun NavGraphBuilder.register(navController: NavController) {
-            composable<SubscriptionsRoute> {
+            page<SubscriptionsRoute> {
                 SubscriptionsPage(
                     hiltViewModel(), opener::open, onSignIn = dropUnlessResumed { navController.navigate(SignInRoute) },
                 )
