@@ -49,7 +49,10 @@ internal class KeyboardState(
     var hasFocus = false
 
     val pace = KeyPace()
-    private var suggestions = emptyList<Suggestion>()
+
+    /** Null before they are known: what is restored may stand on one that is not there yet. */
+    private var fitted: List<Suggestion>? = null
+    private val suggestions get() = fitted.orEmpty()
     private val requesters = mutableMapOf<Place, FocusRequester>()
 
     fun requester(place: Place): FocusRequester = requesters.getOrPut(place, ::FocusRequester)
@@ -70,8 +73,8 @@ internal class KeyboardState(
 
     /** Takes note of the [suggestions] there are now, before they are laid out: the one you are on may be gone. */
     fun fit(suggestions: List<Suggestion>) {
-        if (suggestions == this.suggestions) return
-        this.suggestions = suggestions
+        if (suggestions == fitted) return
+        fitted = suggestions
         val index = when (val place = place) {
             is Place.OnKey -> return
             is Place.OnSuggestion -> place.index

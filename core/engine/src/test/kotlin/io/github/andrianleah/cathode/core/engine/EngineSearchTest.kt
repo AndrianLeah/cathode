@@ -186,4 +186,19 @@ class EngineSearchTest {
     fun `the past searches come as they were made, the last one first`() = runTest {
         assertEquals(listOf("sourdough", "northern lights live"), search.past())
     }
+
+    @Test
+    fun `a sign-in that cannot be renewed keeps nothing back that needs no account`() = runTest {
+        session.notRenewed = IllegalStateException(IOException("no network"))
+        suggested = { listOf("cable car") }
+        found = { listOf(group("Results", video("a"))) }
+
+        assertEquals(listOf("sourdough", "northern lights live"), search.past())
+        search.keep("cab")
+        search.forget("sourdough")
+        assertEquals(listOf("cable car"), search.suggestions("cab"))
+        assertEquals(listOf("" to listOf("a")), results(quiet = true).ids())
+        assertEquals(listOf("keep cab", "forget sourdough", "suggestions cab", "cab"), asked)
+        assertFailsWith<IOException> { results(quiet = false) }
+    }
 }

@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -32,14 +33,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.andrianleah.cathode.core.designsystem.R as Symbols
 import io.github.andrianleah.cathode.core.designsystem.component.Listening
 import io.github.andrianleah.cathode.core.designsystem.component.Message
 import io.github.andrianleah.cathode.core.designsystem.component.MessageKind
 import io.github.andrianleah.cathode.core.designsystem.component.OK
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.feed.CouldNotRead
-import io.github.andrianleah.cathode.core.designsystem.R as Symbols
+import kotlinx.coroutines.launch
 
 /** How far the page has come. */
 private sealed interface Phase {
@@ -52,11 +55,13 @@ private sealed interface Phase {
 
 /**
  * Listens for what to search for: [onHeard] has it, once. When the focus goes to the rail, or you leave Cathode, it lets
- * the microphone go and says [onLeave].
+ * the microphone go and says [onLeave]. When it says why it heard nothing, one more [asked] than before listens again.
  */
 @Composable
-internal fun ListenPage(ear: Ear, onHeard: (String) -> Unit, onLeave: () -> Unit) {
-    var phase by remember { mutableStateOf(if (ear.mayListen) Phase.Listens else Phase.Asks) }
+internal fun ListenPage(ear: Ear, asked: Int, onHeard: (String) -> Unit, onLeave: () -> Unit) {
+    fun first() = if (ear.mayListen) Phase.Listens else Phase.Asks
+    var phase by remember { mutableStateOf(first()) }
+    LaunchedEffect(asked) { if (phase == Phase.NotAllowed || phase is Phase.Failed) phase = first() }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         phase = if (allowed) Phase.Listens else Phase.NotAllowed
     }
@@ -83,13 +88,18 @@ private fun Waits(modifier: Modifier = Modifier, content: @Composable () -> Unit
 private fun Hears(listener: Listener, onHeard: (String) -> Unit, onDeaf: (Deaf.Why) -> Unit, onLeave: () -> Unit) {
     val words by listener.words.collectAsStateWithLifecycle()
     val level = listener.level.collectAsStateWithLifecycle()
-    LaunchedEffect(listener) {
-        val said = try {
-            listener.listen()
-        } catch (deaf: Deaf) {
-            return@LaunchedEffect onDeaf(deaf.why)
+    val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(listener) {
+        val listening = scope.launch {
+            val said = try {
+                listener.listen()
+            } catch (deaf: Deaf) {
+                return@launch onDeaf(deaf.why)
+            }
+            onHeard(said)
         }
-        onHeard(said)
+        // Itself, as the page that goes with it may wait for a frame until you are back.
+        onPauseOrDispose { listening.cancel() }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { onLeave() }
     var hadFocus by remember { mutableStateOf(false) }

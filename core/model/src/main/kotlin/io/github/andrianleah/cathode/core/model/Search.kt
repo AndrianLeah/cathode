@@ -13,7 +13,7 @@ interface Search {
      */
     fun results(words: String, quiet: Boolean): Flow<List<CardRow<Card>>>
 
-    /** The searches made here, the last one first. */
+    /** The searches made here, the last one first. Neither this nor the two below asks the service: they never fail. */
     suspend fun past(): List<String>
 
     /** Has [words] among the past ones, first. */

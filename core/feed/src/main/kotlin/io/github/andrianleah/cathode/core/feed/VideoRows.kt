@@ -49,6 +49,11 @@ private const val ROWS_ON_SCREEN = 2
 /** As many cards of a row show at once, the last in part. */
 private const val CARDS_ON_SCREEN = 4
 
+/** Whether the rows have shown before: nothing is drawn by it. */
+private class Shows {
+    var already = false
+}
+
 /**
  * Rows of videos, channels and playlists, moved by the remote alone. The row you are on stands at the top of the page and its card in the first
  * or second place; [state] knows which. [onNearEnd] says that a row is about to run out of cards. The active card takes
@@ -70,9 +75,12 @@ fun <T : Card> VideoRows(
     above: Above? = null,
 ) {
     state.fit(rows, LocalDensity.current, start, resting, above)
+    val shows = remember(state) { Shows() }
     LaunchedEffect(state, resting) {
         state.wake(!resting)
-        if (takesFocus) state.requestFocus()
+        // Rows that wake are where you go; those that come first may find the focus elsewhere.
+        if (takesFocus || shows.already) state.requestFocus()
+        shows.already = true
     }
 
     val currentNearEnd by rememberUpdatedState(onNearEnd)

@@ -5,11 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -60,7 +65,7 @@ internal fun Keyboard(
         modifier
             .fillMaxWidth()
             .onFocusChanged { state.hasFocus = it.hasFocus }
-            .onPreviewKeyEvent { hand.types(it, onType, onErase) }
+            .onPreviewKeyEvent { hand.types(it, onType, onErase, onEnter = { onChoose(words) }) }
             .onKeyEvent(hand::moves)
             .focusProperties { onEnter = { if (ready) cancelFocusChange() else state.requestFocus() } }
             .focusGroup(),
@@ -88,11 +93,17 @@ private class Hand(private val state: KeyboardState) {
     var held = false
         private set
 
-    /** What a real keyboard types; and OK held on Erase, which erases ten times a second. */
-    fun types(event: KeyEvent, onType: (String) -> Unit, onErase: () -> Unit): Boolean {
+    /** Whether the last key was a real keyboard's: then its Enter is not the key you are on. */
+    private var typed = false
+
+    /** What a real keyboard types, and its Enter; and OK held on Erase, which erases ten times a second. */
+    fun types(event: KeyEvent, onType: (String) -> Unit, onErase: () -> Unit, onEnter: () -> Unit): Boolean {
         val down = event.type == KeyEventType.KeyDown
         val sign = event.sign()
+        val enters = typed && event.key in ENTER
+        if (down) typed = sign != null || event.key == Key.Backspace || enters
         when {
+            enters -> if (down && !event.isRepeated) onEnter()
             sign != null -> if (down) onType(sign)
             event.key == Key.Backspace -> if (down && !state.pace.tooSoon(event)) onErase()
             event.key in OK && down -> {
@@ -118,14 +129,22 @@ private class Hand(private val state: KeyboardState) {
     }
 }
 
+private val ENTER = OK - Key.DirectionCenter
+
 /** The sign a real keyboard's key stands for, if it does. */
 private fun KeyEvent.sign(): String? = utf16CodePoint.takeIf { it > 0 && !Character.isISOControl(it) }?.let { String(Character.toChars(it)) }
 
+/** The keys, a line with each frame, first the one you are on: all 40 at once would keep the page that opens waiting. */
 @Composable
-private fun Keys(state: KeyboardState, onPress: (Does) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(KEY_GAP)) {
-    state.keys.forEachIndexed { row, keys ->
-        Row(horizontalArrangement = Arrangement.spacedBy(KEY_GAP)) {
-            keys.forEach { place -> key(place.columns.last) { Key(place, row, state, onPress) } }
+private fun Keys(state: KeyboardState, onPress: (Does) -> Unit) {
+    val first = remember(state) { (state.place as? Place.OnKey)?.row ?: 0 }
+    var come by remember(state) { mutableIntStateOf(1) }
+    LaunchedEffect(state) { while (come < LINES) withFrameNanos { come++ } }
+    Column(Modifier.width(Size.key * COLUMNS + KEY_GAP * (COLUMNS - 1)), Arrangement.spacedBy(KEY_GAP)) {
+        state.keys.forEachIndexed { row, keys ->
+            Row(Modifier.height(Size.key), Arrangement.spacedBy(KEY_GAP)) {
+                if ((row - first).mod(LINES) < come) keys.forEach { place -> key(place.columns.last) { Key(place, row, state, onPress) } }
+            }
         }
     }
 }

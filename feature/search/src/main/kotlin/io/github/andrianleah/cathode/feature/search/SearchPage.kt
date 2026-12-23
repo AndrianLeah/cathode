@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -21,6 +22,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.andrianleah.cathode.core.designsystem.R as Icons
 import io.github.andrianleah.cathode.core.designsystem.component.Fading
 import io.github.andrianleah.cathode.core.designsystem.component.isDown
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
@@ -35,7 +37,6 @@ import io.github.andrianleah.cathode.core.feed.cardsTop
 import io.github.andrianleah.cathode.core.feed.rememberRowsState
 import io.github.andrianleah.cathode.core.model.Card
 import io.github.andrianleah.cathode.core.navigation.SearchKey
-import io.github.andrianleah.cathode.core.designsystem.R as Icons
 
 /** From the page's top to what is under the headline: the keyboard, or the results. */
 private val HEADLINE = queryHeight + Space.step8
@@ -59,6 +60,7 @@ internal fun SearchPage(model: SearchModel, ear: Ear, searchKey: SearchKey, onOp
     val found by model.found.collectAsStateWithLifecycle()
     val rows = rememberRowsState(of = found)
     var way by remember { mutableStateOf(Way.Keys) }
+    var asked by remember { mutableIntStateOf(0) }
     val typing = stage == Stage.Typing && way == Way.Keys
     val risen = animateFloatAsState(if (stage == Stage.Typing) 0f else 1f, Springs.defaultSpatial(), label = "results")
 
@@ -71,8 +73,12 @@ internal fun SearchPage(model: SearchModel, ear: Ear, searchKey: SearchKey, onOp
         way = Way.Keys
         model.choose(words)
     }
+    fun listen() {
+        way = Way.Voice
+        asked++
+    }
     LaunchedEffect(searchKey) {
-        searchKey.pressed.collect { if (it && searchKey.take()) if (ear.isThere) way = Way.Voice else toKeyboard() }
+        searchKey.pressed.collect { if (it && searchKey.take()) if (ear.isThere) listen() else toKeyboard() }
     }
     BackHandler(enabled = !typing, onBack = ::toKeyboard)
     Box(
@@ -93,13 +99,13 @@ internal fun SearchPage(model: SearchModel, ear: Ear, searchKey: SearchKey, onOp
             }
             // Its keyboard covers the results.
             Way.Android -> TypedByAndroid(words, model::rewrite, ::search, ::toKeyboard, headline)
-            Way.Voice -> ListenPage(ear, ::search, onLeave = { if (way == Way.Voice) toKeyboard() })
+            Way.Voice -> ListenPage(ear, asked, ::search, onLeave = { if (way == Way.Voice) toKeyboard() })
         }
         Fading(typing, ahead = true) {
             Keyboard(
                 rememberKeyboardState(ear.isThere), words, suggestions,
                 model::type, model::erase, model::choose, model::forget,
-                onAndroidKeyboard = { way = Way.Android }, onVoice = { way = Way.Voice },
+                onAndroidKeyboard = { way = Way.Android }, onVoice = ::listen,
                 Modifier.padding(start = Space.pageStart, top = Space.pageTop + HEADLINE, end = Space.playerSide), ready = !typing,
             )
         }

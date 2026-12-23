@@ -26,15 +26,20 @@ internal class Asking(
      * What [answer] has from the engine. When the service no longer takes the sign-in of who is signed in, it is asked for
      * once more, as anybody sees it.
      */
-    fun <T> asYou(answer: (ContentService) -> Flow<T>): Flow<T> = asAnybody(answer)
+    fun <T> asYou(answer: (ContentService) -> Flow<T>): Flow<T> = ask(session::ready, answer)
         .onEach { session.onAnswer() }
         .retryWhen { error, before -> before == 0L && session.putAside(error) }
         .flowOn(io)
 
-    /** The same, of an [answer] that leaves the account out by itself: nobody has to be known to the service for it. */
-    fun <T> asAnybody(answer: (ContentService) -> Flow<T>): Flow<T> = flow {
+    /**
+     * What an [answer] has that leaves the account out by itself, or never leaves this TV: a sign-in that cannot be renewed,
+     * as without a network, does not keep it back.
+     */
+    fun <T> asAnybody(answer: (ContentService) -> Flow<T>): Flow<T> = ask(session::known, answer)
+
+    private fun <T> ask(ready: suspend () -> Unit, answer: (ContentService) -> Flow<T>): Flow<T> = flow {
         // Off the main thread: the first lookup starts the engine.
-        session.ready()
+        ready()
         emitAll(answer(content()))
     }.flowOn(io)
 }

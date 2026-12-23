@@ -167,6 +167,14 @@ class VoiceTest {
     }
 
     @Test
+    fun `it does so at once, when no frame may follow`() {
+        val ear = showListening()
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.runOnUiThread { screen.leave() }
+        assertListens(ear, false)
+    }
+
+    @Test
     fun `and going to the rail`() {
         val ear = showListening()
         tv.compose.runOnIdle { aside.requestFocus() }
@@ -254,6 +262,25 @@ class VoiceTest {
         ear.hears(Heard.All("northern lights"))
         assertEquals(listOf("cabin" to false, "northern lights" to false), search.asked)
         tv.compose.onNodeWithTag("card 0 0").assertIsFocused()
+    }
+
+    @Test
+    fun `the search key listens once more when nothing was heard, and asks again for the microphone`() {
+        val ear = FakeEar(mayListen = false)
+        show(ear)
+        pressVoiceKey()
+        tv.compose.runOnIdle { android.answers(false) }
+        tv.compose.runOnIdle { searchKey.press() }
+        assertEquals(2, tv.compose.runOnIdle { android.asked.size })
+
+        ear.mayListen = true
+        tv.compose.runOnIdle { android.answers(true) }
+        assertListens(ear, true)
+        ear.fails(Deaf.Why.NotUnderstood)
+        assertSays("Didn't catch that")
+        tv.compose.runOnIdle { searchKey.press() }
+        assertListens(ear, true)
+        tv.compose.onNodeWithTag("listens").assertIsFocused()
     }
 
     @Test

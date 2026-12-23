@@ -6,8 +6,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.transformLatest
 
 /** Listens with [ear], for what a search is to be. */
@@ -29,7 +31,7 @@ internal class Listener(private val ear: Ear) {
 
     /**
      * Returns what was said, or throws a [Deaf]. When nothing new is understood for ten seconds, what there is then is all:
-     * a recogniser may never say so.
+     * a recogniser may never say so. One that understood nothing at its end does not take back what it had [words] for.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun listen(): String {
@@ -39,15 +41,18 @@ internal class Listener(private val ear: Ear) {
             delay(SILENCE_MS)
             emit(Heard.All(words))
         }
-        val all = merge(ear.listen(), silence, enough).first { heard ->
-            when (heard) {
-                is Heard.Level -> loud.value = heard.share
-                is Heard.SoFar -> soFar.value = heard.words
-                is Heard.All -> Unit
-            }
-            heard is Heard.All
+        val all = try {
+            merge(ear.listen(), silence, enough).onEach { heard ->
+                when (heard) {
+                    is Heard.Level -> loud.value = heard.share
+                    is Heard.SoFar -> soFar.value = heard.words
+                    is Heard.All -> Unit
+                }
+            }.filterIsInstance<Heard.All>().first().words
+        } catch (deaf: Deaf) {
+            if (deaf.why == Deaf.Why.NotUnderstood) "" else throw deaf
         }
-        return (all as Heard.All).words.ifBlank { throw Deaf(Deaf.Why.NotUnderstood) }
+        return all.ifBlank { words.value }.ifBlank { throw Deaf(Deaf.Why.NotUnderstood) }
     }
 
     private companion object {

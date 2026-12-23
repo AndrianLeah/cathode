@@ -26,7 +26,11 @@ internal class FakeSession : Session {
     var refused: Throwable? = null
     var overlooked = false
 
-    override suspend fun ready() = Unit
+    /** Why the sign-in cannot be renewed. */
+    var notRenewed: Throwable? = null
+
+    override suspend fun known() = Unit
+    override suspend fun ready() { notRenewed?.let { throw it } }
     override suspend fun putAside(error: Throwable) = refused != null && error.message == refused?.message
     override fun onAnswer() = check(!overlooked) { "answered as to nobody" }
 }

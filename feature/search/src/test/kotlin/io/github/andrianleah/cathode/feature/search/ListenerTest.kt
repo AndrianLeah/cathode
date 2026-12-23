@@ -96,6 +96,19 @@ class ListenerTest {
     }
 
     @Test
+    fun `the words you saw count, should the recogniser then say that there were none`() = runTest {
+        listen()
+        says(Heard.SoFar("cabin"), Heard.All(""))
+        assertEquals("cabin", came)
+
+        listen()
+        says(Heard.SoFar("northern lights"))
+        ear.fails(Deaf.Why.NotUnderstood)
+        runCurrent()
+        assertEquals("northern lights", came)
+    }
+
+    @Test
     fun `why it hears nothing is known`() = runTest {
         listen()
         ear.fails(Deaf.Why.Offline)

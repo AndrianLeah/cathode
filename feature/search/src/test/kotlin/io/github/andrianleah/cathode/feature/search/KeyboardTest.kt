@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.feature.search
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,6 +16,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
@@ -42,7 +44,8 @@ class KeyboardTest {
     private val done = mutableListOf<String>()
     private val passed = mutableListOf<Key>()
 
-    private fun show(language: String = "en", voice: Boolean = true) = tv.show {
+    private fun show(language: String = "en", voice: Boolean = true, onEnd: () -> Unit = {}) = tv.show {
+        DisposableEffect(Unit) { onDispose(onEnd) }
         CathodeTheme {
             Box(
                 Modifier.padding(start = 88.dp, top = 104.dp, end = 48.dp).onKeyEvent { event ->
@@ -84,6 +87,22 @@ class KeyboardTest {
         assertEquals(Rect(440f, 472f, 872f, 552f), tv.bounds("key 3 3")) // The space bar.
         assertEquals(Pair(1168f, 208f), tv.bounds("suggestion 0").run { left to top })
         assertEquals(384f, tv.bounds("suggestion 2").top)
+    }
+
+    @Test
+    fun `its lines come one with each frame, first the one you are on, each in its place`() {
+        val clock = tv.compose.mainClock
+        clock.autoAdvance = false
+        show()
+        val place = tv.bounds("key 1 0")
+        val come = List(8) {
+            List(4) { row -> tv.placed(hasTestTag("key $row 0")).size }.also { clock.advanceTimeByFrame() }
+        }
+        assertEquals(listOf(0, 1, 0, 0), come.first())
+        assertEquals(listOf(1, 1, 1, 1), come.last())
+        assertTrue(come.zipWithNext { before, now -> now.sum() - before.sum() }.all { it in 0..1 }, "$come")
+        assertEquals(place, tv.bounds("key 1 0"))
+        assertOn("g")
     }
 
     @Test
@@ -279,6 +298,16 @@ class KeyboardTest {
     }
 
     @Test
+    fun `Enter searches for what a real keyboard has just typed, and is OK once an arrow was pressed`() {
+        show()
+        listOf(Key.C, Key.A, Key.Enter).forEach(tv::press)
+        assertEquals("ca" to listOf("search ca"), words to done.toList())
+        right()
+        tv.press(Key.Enter)
+        assertEquals("cah" to listOf("search ca"), words to done.toList())
+    }
+
+    @Test
     fun `digits and accents take the letters' place, and their key brings those back`() {
         show()
         tv.compose.onNodeWithTag("key 3 9").assertContentDescriptionEquals("Digits and signs")
@@ -355,6 +384,24 @@ class KeyboardTest {
         tv.restore()
         tv.compose.onNodeWithTag("key 2 9").assertIsFocused()
         assertTrue(exists("~"))
+    }
+
+    @Test
+    fun `stopped on a suggestion it comes back on it, or beside it while there are none yet`() {
+        var keeps = true
+        show { if (!keeps) suggestions = emptyList() }
+        right(7)
+        down()
+        tv.compose.onNodeWithTag("suggestion 2").assertIsFocused()
+        tv.restore()
+        tv.compose.onNodeWithTag("suggestion 2").assertIsFocused()
+
+        val all = suggestions
+        keeps = false
+        tv.restore()
+        tv.compose.onNodeWithTag("key 2 10").assertIsFocused()
+        suggestions = all
+        tv.compose.onNodeWithTag("key 2 10").assertIsFocused()
     }
 
     @Test
