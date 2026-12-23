@@ -81,7 +81,7 @@ class VisitsTest {
     private val next = NextPage { VideoPage(emptyList(), null) }
 
     private fun VideoRow.sections(vararg known: String) =
-        since(Visit(start, known.toSet())) { "before" }.map { section -> section.title to section.videos.joinToString("") { it.id } }
+        since(Visit(start, known.toSet())) { "before" }.map { section -> section.title to section.cards.joinToString("") { it.id } }
 
     @Test
     fun `the last visit's heading stands before the first video that was there then`() {

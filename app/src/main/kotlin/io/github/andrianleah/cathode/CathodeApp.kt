@@ -6,8 +6,10 @@ import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import io.github.andrianleah.cathode.core.engine.EngineSetup
 import io.github.andrianleah.cathode.core.model.Accounts
+import io.github.andrianleah.cathode.core.model.Channels
 import io.github.andrianleah.cathode.core.model.Feeds
 import io.github.andrianleah.cathode.core.model.Lists
+import io.github.andrianleah.cathode.core.model.Search
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -16,7 +18,9 @@ class CathodeApp : Application(), Configuration.Provider {
     @Inject internal lateinit var accounts: Lazy<Accounts>
     @Inject internal lateinit var feeds: Lazy<Feeds>
     @Inject internal lateinit var lists: Lazy<Lists>
-    val smoke by lazy { SmokeRun(feeds.get(), accounts.get(), lists.get()) }
+    @Inject internal lateinit var search: Lazy<Search>
+    @Inject internal lateinit var channels: Lazy<Channels>
+    val smoke by lazy { SmokeRun(feeds.get(), accounts.get(), lists.get(), search.get(), channels.get()) }
 
     // WorkManager starts when the engine first asks for it, as in SmartTube; its startup initializer is removed from
     // the manifest.

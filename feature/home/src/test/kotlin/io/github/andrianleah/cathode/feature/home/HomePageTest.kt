@@ -101,7 +101,7 @@ class HomePageTest {
         show()
         tv.press(Key.DirectionRight)
         tv.press(Key.DirectionCenter)
-        assertEquals(listOf(Samples.home[0].videos[1]), opened)
+        assertEquals(listOf(Samples.home[0].cards[1]), opened)
     }
 
     @Test

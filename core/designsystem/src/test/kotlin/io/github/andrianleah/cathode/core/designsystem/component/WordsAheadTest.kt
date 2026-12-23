@@ -6,6 +6,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextStyle
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 import io.github.andrianleah.cathode.core.model.Badge
+import io.github.andrianleah.cathode.core.model.Card
+import io.github.andrianleah.cathode.core.model.Channel
+import io.github.andrianleah.cathode.core.model.Playlist
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.testing.TvRule
 import org.junit.Rule
@@ -23,7 +26,7 @@ class WordsAheadTest {
     private class Read(val text: String, val style: TextStyle, val by: Thread)
 
     private val read = CopyOnWriteArrayList<Read>()
-    private var videos by mutableStateOf(listOf(video("a"), video("b")))
+    private var videos by mutableStateOf<List<Card>>(listOf(video("a"), video("b")))
 
     private fun video(id: String, channel: String = "Channel $id") =
         Video(id, "Title $id", channel, "Details $id", Badge.Text("1:00"), null, null)
@@ -66,5 +69,14 @@ class WordsAheadTest {
         waitFor(6)
         tv.compose.waitForIdle()
         assertEquals(setOf("Title c", "Channel c", "Details c"), read.map { it.text }.toSet())
+    }
+
+    @Test
+    fun `those of channels and playlists are read too`() {
+        videos = listOf(Channel("c", "Slow Timber", "412K subscribers", null), Playlist("p", "Every week", "Slow Timber", "17 videos", null))
+        show(CardSize.Default)
+        waitFor(10)
+        tv.compose.waitForIdle()
+        assertEquals(setOf("Slow Timber", "412K subscribers", "Every week", "Playlist"), read.map { it.text }.toSet())
     }
 }

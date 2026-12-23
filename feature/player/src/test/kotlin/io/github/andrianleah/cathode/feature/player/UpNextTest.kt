@@ -26,7 +26,7 @@ class UpNextTest : PlayerScreenTest() {
         tv.press(Key.DirectionDown)
     }
 
-    private fun more(name: String, count: Int): List<Video> = List(count) { upNext.videos[0].copy(id = "$name $it") }
+    private fun more(name: String, count: Int): List<Video> = List(count) { upNext.cards[0].copy(id = "$name $it") }
 
     private fun follow(row: VideoRow?): (PlayerState) -> PlayerState = { it.copy(upNext = row) }
 
@@ -69,7 +69,7 @@ class UpNextTest : PlayerScreenTest() {
         open()
         val bottom = tv.bounds("card 0 0").bottom
 
-        change(follow(upNext.copy(videos = upNext.videos.map { it.copy(id = "watched ${it.id}", watched = 0.3f) })))
+        change(follow(upNext.copy(cards = upNext.cards.map { it.copy(id = "watched ${it.id}", watched = 0.3f) })))
 
         assertEquals(bottom, tv.bounds("card 0 0").bottom, 1f)
     }
@@ -116,7 +116,7 @@ class UpNextTest : PlayerScreenTest() {
         assertVideo()
         assertGone("card 0 0")
         assertHasFocus()
-        assertCalls("browsing true", "open ${upNext.videos[1].id}", "browsing false")
+        assertCalls("browsing true", "open ${upNext.cards[1].id}", "browsing false")
     }
 
     @Test
@@ -133,7 +133,7 @@ class UpNextTest : PlayerScreenTest() {
     @Test
     fun `near its end the row asks for more, once at a time`() {
         var asked = 0
-        val never = NextPage { asked++; awaitCancellation() }
+        val never = NextPage<Video> { asked++; awaitCancellation() }
         val page = NextPage { asked++; VideoPage(more("b", 6), never) }
         player.state.value = player.state.value.copy(upNext = VideoRow("", more("a", 10), page))
         show()
@@ -188,7 +188,7 @@ class UpNextTest : PlayerScreenTest() {
         open()
         tv.press(Key.DirectionRight, times = 2)
 
-        change { PlayerState(video = upNext.videos[0], upNext = upNext) }
+        change { PlayerState(video = upNext.cards[0], upNext = upNext) }
 
         assertFocused("card 0 2")
         assertUpNext()
@@ -214,7 +214,7 @@ class UpNextTest : PlayerScreenTest() {
         tv.press(Key.DirectionRight, times = 2)
         tv.press(Key.DirectionUp)
 
-        change(follow(upNext.copy(videos = upNext.videos + more("d", 5))))
+        change(follow(upNext.copy(cards = upNext.cards + more("d", 5))))
         tv.press(Key.DirectionDown)
 
         assertFocused("card 0 2")

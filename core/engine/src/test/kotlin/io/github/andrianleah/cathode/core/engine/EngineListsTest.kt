@@ -122,7 +122,7 @@ class EngineListsTest {
 
         assertEquals(
             wanted.values.map { listOf(listOf(listOf(it))) },
-            wanted.keys.map { list -> feeds(service).videos(list).toList().map { rows -> rows.map { row -> row.videos.map { it.id } } } },
+            wanted.keys.map { list -> feeds(service).videos(list).toList().map { rows -> rows.map { row -> row.cards.map { it.id } } } },
         )
         // The column names them already.
         assertEquals("", feeds(service).videos(VideoList("history", Kind.History)).toList().single().single().title)
@@ -142,7 +142,7 @@ class EngineListsTest {
         val row = feeds.videos(VideoList("VLRDabc", Kind.Playlist)).toList().single().single()
 
         assertEquals("", row.title)
-        assertEquals(listOf("first" to PlaylistPlace("RDabc", 0), "second" to PlaylistPlace("RDabc", 1)), row.videos.map { it.id to it.place })
+        assertEquals(listOf("first" to PlaylistPlace("RDabc", 0), "second" to PlaylistPlace("RDabc", 1)), row.cards.map { it.id to it.place })
     }
 
     @Test
@@ -155,7 +155,7 @@ class EngineListsTest {
 
         val row = feeds(service).videos(VideoList("history", Kind.History)).toList().single().single()
 
-        assertEquals(listOf("a"), row.videos.map { it.id })
+        assertEquals(listOf("a"), row.cards.map { it.id })
         assertNotNull(row.next)
     }
 

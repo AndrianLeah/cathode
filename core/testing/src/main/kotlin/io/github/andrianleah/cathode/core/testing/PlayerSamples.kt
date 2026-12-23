@@ -65,7 +65,7 @@ object PlayerSamples {
 
     /** Drawing 11's video, with the choices of drawings 16 and 18. */
     val video: PlayerState = PlayerState(
-        video = Samples.home[0].videos[2],
+        video = Samples.home[0].cards[2],
         phase = Phase.Playing,
         hasPicture = true,
         chapters = chapters,
@@ -80,7 +80,7 @@ object PlayerSamples {
 
     /** Drawing 12's stream, 5:41:07 in. */
     val live: PlayerState = PlayerState(
-        video = Samples.live[0].videos[2],
+        video = Samples.live[0].cards[2],
         phase = Phase.Playing,
         hasPicture = true,
         live = true,

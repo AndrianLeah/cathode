@@ -108,7 +108,7 @@ class StageTest : PlayerScreenTest() {
     @Test
     fun `until a new video shows a picture its place is black, not the last picture of the one before`() {
         showGreen()
-        change { PlayerState(video = PlayerSamples.upNext.videos[0], aspect = 9f / 16f) }
+        change { PlayerState(video = PlayerSamples.upNext.cards[0], aspect = 9f / 16f) }
         assertNear(Rect(656.25f, 0f, 1263.75f, 1080f), tv.bounds("video"))
         assertEquals(Color.Black, at(700f, 100f))
 

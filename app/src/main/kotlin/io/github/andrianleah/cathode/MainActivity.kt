@@ -10,6 +10,7 @@ import io.github.andrianleah.cathode.core.engine.DataSourceGuard
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
+import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.shell.Shell
 import javax.inject.Inject
 
@@ -22,6 +23,7 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject lateinit var features: Set<@JvmSuppressWildcards FeatureEntry>
     @Inject lateinit var accounts: Accounts
+    @Inject lateinit var searchKey: SearchKey
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_Cathode)
@@ -31,7 +33,7 @@ class MainActivity : ComponentActivity() {
             !intent.getBooleanExtra(EXTRA_SMOKE, false)
         setContent {
             CathodeTheme {
-                Shell(features, accounts)
+                Shell(features, accounts, searchKey)
                 if (showOpening) Opening()
             }
         }

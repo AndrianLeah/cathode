@@ -26,7 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Constraints
 import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
-import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
+import io.github.andrianleah.cathode.core.designsystem.component.FeedCard
 import io.github.andrianleah.cathode.core.designsystem.component.WordsAhead
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Space
@@ -67,7 +67,7 @@ fun VideoGrid(
     // While a held key runs ahead, the card with Android's focus is not yet the one that looks it: OK is for the latter.
     val open = remember(state) { { state.video?.let { currentOpen(it) } ?: Unit } }
 
-    WordsAhead(remember(sections) { sections.flatMap { it.videos } }, CardSize.Compact)
+    WordsAhead(remember(sections) { sections.flatMap { it.cards } }, CardSize.Compact)
     CompositionLocalProvider(LocalBringIntoViewSpec provides NeverByFocus) {
         LazyColumn(
             state = state.list,
@@ -80,7 +80,7 @@ fun VideoGrid(
                 .onKeyEvent { event ->
                     state.key.hear(event)
                     // Down on the last line asks for more, should those already asked for have failed to come.
-                    event.moves({ down, right -> state.key.tooSoon(event) || state.move(down, right, event.isRepeated) }) { key ->
+                    event.moves({ down, right -> state.key.pace.tooSoon(event) || state.move(down, right, event.isRepeated) }) { key ->
                         if (key == Key.DirectionDown) currentNearEnd()
                     }
                 },
@@ -129,8 +129,8 @@ private fun Card(video: Video, index: Int, tag: String, narrowWords: Boolean, st
     // A held key takes Android's focus along only where it stops: on its way it is worth nothing, and moving it is slow.
     val awaited by remember(state, index) { derivedStateOf { state.focusOwed && !state.key.runs && state.active == index } }
     val look = state.cardLook(index)
-    VideoCard(
-        video = video,
+    FeedCard(
+        card = video,
         focus = { look.focus },
         onOpen = onOpen,
         modifier = Modifier

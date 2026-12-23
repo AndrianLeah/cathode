@@ -42,7 +42,7 @@ internal class SubscriptionsViewModel @Inject constructor(
 
     private fun visit(rows: List<VideoRow>) {
         val current = (account.value as? AccountsState.Known)?.current ?: return
-        before = rows.firstOrNull()?.let { visits.begin(current, it.videos) }
+        before = rows.firstOrNull()?.let { visits.begin(current, it.cards) }
     }
 
     /** The videos of all channels in one row, or in two: [title] is said how long ago the last visit was. */

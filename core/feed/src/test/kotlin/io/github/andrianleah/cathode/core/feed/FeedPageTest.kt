@@ -5,8 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -16,14 +20,12 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.testing.FakeConnection
+import io.github.andrianleah.cathode.core.testing.FakeScreen
 import io.github.andrianleah.cathode.core.testing.TvRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,13 +47,11 @@ class FeedPageTest {
     private val opened = mutableListOf<Video>()
     private var loads = 0
     private var clock = 0L
-    private lateinit var loader: FeedLoader
+    private lateinit var loader: FeedLoader<Video>
 
     private val rows = List(3) { row -> VideoRow("row $row", List(6) { Video("$row $it", "$row $it", "", "", null, null, null) }) }
 
-    private val screen = object : LifecycleOwner {
-        override val lifecycle = LifecycleRegistry(this)
-    }
+    private val screen = FakeScreen()
 
     private fun load() = FeedLoader(
         source = { loads++; parts.transformWhile { if (it != null) emit(it); it != null } },
@@ -62,7 +62,6 @@ class FeedPageTest {
 
     private fun show(state: @Composable () -> RowsState) {
         loader = load()
-        screen.lifecycle.currentState = Lifecycle.State.RESUMED
         tv.show {
             CompositionLocalProvider(LocalLifecycleOwner provides screen) {
                 CathodeTheme {
@@ -160,6 +159,22 @@ class FeedPageTest {
     }
 
     @Test
+    fun `other rows on the same page start from their first card`() {
+        var of by mutableStateOf("some")
+        waiting({ rememberRowsState(of) }) {
+            send(rows)
+            tv.press(Key.DirectionDown)
+            tv.compose.mainClock.advanceTimeBy(1_000)
+            tv.compose.onNodeWithTag("card 1 0").assertIsFocused()
+
+            of = "others"
+            Snapshot.sendApplyNotifications()
+            tv.compose.mainClock.advanceTimeBy(1_000)
+            tv.compose.onNodeWithTag("card 0 0").assertIsFocused()
+        }
+    }
+
+    @Test
     fun `an app that had to stop loads its rows again, and comes back on the same card`() {
         val saved = listOf(1, 0, 3, 0) // The second row, and in it the fourth card.
         waiting(state = { rememberCoroutineScope().let { remember { RowsState(it, saved) } } }) {
@@ -237,11 +252,11 @@ class FeedPageTest {
     @Test
     fun `a page you come back to after an hour loads again`() = waiting {
         send(rows)
-        screen.lifecycle.currentState = Lifecycle.State.CREATED
+        screen.leave()
         clock += 60 * 60 * 1000 + 1
         assertEquals(1, loads)
 
-        screen.lifecycle.currentState = Lifecycle.State.RESUMED
+        screen.comeBack()
         tv.compose.mainClock.advanceTimeBy(100)
 
         assertEquals(2, loads)

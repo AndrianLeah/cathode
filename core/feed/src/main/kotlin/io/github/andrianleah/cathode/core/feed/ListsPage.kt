@@ -56,7 +56,10 @@ import kotlin.math.floor
 /** How a list stands in the column, and what stands in place of its videos when it has [empty] none. */
 data class ListLook(val name: String, val picture: RowPicture, val empty: EmptyText)
 
-data class EmptyText(val title: String, val body: String, @param:DrawableRes val icon: Int)
+/** What a page says when it has nothing to show, and what its button does about it, if there is one. */
+data class EmptyText(
+    val title: String, val body: String, @param:DrawableRes val icon: Int, val action: String? = null, val onAction: () -> Unit = {},
+)
 
 /** How long the focus rests on a list before its videos are asked for: those only passed by are not. */
 private const val REST_MS = 300L

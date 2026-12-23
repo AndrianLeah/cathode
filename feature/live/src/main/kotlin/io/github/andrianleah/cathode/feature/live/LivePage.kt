@@ -7,4 +7,4 @@ import io.github.andrianleah.cathode.core.model.Video
 
 /** The streams that are on now. */
 @Composable
-internal fun LivePage(feed: FeedLoader, onOpen: (Video) -> Unit) = FeedPage(feed, onOpen)
+internal fun LivePage(feed: FeedLoader<Video>, onOpen: (Video) -> Unit) = FeedPage(feed, onOpen)

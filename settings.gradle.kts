@@ -34,9 +34,11 @@ include(
     ":core:navigation",
     ":core:testing",
     ":feature:account",
+    ":feature:channel",
     ":feature:home",
     ":feature:library",
     ":feature:live",
     ":feature:player",
+    ":feature:search",
     ":feature:subscriptions",
 )

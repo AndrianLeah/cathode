@@ -34,4 +34,27 @@ keys=$(python3 "$here/../smoothness.py" keys --lists | tr -d '\r')
 assert_contains "$keys" "hid -" "an account's lists have their own ways of moving too"
 assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "in a script that a shell can read"
 assert_contains "$({ smooth; part 0 10; } | python3 "$here/../smoothness.py" report --lists)" "FAIL smoothness: 10 of 9" "and are measured whole"
-assert_contains "$(bash "$here/../smoothness.sh" --lists 2>&1)" "usage: scripts/smoothness.sh [--shield-ok] [--player | --lists] <apk>" "smoothness.sh knows them"
+assert_contains "$(bash "$here/../smoothness.sh" --lists 2>&1)" "usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search] <apk>" "smoothness.sh knows them"
+keys=$(python3 "$here/../smoothness.py" keys --search | tr -d '\r')
+assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "a search has a script that a shell can read"
+# N, A, S and A as a keyboard sends them.
+assert_contains "$(grep -oE '"report":\[0,0,(17|4|22),' <<<"$keys" | tr -dc '0-9,\n' | tr '\n' ' ')" "0,0,17, 0,0,4, 0,0,22, 0,0,4," "in which it types a word"
+searched=$(for _ in {1..13}; do part 0 10; done)
+assert_contains "$(python3 "$here/../smoothness.py" report --search <<<"$searched")" "Smoothness: PASS" "and is measured whole"
+assert_contains "$(python3 "$here/../smoothness.py" report --search <<<"$searched
+a video opened")" "FAIL smoothness: the first result is a video" "unless it opens a video, not a channel"
+# On a device that shows $1, and does the rest in no time: the ways it measured.
+ways_with() {
+  (
+    screen=$1
+    sleep() { :; }
+    dumpsys() { :; }
+    hid() { cat > /dev/null; }
+    uiautomator() { [ "$2" != /dev/stdout ] || echo "$screen"; } # /dev/tty is not what a script reads.
+    eval "$keys"
+  ) | grep -c "@@"
+}
+assert_eq 13 "$(ways_with '<node content-desc="NASA, 15.2M subscribers" focused="true" />')" "it goes down to what was found while typing"
+assert_eq 9 "$(ways_with '<node content-desc="NASA, 15.2M subscribers" focused="false" />')" "and presses OK on the channel alone: on a key it would type"
+assert_eq 6 "$(ways_with '<node content-desc="nasa live" />')" "and stops before, should that not be there: it would search as who is signed in"
+assert_contains "$(bash "$here/../smoothness.sh" --search 2>&1)" "usage: scripts/smoothness.sh" "smoothness.sh knows it"

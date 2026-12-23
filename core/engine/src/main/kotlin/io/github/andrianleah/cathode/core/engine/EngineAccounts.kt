@@ -40,10 +40,13 @@ internal typealias EngineAccount = com.liskovsoft.mediaserviceinterfaces.oauth.A
 
 /** What the feeds must know of who is signed in. */
 internal interface Session {
+    /** Waits until the engine has read its accounts: before, it knows of nobody, and of nothing that is somebody's. */
+    suspend fun known()
+
     /**
-     * To call off the main thread before each request. Waits until the engine has read its accounts, since before the
-     * service would answer as to nobody, and renews the sign-in in use if it has run out, as it does after an hour: the
-     * engine does so by itself before most of its requests, but not before those for a channel's videos or a mix.
+     * To call off the main thread before each request made as who is signed in. Waits until they are [known], and renews
+     * the sign-in in use if it has run out, as it does after an hour: the engine does so by itself before most of its
+     * requests, but not before those for a channel's videos or a mix. Throws when it cannot be renewed.
      */
     suspend fun ready()
 
@@ -181,8 +184,12 @@ class EngineAccounts internal constructor(
         accounts.orEmpty().find { it?.toAccount()?.id == account.id }
 
     internal val session = object : Session {
-        override suspend fun ready() {
+        override suspend fun known() {
             state.first { it is AccountsState.Known }
+        }
+
+        override suspend fun ready() {
+            known()
             renew()
         }
 

@@ -111,7 +111,7 @@ class NoticesTest : PlayerScreenTest() {
         later(1_100)
 
         change { it.copy(video = null, phase = Phase.Loading) }
-        change { it.copy(video = PlayerSamples.upNext.videos[0]) }
+        change { it.copy(video = PlayerSamples.upNext.cards[0]) }
         phase(Phase.Playing)
         later(500)
 

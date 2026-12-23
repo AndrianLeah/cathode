@@ -24,10 +24,14 @@ import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.model.Badge
+import io.github.andrianleah.cathode.core.model.Card
+import io.github.andrianleah.cathode.core.model.Channel
+import io.github.andrianleah.cathode.core.model.Playlist
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
+import io.github.andrianleah.cathode.core.testing.isAbout
 import io.github.andrianleah.cathode.core.testing.isOneToRead
 import org.junit.Rule
 import org.junit.Test
@@ -37,14 +41,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
-class VideoCardTest {
+class FeedCardTest {
     @get:Rule val tv = TvRule()
 
     private var focus by mutableFloatStateOf(0f)
     private var squeeze by mutableFloatStateOf(0f)
     private var narrow by mutableStateOf(false)
     private var passedBy by mutableStateOf(false)
-    private var video by mutableStateOf(Samples.home[0].videos[1].copy(pictureUrl = null)) // Two lines, watched.
+    private var video by mutableStateOf(Samples.home[0].cards[1].copy(pictureUrl = null)) // Two lines, watched.
 
     /** The card where drawing 01 has the one with the focus. */
     private fun show(focus: Float = 0f, video: Video = this.video) {
@@ -52,7 +56,7 @@ class VideoCardTest {
         this.video = video
         tv.show {
             CathodeTheme {
-                Box(Modifier.offset(356.dp, 76.dp)) { VideoCard(this@VideoCardTest.video, { this@VideoCardTest.focus }, {}, Modifier.testTag("card")) }
+                Box(Modifier.offset(356.dp, 76.dp)) { FeedCard(this@FeedCardTest.video, { this@FeedCardTest.focus }, {}, Modifier.testTag("card")) }
             }
         }
     }
@@ -61,7 +65,7 @@ class VideoCardTest {
     private fun showCompact(measured: () -> Unit = {}) = tv.show {
         CathodeTheme {
             Box(Modifier.offset(300.dp, 24.dp)) {
-                VideoCard(
+                FeedCard(
                     video, { focus }, {},
                     Modifier.testTag("card").layout { card, room -> measured(); card.measure(room).run { layout(width, height) { place(0, 0) } } },
                     CardSize.Compact, { squeeze }, narrow, { passedBy },
@@ -302,11 +306,109 @@ class VideoCardTest {
 
     @Test
     fun `its tone is its picture's once it has had the focus`() {
-        show(focus = 1f, video = Samples.home[0].videos[1])
+        show(focus = 1f, video = Samples.home[0].cards[1])
         val aside = Rect(700f, 500f, 712f, 640f)
         val tone = Color(0xFF2E2712)
         tv.compose.waitUntil(5_000) { runCatching { tv.drawn(aside) { it == tone } }.isSuccess }
 
         assertNear(aside, tv.drawn(aside) { it == tone })
     }
+
+    // A channel's and a playlist's
+
+    private val channel = Channel("slow timber", "Slow Timber", "412K subscribers", null)
+
+    /** A card at the place of the first of draft 06, whose focus is [focus]. */
+    private fun showOther(card: Card, focus: Float = 0f) {
+        this.focus = focus
+        tv.show { CathodeTheme { Box(Modifier.offset(88.dp, 104.dp)) { FeedCard(card, { this@FeedCardTest.focus }, {}, Modifier.testTag("card")) } } }
+    }
+
+    private fun isAvatar(color: Color) = color == avatarColor("Slow Timber")
+
+    @Test
+    fun `a channel's picture has the channel's own shape, in the middle of where a video has its own`() {
+        showOther(channel)
+        assertNear(Rect(296f, 219.5f, 552f, 475.5f), tv.bounds("picture"), 0.5f)
+        val drawn = tv.drawn(Rect(176f, 208f, 672f, 487f), ::isAvatar)
+        assertTrue((drawn.center - Offset(424f, 347.5f)).getDistance() < 1f, "$drawn")
+        assertTrue(drawn.maxDimension > 250 && drawn.maxDimension <= 256, "$drawn")
+        assertEquals(Color.Black, tv.colorAt(Offset(300f, 224f))) // What is around the shape is not drawn.
+
+        move(1f)
+        assertNear(Rect(316f, 220.5f, 620f, 524.5f), tv.bounds("picture"), 0.5f)
+        assertNear(Rect(164f, 196f, 772f, 709f), tv.drawn(Rect(100f, 100f, 900f, 900f)) { it == SysColor.surfaceContainer }, 1f)
+    }
+
+    @Test
+    fun `its shape turns while it grows, and stands as before at the end`() {
+        /** What of the picture's square the shape takes, on a grid as fine whatever the picture's size. */
+        fun taken() = tv.bounds("picture").run {
+            val screen = tv.screen()
+            List(GRID * GRID) { at -> isAvatar(screen[(left + (at % GRID + 0.5f) * width / GRID).toInt(), (top + (at / GRID + 0.5f) * height / GRID).toInt()]) }
+        }
+        fun List<Boolean>.unlike(other: List<Boolean>) = zip(other).count { (one, two) -> one != two }
+        showOther(channel)
+        val atRest = taken()
+
+        move(0.5f)
+        val halfway = taken().unlike(atRest)
+
+        move(1f)
+        val atTheEnd = taken().unlike(atRest) // Its edge, which is as thin on a larger picture.
+        assertTrue(halfway > 3 * atTheEnd, "$halfway halfway, $atTheEnd at the end")
+    }
+
+    @Test
+    fun `its initial is as large at rest as with the focus`() {
+        fun letter() = tv.drawn(tv.bounds("picture").run { Rect(center, 60f) }) { it.isAbout(SysColor.onSurface) }
+        showOther(channel)
+        val atRest = letter()
+
+        move(1f)
+
+        assertEquals(atRest.height, letter().height, 2f)
+    }
+
+    @Test
+    fun `its words are in the middle too, where a video has its own`() {
+        fun middle(line: String, look: String) = tv.drawn(tv.bounds(line, inside = look)) { it.red > 0.5f }.center.x
+        showOther(channel)
+        assertEquals(507f to 551f, tv.bounds("title", inside = "at rest").run { top to bottom })
+        assertEquals(559f to 591f, tv.bounds("channel", inside = "at rest").run { top to bottom })
+        assertEquals(424f, middle("title", "at rest"), 3f)
+
+        move(1f)
+        assertEquals(557f to 601f, tv.bounds("title", inside = "with the focus").run { top to bottom })
+        assertEquals(609f to 649f, tv.bounds("channel", inside = "with the focus").run { top to bottom })
+        assertEquals(468f, middle("title", "with the focus"), 3f)
+        assertEquals(468f, middle("channel", "with the focus"), 3f)
+    }
+
+    @Test
+    fun `a channel is one button, read once, as large as a video's`() {
+        showOther(channel, focus = 1f)
+        tv.compose.onNodeWithTag("card").assertHasClickAction().assertContentDescriptionEquals("Slow Timber, 412K subscribers")
+        assertTrue(tv.isOneToRead("card"))
+        assertEquals(Rect(176f, 208f, 672f, 208f + 545f), tv.bounds("card"))
+    }
+
+    @Test
+    fun `a playlist's says whose it is, that it is one and how many videos it has`() {
+        showOther(Playlist("weeks", "Every week", "Slow Timber", "17 videos", null))
+        assertNear(Rect(176f, 208f, 672f, 487f), tv.bounds("picture"), 0.5f)
+        assertNear(Rect(0f, 435f, 660f, 475f), tv.bounds("badge").copy(left = 0f), 0.5f)
+        assertEquals(559f to 591f, tv.bounds("channel", inside = "at rest").run { top to bottom })
+        assertEquals(591f to 623f, tv.bounds("details", inside = "at rest").run { top to bottom })
+        tv.compose.onNodeWithTag("card").assertContentDescriptionEquals("Every week, Slow Timber, Playlist, 17 videos")
+    }
+
+    @Test
+    fun `a playlist that does not say how many videos it has shows no badge`() {
+        showOther(Playlist("weeks", "Every week", "Slow Timber", null, null))
+        tv.compose.onNodeWithTag("badge", useUnmergedTree = true).assertDoesNotExist()
+        tv.compose.onNodeWithTag("card").assertContentDescriptionEquals("Every week, Slow Timber, Playlist")
+    }
 }
+
+private const val GRID = 40

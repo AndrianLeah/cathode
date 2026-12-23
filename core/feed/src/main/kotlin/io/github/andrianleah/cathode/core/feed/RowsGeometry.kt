@@ -31,7 +31,7 @@ internal fun videoSizes(start: Dp) = StripSizes(CardSize.Default.width, growth, 
 /** What a title takes when its row has the focus. */
 internal val titleHeight: Dp = Dp(Type.headlineLargeEmphasized.lineHeight.value)
 
-/** From the top of a row to its cards. */
+/** From the top of a row with a title to its cards. */
 val cardsTop: Dp = titleHeight + Space.rowTitle
 
 /** From the bottom of a card with the focus to the next row's title, had that the focus too. */
@@ -51,9 +51,9 @@ internal fun Density.rowScroll(focused: Int, count: Int, sizes: StripSizes): Flo
     return ((focused - 1) * cardStep(sizes)).coerceAtMost(furthest).coerceAtLeast(0f)
 }
 
-/** From one row to the next: the title, the cards and what is between them. */
-internal fun Density.rowHeight(hasWave: Boolean): Float =
-    (cardsTop + CardSize.Default.height(hasWave) + underCard).roundToPx().toFloat()
+/** From one row to the next: the title if it has one, the cards and what is between them. */
+internal fun Density.rowHeight(hasWave: Boolean, hasTitle: Boolean = true): Float =
+    ((if (hasTitle) cardsTop else Dp(0f)) + CardSize.Default.height(hasWave) + underCard).roundToPx().toFloat()
 
 /** How far the page is scrolled when the focus is on the row at [focused]: that row stands at its top. */
 internal fun pageScroll(focused: Int, heights: List<Float>): Float {

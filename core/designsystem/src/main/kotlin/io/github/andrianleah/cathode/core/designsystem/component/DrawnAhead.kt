@@ -36,6 +36,7 @@ import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.model.Badge
+import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.Video
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -101,12 +102,14 @@ internal const val SAMPLE_PICTURE =
 
 private val SEEN = Video("", "Title \uD83D\uDE42", "Channel", "Details", Badge.Live, watched = 0.5f, SAMPLE_PICTURE)
 private val BARE = Video("", "Title", "Channel", "Details", Badge.Text("0:00"), watched = null, pictureUrl = null)
+private val PERSON = Channel("", "Name", "Subscribers", SAMPLE_PICTURE)
 
 /** Each part of the way that a card goes as it gets the focus: its corners, its words and its tone are drawn otherwise. */
 private val CARDS = listOf(0f, 0.2f, 0.7f, 1f).flatMap { grown ->
     listOf<@Composable () -> Unit>(
-        { VideoCard(SEEN, { grown }, onOpen = {}) },
-        { VideoCard(BARE, { grown }, onOpen = {}, size = CardSize.Compact, squeeze = { (1f - grown) / 2 }) },
+        { FeedCard(SEEN, { grown }, onOpen = {}) },
+        { FeedCard(PERSON, { grown }, onOpen = {}) },
+        { FeedCard(BARE, { grown }, onOpen = {}, size = CardSize.Compact, squeeze = { (1f - grown) / 2 }) },
     )
 }
 
@@ -124,6 +127,9 @@ private val KINDS = listOf<@Composable () -> Unit>({ NewToAndroid() }) + CARDS +
     { ColumnRow("Name", RowPicture.Person(SAMPLE_PICTURE), new = false, chosen = true, onChoose = {}) },
     { LoadingShape() },
     { AccountCard("Name", "Address", SAMPLE_PICTURE, inUse = true, busy = false, onChoose = {}) },
+    { ListeningSign { 0.5f } },
+    { Key(KeyFace.Voice, "Name", onPress = {}) },
+    { SuggestionRow("Title", typed = 2, past = true, onChoose = {}) },
 )
 
 /** Ways to mix two pictures, none of which leaves only one of them. */

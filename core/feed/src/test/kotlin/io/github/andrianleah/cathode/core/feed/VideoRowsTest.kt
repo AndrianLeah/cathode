@@ -41,6 +41,7 @@ import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -77,7 +78,7 @@ class VideoRowsTest {
     }
 
     /** The rows as the player has them, on a page with a button of its own that has the focus while they rest. */
-    private fun showResting(rows: List<VideoRow>) {
+    private fun showResting(rows: List<VideoRow>, takesFocus: Boolean = true) {
         this.rows = rows
         tv.show {
             CathodeTheme {
@@ -88,7 +89,7 @@ class VideoRowsTest {
                     LaunchedEffect(resting) { if (resting) button.requestFocus() }
                     VideoRows(
                         this@VideoRowsTest.rows, state, onOpen = { opened += it }, onNearEnd = { nearEnds += it },
-                        Modifier.padding(top = 200.dp - Space.pageTop), start = Space.playerSide, resting = resting,
+                        Modifier.padding(top = 200.dp - Space.pageTop), takesFocus, start = Space.playerSide, resting = resting,
                     )
                 }
             }
@@ -129,6 +130,24 @@ class VideoRowsTest {
         show(listOf(row("a", 4), row("b", 4)))
 
         assertEquals(813f, picture(1, 0).top, 1f)
+    }
+
+    @Test
+    fun `a row without a title begins with its cards, and the next one is as far as ever`() {
+        show(listOf(row("", 4), row("b", 4)))
+
+        assertEquals(48f, picture(0, 0).top, 1f)
+        assertEquals(813f - 104f, picture(1, 0).top, 1f)
+    }
+
+    @Test
+    fun `how far the first row has gone is told, for what stands over it`() {
+        show(listOf(row("a", 4), row("b", 4)))
+        assertEquals(0f, tv.compose.runOnIdle { state.scrolledAway() }, 1f)
+
+        tv.press(Key.DirectionDown)
+
+        assertEquals(661f, tv.compose.runOnIdle { state.scrolledAway() }, 1f)
     }
 
     @Test
@@ -350,7 +369,7 @@ class VideoRowsTest {
         tv.press(Key.DirectionDown)
         assertFocused(1, 0)
 
-        tv.compose.runOnIdle { rows = listOf(twice[0], twice[1].copy(videos = twice[1].videos + twice[0].videos)) }
+        tv.compose.runOnIdle { rows = listOf(twice[0], twice[1].copy(cards = twice[1].cards + twice[0].cards)) }
         assertFocused(1, 0)
         tv.press(Key.DirectionUp)
         assertFocused(0, 2)
@@ -484,6 +503,18 @@ class VideoRowsTest {
         tv.compose.runOnIdle { resting = false }
         assertFocused(0, 4)
         assertEquals(1824f, picture(0, 4).right, 1f)
+    }
+
+    @Test
+    fun `rows that came while the focus was elsewhere leave it there, and take it as they wake`() {
+        resting = false
+        showResting(listOf(row("a", 5)), takesFocus = false)
+        assertFalse(tv.compose.runOnIdle { state.hasFocus })
+
+        tv.compose.runOnIdle { resting = true }
+        tv.compose.onNodeWithTag("button").assertIsFocused()
+        tv.compose.runOnIdle { resting = false }
+        assertFocused(0, 0)
     }
 
     @Test

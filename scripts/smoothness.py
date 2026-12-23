@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """What scripts/smoothness.sh asks of a device, and what it makes of the answer.
 
-Usage: smoothness.py keys [--player | --lists]
+Usage: smoothness.py keys [--player | --lists | --search]
            prints the script to run on the device: it presses a remote's keys, in many ways of moving through a page of
-           rows, over a video that plays, or from the first page to an account's channels and through their videos, and
-           prints what Android says of the frames of each
-       smoothness.py report [--player | --lists]
+           rows, over a video that plays, from the first page to an account's channels and through their videos, or to
+           Search, through what a word finds and into the channel it finds first, and prints what Android says of the
+           frames of each
+       smoothness.py report [--player | --lists | --search]
            reads that on stdin and prints a table; exits 1 past the limits below
 """
 import json
@@ -21,6 +22,9 @@ KEYBOARD = [5, 1, 9, 6, 161, 1, 5, 7, 25, 224, 41, 231, 21, 0, 37, 1, 117, 1, 14
             149, 6, 117, 8, 21, 0, 38, 241, 0, 5, 7, 25, 0, 41, 241, 129, 0, 192]
 RIGHT, LEFT, DOWN, UP, OK, BACK = 0x4F, 0x50, 0x51, 0x52, 0x28, 0xF1
 
+SEARCHED = "nasa"  # A name whose own channel is the first thing found.
+VIDEO_OPENED = "a video opened"
+
 
 def say(**command):
     return "echo '" + json.dumps({"id": 1, **command}, separators=(",", ":")) + "'; "
@@ -33,6 +37,10 @@ def hold(key, seconds):
 
 def tap(key, times, pause=0.3):
     return (hold(key, 0.04) + f"sleep {pause}; ") * times
+
+
+def type_letters(letters):
+    return "".join(tap(ord(letter) - ord("a") + 4, 1) for letter in letters)
 
 
 # Each way of moving, and how to come back from it uncounted. Android keeps the last 120 frames, two seconds of them.
@@ -76,6 +84,32 @@ LISTS = {
     "to the column": (tap(LEFT, 1, 0.7) + tap(RIGHT, 1, 0.7), ""),
 }
 
+def stop_unless_channel(focused=""):
+    """Stops where the channel searched for does not show or, if asked, is not [focused]."""
+    return f"uiautomator dump /dev/stdout 2> /dev/null | grep -qiE 'desc=\"{SEARCHED}, [^>]*{focused}' || exit 1; "
+
+
+# What is found may be a single row: more of them are gone through in the channel.
+SEARCH = {
+    "page opens": (tap(LEFT, 1, 0.7) + tap(UP, 1, 0.5) + tap(OK, 1, 2), "sleep 1; "),
+    "hold right": (hold(RIGHT, 1.5), ""),
+    "hold left": (hold(LEFT, 1.8), ""),
+    "keys up, down": (tap(DOWN, 3) + tap(UP, 3), ""),
+    "types": (type_letters(SEARCHED[:-1]), ""),
+    # Down before there are results would be a search of the account's, if somebody is signed in.
+    "results come": (type_letters(SEARCHED[-1]) + "sleep 3; ", stop_unless_channel()),
+    "down to them": (tap(DOWN, 4, 0.6), ""),
+    "hold right 2": (hold(RIGHT, 1.5), hold(LEFT, 1.8)),
+    "to the keys": (tap(UP, 1, 1) + tap(DOWN, 1, 1), stop_unless_channel('focused="true"')),
+    "a channel": (
+        tap(OK, 1, 2),
+        f"sleep 2; dumpsys activity activities | grep -q 'ResumedActivity.*PlaybackActivity' && echo '{VIDEO_OPENED}' >&3; ",
+    ),
+    "its rows": (tap(DOWN, 3, 0.5) + tap(RIGHT, 3), ""),
+    "its rows held": (hold(DOWN, 1.4) + hold(UP, 1.4), ""),
+    "back": (tap(BACK, 1, 1.5), ""),
+}
+
 
 def keys(moves):
     frames = f"dumpsys gfxinfo {PACKAGE}"
@@ -101,6 +135,9 @@ def frames(part):
 
 
 def report(moves, answer):
+    if VIDEO_OPENED in answer:
+        print(f"FAIL smoothness: the first result is a video, not the channel \"{SEARCHED}\"")
+        return 1
     parts = answer.split("@@")[1:]
     if len(parts) != len(moves):
         print(f"FAIL smoothness: {len(parts)} of {len(moves)} ways of moving were measured")
@@ -129,7 +166,7 @@ def report(moves, answer):
 
 if __name__ == "__main__":
     asked, *of = sys.argv[1:] or [""]
-    ways = {(): PAGE, ("--player",): PLAYER, ("--lists",): LISTS}.get(tuple(of))
+    ways = {(): PAGE, ("--player",): PLAYER, ("--lists",): LISTS, ("--search",): SEARCH}.get(tuple(of))
     if asked == "keys" and ways:
         print(keys(ways))
     elif asked == "report" and ways:

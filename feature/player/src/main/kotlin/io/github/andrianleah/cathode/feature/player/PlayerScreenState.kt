@@ -9,6 +9,7 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import io.github.andrianleah.cathode.core.designsystem.component.OK
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
@@ -31,7 +32,6 @@ private const val ALONE_MS = 3_000L
 /** A marked part that ends this near the video's end runs to it: where that is was marked by hand. */
 private const val TO_THE_END_MS = 1_000L
 
-private val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 private val ARROWS = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
 private val BACKWARD = setOf(Key.DirectionLeft, Key.MediaRewind)
 private val FORWARD = setOf(Key.DirectionRight, Key.MediaFastForward)
@@ -147,7 +147,7 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
             }
             Showing.Controls -> when (key) {
                 Key.DirectionUp -> show(Showing.Seeking)
-                Key.DirectionDown -> if (!player.state.value.upNext?.videos.isNullOrEmpty()) show(Showing.UpNext)
+                Key.DirectionDown -> if (!player.state.value.upNext?.cards.isNullOrEmpty()) show(Showing.UpNext)
                 else -> return false
             }
             Showing.Seeking -> when (key) {

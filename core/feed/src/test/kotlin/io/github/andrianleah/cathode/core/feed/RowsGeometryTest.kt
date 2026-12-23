@@ -39,6 +39,11 @@ class RowsGeometryTest {
     }
 
     @Test
+    fun `without a title a row is as much lower, and as far from the next`() {
+        with(drawings) { assertEquals(661f - 104f, rowHeight(hasWave = false, hasTitle = false)) }
+    }
+
+    @Test
     fun `the row with the focus stands at the top of the page`() {
         assertEquals(listOf(0f, 689f, 1350f), (0..2).map { pageScroll(it, listOf(689f, 661f, 661f)) })
     }

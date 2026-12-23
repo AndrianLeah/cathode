@@ -1,4 +1,4 @@
-package io.github.andrianleah.cathode.feature.player
+package io.github.andrianleah.cathode.core.designsystem.component
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -37,7 +37,7 @@ private const val FAINT_MS = 1_000L
  * program for it ready, for up to a tenth of a second on the Shield, and all that moves would stand still meanwhile.
  */
 @Composable
-internal fun <T : Any> Fading(
+fun <T : Any> Fading(
     shown: T?,
     modifier: Modifier = Modifier,
     spring: AnimationSpec<Float> = Springs.defaultEffects(),
@@ -76,7 +76,7 @@ internal fun <T : Any> Fading(
 
 /** The same for what is only there or not. */
 @Composable
-internal fun Fading(
+fun Fading(
     shown: Boolean, modifier: Modifier = Modifier, ahead: Boolean = false, content: @Composable BoxScope.() -> Unit,
 ) = Fading(Unit.takeIf { shown }, modifier, ahead = Unit.takeIf { ahead }) { content() }
 

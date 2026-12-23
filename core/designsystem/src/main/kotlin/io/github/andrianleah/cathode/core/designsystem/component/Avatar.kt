@@ -49,13 +49,13 @@ fun Avatar(
     )
 }
 
-/** What an avatar shows, whatever its shape; [picture] is for the picture alone. */
+/** What an avatar shows, whatever its shape; [picture] is for the picture alone, and [letterModifier] for the letter. */
 @Composable
 internal fun Portrait(
-    name: String, pictureUrl: String?, letter: TextStyle, modifier: Modifier, picture: Modifier = Modifier,
+    name: String, pictureUrl: String?, letter: TextStyle, modifier: Modifier, picture: Modifier = Modifier, letterModifier: Modifier = Modifier,
 ) {
     Box(modifier.clearAndSetSemantics {}.background(avatarColor(name)), Alignment.Center) {
-        ExactText(initialOf(name), letter, SysColor.onSurface, Modifier.testTag("initial"))
+        ExactText(initialOf(name), letter, SysColor.onSurface, letterModifier.testTag("initial"))
         if (pictureUrl != null) CardPicture(pictureUrl, picture.fillMaxSize(), ground = Color.Transparent)
     }
 }

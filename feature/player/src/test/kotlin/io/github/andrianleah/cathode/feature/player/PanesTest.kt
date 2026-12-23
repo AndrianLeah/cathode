@@ -105,7 +105,7 @@ class PanesTest : PlayerScreenTest() {
         tv.press(Key.DirectionDown, times = 2)
         assertOn("English")
 
-        change { PlayerState(video = PlayerSamples.upNext.videos[0]) }
+        change { PlayerState(video = PlayerSamples.upNext.cards[0]) }
         assertThere("settings pane")
         assertOn("Normal")
 
@@ -182,7 +182,7 @@ class PanesTest : PlayerScreenTest() {
         tv.press(Key.DirectionDown, times = 4)
         assertOn("German")
 
-        change { PlayerState(video = PlayerSamples.upNext.videos[0]) }
+        change { PlayerState(video = PlayerSamples.upNext.cards[0]) }
         assertOn("Off")
         val french = Track("fr", "French")
         change { it.copy(captions = Tracks(listOf(Track("de", "German"), french), french)) }

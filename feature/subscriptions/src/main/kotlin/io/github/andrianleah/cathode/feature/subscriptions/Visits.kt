@@ -61,9 +61,9 @@ internal class Visits(context: Context, private val now: () -> Long) {
  */
 internal fun VideoRow.since(visit: Visit?, title: (Visit) -> String): List<VideoRow> {
     val known = visit?.videos.orEmpty()
-    val rest = videos.indexOfFirst { it.badge != Badge.Live && it.id in known }
-    if (visit == null || videos.take(rest.coerceAtLeast(0)).all { it.id in known }) return listOf(this)
-    return listOf(VideoRow("", videos.take(rest)), VideoRow(title(visit), videos.drop(rest), next))
+    val rest = cards.indexOfFirst { it.badge != Badge.Live && it.id in known }
+    if (visit == null || cards.take(rest.coerceAtLeast(0)).all { it.id in known }) return listOf(this)
+    return listOf(VideoRow("", cards.take(rest)), VideoRow(title(visit), cards.drop(rest), next))
 }
 
 /** "Your last visit, 2 days ago". */

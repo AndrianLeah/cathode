@@ -13,6 +13,8 @@ dependencies {
     api(libs.activity)
     implementation(libs.lifecycle.runtime)
     implementation(libs.coroutines.rx2)
+    compileOnly(libs.retrofit) // It comes with the engine.
     testImplementation(libs.robolectric)
+    testImplementation(libs.floor.okhttp)
     testImplementation(libs.androidx.test.core)
 }

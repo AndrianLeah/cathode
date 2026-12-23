@@ -25,6 +25,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.keepScreenOn
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.andrianleah.cathode.core.designsystem.component.Fading
 import io.github.andrianleah.cathode.core.designsystem.component.ScrimPlace
 import io.github.andrianleah.cathode.core.designsystem.component.VideoScrim
 import io.github.andrianleah.cathode.core.designsystem.token.Space
@@ -132,7 +133,7 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, video: @Composable (Modifi
             Caption(player, Type.caption, bottom = clear)
         }
         Fading(screen.offered, Modifier.fillMaxSize()) { SkipButton(it, screen::skip, places.skip) }
-        val following = state.upNext?.takeIf { it.videos.isNotEmpty() }
+        val following = state.upNext?.takeIf { it.cards.isNotEmpty() }
         Fading(
             following?.takeIf { titled }?.let { UpNext(it, showing) }, Modifier.fillMaxSize(),
             ahead = alone?.let { following?.let { row -> UpNext(row, it) } },

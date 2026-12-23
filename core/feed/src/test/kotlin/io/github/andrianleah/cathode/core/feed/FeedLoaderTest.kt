@@ -45,11 +45,11 @@ class FeedLoaderTest {
 
     private fun video(id: String) = Video(id, id, "", "", null, null, null)
 
-    private fun row(title: String, vararg ids: String, next: NextPage? = null) = VideoRow(title, ids.map(::video), next)
+    private fun row(title: String, vararg ids: String, next: NextPage<Video>? = null) = VideoRow(title, ids.map(::video), next)
 
-    private fun page(vararg ids: String, next: NextPage? = null) = VideoPage(ids.map(::video), next)
+    private fun page(vararg ids: String, next: NextPage<Video>? = null) = VideoPage(ids.map(::video), next)
 
-    private fun FeedLoader.ids(row: Int = 0) = (state.value as FeedState.Rows).rows[row].videos.map { it.id }
+    private fun FeedLoader<Video>.ids(row: Int = 0) = (state.value as FeedState.Rows<Video>).rows[row].cards.map { it.id }
 
     @Test
     fun `it waits until the first rows, then shows each part`() = runTest {
@@ -175,7 +175,7 @@ class FeedLoaderTest {
     @Test
     fun `a row that only gets empty pages is not asked for ever`() = runTest {
         var asked = 0
-        lateinit var empty: NextPage
+        lateinit var empty: NextPage<Video>
         empty = NextPage { asked++; page(next = empty) }
         val loader = loader()
         send(row("a", "1", next = empty))

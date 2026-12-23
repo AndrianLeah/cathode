@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Installs an APK, starts it and waits for a video card with the focus on its screen, then runs the smoke run (SmokeRun
 # in the app): Home loads, then a video plays past two seconds, then a second one plays in the same player screen, then
-# the lists of whoever is signed in load. Last, the remote's pause key stops the video and brings the controls, with the
-# focus on the play button.
+# the lists of whoever is signed in load or, with nobody signed in, a search and the page of a channel. Last, the
+# remote's pause key stops the video and brings the controls, with the focus on the play button.
 #
 # Usage: scripts/smoke.sh [--shield-ok] <apk> [extra am-start arguments, e.g. --ei dataSource 2]
 # Device: $CATHODE_DEVICE, default emulator-5580 (Cathode_API30). An emulator must be Cathode_API30 or Cathode_API26;
 # the Shield (192.168.1.142:5555) only with --shield-ok, given once Andrian has said yes in chat.
 # Prints "PASS screen", the run's lines (PASS, SKIP, FAIL, DONE) and "PASS controls"; exits 1 on a FAIL, or when no card
-# comes within 60 s or no DONE within 180 s. The lists are SKIPped with nobody signed in, and so is Home when the service
-# sends an empty one, as it sometimes does then.
+# comes within 60 s or no DONE within 180 s. The lists are SKIPped with nobody signed in, the
+# search with somebody, and Home when the service sends an empty one, as it sometimes does with nobody.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 fail_on_error smoke

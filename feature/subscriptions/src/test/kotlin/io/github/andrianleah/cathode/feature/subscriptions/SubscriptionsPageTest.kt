@@ -50,7 +50,7 @@ class SubscriptionsPageTest {
 
     @Test
     fun `all the channels' videos, with the last visit between them, are drawing 09`() {
-        visits.begin(maya, ListSamples.all.videos.drop(3))
+        visits.begin(maya, ListSamples.all.cards.drop(3))
         now += 2.days.inWholeMilliseconds
         show(maya)
         tv.press(Key.DirectionRight)

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page's name on the rail, and in grey where the words will be, before any is typed. -->
+    <string name="search">Search</string>
+    <string name="search_nothing">Nothing found</string>
+    <string name="search_nothing_body">Check the spelling, or try fewer words.</string>
+    <string name="search_nothing_change">Change the words</string>
+    <!-- The page that hears you: while it does, when it understood nothing, and when Android does not let it. -->
+    <string name="search_listening">Listening</string>
+    <string name="search_listening_hint">Say a title, a channel or a topic</string>
+    <string name="search_not_understood">Didn\'t catch that</string>
+    <string name="search_not_understood_body">Say it again, close to the remote\'s microphone.</string>
+    <string name="search_not_understood_again">Try again</string>
+    <string name="search_not_allowed">Cathode can\'t hear you</string>
+    <string name="search_not_allowed_body">Allow the microphone in Android\'s settings to search by voice.</string>
+    <string name="search_not_allowed_settings">Open settings</string>
+    <!-- What the keyboard's keys are called, for those who have the screen read to them. -->
+    <string name="search_key_voice">Speak</string>
+    <string name="search_key_next_letters">Next letters</string>
+    <string name="search_key_android">Android\'s keyboard</string>
+    <string name="search_key_space">Space</string>
+    <string name="search_key_accents">Accents</string>
+    <string name="search_key_digits">Digits and signs</string>
+    <string name="search_key_letters">Letters</string>
+    <string name="search_key_erase">Erase</string>
+    <!-- The button that takes a past search off the list. -->
+    <string name="search_forget">Remove %1$s</string>
+</resources>

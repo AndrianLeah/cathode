@@ -11,8 +11,8 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.Density
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.star
@@ -50,7 +50,7 @@ internal fun Path.stand(area: Size, reach: Float, degrees: Float = 0f) = transfo
  * Cuts what is drawn to the shape that [outline] puts in a path. It takes away what is around the shape, in a layer of
  * its own, because Android's own cut along a path leaves ragged edges.
  */
-internal fun Modifier.cutTo(reach: Density.() -> Float, degrees: () -> Float = { 0f }, outline: (Path) -> Unit) =
+internal fun Modifier.cutTo(reach: DrawScope.() -> Float, degrees: () -> Float = { 0f }, outline: (Path) -> Unit) =
     graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
         val shape = Path()
         val around = Path().apply { fillType = PathFillType.EvenOdd }

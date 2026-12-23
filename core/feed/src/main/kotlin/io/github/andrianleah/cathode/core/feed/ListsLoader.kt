@@ -3,6 +3,7 @@ package io.github.andrianleah.cathode.core.feed
 import android.os.SystemClock
 import android.util.Log
 import io.github.andrianleah.cathode.core.model.Connection
+import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoList
 import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.model.cameBack
@@ -40,7 +41,7 @@ class ListsLoader(
     val state: StateFlow<ListsState> = shown.asStateFlow()
 
     private lateinit var own: CoroutineScope
-    private val feeds = mutableMapOf<String, FeedLoader>()
+    private val feeds = mutableMapOf<String, FeedLoader<Video>>()
     private val loads = Loads(scope, now) { own ->
         this.own = own
         feeds.clear()
@@ -60,7 +61,7 @@ class ListsLoader(
     fun onShown() = loads.onShown()
 
     /** The videos of [list], asked for with the first call. */
-    fun feed(list: VideoList): FeedLoader = feeds.getOrPut(list.id) { FeedLoader({ videos(list) }, connection, own, now) }
+    fun feed(list: VideoList): FeedLoader<Video> = feeds.getOrPut(list.id) { FeedLoader({ videos(list) }, connection, own, now) }
 
     /** The videos of [list] have shown: nothing there is new any more. */
     fun seen(list: VideoList) = shown.update { state ->

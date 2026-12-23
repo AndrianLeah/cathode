@@ -130,7 +130,7 @@ class SeekStateTest {
         later(0)
         seek.step(forward = true, heldMs = 0)
         player.state.update { it.copy(video = null) }
-        player.state.update { it.copy(video = PlayerSamples.upNext.videos[0]) }
+        player.state.update { it.copy(video = PlayerSamples.upNext.cards[0]) }
         later(0)
         assertNull(seek.targetMs)
         assertEquals(listOf("dropped"), ends)
@@ -143,7 +143,7 @@ class SeekStateTest {
     fun `even OK sends nothing to the next one`() {
         later(0)
         seek.step(forward = true, heldMs = 0)
-        player.state.update { it.copy(video = PlayerSamples.upNext.videos[0]) }
+        player.state.update { it.copy(video = PlayerSamples.upNext.cards[0]) }
 
         seek.confirm()
 

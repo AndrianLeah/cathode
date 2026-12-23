@@ -206,14 +206,17 @@ class EngineAccountsTest {
     }
 
     @Test
-    fun `before anything is asked for, the accounts are read and the sign-in is renewed should it have run out`() = runTest {
+    fun `before anything is asked for, the accounts are read, and only as somebody is the sign-in renewed`() = runTest {
         stored = "an account"
         val accounts = accounts()
+        val known = async { accounts.session.known() }
         val ready = async { accounts.session.ready() }
         runCurrent()
+        assertFalse(known.isCompleted)
         assertEquals(0, renewed)
 
         engine.put(account("Maya"))
+        known.await()
         ready.await()
 
         assertEquals(1, renewed)

@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.graphics.shapes.RoundedPolygon
 import io.github.andrianleah.cathode.core.designsystem.R
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
@@ -88,23 +90,40 @@ fun Message(
 ) {
     val button = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (takesFocus && action != null) button.requestFocus() }
-    PageMiddle(modifier, start) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                Modifier.size(Size.messageShape).background(kind.container, kind.shape.toShape()).testTag("message shape"),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(icon), contentDescription = null, Modifier.size(Size.iconMessage), kind.content)
-            }
-            Spacer(Modifier.height(Space.step12))
-            Words(title, Type.displaySmallEmphasized, SysColor.onSurface, Modifier.testTag("message title"))
-            Spacer(Modifier.height(Space.step4))
-            Words(body, Type.bodyMedium, SysColor.onSurfaceVariant, Modifier.testTag("message body"))
-            if (action != null) {
-                Spacer(Modifier.height(Space.step12))
-                ActionButton(action, onAction, Modifier.focusRequester(button))
-            }
+    val sign = @Composable {
+        Box(
+            Modifier.size(Size.messageShape).background(kind.container, kind.shape.toShape()).testTag("message shape"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(icon), contentDescription = null, Modifier.size(Size.iconMessage), kind.content)
         }
+    }
+    Said(title, body, modifier, start, sign) {
+        if (action != null) {
+            Spacer(Modifier.height(Space.step12))
+            ActionButton(action, onAction, Modifier.focusRequester(button))
+        }
+    }
+}
+
+/** What a page says when that is all it has: a [sign], a [title] and a [body] under it, whose line stays free without one. */
+@Composable
+internal fun Said(
+    title: String,
+    body: String?,
+    modifier: Modifier = Modifier,
+    start: Dp = Space.pageStart,
+    sign: @Composable () -> Unit,
+    under: @Composable ColumnScope.() -> Unit = {},
+) = PageMiddle(modifier, start) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        sign()
+        Spacer(Modifier.height(Space.step12))
+        Words(title, Type.displaySmallEmphasized, SysColor.onSurface, Modifier.testTag("message title"))
+        Spacer(Modifier.height(Space.step4))
+        if (body != null) Words(body, Type.bodyMedium, SysColor.onSurfaceVariant, Modifier.testTag("message body"))
+        else Spacer(Modifier.height(Type.bodyMedium.lineHeight.value.dp))
+        under()
     }
 }
 

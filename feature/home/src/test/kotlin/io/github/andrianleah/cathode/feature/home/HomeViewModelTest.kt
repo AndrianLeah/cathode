@@ -4,6 +4,7 @@ import io.github.andrianleah.cathode.core.feed.FeedState
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.model.Feeds
+import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
@@ -44,7 +45,7 @@ class HomeViewModelTest {
         return HomeViewModel(feeds, accounts, FakeConnection())
     }
 
-    private fun page(home: Flow<List<VideoRow>>, live: Flow<List<VideoRow>> = flowOf(Samples.live)): () -> FeedState =
+    private fun page(home: Flow<List<VideoRow>>, live: Flow<List<VideoRow>> = flowOf(Samples.live)): () -> FeedState<Video> =
         model(home, live).feed.state::value
 
     @Test

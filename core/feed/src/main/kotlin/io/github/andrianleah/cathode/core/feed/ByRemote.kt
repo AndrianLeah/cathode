@@ -28,6 +28,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Remeasurement
 import androidx.compose.ui.layout.RemeasurementModifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import io.github.andrianleah.cathode.core.designsystem.component.KeyPace
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
@@ -45,9 +46,6 @@ import kotlinx.coroutines.launch
  */
 internal val ROWS_READY = LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 1f, isNonScrollCachingEnabled = true)
 
-/** A held key comes every 50 ms: one that comes this soon after the last it moved for, in ms, is one too many. */
-private const val TOO_SOON_MS = 75L
-
 /** After this long without a move, in ms, a held key runs no more. */
 private const val STOPPED_MS = 250L
 
@@ -57,19 +55,11 @@ private const val STOPPED_MS = 250L
  */
 @Stable
 internal class HeldKey(private val scope: CoroutineScope) {
+    val pace = KeyPace()
     var runs by mutableStateOf(false)
         private set
 
-    private var last = 0L
     private var stopping: Job? = null
-
-    /** Whether [event] comes too soon after the last one that did not. */
-    fun tooSoon(event: KeyEvent): Boolean {
-        val now = event.nativeKeyEvent.eventTime
-        if (event.isRepeated && now - last < TOO_SOON_MS) return true
-        last = now
-        return false
-    }
 
     /** Something moved, by a key that is [held] or not. */
     fun moved(held: Boolean) {
@@ -166,15 +156,18 @@ internal fun Modifier.focusOnce(awaited: Boolean, requester: FocusRequester, onF
     return focusRequester(requester).onFocusChanged { if (it.isFocused) onFocused() }
 }
 
-/** A card among others: it takes the focus once it is [awaited] there, and the remote's keys never move it on from here. */
+/** A card among others: it takes the focus once it is [awaited] there. */
 @Composable
 internal fun Modifier.cardFocus(requester: FocusRequester, awaited: Boolean, onFocused: () -> Unit): Modifier =
-    focusOnce(awaited, requester, onFocused).focusProperties {
-        left = FocusRequester.Cancel
-        right = FocusRequester.Cancel
-        up = FocusRequester.Cancel
-        down = FocusRequester.Cancel
-    }
+    focusOnce(awaited, requester, onFocused).arrowsLeadNowhere()
+
+/** The remote's arrows never move the focus on from here by themselves: what is around says where they go. */
+fun Modifier.arrowsLeadNowhere(): Modifier = focusProperties {
+    left = FocusRequester.Cancel
+    right = FocusRequester.Cancel
+    up = FocusRequester.Cancel
+    down = FocusRequester.Cancel
+}
 
 /** A group that the arrows never lead out of by themselves: the page around it says where they go. */
 internal fun Modifier.arrowsStay(): Modifier = focusProperties {

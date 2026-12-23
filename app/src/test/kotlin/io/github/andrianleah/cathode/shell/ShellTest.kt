@@ -49,6 +49,8 @@ import io.github.andrianleah.cathode.core.navigation.AccountsRoute
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.HomeRoute
 import io.github.andrianleah.cathode.core.navigation.RailEntry
+import io.github.andrianleah.cathode.core.navigation.SearchKey
+import io.github.andrianleah.cathode.core.navigation.SearchRoute
 import io.github.andrianleah.cathode.core.navigation.SignInRoute
 import io.github.andrianleah.cathode.core.navigation.TakeFullScreen
 import io.github.andrianleah.cathode.core.navigation.page
@@ -100,7 +102,7 @@ class ShellTest {
         }
     }
 
-    private val requesters = listOf("home", "other", "whole", "accounts").associateWith { List(6) { FocusRequester() } }
+    private val requesters = listOf("home", "other", "whole", "accounts", "search", "found").associateWith { List(6) { FocusRequester() } }
     /** What a page has loaded, for as long as it is kept. */
     private inner class Load(private val page: String) : ViewModel() {
         init {
@@ -116,6 +118,7 @@ class ShellTest {
     private val ended = mutableListOf<String>()
 
     private val accounts = FakeAccounts()
+    private val searchKey = SearchKey()
     private var homeUsesBack by mutableStateOf(false)
     private lateinit var navController: NavController
 
@@ -161,8 +164,18 @@ class ShellTest {
         }
     }
 
+    private val search = object : FeatureEntry {
+        override val railEntry = RailEntry(SearchRoute, android.R.string.paste, R.drawable.symbol_search, R.drawable.symbol_search, 1)
+
+        override fun NavGraphBuilder.register(navController: NavController) {
+            this@ShellTest.navController = navController
+            page<SearchRoute> { Page("search") }
+            page<WholeRoute> { Page("found") }
+        }
+    }
+
     private fun show(vararg features: FeatureEntry = arrayOf(other, home, whole)) =
-        tv.show { CathodeTheme { Shell(features.toSet(), accounts) } }
+        tv.show { CathodeTheme { Shell(features.toSet(), accounts, searchKey) } }
 
     /** Home at its fourth box, then the other page at its second, each as it was left. */
     private fun showBothMoved() {
@@ -537,6 +550,41 @@ class ShellTest {
     }
 
     @Test
+    fun `the search key shows Search from any page, which is told once`() {
+        show(other, home, search)
+        toOther()
+        tv.press(Key.Search)
+        assertFocused("search 0")
+        assertEquals(listOf(true, false), List(2) { searchKey.take() })
+        tv.back()
+        assertFocused("home 0")
+    }
+
+    @Test
+    fun `it does so from a page opened in Search, which it ends, and from the rail`() {
+        show(other, home, search)
+        tv.press(Key.Search)
+        tv.press(Key.DirectionRight)
+        tv.compose.runOnIdle { navController.navigate(WholeRoute) }
+        assertFocused("found 0")
+        tv.press(Key.Search)
+        assertFocused("search 1")
+        assertEquals(listOf("found"), ended)
+
+        tv.press(Key.DirectionLeft, times = 2)
+        tv.compose.onNodeWithTag("rail item 0").assertIsFocused()
+        tv.press(Key.Search)
+        assertFocused("search 0")
+    }
+
+    @Test
+    fun `held down it is pressed once`() {
+        show(other, home, search)
+        tv.hold(Key.Search, 1_500)
+        assertEquals(listOf(true, false), List(2) { searchKey.take() })
+    }
+
+    @Test
     fun `rows that arrive while the rail is open take the focus when it closes`() {
         val rows = MutableSharedFlow<List<VideoRow>>(extraBufferCapacity = 1)
         val loader = FeedLoader({ rows }, FakeConnection(), CoroutineScope(Dispatchers.Main.immediate))
@@ -549,7 +597,7 @@ class ShellTest {
         }
         val clock = tv.compose.mainClock
         clock.autoAdvance = false // While it waits the page turns for ever.
-        tv.show { CathodeTheme { Shell(setOf(feature), accounts) } }
+        tv.show { CathodeTheme { Shell(setOf(feature), accounts, searchKey) } }
         clock.advanceTimeBy(1_000)
         assertFocused("feed")
         tv.press(Key.DirectionLeft)

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The button under a channel's name; the second once you are subscribed. -->
+    <string name="channel_subscribe">Subscribe</string>
+    <string name="channel_subscribed">Subscribed</string>
+    <!-- For a channel without videos. -->
+    <string name="channel_empty">No videos yet</string>
+    <string name="channel_empty_body">What this channel posts shows up here.</string>
+    <!-- Under a playlist's name: whose it is, and how many videos it has ("17 videos", in the service's words). -->
+    <string name="channel_playlist_by">%1$s · %2$s</string>
+    <!-- For a playlist without videos. -->
+    <string name="channel_playlist_empty">Nothing in it yet</string>
+    <string name="channel_playlist_empty_body">The videos in this playlist show up here.</string>
+</resources>

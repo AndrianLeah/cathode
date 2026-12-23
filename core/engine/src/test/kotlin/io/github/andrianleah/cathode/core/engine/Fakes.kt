@@ -26,7 +26,11 @@ internal class FakeSession : Session {
     var refused: Throwable? = null
     var overlooked = false
 
-    override suspend fun ready() = Unit
+    /** Why the sign-in cannot be renewed. */
+    var notRenewed: Throwable? = null
+
+    override suspend fun known() = Unit
+    override suspend fun ready() { notRenewed?.let { throw it } }
     override suspend fun putAside(error: Throwable) = refused != null && error.message == refused?.message
     override fun onAnswer() = check(!overlooked) { "answered as to nobody" }
 }
@@ -53,6 +57,7 @@ internal fun item(
     live: Boolean = false,
     playlist: String? = null,
     index: Int = -1,
+    channel: String? = null,
 ): MediaItem = fake(
     "getVideoId" to videoId,
     "getTitle" to title,
@@ -66,7 +71,13 @@ internal fun item(
     "isLive" to live,
     "getPlaylistId" to playlist,
     "getPlaylistIndex" to index,
+    "getChannelId" to channel,
 )
+
+/** What the service finds has no type: a video has its id, a channel "UC…" and a playlist "VL…" in the place of a channel's. */
+internal fun foundItem(
+    title: String?, second: CharSequence?, videoId: String? = null, channel: String? = null, badge: String? = null, shorts: Boolean = false,
+): MediaItem = item(videoId, title, second, author = second?.toString(), badge = badge, type = -1, shorts = shorts, channel = channel, picture = "picture")
 
 /** A channel, or a playlist, among those of an account. */
 internal fun listItem(

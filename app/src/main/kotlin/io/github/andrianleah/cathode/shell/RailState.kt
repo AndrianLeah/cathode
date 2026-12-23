@@ -13,6 +13,7 @@ import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.navigation.AccountsRoute
 import io.github.andrianleah.cathode.core.navigation.HomeRoute
 import io.github.andrianleah.cathode.core.navigation.RailEntry
+import io.github.andrianleah.cathode.core.navigation.SearchRoute
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filterIsInstance
@@ -57,6 +58,12 @@ internal class RailState(
             restoreState = true
         }
         chosen = sections.indexOf(to)
+    }
+
+    /** Shows the first page of Search, also from one that was opened there. */
+    fun goSearch() {
+        go(sections.find { it.route == SearchRoute } ?: return)
+        navController.popBackStack(SearchRoute, inclusive = false)
     }
 
     /**

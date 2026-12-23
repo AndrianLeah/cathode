@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,16 +34,10 @@ fun ExactText(
     hugsLines: Boolean = false,
     shrinks: Boolean = false,
 ) {
-    // Asking for the layout makes Compose take the slower of its two ways to a text: only one of several lines needs it.
-    val laidOut = if (maxLines > 1) remember { LaidOut() } else null
+    val laidOut = rememberLaidOut(maxLines)
     BasicText(
         text = text,
-        modifier = modifier.layout { measurable, constraints ->
-            val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-            val height = constraints.constrainHeight((laidOut?.lines ?: 1) * style.lineHeight.roundToPx())
-            val width = if (hugsLines) constraints.constrainWidth(laidOut?.width ?: placeable.width) else placeable.width
-            layout(width, height) { placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2) }
-        },
+        modifier = modifier.exact(style, laidOut, hugsLines),
         style = style,
         color = { color },
         onTextLayout = laidOut?.let { it::read },
@@ -50,6 +45,28 @@ fun ExactText(
         maxLines = maxLines,
         autoSize = if (shrinks) TextAutoSize.StepBased(maxFontSize = style.fontSize) else null,
     )
+}
+
+/** The same for one line of a text whose parts have styles of their own. */
+@Composable
+internal fun ExactText(text: AnnotatedString, style: TextStyle, color: Color, modifier: Modifier = Modifier) = BasicText(
+    text = text,
+    modifier = modifier.exact(style, laidOut = null, hugsLines = false),
+    style = style,
+    color = { color },
+    overflow = TextOverflow.Ellipsis,
+    maxLines = 1,
+)
+
+/** Asking for the layout makes Compose take the slower of its two ways to a text: only one of several lines needs it. */
+@Composable
+private fun rememberLaidOut(maxLines: Int): LaidOut? = if (maxLines > 1) remember { LaidOut() } else null
+
+private fun Modifier.exact(style: TextStyle, laidOut: LaidOut?, hugsLines: Boolean) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    val height = constraints.constrainHeight((laidOut?.lines ?: 1) * style.lineHeight.roundToPx())
+    val width = if (hugsLines) constraints.constrainWidth(laidOut?.width ?: placeable.width) else placeable.width
+    layout(width, height) { placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2) }
 }
 
 /** What a line of this style takes in [ExactText]. */

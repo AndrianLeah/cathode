@@ -21,7 +21,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.andrianleah.cathode.core.designsystem.component.Loading
 import io.github.andrianleah.cathode.core.designsystem.token.Space
-import io.github.andrianleah.cathode.core.model.VideoRow
+import io.github.andrianleah.cathode.core.model.Card
+import io.github.andrianleah.cathode.core.model.CardRow
 
 /**
  * What shows one thing after the other, each of a class of its own. What it then shows next takes the focus from what was
@@ -39,25 +40,31 @@ internal fun <T : Any> InTurn(
     Box(modifier.fillMaxSize().onFocusChanged { hasFocus.value = it.hasFocus }) { content(shown, takesFocus) }
 }
 
-/** What [feed] has to show: its [rows], or that they are on their way, or why there are none, in what begins at [start]. */
+/**
+ * What [feed] has to show: its [rows], or that they are on their way, or why there are none, in what begins at [start]. All
+ * but the rows stands in the [room] there is for it.
+ */
 @Composable
-internal fun FeedInTurn(
-    feed: FeedLoader,
+internal fun <T : Card> FeedInTurn(
+    feed: FeedLoader<T>,
     modifier: Modifier = Modifier,
     hasFocus: MutableState<Boolean> = remember { mutableStateOf(true) },
     start: Dp = Space.pageStart,
+    room: Modifier = Modifier,
     empty: @Composable (takesFocus: Boolean) -> Unit,
-    rows: @Composable (rows: List<VideoRow>, takesFocus: Boolean) -> Unit,
+    rows: @Composable (rows: List<CardRow<T>>, takesFocus: Boolean) -> Unit,
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_START) { feed.onShown() }
     val shown by feed.state.collectAsStateWithLifecycle()
     InTurn(shown, modifier, hasFocus) { now, takesFocus ->
-        when (now) {
-            FeedState.Loading -> Waiting(takesFocus, start)
-            FeedState.Offline -> CouldNotRead(offline = true, feed::reload, takesFocus, start)
-            FeedState.Error -> CouldNotRead(offline = false, feed::reload, takesFocus, start)
-            FeedState.Empty -> empty(takesFocus)
-            is FeedState.Rows -> rows(now.rows, takesFocus)
+        if (now is FeedState.Rows) rows(now.rows, takesFocus)
+        else Box(room) {
+            when (now) {
+                FeedState.Offline -> CouldNotRead(offline = true, feed::reload, takesFocus, start)
+                FeedState.Error -> CouldNotRead(offline = false, feed::reload, takesFocus, start)
+                FeedState.Empty -> empty(takesFocus)
+                else -> Waiting(takesFocus, start)
+            }
         }
     }
 }

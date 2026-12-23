@@ -2,8 +2,9 @@ package io.github.andrianleah.cathode.core.feed
 
 import android.os.SystemClock
 import android.util.Log
+import io.github.andrianleah.cathode.core.model.Card
+import io.github.andrianleah.cathode.core.model.CardRow
 import io.github.andrianleah.cathode.core.model.Connection
-import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.model.cameBack
 import io.github.andrianleah.cathode.core.model.plus
 import kotlinx.coroutines.CoroutineScope
@@ -15,30 +16,30 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** What a page of videos has to show. */
-sealed interface FeedState {
-    data object Loading : FeedState
-    data class Rows(val rows: List<VideoRow>) : FeedState
+/** What a page of cards has to show. */
+sealed interface FeedState<out T : Card> {
+    data object Loading : FeedState<Nothing>
+    data class Rows<T : Card>(val rows: List<CardRow<T>>) : FeedState<T>
 
-    /** It was read, and has not a single video. */
-    data object Empty : FeedState
-    data object Offline : FeedState
-    data object Error : FeedState
+    /** It was read, and has not a single card. */
+    data object Empty : FeedState<Nothing>
+    data object Offline : FeedState<Nothing>
+    data object Error : FeedState<Nothing>
 }
 
 /**
- * Loads a page of rows from [source] and keeps it for as long as [scope] lasts: each part as it comes, more videos of a
- * row when asked, and the whole page again when the connection is back or the page is out of date (see [Loads]).
+ * Loads a page of rows from [source] and keeps it for as long as [scope] lasts: each part as it comes, more of a row
+ * when asked, and the whole page again when the connection is back or the page is out of date (see [Loads]).
  * Everything here runs on the scope's one thread.
  */
-class FeedLoader(
-    private val source: () -> Flow<List<VideoRow>>,
+class FeedLoader<T : Card>(
+    private val source: () -> Flow<List<CardRow<T>>>,
     private val connection: Connection,
     scope: CoroutineScope,
     now: () -> Long = SystemClock::elapsedRealtime,
 ) {
-    private val shown = MutableStateFlow<FeedState>(FeedState.Loading)
-    val state: StateFlow<FeedState> = shown.asStateFlow()
+    private val shown = MutableStateFlow<FeedState<T>>(FeedState.Loading)
+    val state: StateFlow<FeedState<T>> = shown.asStateFlow()
 
     private lateinit var load: Load
     private val loads = Loads(scope, now) { own ->
@@ -62,12 +63,12 @@ class FeedLoader(
      */
     fun onShown() = if (shown.value == FeedState.Empty) reload() else loads.onShown()
 
-    /** Adds the next videos to the row at [row], unless it has no more or they are already on their way. */
+    /** Adds the next cards to the row at [row], unless it has no more or they are already on their way. */
     fun loadMore(row: Int) = load.more(row)
 
     /** One load of the page, with all it asks for: they end together. */
     private inner class Load(private val own: CoroutineScope) {
-        private val rows = mutableListOf<VideoRow>()
+        private val rows = mutableListOf<CardRow<T>>()
         private val growing = mutableSetOf<Int>()
 
         fun start() {

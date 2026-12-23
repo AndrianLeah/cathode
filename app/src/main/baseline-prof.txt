@@ -6,6 +6,8 @@ Landroidx/compose/**;
 HSPLandroidx/compose/**->**(**)**
 Landroidx/collection/**;
 HSPLandroidx/collection/**->**(**)**
+Landroidx/graphics/**;
+HSPLandroidx/graphics/**->**(**)**
 Landroidx/lifecycle/**;
 HSPLandroidx/lifecycle/**->**(**)**
 Landroidx/navigation/**;

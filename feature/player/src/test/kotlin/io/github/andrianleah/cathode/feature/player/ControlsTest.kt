@@ -246,7 +246,7 @@ class ControlsTest : PlayerScreenTest() {
         pressOk()
         tv.press(Key.DirectionRight)
 
-        change { it.copy(video = PlayerSamples.upNext.videos[0], phase = Phase.Loading, segments = emptyList()) }
+        change { it.copy(video = PlayerSamples.upNext.cards[0], phase = Phase.Loading, segments = emptyList()) }
 
         assertControls(focus = "next")
         tv.compose.onNodeWithTag("video title").assertTextEquals("The lookout at the last bend, an hour before sunset")
@@ -293,7 +293,7 @@ class ControlsTest : PlayerScreenTest() {
         pressOk()
 
         tv.compose.runOnIdle { player.progress.value = Progress() }
-        change { it.copy(video = PlayerSamples.upNext.videos[0], segments = emptyList(), chapters = emptyList()) }
+        change { it.copy(video = PlayerSamples.upNext.cards[0], segments = emptyList(), chapters = emptyList()) }
         tv.compose.runOnIdle { player.progress.value = Progress(1_000, 60_000, 5_000) }
 
         val bar = tv.bounds("bar")
