@@ -41,8 +41,22 @@
   composing nothing that does not show yet, and by being few nodes to an accessibility service: the Shield has one on
   for the remote's keys, and Android goes through every node many times a second. Over a video, where nothing moves
   until a key is pressed, what the first key brings is made ahead, out of sight (`Fading`'s `ahead`), and drawn once,
-  too faint to be seen: the first time an app draws a kind of shape or picture, Android gets a program for it ready, for
-  up to 0.1 s.
+  too faint to be seen.
+- **Each kind of drawing once as the app starts:** the first time an app draws a kind of shape, picture or word Android
+  gets a program for it ready, for up to 0.16 s, and what it keeps from one start to the next is little. So `DrawnAhead`
+  draws one of each under the black, and opens the fonts of other alphabets; a page that draws what it does not have yet
+  adds it there.
+- **What fades is `faded`**, never a layer's own `alpha`: for that Android draws it on a picture apart first, at each
+  frame. For the same reason a page (`page<Route>` of `:core:navigation`, never `composable`) comes out of the black, and
+  does not fade into the one before.
+- **What is many comes little by little:** a list that fills the screen, or a row of cards, composes a few with each frame
+  (`Turns`); a held key goes through rows ten a second (`HeldKey`), and what it runs past gets neither tone nor larger
+  words (`passedBy`); pictures are read one at a time, into the app's own memory (`pictureLoader`).
+- **A list keeps as much ready behind as ahead** (`ROWS_READY`): why is there. In a test it makes nothing ahead, unless
+  the test asks for it with `TvRule.makeAhead()`.
+- **One shape, one node:** with an accessibility service on, Compose goes through the whole page again whenever a layer
+  that clips gets another `Shape`, so one that changes as it moves is one object (`GrowingCorners`); and what takes the
+  focus is a single node that says it all (`saysAll`). What does not show, or is run past, is not read (`readAloud`).
 - **No large `Path` that changes from frame to frame:** Android paints one on the processor, as many pixels as it covers,
   and sends them to the graphics each time; on the Shield that cost up to 0.1 s. Draw rectangles, round ones and lines
   (`RoundCorners` in the player's `Stage`); a path is for what is small, or stays as it is.

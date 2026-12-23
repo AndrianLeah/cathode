@@ -65,7 +65,7 @@ PLAYER = {
 }
 
 LISTS = {
-    "page opens": (tap(LEFT, 1, 0.7) + tap(DOWN, 1, 0.5) + tap(OK, 1, 2), "sleep 2; "),
+    "page opens": (tap(LEFT, 1, 0.7) + tap(DOWN, 1, 0.5) + tap(OK, 1, 2), "sleep 2; " + tap(LEFT, 1, 1)),
     "taps down": (tap(DOWN, 5, 0.5), "sleep 2; "),
     "hold down": (hold(DOWN, 1.5), ""),
     "hold up": (hold(UP, 1.8), "sleep 2; "),
