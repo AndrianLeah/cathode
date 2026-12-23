@@ -59,15 +59,19 @@ PAGE = {
 
 
 def go_to(button):
-    """Goes to a button left of the focus in the player's controls, or behind what is beside the video, and stops where
-    there is none: which are there depends on who is signed in. The video waits, or the screen could not be looked at."""
+    """Goes to a button of the player's controls, or behind what is beside the video, from the last one on, and stops
+    where there is none: which are there depends on who is signed in. The video waits from here on, or the screen could
+    not be looked at: [PLAY] once something is open."""
     look = "seen=$(uiautomator dump /dev/stdout 2> /dev/null); "
-    there = f"""echo "$seen" | grep -q 'desc="{button}"[^>]*focused="true"' && break; """
-    way = f"""case "$seen" in "") continue ;; *'desc="{button}"'*) {tap(LEFT, 1)};; *) {tap(BACK, 1, 1)};; esac; """
-    return f"input keyevent KEYCODE_MEDIA_PAUSE; sleep 1; at=; for at in $(seq 12) lost; do {look}{there}{way}done; " + \
-        '[ "$at" != lost ] || exit 1; input keyevent KEYCODE_MEDIA_PLAY; sleep 0.5; '
+    # A button that is an icon is described, one that is a word has it in the node that follows.
+    focused = f"""desc="{button}"[^>]*focused="true"|focused="true"[^>]*><node[^>]* text="{button}\""""
+    there = f"""echo "$seen" | grep -qE '{focused}' && break; """
+    way = f"""case "$seen" in "") continue ;; *'="{button}"'*) {tap(LEFT, 1)};; *) {tap(BACK, 1, 1)};; esac; """
+    return f"input keyevent KEYCODE_MEDIA_PAUSE; sleep 1; {tap(RIGHT, 8, 0.1)}at=; for at in $(seq 12) lost; do {look}{there}{way}done; " + \
+        '[ "$at" != lost ] || exit 1; '
 
 
+PLAY = "input keyevent KEYCODE_MEDIA_PLAY; "  # Beside the video, that is: over it, it puts the controls away.
 JUMP = "sleep 3; "  # The video goes where you aimed, and loads there.
 PLAYER = {
     "controls come": (tap(UP, 1, 0.6), ""),
@@ -82,18 +86,18 @@ PLAYER = {
     "step aside": (tap(OK, 1, 1), ""),
     "settings": (tap(RIGHT, 2) + tap(DOWN, 2) + tap(UP, 2), ""),
     "step back": (tap(BACK, 1, 1), go_to("Comments")),
-    "comments": (tap(OK, 1, 1), "sleep 3; "),
+    "comments": (tap(OK, 1, 1), PLAY + "sleep 3; "),
     "down them": (tap(DOWN, 8, 0.4), ""),
     "held up": (hold(UP, 1.6), "sleep 1; "),
     "replies": (tap(OK, 1, 2) + tap(DOWN, 2, 0.4) + tap(BACK, 1, 0.8), go_to("Description")),
-    "description": (tap(OK, 1, 1), ""),
+    "description": (tap(OK, 1, 1), PLAY + "sleep 0.5; "),
     "down it": (tap(DOWN, 4) + hold(DOWN, 1.2) + hold(UP, 1), ""),
     "and back": (tap(BACK, 1, 1), ""),
 }
 # Half a minute of it, in parts: Android keeps no more than two seconds.
 CHAT = {
     "controls come": (tap(UP, 1, 0.6), go_to("Live chat")),
-    "chat opens": (tap(OK, 1, 1.5), "sleep 2; "),
+    "chat opens": (tap(OK, 1, 1.5), PLAY + "sleep 2; "),
     **{f"chat {part}": ("sleep 1.5; ", "") for part in range(1, 16)},
 }
 

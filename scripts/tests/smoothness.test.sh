@@ -62,10 +62,15 @@ assert_eq 13 "$(ways_with '<node content-desc="NASA, 15.2M subscribers" focused=
 assert_eq 9 "$(ways_with '<node content-desc="NASA, 15.2M subscribers" focused="false" />')" "and presses OK on the channel alone: on a key it would type"
 assert_eq 6 "$(ways_with '<node content-desc="nasa live" />')" "and stops before, should that not be there: it would search as who is signed in"
 assert_contains "$(bash "$here/../smoothness.sh" --search 2>&1)" "usage: scripts/smoothness.sh" "smoothness.sh knows it"
-beside='<node content-desc="Description" focused="true" /><node content-desc="Comments" focused="true" />'
+# A button that is a word has it in a node of its own.
+word='<node text="" content-desc="" focused="true" bounds="[1,1][2,2]"><node text="Description" content-desc="" focused="false" /></node>'
+beside="$word"'<node content-desc="Comments" focused="true" />'
 assert_eq 19 "$(ways_with "$beside" "$player")" "over a video it goes to the comments and the description, too"
 assert_eq 12 "$(ways_with '<node content-desc="Comments" focused="false" />' "$player")" "and stops before, should the focus not get there"
+assert_eq 16 "$(ways_with "${beside/true/false}" "$player")" "nor to a word"
 assert_eq 12 "$(ways_with '' "$player")" "or the screen not be told"
+assert_eq 3 "$(grep -oE 'MEDIA_PAUSE; sleep 1; echo [^;]*\[0,0,79,' <<<"$player$chat" | wc -l)" "it looks from the last button on: controls that went and came again have the focus on play"
+assert_eq "" "$(grep -oE 'exit 1; [^@]*MEDIA_PLAY' <<<"$player$chat")" "it presses the button first and plays after: that puts the controls away"
 assert_eq 17 "$(ways_with '<node content-desc="Live chat" focused="true" />' "$chat")" "a live chat is measured for thirty seconds"
 assert_eq 1 "$(ways_with "$beside" "$chat")" "unless the video has none"
 assert_contains "$(bash "$here/../smoothness.sh" --chat 2>&1)" "usage: scripts/smoothness.sh" "smoothness.sh asks which stream"
