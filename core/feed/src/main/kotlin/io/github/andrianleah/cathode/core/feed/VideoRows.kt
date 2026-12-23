@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
 import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
 import io.github.andrianleah.cathode.core.designsystem.component.CardSize
+import io.github.andrianleah.cathode.core.designsystem.component.WordsAhead
 import io.github.andrianleah.cathode.core.designsystem.component.faded
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Space
@@ -96,6 +97,7 @@ fun VideoRows(
             if (active != null) currentOpen(active)
         }
     }
+    WordsAhead(remember(rows) { rows.flatMap { it.videos } })
     CompositionLocalProvider(LocalBringIntoViewSpec provides NeverByFocus) {
         LazyColumn(
             state = state.list,
@@ -108,8 +110,7 @@ fun VideoRows(
                 .onKeyEvent { event ->
                     state.key.hear(event)
                     // A step down brings a whole row; one to the right a single card, which can keep up with the key.
-                    fun move(down: Int, right: Int) =
-                        if (down == 0) state.move(cardsRight = right) else state.key.tooSoon(event) || state.move(down, held = event.isRepeated)
+                    fun move(down: Int, right: Int) = down != 0 && state.key.tooSoon(event) || state.move(down, right, held = event.isRepeated)
                     // Right on the last card asks for more, should those already asked for have failed to come.
                     event.moves(::move) { key -> if (key == Key.DirectionRight && !state.isAbove) currentNearEnd(state.activeRow) }
                 },

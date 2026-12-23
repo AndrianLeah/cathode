@@ -309,6 +309,29 @@ class VideoRowsTest {
     }
 
     @Test
+    fun `what a held Right runs past only grows too, and the focus waits for where it stops`() {
+        show(listOf(row("a", 40)))
+        fun largeWords() = tv.placed(hasTestTag("with the focus")).size
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.onRoot().performKeyInput {
+            keyDown(Key.DirectionRight)
+            advanceEventTime(1_200)
+        }
+        repeat(6) {
+            tv.compose.mainClock.advanceTimeByFrame()
+            assertEquals(0, largeWords())
+        }
+        assertTrue(state.activeCard(0) > 8)
+        tv.compose.onNodeWithTag(card(0, 1), useUnmergedTree = true).assertIsFocused()
+
+        tv.compose.onRoot().performKeyInput { keyUp(Key.DirectionRight) }
+        tv.compose.mainClock.autoAdvance = true
+        tv.compose.waitForIdle()
+        assertFocused(0, state.activeCard(0))
+        assertEquals(1, largeWords())
+    }
+
+    @Test
     fun `OK opens the card that shows the focus, even before it has it`() {
         show(listOf(row("a", 40)))
         tv.compose.mainClock.autoAdvance = false

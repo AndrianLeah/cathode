@@ -52,6 +52,8 @@
 - **What is many comes little by little:** a list that fills the screen, or a row of cards, composes a few with each frame
   (`Turns`); a held key goes through rows ten a second (`HeldKey`), and what it runs past gets neither tone nor larger
   words (`passedBy`); pictures are read one at a time, into the app's own memory (`pictureLoader`).
+- **The letters of what comes are found before it is drawn:** for one that has not shown yet Android reads the font's file,
+  and the page waits. So `WordsAhead` measures the cards' words on another thread, as soon as the videos are known.
 - **A list keeps as much ready behind as ahead** (`ROWS_READY`): why is there. In a test it makes nothing ahead, unless
   the test asks for it with `TvRule.makeAhead()`.
 - **One shape, one node:** with an accessibility service on, Compose goes through the whole page again whenever a layer

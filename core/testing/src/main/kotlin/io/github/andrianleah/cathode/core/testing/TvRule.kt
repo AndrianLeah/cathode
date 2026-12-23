@@ -49,6 +49,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowBuild
 import org.robolectric.shadows.ShadowTrace
 import java.io.File
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -158,8 +159,16 @@ class TvRule(
         }
     }
 
-    /** Lists make ready what is past the screen's edges, as on a TV: before anything is shown. In a test they do not. */
-    fun makeAhead() = ShadowBuild.setFingerprint("a TV's") // Compose asks this for the name of the tests' own Android.
+    /**
+     * Lists make ready what is past the screen's edges, as on a TV: before anything is shown. In a test they do not, unless
+     * Compose is told another name than that of the tests' own Android. And as it puts off to the next frame what took
+     * longer than one, on a busy PC that would be for ever: here a frame lasts long enough for anything.
+     */
+    fun makeAhead() {
+        ShadowBuild.setFingerprint("a TV's")
+        Class.forName("androidx.compose.foundation.lazy.layout.AndroidPrefetchScheduler").getDeclaredField("frameIntervalNs")
+            .apply { isAccessible = true }.setLong(null, TimeUnit.SECONDS.toNanos(10))
+    }
 
     /** How often Compose goes through everything on the screen for that service, during [moving]: time that frames need. */
     fun timesReadThrough(moving: () -> Unit): Int {

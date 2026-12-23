@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Constraints
 import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
 import io.github.andrianleah.cathode.core.designsystem.component.VideoCard
+import io.github.andrianleah.cathode.core.designsystem.component.WordsAhead
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.model.Video
@@ -66,6 +67,7 @@ fun VideoGrid(
     // While a held key runs ahead, the card with Android's focus is not yet the one that looks it: OK is for the latter.
     val open = remember(state) { { state.video?.let { currentOpen(it) } ?: Unit } }
 
+    WordsAhead(remember(sections) { sections.flatMap { it.videos } }, CardSize.Compact)
     CompositionLocalProvider(LocalBringIntoViewSpec provides NeverByFocus) {
         LazyColumn(
             state = state.list,
