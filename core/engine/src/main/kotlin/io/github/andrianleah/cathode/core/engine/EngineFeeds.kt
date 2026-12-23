@@ -47,7 +47,7 @@ class EngineFeeds internal constructor(
         val channels = subscribedChannelsByNewContent
             ?: checkNotNull(subscriptions?.takeIf { it.mediaItems.isNullOrEmpty() }) { "The channels could not be read" }
         val (new, others) = channels.mediaItems.orEmpty().mapNotNull { it.toList(Kind.Channel, id = it.reloadPageKey) }.partition { it.hasNew }
-        return (listOf(VideoList("all", Kind.All)) + new + others.sortedWith(compareBy(Collator.getInstance()) { it.title })).distinctBy { it.id }
+        return (listOf(VideoList("all", Kind.All)) + new + others.sortedWith(compareBy(Collator.getInstance(EngineLanguage.locale)) { it.title })).distinctBy { it.id }
     }
 
     override suspend fun library(): List<VideoList> = asking.asYou { service ->

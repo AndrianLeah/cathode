@@ -6,9 +6,11 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack
+import io.github.andrianleah.cathode.core.model.Language
 import io.github.andrianleah.cathode.core.model.Quality
 import io.github.andrianleah.cathode.core.model.Track
 import io.github.andrianleah.cathode.core.model.Tracks
+import io.github.andrianleah.cathode.core.model.on
 import java.text.Collator
 import java.util.Locale
 
@@ -104,7 +106,7 @@ internal fun List<FormatItem>.inLanguage(language: String, playing: FormatItem?)
 private val WORD = Regex("\\p{L}[\\p{L}'’]*")
 
 /** What the service puts in brackets after an automatic one's language. */
-private val BRACKETS = Regex(" \\([^()]*\\)\\*?$")
+private val BRACKETS = Regex(" ?[(（]([^()（）]*)[)）]\\*?$")
 private const val OWN_AUTOMATIC = C.ROLE_FLAG_ALTERNATE or C.ROLE_FLAG_DUB
 
 /**
@@ -128,7 +130,7 @@ internal fun captionTracks(
         if (sameLanguage < 0) all += track else all.add(sameLanguage + 1, track)
     }
     translated.map { Track(it.language, it.language.named(locale), automatic = true) }
-        .filter { track -> track.id == showing || track.name.isIn(own) && all.none { it.name.isIn(own) } }
+        .filter { track -> track.id == showing || track.name.isIn(own, locale) && all.none { it.name.isIn(own, locale) } }
         .forEach(all::add)
     val tracks = all.distinctBy { it.name to it.automatic }
     return Tracks(tracks, tracks.firstOrNull { it.id == showing })
@@ -137,5 +139,10 @@ internal fun captionTracks(
 /** Without the star of an automatic one. */
 private fun String.named(locale: Locale) = removeSuffix("*").replace(WORD) { it.value.titled(locale) }
 
-/** "Portuguese (Brazil)" is in Portuguese. */
-private fun String.isIn(language: String) = substringBefore(" (").equals(language, ignoreCase = true)
+/** "Portuguese (Brazil)" is in Portuguese; Chinese is one's own only when it is written as in [locale]. */
+private fun String.isIn(language: String, locale: Locale): Boolean {
+    if (!replace(BRACKETS, "").equals(language, ignoreCase = true)) return false
+    if (locale.language != "zh") return true
+    val script = BRACKETS.find(this)?.groupValues?.get(1).orEmpty()
+    return if (Language.Device.on(locale) == Language.ChineseTraditional) '繁' in script else script.any { it in "简簡" }
+}

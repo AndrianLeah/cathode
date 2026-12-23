@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode
 
 import android.app.Application
+import android.content.res.Resources
 import androidx.work.Configuration
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
@@ -10,10 +11,14 @@ import io.github.andrianleah.cathode.core.model.Channels
 import io.github.andrianleah.cathode.core.model.Feeds
 import io.github.andrianleah.cathode.core.model.Lists
 import io.github.andrianleah.cathode.core.model.Search
+import io.github.andrianleah.cathode.core.model.Settings
+import io.github.andrianleah.cathode.core.model.on
 import javax.inject.Inject
 
 @HiltAndroidApp
 class CathodeApp : Application(), Configuration.Provider {
+    @Inject internal lateinit var settings: Settings
+
     // Made only when asked for: they need the engine, which onCreate installs after Hilt has given these.
     @Inject internal lateinit var accounts: Lazy<Accounts>
     @Inject internal lateinit var feeds: Lazy<Feeds>
@@ -29,7 +34,8 @@ class CathodeApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        EngineSetup.install(this, MainActivity::class.java, PlaybackActivity::class.java)
+        val language = settings.language.value.on(Resources.getSystem().configuration.locales[0])
+        EngineSetup.install(this, MainActivity::class.java, PlaybackActivity::class.java, checkNotNull(language.tag))
         // Before any activity shows: they must see it come.
         accounts.get()
     }

@@ -17,13 +17,17 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
  * yet.
  */
 object EngineSetup {
-    /** Call from `Application.onCreate`: [root] is the start screen, [playback] the activity that hosts [EnginePlayback]. */
-    fun install(app: Application, root: Class<out Activity>, playback: Class<out Activity>) {
+    /**
+     * Call from `Application.onCreate`: [root] is the start screen, [playback] the activity that hosts [EnginePlayback],
+     * [language] what the service is asked in, as in [EngineLanguage.set].
+     */
+    fun install(app: Application, root: Class<out Activity>, playback: Class<out Activity>, language: String) {
         // An RxJava error with no subscriber left (a request cancelled by Back, say) would otherwise crash the app.
         RxHelper.setupGlobalErrorHandler()
         // Before any media service call (SplashPresenter.initGlobalPrefs): the sign-in storage and the language the
         // engine asks the service for. Without it, the first service call throws.
         GlobalPreferences.instance(app)
+        EngineLanguage.set(app, language)
         // As MainApplication: connections are not reused across the service's endpoints.
         System.setProperty("http.keepAlive", "false")
         ViewManager.instance(app).apply {
