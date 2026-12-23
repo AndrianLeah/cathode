@@ -26,9 +26,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -103,7 +100,8 @@ internal class Look(
  * A video: its picture, title, channel and details. As [focus] goes from 0 to 1 the picture grows from its corner, the
  * card's tone comes up around it and the words give way to larger ones, which only a card with some focus has. [squeeze],
  * from 0 to 1, is how far a Compact one has given its width to the one beside it; its words are laid out for that width
- * as long as [narrowWords], which only the focus's coming to its row or leaving it may change. [focus] and [squeeze] are
+ * as long as [narrowWords], which only the focus's coming to its row or leaving it may change. While a held key runs past
+ * it, [passedBy], it grows without tone and larger words: they take longer to make than they show. [focus] and [squeeze] are
  * read only while drawing, and the card keeps its [size]'s width and height, so nothing is composed or measured again
  * while it moves; what grows past that is drawn over what is beside it. Its layers read the two: they must not read a
  * `derivedStateOf`.
@@ -117,31 +115,28 @@ fun VideoCard(
     size: CardSize = CardSize.Default,
     squeeze: () -> Float = NOT_SQUEEZED,
     narrowWords: Boolean = false,
+    passedBy: () -> Boolean = NOT_PASSED_BY,
 ) {
     val spoken = listOfNotNull(video.title, video.channel, video.details, video.badge?.label())
         .filter(String::isNotBlank).joinToString()
-    val growing by rememberGrowing(focus)
+    val growing by rememberGrowing(focus, passedBy)
     val growth = remember(size, focus, squeeze) { Growth(size.picture, focus, squeeze) }
 
     Box(
         modifier
             .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onOpen)
-            .semantics { contentDescription = spoken }
+            .saysAll(spoken)
             .size(size.width, size.height(video.watched != null)),
     ) {
-        // The card says it all: with a service on that reads the screen, or only the remote's keys, Android goes through
-        // everything on it many times a second, and must not find each card's parts.
-        Box(Modifier.matchParentSize().clearAndSetSemantics {}) {
-            var wordsHeight by remember { mutableIntStateOf(0) }
-            if (growing) Tone(video.pictureUrl, growth, wordsHeight = { wordsHeight })
-            Picture(video, growth)
-            Words(video, size.atRest, growth, narrow = narrowWords)
-            if (growing) {
-                Words(video, size.withFocus, growth, Modifier.onSizeChanged { wordsHeight = it.height }) {
-                    video.watched?.let {
-                        WatchedWave(it)
-                        Spacer(Modifier.height(Space.cardLines))
-                    }
+        var wordsHeight by remember { mutableIntStateOf(0) }
+        if (growing) Tone(video.pictureUrl, growth, wordsHeight = { wordsHeight })
+        Picture(video, growth)
+        Words(video, size.atRest, growth, narrow = narrowWords)
+        if (growing) {
+            Words(video, size.withFocus, growth, Modifier.onSizeChanged { wordsHeight = it.height }) {
+                video.watched?.let {
+                    WatchedWave(it)
+                    Spacer(Modifier.height(Space.cardLines))
                 }
             }
         }
@@ -149,6 +144,7 @@ fun VideoCard(
 }
 
 private val NOT_SQUEEZED = { 0f }
+private val NOT_PASSED_BY = { false }
 
 /** What comes up around the card's picture and its words. */
 @Composable
@@ -226,8 +222,7 @@ private fun WatchedAtRest(watched: Float, growth: Growth) {
     Box(
         Modifier
             .size(growth.sizes.width, growth.sizes.height)
-            .graphicsLayer {
-                alpha = (1f - growth.grown()).coerceIn(0f, 1f)
+            .faded({ 1f - growth.grown() }) {
                 scaleX = growth.width(this) / size.width
                 translationY = growth.height(this) - size.height
                 transformOrigin = TransformOrigin(0f, 0f)

@@ -19,7 +19,6 @@ import coil3.BitmapImage
 import coil3.SingletonImageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
-import coil3.request.allowHardware
 import coil3.size.Scale
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
@@ -57,8 +56,8 @@ internal fun rememberCardTone(address: String?, measure: suspend (address: Strin
 private val KEPT = 150.milliseconds
 
 /**
- * Measures the colour of the picture at an address, decoded once more as the card has it but where it can be read: the
- * one on screen is in the GPU's memory, and copying it from there would hold up all drawing.
+ * Measures the colour of the picture at an address, as large as the largest card has it: the one on screen, or if that is
+ * smaller one read once more, for this alone.
  */
 @Composable
 private fun pictureColor(): suspend (address: String) -> Color? {
@@ -66,7 +65,7 @@ private fun pictureColor(): suspend (address: String) -> Color? {
     val density = LocalDensity.current
     return { address ->
         val request = with(density) {
-            ImageRequest.Builder(context).data(address).allowHardware(false).memoryCachePolicy(CachePolicy.DISABLED)
+            ImageRequest.Builder(context).data(address).memoryCachePolicy(CachePolicy.READ_ONLY)
                 .size(Size.cardWidthFocused.roundToPx(), Size.cardThumbnailFocused.roundToPx()).scale(Scale.FILL).build()
         }
         (SingletonImageLoader.get(context).execute(request).image as? BitmapImage)?.let { dominantColor(it.bitmap) }

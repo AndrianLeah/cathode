@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -15,11 +14,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.toRect
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
@@ -51,23 +56,41 @@ internal class Growth(val sizes: PictureSizes, val grown: () -> Float, private v
 internal fun Modifier.free(width: Dp, height: Dp) = wrapContentSize(Alignment.TopStart, unbounded = true).size(width, height)
 
 /** The picture itself, laid out as large as it gets and drawn as large as it is. */
-internal fun Modifier.growing(growth: Growth) = free(growth.sizes.grownWidth, growth.sizes.grownHeight).graphicsLayer {
-    scaleX = growth.width(this) / size.width
-    scaleY = growth.height(this) / size.height
-    transformOrigin = TransformOrigin(0f, 0f)
-    clip = true
-    // Drawn larger than it shows, so that the corners come out right once scaled.
-    shape = RoundedCornerShape(lerp(Corner.medium.toPx(), Corner.cardPicture.toPx(), growth.grown()) / scaleX)
+@Composable
+internal fun Modifier.growing(growth: Growth): Modifier {
+    val corners = remember(growth) { GrowingCorners(growth) }
+    return free(growth.sizes.grownWidth, growth.sizes.grownHeight).graphicsLayer {
+        scaleX = growth.width(this) / size.width
+        scaleY = growth.height(this) / size.height
+        transformOrigin = TransformOrigin(0f, 0f)
+        clip = true
+        shape = corners
+    }
+}
+
+/**
+ * A growing picture's corners, one shape whatever their size: Compose takes a layer that clips to another shape for a page
+ * that has changed, and with a service on that reads the screen goes through all of it again, at every frame.
+ */
+private class GrowingCorners(private val growth: Growth) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
+        // Drawn larger than it shows, so that the corners come out right once scaled.
+        val radius = lerp(Corner.medium.toPx(), Corner.cardPicture.toPx(), growth.grown()) * size.width / growth.width(this)
+        Outline.Rounded(RoundRect(size.toRect(), CornerRadius(radius)))
+    }
 }
 
 /** The most a card grows as another comes to rest beside it, a little past its place: too little to dress up for. */
 private const val PASSING = 0.05f
 
-/** Whether what only a grown card has must be there: composing it for all of them would hold the page still. */
+/**
+ * Whether what only a grown card has must be there: composing it for all of them would hold the page still, and so would
+ * composing it for each one [passedBy] a held key.
+ */
 @Composable
-internal fun rememberGrowing(grown: () -> Float): State<Boolean> {
+internal fun rememberGrowing(grown: () -> Float, passedBy: () -> Boolean = { false }): State<Boolean> {
     val current by rememberUpdatedState(grown)
-    return remember { derivedStateOf { current() > PASSING } }
+    return remember(passedBy) { derivedStateOf { current() > PASSING && !passedBy() } }
 }
 
 /** Where the words at rest are gone and the larger ones begin to show, so that the two are never read together. */
@@ -95,12 +118,8 @@ internal fun WordsUnder(
             .wrapContentSize(Alignment.TopStart, unbounded = true)
             .offset(inset, picture + below)
             .width(width - inset * 2)
-            .graphicsLayer {
-                val grown = growth.grown()
-                val shown = if (large) (grown - HANDOVER) / (1f - HANDOVER) else 1f - grown / HANDOVER
-                alpha = shown.coerceIn(0f, 1f)
+            .faded({ growth.grown().let { if (large) (it - HANDOVER) / (1f - HANDOVER) else 1f - it / HANDOVER } }) {
                 translationY = growth.height(this) - picture.toPx()
-                compositingStrategy = CompositingStrategy.ModulateAlpha // Nothing in it overlaps.
             }
             .then(modifier),
         content = content,

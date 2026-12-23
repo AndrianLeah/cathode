@@ -1,8 +1,10 @@
 package io.github.andrianleah.cathode.core.testing
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.graphics.Bitmap
 import android.view.KeyEvent
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -43,6 +45,9 @@ import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowBuild
+import org.robolectric.shadows.ShadowTrace
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.cos
@@ -144,6 +149,29 @@ class TvRule(
         compose.waitForIdle()
     }
 
+    /** Turns on a service that reads the screen, as many a TV has one for its remote's keys: before anything is shown. */
+    fun turnOnService() {
+        val services = ApplicationProvider.getApplicationContext<Context>().getSystemService(AccessibilityManager::class.java)
+        shadowOf(services).run {
+            setEnabledAccessibilityServiceList(listOf(AccessibilityServiceInfo()))
+            setEnabled(true)
+        }
+    }
+
+    /** Lists make ready what is past the screen's edges, as on a TV: before anything is shown. In a test they do not. */
+    fun makeAhead() = ShadowBuild.setFingerprint("a TV's") // Compose asks this for the name of the tests' own Android.
+
+    /** How often Compose goes through everything on the screen for that service, during [moving]: time that frames need. */
+    fun timesReadThrough(moving: () -> Unit): Int {
+        compose.waitForIdle()
+        val before = readThrough()
+        moving()
+        compose.waitForIdle()
+        return readThrough() - before
+    }
+
+    private fun readThrough() = ShadowTrace.getPreviousSections().count { it == "Compose:semantics:checkForSemanticsChanges" }
+
     /** Writes the screen as `build/pictures/<name>.png`, to set beside the drawing of that name. */
     fun savePicture(name: String) {
         val picture = File("build/pictures/$name.png").apply { parentFile!!.mkdirs() }
@@ -164,6 +192,9 @@ fun Rect.along(degrees: Float, reach: Float): Offset {
 /** Whether a colour that is drawn is [other], but for a step or two of 255: what fades in stops one before its own. */
 fun Color.isAbout(other: Color): Boolean =
     listOf(red - other.red, green - other.green, blue - other.blue).all { abs(it) < 0.01f }
+
+/** Whether a service that reads the screen finds the one thing tagged [tag] whole, and nothing more inside it. */
+fun TvRule.isOneToRead(tag: String): Boolean = placed(hasTestTag(tag)).single().config.isClearingSemantics
 
 /** Fails unless each side of [actual] is within [px] of [expected]'s: a drawn edge fades over a pixel. */
 fun assertNear(expected: Rect, actual: Rect, px: Float = 1f) {

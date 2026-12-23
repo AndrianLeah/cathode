@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.graphicsLayer
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
@@ -53,7 +52,7 @@ fun Question(
             .fillMaxSize()
             .drawBehind { drawGround(Space.pageStart + Size.dialog, opening.value, showing.value) }
             .padding(start = Space.pageStart)
-            .graphicsLayer { alpha = showing.value.coerceIn(0f, 1f) }
+            .faded(showing::value)
             .keepingFocus(),
         Alignment.CenterStart,
     ) {

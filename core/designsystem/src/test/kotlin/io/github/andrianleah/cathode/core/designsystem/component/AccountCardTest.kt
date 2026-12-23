@@ -26,6 +26,7 @@ import io.github.andrianleah.cathode.core.testing.AccountSamples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.along
 import io.github.andrianleah.cathode.core.testing.assertNear
+import io.github.andrianleah.cathode.core.testing.isOneToRead
 import io.github.andrianleah.cathode.core.testing.get
 import org.junit.Rule
 import org.junit.Test
@@ -157,6 +158,7 @@ class AccountCardTest {
         assertEquals(listOf("living-room", "add"), chosen)
         tv.compose.onNodeWithTag("maya").assertIsSelected().assertContentDescriptionEquals("Maya, maya@example.com")
         tv.compose.onNodeWithTag("add").assertHasClickAction().assertContentDescriptionEquals("Add account")
+        assertTrue(tv.isOneToRead("maya") && tv.isOneToRead("add"))
         fun SemanticsNode.met(): Int = 1 + if (config.isClearingSemantics) 0 else children.sumOf { it.met() }
         assertTrue(tv.compose.onNodeWithTag("maya", useUnmergedTree = true).fetchSemanticsNode().met() <= 2)
     }

@@ -7,17 +7,18 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
@@ -27,11 +28,13 @@ import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
+import io.github.andrianleah.cathode.core.testing.isOneToRead
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class VideoCardTest {
@@ -40,6 +43,7 @@ class VideoCardTest {
     private var focus by mutableFloatStateOf(0f)
     private var squeeze by mutableFloatStateOf(0f)
     private var narrow by mutableStateOf(false)
+    private var passedBy by mutableStateOf(false)
     private var video by mutableStateOf(Samples.home[0].videos[1].copy(pictureUrl = null)) // Two lines, watched.
 
     /** The card where drawing 01 has the one with the focus. */
@@ -60,7 +64,7 @@ class VideoCardTest {
                 VideoCard(
                     video, { focus }, {},
                     Modifier.testTag("card").layout { card, room -> measured(); card.measure(room).run { layout(width, height) { place(0, 0) } } },
-                    CardSize.Compact, { squeeze }, narrow,
+                    CardSize.Compact, { squeeze }, narrow, { passedBy },
                 )
             }
         }
@@ -117,6 +121,24 @@ class VideoCardTest {
         assertEquals(before, measured)
     }
 
+    @Test
+    fun `while a card grows, a service that reads the screen does not make Compose go through all of it at every frame`() {
+        tv.turnOnService()
+        focus = 0.1f
+        showCompact()
+
+        val read = tv.timesReadThrough {
+            repeat(8) { step ->
+                focus = 0.2f + step / 10f
+                squeeze = 0.8f - step / 10f
+                tv.compose.waitForIdle()
+            }
+        }
+
+        assertTrue(read <= 1, "$read times") // By itself it does when things have moved, ten times a second at most.
+        assertTrue(tv.timesReadThrough { video = video.copy(title = "Another") } > 0)
+    }
+
     private fun move(focus: Float) = tv.compose.runOnIdle { this.focus = focus }
 
     @Test
@@ -132,6 +154,16 @@ class VideoCardTest {
             Rect(700f, 140f, 1308f, 725f),
             tv.drawn(Rect(600f, 100f, 1400f, 800f)) { it == SysColor.surfaceContainer },
         )
+    }
+
+    @Test
+    fun `its picture's corners get larger with it`() {
+        fun corner() = tv.bounds("picture").run { (0..60).first { tv.colorAt(topLeft + Offset(it + 0.5f, 0.5f)) == SysColor.surfaceContainerHighest } }
+        show(focus = 0f)
+        val atRest = corner()
+
+        move(1f)
+        assertTrue(corner() > atRest + 4, "from $atRest to ${corner()}")
     }
 
     @Test
@@ -228,10 +260,34 @@ class VideoCardTest {
     @Test
     fun `a service that reads the screen meets one node, not each of its parts`() {
         show(focus = 1f)
+        assertTrue(tv.isOneToRead("card"))
+    }
 
-        fun SemanticsNode.met(): Int = 1 + if (config.isClearingSemantics) 0 else children.sumOf { it.met() }
-        val card = tv.compose.onNodeWithTag("card", useUnmergedTree = true).fetchSemanticsNode()
-        assertEquals(2, card.met()) // The card, and the one in it that hides its parts.
+    @Test
+    fun `what a card says does not change with how it looks`() {
+        fun modifiers() = tv.placed(hasTestTag("card")).single().layoutInfo.getModifierInfo().map { it.modifier }
+        showCompact()
+        val before = modifiers()
+
+        narrow = true // Composes it again.
+        tv.compose.waitForIdle()
+        assertEquals(before, modifiers())
+    }
+
+    @Test
+    fun `while a held key runs past it a card only grows, and gets the rest once that stops`() {
+        video = video.copy(watched = null)
+        passedBy = true
+        focus = 1f
+        showCompact()
+        assertNear(Rect(600f, 48f, 1060f, 307f), tv.bounds("picture"), 0.5f)
+        tv.compose.onNodeWithTag("with the focus", useUnmergedTree = true).assertDoesNotExist()
+        assertEquals(Color.Black, tv.colorAt(Offset(594f, 150f)))
+
+        passedBy = false
+        tv.compose.waitForIdle()
+        tv.compose.onNodeWithTag("with the focus", useUnmergedTree = true).assertExists()
+        assertEquals(SysColor.surfaceContainer, tv.colorAt(Offset(594f, 150f)))
     }
 
     @Test

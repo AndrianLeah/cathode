@@ -19,6 +19,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
@@ -52,6 +54,15 @@ internal fun Modifier.choice(
 ) = with(remote) {
     watched().selectable(chosen, source, indication = null, role = role, onClick = onChoose)
 }
+
+/**
+ * Says [words] for all that is inside. With a service on that reads the screen, or only the remote's keys, Android goes
+ * through everything on it many times a second: what takes the focus must be one thing to it, not one with its parts. The
+ * modifier is the same as long as the words are: another would have Android go through everything once more.
+ */
+@Composable
+internal fun Modifier.saysAll(words: String): Modifier =
+    then(remember(words) { Modifier.clearAndSetSemantics { contentDescription = words } })
 
 /** The colour behind a button, which is white with the focus; without a colour of its own, null, the white fades in. */
 @Composable

@@ -25,9 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
 import androidx.graphics.shapes.CornerRounding
@@ -94,8 +91,8 @@ private fun Labelled(
     remote: Remote, label: String, under: String?, chosen: Boolean, modifier: Modifier, picture: @Composable () -> Unit,
 ) {
     val spoken = listOfNotNull(label, under).joinToString()
-    Box(modifier.semantics { contentDescription = spoken }.size(Size.account, HEIGHT)) {
-        Column(Modifier.fillMaxSize().clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
+    Box(modifier.saysAll(spoken).size(Size.account, HEIGHT)) {
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             picture()
             Spacer(Modifier.height(Space.step6))
             Box(

@@ -20,9 +20,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.R
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
@@ -65,10 +62,10 @@ fun ColumnRow(
     Box(
         modifier
             .choice(remote, chosen, onChoose, Role.Tab)
-            .semantics { contentDescription = spoken }
+            .saysAll(spoken)
             .size(Size.column, Size.listRow),
     ) {
-        Row(Modifier.fillMaxSize().clearAndSetSemantics {}, Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        Row(Modifier.fillMaxSize(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Row(
                 Modifier
                     .weight(1f, fill = false)

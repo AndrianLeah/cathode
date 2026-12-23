@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.requestFocus
@@ -21,6 +22,7 @@ import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.testing.RailSamples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
+import io.github.andrianleah.cathode.core.testing.isOneToRead
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,6 +83,15 @@ class RailTest {
         assertNear(Rect(24f, 48f, 241f, 144f), tv.drawn(account) { it == SysColor.primaryContainer }, 3f)
         assertEquals(SysColor.primaryContainer, tv.colorAt(Offset(45f, 96f)))
         assertTrue(mayas(tv.colorAt(Offset(55f, 71f))), "still a square")
+    }
+
+    @Test
+    fun `for a service that reads the screen each item is one thing, with its name`() {
+        show(open = false)
+        repeat(RailSamples.english.size) { item ->
+            assertTrue(tv.isOneToRead("rail item $item"))
+            tv.compose.onNodeWithTag("rail item $item").assertContentDescriptionEquals(RailSamples.english[item].label)
+        }
     }
 
     private fun assertFocused(item: Int) = tv.compose.onNodeWithTag("rail item $item").assertIsFocused().let { }

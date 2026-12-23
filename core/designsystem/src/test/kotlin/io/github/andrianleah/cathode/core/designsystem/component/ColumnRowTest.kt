@@ -21,6 +21,7 @@ import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
+import io.github.andrianleah.cathode.core.testing.isOneToRead
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -80,6 +81,7 @@ class ColumnRowTest {
         assertEquals(276f, name.left)
         tv.drawn(name) { it == SysColor.onSurface }
         tv.compose.onNodeWithTag("new").assertContentDescriptionEquals("Field Notes, new videos")
+        assertTrue(tv.isOneToRead("new"))
     }
 
     @Test

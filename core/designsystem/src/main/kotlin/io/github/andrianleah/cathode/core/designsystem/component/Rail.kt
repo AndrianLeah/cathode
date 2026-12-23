@@ -34,7 +34,6 @@ import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -115,6 +114,7 @@ private fun Item(
         modifier = modifier
             .onFocusChanged { focused = it.isFocused }
             .selectable(chosen, interactionSource = null, indication = null, role = Role.Tab, onClick = onSelect)
+            .saysAll(item.label)
             .widthIn(max = Size.railExpanded - Space.railStart)
             .height(Size.railItem)
             .drawBehind {
@@ -140,7 +140,7 @@ private fun Item(
             text = item.label,
             style = if (chosen || focused) Type.titleMediumEmphasized else Type.titleMedium,
             color = content,
-            modifier = Modifier.graphicsLayer { alpha = showing.value }.testTag("label"),
+            modifier = Modifier.faded(showing::value).testTag("label"),
         )
     }
 }
