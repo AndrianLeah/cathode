@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import io.github.andrianleah.cathode.core.designsystem.component.KeyPace
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
+import io.github.andrianleah.cathode.core.designsystem.component.rememberScreenReader
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

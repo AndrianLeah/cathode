@@ -81,6 +81,9 @@
 - **What changes with each step is read as far in as it can be:** what reads it is made again with everything in it, as a
   row was with all its cards, or the whole app as the rail opened. A test counts it (`TvRule.composed`). Nor is a text or
   an icon read from the app's file in a frame that moves (`CountedResources`): the TV may have to wait for the disk.
+- **A step waits for no other program:** Compose has Android's window manager bring into view what takes the focus, and the
+  app stands still until it answers. The shell does without (`showsTheFocus`), so a page shows by itself what has the
+  focus; `am trace-ipc` lists such calls on an emulator.
 - **No large `Path` that changes from frame to frame:** Android paints one on the processor, as many pixels as it covers,
   and sends them to the graphics each time; on the Shield that cost up to 0.1 s. Draw rectangles, round ones and lines
   (`RoundCorners` in the player's `Stage`); a path is for what is small, or stays as it is.

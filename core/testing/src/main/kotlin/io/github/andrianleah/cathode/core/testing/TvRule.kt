@@ -59,6 +59,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
+import org.robolectric.util.ReflectionHelpers
 
 /**
  * The TV of a test: a 1920 × 1080 screen (robolectric.properties beside this), driven by a remote. Everything it
@@ -89,8 +90,12 @@ class TvRule(
     /** Draws [content] on the black every page of Cathode stands on. */
     fun show(content: @Composable () -> Unit) = restorer.setContent {
         activity = LocalContext.current as ComponentActivity
-        Box(Modifier.fillMaxSize().background(Color.Black)) { content() }
+        Box(Modifier.fillMaxSize().background(Color.Black).then(OnAskedIntoView { askedIntoView++ })) { content() }
     }
+
+    /** How often something has asked the window to bring it into view: on a TV Android's window manager then answers. */
+    var askedIntoView = 0
+        private set
 
     /** Ends what is shown and starts it again from what it saved, as Android does to an app it had to stop. */
     fun restore() = restorer.emulateSavedInstanceStateRestore()
@@ -158,12 +163,14 @@ class TvRule(
 
     /**
      * Turns on a service that reads the screen, as many a TV has one for its remote's keys: before anything is shown. A
-     * screen reader is one that [speaks].
+     * screen reader is one that [speaks], a magnifier one that [magnifies].
      */
-    fun turnOnService(speaks: Boolean = false) {
+    fun turnOnService(speaks: Boolean = false, magnifies: Boolean = false) {
         val services = ApplicationProvider.getApplicationContext<Context>().getSystemService(AccessibilityManager::class.java)
         val service = AccessibilityServiceInfo().apply {
             feedbackType = if (speaks) AccessibilityServiceInfo.FEEDBACK_SPOKEN else AccessibilityServiceInfo.FEEDBACK_HAPTIC
+            // Android reads it from the service's own file, and lets nobody else say it.
+            if (magnifies) ReflectionHelpers.setField(this, "mCapabilities", AccessibilityServiceInfo.CAPABILITY_CAN_CONTROL_MAGNIFICATION)
         }
         shadowOf(services).run {
             setEnabledAccessibilityServiceList(listOf(service))

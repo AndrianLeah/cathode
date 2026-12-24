@@ -363,6 +363,29 @@ class ShellTest {
         assertEquals(before, resources.read)
     }
 
+    /** How often the window is asked for anything by two steps in a page, the rail that opens, a step in it, and back. */
+    private fun askedOfWindow(): Int {
+        show()
+        val before = tv.askedIntoView
+        listOf(Key.DirectionDown, Key.DirectionUp, Key.DirectionLeft).forEach { tv.press(it) }
+        assertFocused("rail item 0")
+        tv.press(Key.DirectionDown)
+        assertFocused("rail item 1")
+        tv.press(Key.DirectionRight)
+        assertFocused("home 0")
+        return tv.askedIntoView - before
+    }
+
+    @Test
+    fun `wherever the focus goes nothing is asked of the window, whose manager the app would wait for`() =
+        assertEquals(0, askedOfWindow())
+
+    @Test
+    fun `but with a magnifier on, which follows the focus by that`() {
+        tv.turnOnService(magnifies = true)
+        assertEquals(5, askedOfWindow())
+    }
+
     @Test
     fun `Left with nothing to the left opens the rail, on the chosen section`() {
         show()

@@ -10,6 +10,7 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.lifecycle.runtime.compose)
     implementation(libs.palette)
     implementation(libs.zxing.core)
     testImplementation(project(":core:testing"))

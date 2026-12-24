@@ -39,6 +39,7 @@ import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.component.RailItem
 import io.github.andrianleah.cathode.core.designsystem.component.RailPerson
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
+import io.github.andrianleah.cathode.core.designsystem.component.showsTheFocus
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.model.Accounts
@@ -105,7 +106,7 @@ fun Shell(
     // Before the pages, so that theirs come first.
     BackHandler(enabled = !rail.atHome) { rail.goBack() }
     Box(
-        Modifier.fillMaxSize().background(SysColor.background).onKeyEvent { event ->
+        Modifier.fillMaxSize().background(SysColor.background).showsTheFocus().onKeyEvent { event ->
             event.isPress(Key.Search).also { search ->
                 if (search && !event.isRepeated) {
                     close()
