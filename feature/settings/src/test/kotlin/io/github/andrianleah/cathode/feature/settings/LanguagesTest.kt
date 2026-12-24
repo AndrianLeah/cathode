@@ -6,17 +6,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.model.Account
-import io.github.andrianleah.cathode.core.model.AppVersion
 import io.github.andrianleah.cathode.core.model.Language
+import io.github.andrianleah.cathode.core.model.Linking
 import io.github.andrianleah.cathode.core.model.SegmentKind
+import io.github.andrianleah.cathode.core.model.UpdateState
+import io.github.andrianleah.cathode.core.model.WakePermission
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
+import io.github.andrianleah.cathode.core.testing.FakeCasting
 import io.github.andrianleah.cathode.core.testing.FakeSettings
+import io.github.andrianleah.cathode.core.testing.FakeUpdates
 import io.github.andrianleah.cathode.core.testing.RailSamples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertFits
@@ -26,6 +33,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.Locale
+import kotlin.test.assertTrue
 
 /** Settings in every language Cathode speaks. */
 @RunWith(RobolectricTestRunner::class)
@@ -34,6 +42,8 @@ class LanguagesTest {
 
     private var speaks by mutableStateOf(Locale.ENGLISH)
     private val settings = FakeSettings(skipped = setOf(SegmentKind.Sponsor, SegmentKind.SelfPromotion))
+    private var casting = FakeCasting()
+    private val updates = FakeUpdates()
 
     private fun show(page: @Composable () -> Unit) = tv.show {
         CathodeTheme {
@@ -43,7 +53,7 @@ class LanguagesTest {
     }
 
     private fun showSettings(vararg accounts: Account) =
-        show { SettingsPage(settings, FakeAccounts(*accounts), AppVersion("0.1.0"), onAccounts = {}, onSkipping = {}) }
+        show { Page(settings, FakeAccounts(*accounts), casting, updates) }
 
     private fun assertRowsFit(rows: Int) = repeat(rows) { row ->
         if (row > 0) tv.press(Key.DirectionDown)
@@ -54,7 +64,69 @@ class LanguagesTest {
     @Test
     fun `every row fits, and what stands beside it`() {
         showSettings(maya)
-        assertRowsFit(5)
+        assertRowsFit(8)
+    }
+
+    /** What turns while it waits never ends, so from here on the clock goes only as far as it is told. */
+    private fun assertFitsTurning(since: () -> Unit) {
+        tv.compose.mainClock.autoAdvance = false
+        since()
+        tv.settle()
+        tv.assertFits { speaks = it }
+    }
+
+    @Test
+    fun `so does each step of linking a phone, to its last line`() {
+        showSettings(maya)
+        tv.press(Key.DirectionDown, times = 4)
+        assertFitsTurning { tv.press(Key.DirectionCenter) }
+        assertFitsTurning { casting.links.tryEmit(Linking.Code(CODE)) }
+        assertFitsTurning { casting.links.tryEmit(Linking.Linked) }
+        assertFitsTurning { tv.press(Key.DirectionCenter) }
+        assertFitsTurning { tv.press(Key.DirectionCenter) }
+        assertFitsTurning { casting.links.tryEmit(Linking.Code(CODE)) } // Now with two buttons.
+        for (language in Language.entries.mapNotNull { it.tag }) {
+            tv.compose.runOnIdle { speaks = Locale.forLanguageTag(language) }
+            tv.settle()
+            assertTrue(tv.placed(hasClickAction() and hasAnyAncestor(hasTestTag("pane"))).all { it.boundsInRoot.bottom < 1040f }, language)
+        }
+        speaks = Locale.ENGLISH
+        assertFitsTurning { casting.fail() }
+    }
+
+    @Test
+    fun `so does each word on waking up`() {
+        casting = FakeCasting(linked = true, permission = WakePermission.Missing)
+        showSettings(maya)
+        tv.press(Key.DirectionDown, times = 5)
+        assertRowsFit(1)
+        tv.press(Key.DirectionRight)
+        assertRowsFit(1)
+    }
+
+    @Test
+    fun `and once it is allowed`() {
+        casting = FakeCasting(linked = true)
+        showSettings(maya)
+        tv.press(Key.DirectionDown, times = 5)
+        assertRowsFit(1)
+        tv.press(Key.DirectionCenter)
+        assertRowsFit(1)
+    }
+
+    @Test
+    fun `and where it cannot be`() {
+        casting = FakeCasting(linked = true, permission = WakePermission.Unavailable)
+        showSettings(maya)
+        tv.press(Key.DirectionDown, times = 5)
+        assertRowsFit(1)
+    }
+
+    @Test
+    fun `so does how the look for a new version goes`() {
+        showSettings(maya)
+        tv.press(Key.DirectionDown, times = 6)
+        listOf(UpdateState.Looking, UpdateState.UpToDate, UpdateState.NoAnswer).forEach { assertFitsTurning { updates.state.value = it } }
     }
 
     @Test
@@ -100,6 +172,27 @@ class LanguagesTest {
         tv.savePicture("08-in-German")
     }
 
+    /** The pane with the most in it, in every language, for a person to look at. */
+    @Test
+    fun `linking in German is drawing 18, and the other languages beside it`() {
+        settings.language.value = Language.German
+        showSettings(maya.copy(name = "Wohnzimmer"))
+        settings.skipped.value = emptySet()
+        speaks = Locale.GERMAN
+        tv.press(Key.DirectionDown, times = 4)
+        tv.compose.mainClock.autoAdvance = false
+        tv.press(Key.DirectionCenter)
+        tv.settle()
+        casting.links.tryEmit(Linking.Code(CODE))
+        tv.compose.mainClock.advanceTimeBy(600)
+        tv.savePicture("18-in-german")
+        for (language in Language.entries.mapNotNull { it.tag }) {
+            speaks = Locale.forLanguageTag(language)
+            tv.settle()
+            tv.savePicture("language-$language-link")
+        }
+    }
+
     @Test
     fun `and so it is in Russian`() {
         speaks = Locale.forLanguageTag("ru")
@@ -111,5 +204,9 @@ class LanguagesTest {
         tv.press(Key.DirectionDown, times = 2)
         tv.settle()
         tv.savePicture("skipping-in-Russian")
+    }
+
+    private companion object {
+        const val CODE = "482 917 306 554"
     }
 }

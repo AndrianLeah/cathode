@@ -44,6 +44,48 @@
     <!-- Under the words for a kind. -->
     <string name="settings_skip_button">While this is off, a button lets you skip them.</string>
 
+    <!-- Asks for a code, which a phone enters once in the service's own app; beside it what that is for. The names in quotes are
+         that app's own: they stand as it has them in each language. "Linked" stands at the row's end once a phone is. -->
+    <string name="settings_row_link">Link a phone</string>
+    <string name="settings_link_body">Cast from your phone to this TV. You enter a code on the phone once; from then on it finds Cathode from any network.</string>
+    <string name="settings_linked">Linked</string>
+    <string name="settings_linked_body">A phone can cast to this TV. Press OK to link another, or to unlink them all.</string>
+    <string name="settings_link_title">Cast from any network</string>
+    <string name="settings_link_open">Open the video app on your phone</string>
+    <string name="settings_link_choose">In its settings, choose “Watch on TV”, then “Enter TV code”</string>
+    <string name="settings_link_enter">Enter this code</string>
+    <string name="settings_link_waiting">Waiting for your phone</string>
+    <!-- Two buttons beside each other: for whoever has entered the code, and to forget every phone. -->
+    <string name="settings_link_done">Done</string>
+    <string name="settings_link_unlink">Unlink all phones</string>
+    <string name="settings_no_code">No code came</string>
+    <string name="settings_no_code_body">Check the TV\'s connection.</string>
+    <string name="settings_no_code_again">Try again</string>
+    <string name="settings_link_came">Your phone is linked</string>
+    <string name="settings_link_came_body">Tap the cast icon on the phone, then choose this TV.</string>
+
+    <!-- A switch: whether a cast from a phone may start Cathode. The name in quotes is Android's own, of a page of the TV's settings. -->
+    <string name="settings_row_wake">Wake up for a cast</string>
+    <string name="settings_wake_body">A cast can start Cathode while the TV shows something\u00A0else.</string>
+    <string name="settings_wake_link_first">Link a phone first.</string>
+    <string name="settings_wake_on_body">A cast starts Cathode while the TV shows something\u00A0else.</string>
+    <string name="settings_wake_notification">While this is on, a small notification says that Cathode is listening.</string>
+    <string name="settings_wake_unavailable">This TV has no setting that lets a cast start Cathode. Casting works while Cathode is open.</string>
+    <string name="settings_wake_title">Start Cathode with a cast</string>
+    <string name="settings_wake_ask">A cast can start Cathode while the TV shows something\u00A0else. Android asks you to allow it: in the TV\'s settings, turn on Cathode under “Display over other apps”, then press Back.</string>
+    <string name="settings_wake_without">Without it, casting works while Cathode is open.</string>
+    <!-- Two buttons beside each other. -->
+    <string name="settings_wake_open">Open the TV\'s settings</string>
+    <string name="settings_wake_not_now">Not now</string>
+
+    <!-- At its end stands the version in use, "Version 1.0"; OK looks for a newer one, and beside it stands how that goes. -->
+    <string name="settings_row_updates">Updates</string>
+    <string name="settings_updates_version">Version %1$s</string>
+    <string name="settings_updates_body">Cathode looks for a new version once a day. Press OK to look now.</string>
+    <string name="settings_updates_looking">Looking for a new version</string>
+    <string name="settings_updates_none">Cathode is up to date.</string>
+    <string name="settings_updates_no_answer">No answer. Check the TV\'s connection, then press OK to try again.</string>
+
     <!-- The version, the licence and whose work Cathode is built on. Names and addresses stay as they are. -->
     <string name="settings_row_about">About</string>
     <string name="settings_about_version">Cathode %1$s</string>

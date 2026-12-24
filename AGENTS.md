@@ -20,8 +20,8 @@
   - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run.
   - `:feature:home`, `:feature:live`, `:feature:subscriptions`, `:feature:library`, `:feature:account` (Sign in and
     Accounts), `:feature:search` (its keyboard, voice, results), `:feature:channel` (a channel's page and a playlist's),
-    `:feature:settings` (what each account sets, and About): the pages, one module each, on core modules only, never on
-    another feature.
+    `:feature:settings` (what each account sets, casting from a phone, updates and About): the pages, one module each, on
+    core modules only, never on another feature.
   - `:feature:player`: the player's screen, over any `Player` of `:core:model`, with what stands beside the video: a
     `Pane` for each `Showing` that is beside it. It has no `FeatureEntry`: no page navigates to it, the engine opens it
     in `:app`'s `PlaybackActivity`.
