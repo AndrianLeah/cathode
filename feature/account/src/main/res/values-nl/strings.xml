@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_name">Inloggen</string>
+    <string name="sign_in_step_open">Scan de QR-code met je telefoon of open\n%1$s</string>
+    <string name="sign_in_step_enter">Voer deze code in</string>
+    <string name="sign_in_step_choose">Kies het account voor deze tv</string>
+    <string name="sign_in_getting_code">Code wordt opgehaald</string>
+    <string name="sign_in_waiting">Wachten op je telefoon</string>
+    <string name="accounts_name">Accounts</string>
+    <string name="accounts_note">Cathode opent met het account dat je het laatst hebt gebruikt.</string>
+    <string name="accounts_add">Account toevoegen</string>
+    <string name="accounts_remove">Verwijderen</string>
+    <string name="accounts_remove_title">%1$s van deze tv verwijderen?</string>
+    <string name="accounts_remove_body">Alleen de inloggegevens op deze tv worden gewist; aan het account zelf verandert niets. Wil je het hier weer gebruiken, dan log je in met een nieuwe code.</string>
+    <string name="account_cancel">Annuleren</string>
+</resources>

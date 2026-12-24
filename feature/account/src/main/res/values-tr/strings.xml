@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_name">Oturum aç</string>
+    <string name="sign_in_step_open">QR kodunu telefonunla tara veya şu adresi aç:\n%1$s</string>
+    <string name="sign_in_step_enter">Bu kodu gir</string>
+    <string name="sign_in_step_choose">Bu TV’de kullanacağın hesabı seç</string>
+    <string name="sign_in_getting_code">Kod alınıyor</string>
+    <string name="sign_in_waiting">Telefonun bekleniyor</string>
+    <string name="accounts_name">Hesaplar</string>
+    <string name="accounts_note">Cathode, en son kullandığın hesapla açılır.</string>
+    <string name="accounts_add">Hesap ekle</string>
+    <string name="accounts_remove">Kaldır</string>
+    <string name="accounts_remove_title">%1$s bu TV’den kaldırılsın mı?</string>
+    <string name="accounts_remove_body">Yalnızca bu TV’de kayıtlı oturum silinir, hesabın kendisi değişmez. Hesabı burada yeniden kullanmak için yeni bir kodla oturum açman gerekir.</string>
+    <string name="account_cancel">İptal</string>
+</resources>

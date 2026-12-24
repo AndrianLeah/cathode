@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_name">설정</string>
+    <string name="settings_row_accounts">계정</string>
+    <string name="settings_accounts_body">계정을 전환하거나 추가하고, 이 TV에서 삭제할 수 있습니다.</string>
+    <string name="settings_accounts_own">설정은 계정마다 따로 저장됩니다.</string>
+    <string name="settings_sign_in">로그인</string>
+    <string name="settings_sign_in_body">로그인하면 구독, 재생목록, 시청 기록과 나만의 홈을 볼 수 있습니다.</string>
+    <string name="settings_row_language">언어</string>
+    <string name="settings_language_device">TV 언어</string>
+    <string name="settings_row_compact">홈 카드 작게 보기</string>
+    <string name="settings_compact_body">카드를 작게 줄여 한 줄에 3개 대신 4개씩 표시합니다. 홈을 한 화면에서 더 많이 볼 수 있습니다.</string>
+    <string name="settings_row_skip">자동 건너뛰기</string>
+    <string name="settings_skip_body">시청자들이 표시한 동영상 구간을 건너뜁니다. 건너뛸 구간은 직접 고를 수 있습니다.</string>
+    <string name="settings_skip_off">꺼짐</string>
+    <string name="settings_skip_some">%2$d개 중 %1$d개</string>
+    <string name="settings_skip_all">전체</string>
+    <string name="settings_skip_sponsor">협찬 광고</string>
+    <string name="settings_skip_sponsor_body">동영상 안에 포함된 유료 광고입니다.</string>
+    <string name="settings_skip_self_promotion">자체 홍보</string>
+    <string name="settings_skip_self_promotion_body">굿즈 판매, 다른 채널 소개, 후원 요청처럼 채널이 스스로를 알리는 구간입니다.</string>
+    <string name="settings_skip_reminder">구독 요청</string>
+    <string name="settings_skip_reminder_body">구독이나 좋아요, 다른 서비스에서의 팔로우를 짧게 부탁하는 구간입니다.</string>
+    <string name="settings_skip_intro">인트로</string>
+    <string name="settings_skip_intro_body">타이틀 영상, 애니메이션, 카운트다운처럼 본론이 나오기 전의 시작 부분입니다.</string>
+    <string name="settings_skip_outro">아웃트로</string>
+    <string name="settings_skip_outro_body">내용이 모두 끝난 뒤 나오는 크레딧이나 마무리 화면입니다.</string>
+    <string name="settings_skip_recap">요약</string>
+    <string name="settings_skip_recap_body">이전 동영상의 내용을 되짚거나 이 동영상의 뒷부분을 미리 보여 주는 구간입니다.</string>
+    <string name="settings_skip_not_music">음악 없는 구간</string>
+    <string name="settings_skip_not_music_body">뮤직비디오에서 노래 앞뒤나 중간에 나오는 장면과 대화입니다.</string>
+    <string name="settings_skip_button">꺼 두면 버튼을 눌러 직접 건너뛸 수 있습니다.</string>
+    <string name="settings_row_about">Cathode 정보</string>
+    <string name="settings_about_version">Cathode %1$s</string>
+    <string name="settings_about_licence">GNU General Public License 버전 3에 따라 배포되는 자유 소프트웨어입니다.</string>
+    <string name="settings_about_engine">Yuriy Liskov의 SmartTube를 기반으로 만들었습니다.</string>
+    <string name="settings_about_parts">건너뛸 구간은 SponsorBlock(sponsor.ajay.app)의 데이터이며 CC BY-NC-SA 4.0 라이선스를 따릅니다.</string>
+    <string name="settings_about_looks">글꼴: Bricolage Grotesque, Google Sans Flex. 아이콘: Material Symbols.</string>
+    <string name="settings_about_source">소스 코드와 사용한 모든 프로젝트 및 라이선스:\ngithub.com/AndrianLeah/cathode</string>
+</resources>

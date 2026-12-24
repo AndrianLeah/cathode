@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">Raccolta</string>
+    <string name="library_signed_out">Accedi per vedere la tua Raccolta</string>
+    <string name="library_signed_out_body">La cronologia, le playlist e i video che ti piacciono sono salvati nel tuo account.</string>
+    <string name="library_history">Cronologia</string>
+    <string name="library_history_empty">Non hai ancora guardato nulla</string>
+    <string name="library_history_empty_body">Qui trovi i video che guardi.</string>
+    <string name="library_later">Guarda più tardi</string>
+    <string name="library_later_empty">Non hai ancora salvato nulla</string>
+    <string name="library_later_empty_body">I video che salvi in Guarda più tardi ti aspettano qui.</string>
+    <string name="library_liked">Video piaciuti</string>
+    <string name="library_liked_empty">Ancora nessun video piaciuto</string>
+    <string name="library_liked_empty_body">Qui trovi i video a cui metti “Mi piace”.</string>
+    <string name="library_playlist_empty">Ancora vuota</string>
+    <string name="library_playlist_empty_body">Qui trovi i video che aggiungi a questa playlist.</string>
+</resources>

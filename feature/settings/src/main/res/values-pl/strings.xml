@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_name">Ustawienia</string>
+    <string name="settings_row_accounts">Konta</string>
+    <string name="settings_accounts_body">Zmień konto, dodaj nowe albo usuń któreś z tego telewizora.</string>
+    <string name="settings_accounts_own">Każde konto ma własne ustawienia.</string>
+    <string name="settings_sign_in">Zaloguj się</string>
+    <string name="settings_sign_in_body">Zaloguj się, aby zobaczyć swoje subskrypcje, playlisty i historię oraz własną stronę główną.</string>
+    <string name="settings_row_language">Język</string>
+    <string name="settings_language_device">Język telewizora</string>
+    <string name="settings_row_compact">Kompaktowa strona główna</string>
+    <string name="settings_compact_body">Mniejsze karty, cztery w rzędzie zamiast trzech, więc na ekranie mieści się więcej strony głównej.</string>
+    <string name="settings_row_skip">Automatyczne pomijanie</string>
+    <string name="settings_skip_body">Pomija fragmenty filmu oznaczone przez widzów. Ty wybierasz które.</string>
+    <string name="settings_skip_off">Wyłączone</string>
+    <string name="settings_skip_some">%1$d z %2$d</string>
+    <string name="settings_skip_all">Wszystkie</string>
+    <string name="settings_skip_sponsor">Sponsorzy</string>
+    <string name="settings_skip_sponsor_body">Płatna reklama, która jest częścią samego filmu.</string>
+    <string name="settings_skip_self_promotion">Autopromocja</string>
+    <string name="settings_skip_self_promotion_body">To, co kanał reklamuje we własnym imieniu: gadżety, inne swoje kanały, zbiórki.</string>
+    <string name="settings_skip_reminder">Przypomnienia o subskrypcji</string>
+    <string name="settings_skip_reminder_body">Krótkie prośby o subskrypcję, polubienie filmu albo obserwowanie kanału w innych miejscach.</string>
+    <string name="settings_skip_intro">Czołówki</string>
+    <string name="settings_skip_intro_body">Początek, w którym nic się jeszcze nie dzieje: plansza tytułowa, animacja, odliczanie.</string>
+    <string name="settings_skip_outro">Zakończenia</string>
+    <string name="settings_skip_outro_body">Napisy końcowe albo ekran końcowy, gdy wszystko już zostało powiedziane.</string>
+    <string name="settings_skip_recap">Streszczenia</string>
+    <string name="settings_skip_recap_body">To, co działo się we wcześniejszych filmach, albo zapowiedź dalszej części tego filmu.</string>
+    <string name="settings_skip_not_music">Fragmenty bez muzyki</string>
+    <string name="settings_skip_not_music_body">W teledysku: sceny i rozmowy przed piosenką, po niej i w jej trakcie.</string>
+    <string name="settings_skip_button">Gdy ta opcja jest wyłączona, takie fragmenty możesz pominąć przyciskiem.</string>
+    <string name="settings_row_about">O aplikacji</string>
+    <string name="settings_about_version">Cathode %1$s</string>
+    <string name="settings_about_licence">Wolne oprogramowanie na licencji GNU General Public License, wersja 3.</string>
+    <string name="settings_about_engine">Oparte na SmartTube, którego autorem jest Yuriy Liskov.</string>
+    <string name="settings_about_parts">Dane o fragmentach do pominięcia pochodzą z bazy SponsorBlock (sponsor.ajay.app) i są dostępne na licencji CC BY-NC-SA 4.0.</string>
+    <string name="settings_about_looks">Kroje pisma: Bricolage Grotesque i Google Sans Flex. Ikony: Material Symbols.</string>
+    <string name="settings_about_source">Kod źródłowy oraz wszystkie projekty i licencje:\ngithub.com/AndrianLeah/cathode</string>
+</resources>

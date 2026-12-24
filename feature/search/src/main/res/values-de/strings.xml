@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Suche</string>
+    <string name="search_nothing">Nichts gefunden</string>
+    <string name="search_nothing_body">Prüfe die Schreibweise oder versuche es mit weniger Wörtern.</string>
+    <string name="search_nothing_change">Suche ändern</string>
+    <string name="search_listening">Ich höre zu</string>
+    <string name="search_listening_hint">Sag einen Titel, einen Kanal oder ein Thema</string>
+    <string name="search_not_understood">Das habe ich nicht verstanden</string>
+    <string name="search_not_understood_body">Sag es noch einmal, nah am Mikrofon der Fernbedienung.</string>
+    <string name="search_not_understood_again">Erneut versuchen</string>
+    <string name="search_not_allowed">Cathode kann dich nicht hören</string>
+    <string name="search_not_allowed_body">Erlaube das Mikrofon in den Android-Einstellungen, um per Sprache zu suchen.</string>
+    <string name="search_not_allowed_settings">Einstellungen öffnen</string>
+    <string name="search_key_voice">Sprechen</string>
+    <string name="search_key_next_letters">Weitere Buchstaben</string>
+    <string name="search_key_android">Android-Tastatur</string>
+    <string name="search_key_space">Leerzeichen</string>
+    <string name="search_key_accents">Akzente</string>
+    <string name="search_key_digits">Ziffern und Zeichen</string>
+    <string name="search_key_letters">Buchstaben</string>
+    <string name="search_key_erase">Löschen</string>
+    <string name="search_forget">%1$s entfernen</string>
+</resources>

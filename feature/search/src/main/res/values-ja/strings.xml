@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">検索</string>
+    <string name="search_nothing">見つかりませんでした</string>
+    <string name="search_nothing_body">入力した文字を確認するか、言葉を減らしてみてください。</string>
+    <string name="search_nothing_change">検索ワードを変更</string>
+    <string name="search_listening">聞いています</string>
+    <string name="search_listening_hint">タイトル、チャンネル名、トピックなどを話してください</string>
+    <string name="search_not_understood">聞き取れませんでした</string>
+    <string name="search_not_understood_body">リモコンのマイクに近づいて、もう一度話してください。</string>
+    <string name="search_not_understood_again">もう一度試す</string>
+    <string name="search_not_allowed">Cathodeでマイクを使えません</string>
+    <string name="search_not_allowed_body">音声で検索するには、Androidの設定でマイクを許可してください。</string>
+    <string name="search_not_allowed_settings">設定を開く</string>
+    <string name="search_key_voice">音声入力</string>
+    <string name="search_key_next_letters">次の文字</string>
+    <string name="search_key_android">Androidのキーボード</string>
+    <string name="search_key_space">スペース</string>
+    <string name="search_key_accents">アクセント付き文字</string>
+    <string name="search_key_digits">数字と記号</string>
+    <string name="search_key_letters">文字</string>
+    <string name="search_key_erase">1文字消す</string>
+    <string name="search_forget">「%1$s」を削除</string>
+</resources>

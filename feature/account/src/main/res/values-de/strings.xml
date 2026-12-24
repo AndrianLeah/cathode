@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_name">Anmelden</string>
+    <string name="sign_in_step_open">Scanne den QR-Code mit deinem Handy oder öffne\n%1$s</string>
+    <string name="sign_in_step_enter">Gib diesen Code ein</string>
+    <string name="sign_in_step_choose">Wähle das Konto für diesen Fernseher</string>
+    <string name="sign_in_getting_code">Code wird abgerufen</string>
+    <string name="sign_in_waiting">Warten auf dein Handy</string>
+    <string name="accounts_name">Konten</string>
+    <string name="accounts_note">Cathode startet mit dem Konto, das du zuletzt verwendet hast.</string>
+    <string name="accounts_add">Konto hinzufügen</string>
+    <string name="accounts_remove">Entfernen</string>
+    <string name="accounts_remove_title">%1$s von diesem Fernseher entfernen?</string>
+    <string name="accounts_remove_body">Gelöscht wird nur die Anmeldung auf diesem Fernseher, das Konto selbst bleibt unverändert. Um es hier wieder zu verwenden, meldest du dich mit einem neuen Code an.</string>
+    <string name="account_cancel">Abbrechen</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">网络已断开</string>
+    <string name="feed_offline_body">网络恢复后，Cathode 会从刚才的地方继续。</string>
+    <string name="feed_error_title">出了点问题</string>
+    <string name="feed_error_body">请稍后再试。如果问题一直存在，请重启 Cathode。</string>
+    <string name="feed_try_again">重试</string>
+    <string name="feed_sign_in_again_title">请重新登录</string>
+    <string name="feed_sign_in_again_body">%1$s 的登录已失效。更改密码后会出现这种情况。</string>
+    <string name="feed_sign_in">登录</string>
+</resources>

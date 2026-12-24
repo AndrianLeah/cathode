@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_name">訂閱</string>
+    <string name="subscriptions_all">全部</string>
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="other">上次查看：%d 分鐘前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="other">上次查看：%d 小時前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="other">上次查看：%d 天前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="other">上次查看：%d 週前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="other">上次查看：%d 個月前</item>
+    </plurals>
+    <string name="subscriptions_signed_out">登入後即可查看你的頻道</string>
+    <string name="subscriptions_body">你訂閱的頻道有新影片時，會顯示在這裡。</string>
+    <string name="subscriptions_no_channels">還沒有訂閱頻道</string>
+    <string name="subscriptions_no_videos">還沒有影片</string>
+    <string name="subscriptions_no_videos_body">這個頻道發布的內容會顯示在這裡。</string>
+</resources>

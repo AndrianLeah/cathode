@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Sei offline</string>
+    <string name="feed_offline_body">Quando torna la connessione, Cathode riprende da dove eri.</string>
+    <string name="feed_error_title">Qualcosa è andato storto</string>
+    <string name="feed_error_body">Riprova tra poco. Se succede ancora, riavvia Cathode.</string>
+    <string name="feed_try_again">Riprova</string>
+    <string name="feed_sign_in_again_title">Accedi di nuovo</string>
+    <string name="feed_sign_in_again_body">L’accesso di %1$s non è più valido. Succede quando si cambia la password.</string>
+    <string name="feed_sign_in">Accedi</string>
+</resources>

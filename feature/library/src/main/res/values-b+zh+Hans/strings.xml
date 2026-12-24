@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">媒体库</string>
+    <string name="library_signed_out">登录后即可查看媒体库</string>
+    <string name="library_signed_out_body">观看记录、播放列表和赞过的视频都保存在你的账号中。</string>
+    <string name="library_history">观看记录</string>
+    <string name="library_history_empty">还没有看过视频</string>
+    <string name="library_history_empty_body">你看过的视频会显示在这里。</string>
+    <string name="library_later">稍后观看</string>
+    <string name="library_later_empty">还没有保存视频</string>
+    <string name="library_later_empty_body">保存到“稍后观看”的视频会在这里等你。</string>
+    <string name="library_liked">赞过的视频</string>
+    <string name="library_liked_empty">还没有赞过的视频</string>
+    <string name="library_liked_empty_body">你赞过的视频会显示在这里。</string>
+    <string name="library_playlist_empty">这里还是空的</string>
+    <string name="library_playlist_empty_body">你添加到这个播放列表的视频会显示在这里。</string>
+</resources>

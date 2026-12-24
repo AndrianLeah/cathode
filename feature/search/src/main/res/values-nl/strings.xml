@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Zoeken</string>
+    <string name="search_nothing">Niets gevonden</string>
+    <string name="search_nothing_body">Controleer de spelling of probeer minder woorden.</string>
+    <string name="search_nothing_change">Zoekopdracht wijzigen</string>
+    <string name="search_listening">Ik luister</string>
+    <string name="search_listening_hint">Zeg een titel, een kanaal of een onderwerp</string>
+    <string name="search_not_understood">Dat heb ik niet verstaan</string>
+    <string name="search_not_understood_body">Zeg het nog eens, dicht bij de microfoon van de afstandsbediening.</string>
+    <string name="search_not_understood_again">Opnieuw proberen</string>
+    <string name="search_not_allowed">Cathode kan je niet horen</string>
+    <string name="search_not_allowed_body">Geef toegang tot de microfoon in de instellingen van Android om met je stem te zoeken.</string>
+    <string name="search_not_allowed_settings">Instellingen openen</string>
+    <string name="search_key_voice">Spreken</string>
+    <string name="search_key_next_letters">Volgende letters</string>
+    <string name="search_key_android">Toetsenbord van Android</string>
+    <string name="search_key_space">Spatie</string>
+    <string name="search_key_accents">Accenten</string>
+    <string name="search_key_digits">Cijfers en tekens</string>
+    <string name="search_key_letters">Letters</string>
+    <string name="search_key_erase">Wissen</string>
+    <string name="search_forget">%1$s verwijderen</string>
+</resources>

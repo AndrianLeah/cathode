@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_name">設定</string>
+    <string name="settings_row_accounts">アカウント</string>
+    <string name="settings_accounts_body">アカウントの切り替え、追加、このテレビからの削除ができます。</string>
+    <string name="settings_accounts_own">設定はアカウントごとに保存されます。</string>
+    <string name="settings_sign_in">ログイン</string>
+    <string name="settings_sign_in_body">ログインすると、登録チャンネル、再生リスト、履歴を見られるようになり、ホームにおすすめの動画が表示されます。</string>
+    <string name="settings_row_language">言語</string>
+    <string name="settings_language_device">テレビの言語</string>
+    <string name="settings_row_compact">コンパクトなホーム</string>
+    <string name="settings_compact_body">カードが小さくなり、横に並ぶ数が3枚から4枚に増えます。1画面により多くの動画が表示されます。</string>
+    <string name="settings_row_skip">自動でスキップ</string>
+    <string name="settings_skip_body">視聴者が印を付けた部分をスキップします。スキップする種類は選べます。</string>
+    <string name="settings_skip_off">オフ</string>
+    <string name="settings_skip_some">%1$d/%2$d</string>
+    <string name="settings_skip_all">すべて</string>
+    <string name="settings_skip_sponsor">スポンサー紹介</string>
+    <string name="settings_skip_sponsor_body">動画の中に組み込まれた有料の宣伝です。</string>
+    <string name="settings_skip_self_promotion">自己宣伝</string>
+    <string name="settings_skip_self_promotion_body">グッズ、別のチャンネル、寄付など、チャンネル自身の宣伝やお願いです。</string>
+    <string name="settings_skip_reminder">チャンネル登録のお願い</string>
+    <string name="settings_skip_reminder_body">チャンネル登録や高評価、ほかのサービスでのフォローを呼びかける短い部分です。</string>
+    <string name="settings_skip_intro">オープニング</string>
+    <string name="settings_skip_intro_body">タイトル映像、アニメーション、カウントダウンなど、本編が始まる前の部分です。</string>
+    <string name="settings_skip_outro">エンディング</string>
+    <string name="settings_skip_outro_body">クレジットや終了画面など、本編が終わった後の部分です。</string>
+    <string name="settings_skip_recap">あらすじ</string>
+    <string name="settings_skip_recap_body">これまでの動画の振り返りや、この動画の先の場面の予告です。</string>
+    <string name="settings_skip_not_music">音楽以外の部分</string>
+    <string name="settings_skip_not_music_body">ミュージックビデオで、曲以外の場面や会話です。</string>
+    <string name="settings_skip_button">オフのときは、ボタンでスキップできます。</string>
+    <string name="settings_row_about">このアプリについて</string>
+    <string name="settings_about_version">Cathode %1$s</string>
+    <string name="settings_about_licence">GNU General Public License バージョン3に基づくフリーソフトウェアです。</string>
+    <string name="settings_about_engine">Yuriy LiskovのSmartTubeをもとに作られています。</string>
+    <string name="settings_about_parts">スキップする部分には、SponsorBlockのデータ（sponsor.ajay.app、CC BY-NC-SA 4.0）を使っています。</string>
+    <string name="settings_about_looks">フォント：Bricolage Grotesque、Google Sans Flex。アイコン：Material Symbols。</string>
+    <string name="settings_about_source">ソースコード、使用プロジェクトとライセンスの一覧：\ngithub.com/AndrianLeah/cathode</string>
+</resources>

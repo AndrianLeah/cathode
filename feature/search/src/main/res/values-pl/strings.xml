@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Szukaj</string>
+    <string name="search_nothing">Nic nie znaleziono</string>
+    <string name="search_nothing_body">Sprawdź pisownię albo wpisz mniej słów.</string>
+    <string name="search_nothing_change">Zmień wyszukiwanie</string>
+    <string name="search_listening">Słucham</string>
+    <string name="search_listening_hint">Powiedz tytuł, nazwę kanału albo temat</string>
+    <string name="search_not_understood">Nie udało się tego zrozumieć</string>
+    <string name="search_not_understood_body">Powiedz to jeszcze raz, blisko mikrofonu w pilocie.</string>
+    <string name="search_not_understood_again">Spróbuj ponownie</string>
+    <string name="search_not_allowed">Cathode Cię nie słyszy</string>
+    <string name="search_not_allowed_body">Aby szukać głosem, zezwól na dostęp do mikrofonu w ustawieniach Androida.</string>
+    <string name="search_not_allowed_settings">Otwórz ustawienia</string>
+    <string name="search_key_voice">Mów</string>
+    <string name="search_key_next_letters">Następne litery</string>
+    <string name="search_key_android">Klawiatura Androida</string>
+    <string name="search_key_space">Spacja</string>
+    <string name="search_key_accents">Znaki diakrytyczne</string>
+    <string name="search_key_digits">Cyfry i symbole</string>
+    <string name="search_key_letters">Litery</string>
+    <string name="search_key_erase">Usuń znak</string>
+    <string name="search_forget">Usuń: %1$s</string>
+</resources>

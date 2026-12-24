@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_name">Zaloguj się</string>
+    <string name="sign_in_step_open">Zeskanuj telefonem kod QR albo otwórz\n%1$s</string>
+    <string name="sign_in_step_enter">Wpisz ten kod</string>
+    <string name="sign_in_step_choose">Wybierz konto dla tego telewizora</string>
+    <string name="sign_in_getting_code">Pobieranie kodu</string>
+    <string name="sign_in_waiting">Czekamy na Twój telefon</string>
+    <string name="accounts_name">Konta</string>
+    <string name="accounts_note">Cathode otwiera się na ostatnio używanym koncie.</string>
+    <string name="accounts_add">Dodaj konto</string>
+    <string name="accounts_remove">Usuń</string>
+    <string name="accounts_remove_title">Usunąć konto %1$s z tego telewizora?</string>
+    <string name="accounts_remove_body">Usuniesz tylko logowanie zapisane na tym telewizorze, a samo konto się nie zmieni. Aby znów z niego tu korzystać, trzeba będzie zalogować się nowym kodem.</string>
+    <string name="account_cancel">Anuluj</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Пошук</string>
+    <string name="search_nothing">Нічого не знайдено</string>
+    <string name="search_nothing_body">Перевірте, чи немає помилок, або скоротіть запит.</string>
+    <string name="search_nothing_change">Змінити запит</string>
+    <string name="search_listening">Слухаємо</string>
+    <string name="search_listening_hint">Назвіть відео, канал або тему</string>
+    <string name="search_not_understood">Не вдалося розчути</string>
+    <string name="search_not_understood_body">Повторіть ближче до мікрофона пульта.</string>
+    <string name="search_not_understood_again">Спробувати ще раз</string>
+    <string name="search_not_allowed">Cathode вас не чує</string>
+    <string name="search_not_allowed_body">Щоб шукати голосом, дозвольте доступ до мікрофона в налаштуваннях Android.</string>
+    <string name="search_not_allowed_settings">Відкрити налаштування</string>
+    <string name="search_key_voice">Голосове введення</string>
+    <string name="search_key_next_letters">Наступні літери</string>
+    <string name="search_key_android">Клавіатура Android</string>
+    <string name="search_key_space">Пробіл</string>
+    <string name="search_key_accents">Літери з діакритикою</string>
+    <string name="search_key_digits">Цифри та знаки</string>
+    <string name="search_key_letters">Літери</string>
+    <string name="search_key_erase">Стерти</string>
+    <string name="search_forget">Видалити запит «%1$s»</string>
+</resources>

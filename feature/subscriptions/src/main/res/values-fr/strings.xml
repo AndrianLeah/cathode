@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_name">Abonnements</string>
+    <string name="subscriptions_all">Toutes</string>
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="one">Votre dernière visite, il y a %d minute</item>
+        <item quantity="other">Votre dernière visite, il y a %d minutes</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="one">Votre dernière visite, il y a %d heure</item>
+        <item quantity="other">Votre dernière visite, il y a %d heures</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="one">Votre dernière visite, il y a %d jour</item>
+        <item quantity="other">Votre dernière visite, il y a %d jours</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="one">Votre dernière visite, il y a %d semaine</item>
+        <item quantity="other">Votre dernière visite, il y a %d semaines</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="one">Votre dernière visite, il y a %d mois</item>
+        <item quantity="other">Votre dernière visite, il y a %d mois</item>
+    </plurals>
+    <string name="subscriptions_signed_out">Connectez-vous pour voir vos chaînes</string>
+    <string name="subscriptions_body">Les nouvelles vidéos des chaînes auxquelles vous vous abonnez apparaissent ici.</string>
+    <string name="subscriptions_no_channels">Aucune chaîne pour l’instant</string>
+    <string name="subscriptions_no_videos">Aucune vidéo pour l’instant</string>
+    <string name="subscriptions_no_videos_body">Ce que publie cette chaîne apparaît ici.</string>
+</resources>

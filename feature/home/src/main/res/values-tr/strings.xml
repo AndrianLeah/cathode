@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_name">Ana sayfa</string>
+    <string name="home_sign_in">Oturum aç, ana sayfan sana göre videolarla dolsun</string>
+    <string name="home_sign_in_again">Yeniden oturum aç, ana sayfan sana göre videolarla dolsun</string>
+</resources>

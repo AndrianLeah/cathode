@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Jesteś offline</string>
+    <string name="feed_offline_body">Gdy połączenie wróci, Cathode ruszy od tego samego miejsca.</string>
+    <string name="feed_error_title">Coś poszło nie tak</string>
+    <string name="feed_error_body">Spróbuj ponownie za chwilę. Jeśli to się powtarza, uruchom Cathode od nowa.</string>
+    <string name="feed_try_again">Spróbuj ponownie</string>
+    <string name="feed_sign_in_again_title">Zaloguj się ponownie</string>
+    <string name="feed_sign_in_again_body">Logowanie na konto %1$s już nie działa. Tak się dzieje na przykład po zmianie hasła.</string>
+    <string name="feed_sign_in">Zaloguj się</string>
+</resources>

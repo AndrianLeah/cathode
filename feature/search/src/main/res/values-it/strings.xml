@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Cerca</string>
+    <string name="search_nothing">Nessun risultato</string>
+    <string name="search_nothing_body">Controlla come hai scritto o prova con meno parole.</string>
+    <string name="search_nothing_change">Cambia le parole</string>
+    <string name="search_listening">Ti ascolto</string>
+    <string name="search_listening_hint">Di’ un titolo, un canale o un argomento</string>
+    <string name="search_not_understood">Non ho capito</string>
+    <string name="search_not_understood_body">Ripeti più vicino al microfono del telecomando.</string>
+    <string name="search_not_understood_again">Riprova</string>
+    <string name="search_not_allowed">Cathode non può sentirti</string>
+    <string name="search_not_allowed_body">Per cercare con la voce, consenti l’uso del microfono nelle impostazioni di Android.</string>
+    <string name="search_not_allowed_settings">Apri impostazioni</string>
+    <string name="search_key_voice">Parla</string>
+    <string name="search_key_next_letters">Altre lettere</string>
+    <string name="search_key_android">Tastiera di Android</string>
+    <string name="search_key_space">Spazio</string>
+    <string name="search_key_accents">Accenti</string>
+    <string name="search_key_digits">Numeri e simboli</string>
+    <string name="search_key_letters">Lettere</string>
+    <string name="search_key_erase">Cancella</string>
+    <string name="search_forget">Rimuovi %1$s</string>
+</resources>

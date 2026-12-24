@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="card_badge_live">CANLI</string>
+    <string name="card_playlist">Oynatma listesi</string>
+    <string name="column_row_new">%1$s, yeni videolar</string>
+</resources>

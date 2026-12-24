@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_name">Подписки</string>
+    <string name="subscriptions_all">Все</string>
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="one">Вы заходили %d минуту назад</item>
+        <item quantity="few">Вы заходили %d минуты назад</item>
+        <item quantity="many">Вы заходили %d минут назад</item>
+        <item quantity="other">Вы заходили %d минуты назад</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="one">Вы заходили %d час назад</item>
+        <item quantity="few">Вы заходили %d часа назад</item>
+        <item quantity="many">Вы заходили %d часов назад</item>
+        <item quantity="other">Вы заходили %d часа назад</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="one">Вы заходили %d день назад</item>
+        <item quantity="few">Вы заходили %d дня назад</item>
+        <item quantity="many">Вы заходили %d дней назад</item>
+        <item quantity="other">Вы заходили %d дня назад</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="one">Вы заходили %d неделю назад</item>
+        <item quantity="few">Вы заходили %d недели назад</item>
+        <item quantity="many">Вы заходили %d недель назад</item>
+        <item quantity="other">Вы заходили %d недели назад</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="one">Вы заходили %d месяц назад</item>
+        <item quantity="few">Вы заходили %d месяца назад</item>
+        <item quantity="many">Вы заходили %d месяцев назад</item>
+        <item quantity="other">Вы заходили %d месяца назад</item>
+    </plurals>
+    <string name="subscriptions_signed_out">Войдите, чтобы увидеть свои каналы</string>
+    <string name="subscriptions_body">Здесь появятся новые видео каналов, на которые вы подписаны.</string>
+    <string name="subscriptions_no_channels">Пока нет каналов</string>
+    <string name="subscriptions_no_videos">Пока нет видео</string>
+    <string name="subscriptions_no_videos_body">Здесь появятся публикации этого канала.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Buscar</string>
+    <string name="search_nothing">Nenhum resultado</string>
+    <string name="search_nothing_body">Confira a ortografia ou tente com menos palavras.</string>
+    <string name="search_nothing_change">Mudar as palavras</string>
+    <string name="search_listening">Ouvindo</string>
+    <string name="search_listening_hint">Diga um título, um canal ou um assunto</string>
+    <string name="search_not_understood">Não entendi</string>
+    <string name="search_not_understood_body">Repita perto do microfone do controle remoto.</string>
+    <string name="search_not_understood_again">Tentar de novo</string>
+    <string name="search_not_allowed">O Cathode não consegue ouvir você</string>
+    <string name="search_not_allowed_body">Para buscar por voz, permita o microfone nas configurações do Android.</string>
+    <string name="search_not_allowed_settings">Abrir configurações</string>
+    <string name="search_key_voice">Falar</string>
+    <string name="search_key_next_letters">Mais letras</string>
+    <string name="search_key_android">Teclado do Android</string>
+    <string name="search_key_space">Espaço</string>
+    <string name="search_key_accents">Acentos</string>
+    <string name="search_key_digits">Números e símbolos</string>
+    <string name="search_key_letters">Letras</string>
+    <string name="search_key_erase">Apagar</string>
+    <string name="search_forget">Remover %1$s</string>
+</resources>

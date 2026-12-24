@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="card_badge_live">DIRECTO</string>
+    <string name="card_playlist">Lista de reproducción</string>
+    <string name="column_row_new">%1$s, vídeos nuevos</string>
+</resources>

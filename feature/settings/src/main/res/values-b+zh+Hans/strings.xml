@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_name">设置</string>
+    <string name="settings_row_accounts">账号</string>
+    <string name="settings_accounts_body">切换账号、添加账号，或从这台电视中移除账号。</string>
+    <string name="settings_accounts_own">每个账号都有自己的设置。</string>
+    <string name="settings_sign_in">登录</string>
+    <string name="settings_sign_in_body">登录后可查看你的订阅、播放列表和观看记录，还有专属于你的首页。</string>
+    <string name="settings_row_language">语言</string>
+    <string name="settings_language_device">电视语言</string>
+    <string name="settings_row_compact">紧凑首页</string>
+    <string name="settings_compact_body">卡片更小，每行显示四个而不是三个，一屏能看到更多首页内容。</string>
+    <string name="settings_row_skip">自动跳过</string>
+    <string name="settings_skip_body">跳过视频中由观众标记的片段。跳过哪些，由你选择。</string>
+    <string name="settings_skip_off">关</string>
+    <string name="settings_skip_some">%1$d/%2$d</string>
+    <string name="settings_skip_all">全部</string>
+    <string name="settings_skip_sponsor">赞助广告</string>
+    <string name="settings_skip_sponsor_body">视频内容里自带的付费广告。</string>
+    <string name="settings_skip_self_promotion">自我推广</string>
+    <string name="settings_skip_self_promotion_body">频道为自己做的推广：周边商品、其他频道、打赏。</string>
+    <string name="settings_skip_reminder">求订阅</string>
+    <string name="settings_skip_reminder_body">简短地请你订阅、点赞，或在其他平台上关注频道。</string>
+    <string name="settings_skip_intro">片头</string>
+    <string name="settings_skip_intro_body">正式内容之前的开场：标题画面、动画、倒计时。</string>
+    <string name="settings_skip_outro">片尾</string>
+    <string name="settings_skip_outro_body">内容讲完之后的演职员表或结束画面。</string>
+    <string name="settings_skip_recap">前情回顾</string>
+    <string name="settings_skip_recap_body">回顾之前视频的内容，或预告本视频后面的内容。</string>
+    <string name="settings_skip_not_music">非音乐片段</string>
+    <string name="settings_skip_not_music_body">音乐视频中歌曲以外的剧情和对话。</string>
+    <string name="settings_skip_button">关闭时，你可以用按钮手动跳过。</string>
+    <string name="settings_row_about">关于 Cathode</string>
+    <string name="settings_about_version">Cathode %1$s</string>
+    <string name="settings_about_licence">自由软件，采用 GNU General Public License 第 3 版许可。</string>
+    <string name="settings_about_engine">基于 Yuriy Liskov 的 SmartTube 开发。</string>
+    <string name="settings_about_parts">可跳过的片段来自 SponsorBlock 的数据（sponsor.ajay.app），采用 CC BY-NC-SA 4.0 许可。</string>
+    <string name="settings_about_looks">字体：Bricolage Grotesque 和 Google Sans Flex。图标：Material Symbols。</string>
+    <string name="settings_about_source">源代码，以及所有项目和许可证：\ngithub.com/AndrianLeah/cathode</string>
+</resources>

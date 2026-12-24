@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_name">ホーム</string>
+    <string name="home_sign_in">ログインすると、ホームにおすすめの動画が表示されます</string>
+    <string name="home_sign_in_again">もう一度ログインすると、ホームにおすすめの動画が表示されます</string>
+</resources>

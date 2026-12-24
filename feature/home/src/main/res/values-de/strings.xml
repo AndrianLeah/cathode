@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_name">Startseite</string>
+    <string name="home_sign_in">Melde dich an und die Startseite füllt sich mit Videos für dich</string>
+    <string name="home_sign_in_again">Melde dich erneut an und die Startseite füllt sich mit Videos für dich</string>
+</resources>

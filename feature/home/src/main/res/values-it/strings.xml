@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_name">Home</string>
+    <string name="home_sign_in">Accedi e la Home si riempie di video per te</string>
+    <string name="home_sign_in_again">Accedi di nuovo e la Home si riempie di video per te</string>
+</resources>

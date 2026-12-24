@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_name">Підписки</string>
+    <string name="subscriptions_all">Усі</string>
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="one">Ви заходили %d хвилину тому</item>
+        <item quantity="few">Ви заходили %d хвилини тому</item>
+        <item quantity="many">Ви заходили %d хвилин тому</item>
+        <item quantity="other">Ви заходили %d хвилини тому</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="one">Ви заходили %d годину тому</item>
+        <item quantity="few">Ви заходили %d години тому</item>
+        <item quantity="many">Ви заходили %d годин тому</item>
+        <item quantity="other">Ви заходили %d години тому</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="one">Ви заходили %d день тому</item>
+        <item quantity="few">Ви заходили %d дні тому</item>
+        <item quantity="many">Ви заходили %d днів тому</item>
+        <item quantity="other">Ви заходили %d дня тому</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="one">Ви заходили %d тиждень тому</item>
+        <item quantity="few">Ви заходили %d тижні тому</item>
+        <item quantity="many">Ви заходили %d тижнів тому</item>
+        <item quantity="other">Ви заходили %d тижня тому</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="one">Ви заходили %d місяць тому</item>
+        <item quantity="few">Ви заходили %d місяці тому</item>
+        <item quantity="many">Ви заходили %d місяців тому</item>
+        <item quantity="other">Ви заходили %d місяця тому</item>
+    </plurals>
+    <string name="subscriptions_signed_out">Увійдіть, щоб побачити свої канали</string>
+    <string name="subscriptions_body">Тут з’являться нові відео каналів, на які ви підписані.</string>
+    <string name="subscriptions_no_channels">Поки немає каналів</string>
+    <string name="subscriptions_no_videos">Поки немає відео</string>
+    <string name="subscriptions_no_videos_body">Тут з’являться публікації цього каналу.</string>
+</resources>

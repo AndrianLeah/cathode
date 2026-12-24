@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_name">Instellingen</string>
+    <string name="settings_row_accounts">Accounts</string>
+    <string name="settings_accounts_body">Wissel van account, voeg er een toe of verwijder er een van deze tv.</string>
+    <string name="settings_accounts_own">Elk account heeft zijn eigen instellingen.</string>
+    <string name="settings_sign_in">Inloggen</string>
+    <string name="settings_sign_in_body">Log in om je abonnementen, playlists en geschiedenis te zien, en een startpagina die bij jou past.</string>
+    <string name="settings_row_language">Taal</string>
+    <string name="settings_language_device">Taal van de tv</string>
+    <string name="settings_row_compact">Compacte startpagina</string>
+    <string name="settings_compact_body">Kleinere kaarten, vier op een rij in plaats van drie, zodat er meer van je startpagina op het scherm past.</string>
+    <string name="settings_row_skip">Automatisch overslaan</string>
+    <string name="settings_skip_body">Slaat stukken van een video over die kijkers hebben gemarkeerd. Jij kiest welke.</string>
+    <string name="settings_skip_off">Uit</string>
+    <string name="settings_skip_some">%1$d van %2$d</string>
+    <string name="settings_skip_all">Alle</string>
+    <string name="settings_skip_sponsor">Sponsors</string>
+    <string name="settings_skip_sponsor_body">Betaalde reclame die in de video zelf zit.</string>
+    <string name="settings_skip_self_promotion">Zelfpromotie</string>
+    <string name="settings_skip_self_promotion_body">Reclame van het kanaal voor zichzelf: merchandise, andere kanalen, donaties.</string>
+    <string name="settings_skip_reminder">Herinneringen om te abonneren</string>
+    <string name="settings_skip_reminder_body">Korte verzoeken om je te abonneren, de video te liken of het kanaal ergens anders te volgen.</string>
+    <string name="settings_skip_intro">Intro’s</string>
+    <string name="settings_skip_intro_body">Een begin waarin nog niets wordt verteld: openingstitels, een animatie, een aftelklok.</string>
+    <string name="settings_skip_outro">Outro’s</string>
+    <string name="settings_skip_outro_body">De aftiteling of de videotips aan het eind, als alles al gezegd is.</string>
+    <string name="settings_skip_recap">Terugblikken</string>
+    <string name="settings_skip_recap_body">Wat er in eerdere video’s gebeurde, of een voorproefje van wat er in deze nog komt.</string>
+    <string name="settings_skip_not_music">Stukken zonder muziek</string>
+    <string name="settings_skip_not_music_body">In een muziekvideo: de scènes en gesprekken rond het nummer.</string>
+    <string name="settings_skip_button">Staat dit uit, dan kun je deze stukken overslaan met een knop.</string>
+    <string name="settings_row_about">Over Cathode</string>
+    <string name="settings_about_version">Cathode %1$s</string>
+    <string name="settings_about_licence">Vrije software onder de GNU General Public License, versie 3.</string>
+    <string name="settings_about_engine">Gebouwd op SmartTube van Yuriy Liskov.</string>
+    <string name="settings_about_parts">De gegevens over de stukken die worden overgeslagen, komen van SponsorBlock (sponsor.ajay.app) en vallen onder CC BY-NC-SA 4.0.</string>
+    <string name="settings_about_looks">Lettertypen: Bricolage Grotesque en Google Sans Flex. Pictogrammen: Material Symbols.</string>
+    <string name="settings_about_source">De broncode en alle projecten en licenties:\ngithub.com/AndrianLeah/cathode</string>
+</resources>

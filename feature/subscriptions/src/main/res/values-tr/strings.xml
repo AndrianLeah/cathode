@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_name">Abonelikler</string>
+    <string name="subscriptions_all">Tümü</string>
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="one">Son ziyaretin: %d dakika önce</item>
+        <item quantity="other">Son ziyaretin: %d dakika önce</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="one">Son ziyaretin: %d saat önce</item>
+        <item quantity="other">Son ziyaretin: %d saat önce</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="one">Son ziyaretin: %d gün önce</item>
+        <item quantity="other">Son ziyaretin: %d gün önce</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="one">Son ziyaretin: %d hafta önce</item>
+        <item quantity="other">Son ziyaretin: %d hafta önce</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="one">Son ziyaretin: %d ay önce</item>
+        <item quantity="other">Son ziyaretin: %d ay önce</item>
+    </plurals>
+    <string name="subscriptions_signed_out">Kanallarını görmek için oturum aç</string>
+    <string name="subscriptions_body">Abone olduğun kanalların yeni videoları burada görünür.</string>
+    <string name="subscriptions_no_channels">Henüz kanal yok</string>
+    <string name="subscriptions_no_videos">Henüz video yok</string>
+    <string name="subscriptions_no_videos_body">Bu kanalın paylaştıkları burada görünür.</string>
+</resources>

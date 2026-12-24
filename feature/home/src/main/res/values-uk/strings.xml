@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_name">Головна</string>
+    <string name="home_sign_in">Увійдіть, і на головній з’являться відео для вас</string>
+    <string name="home_sign_in_again">Увійдіть знову, і на головній з’являться відео для вас</string>
+</resources>

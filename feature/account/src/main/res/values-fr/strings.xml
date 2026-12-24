@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_name">Se connecter</string>
+    <string name="sign_in_step_open">Scannez le code QR avec votre téléphone, ou ouvrez\n%1$s</string>
+    <string name="sign_in_step_enter">Saisissez ce code</string>
+    <string name="sign_in_step_choose">Choisissez le compte à utiliser sur cette TV</string>
+    <string name="sign_in_getting_code">Obtention d’un code</string>
+    <string name="sign_in_waiting">En attente de votre téléphone</string>
+    <string name="accounts_name">Comptes</string>
+    <string name="accounts_note">Cathode s’ouvre avec le dernier compte utilisé.</string>
+    <string name="accounts_add">Ajouter un compte</string>
+    <string name="accounts_remove">Retirer</string>
+    <string name="accounts_remove_title">Retirer %1$s de cette TV\u202F?</string>
+    <string name="accounts_remove_body">Seule la connexion enregistrée sur cette TV est supprimée\u00A0: le compte ne change pas. Pour l’utiliser à nouveau ici, connectez-vous avec un nouveau code.</string>
+    <string name="account_cancel">Annuler</string>
+</resources>

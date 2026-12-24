@@ -12,6 +12,9 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -28,18 +31,21 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.core.testing.FakeConnection
 import io.github.andrianleah.cathode.core.testing.FakeScreen
 import io.github.andrianleah.cathode.core.testing.FakeSearch
 import io.github.andrianleah.cathode.core.testing.SearchSamples
 import io.github.andrianleah.cathode.core.testing.TvRule
+import io.github.andrianleah.cathode.core.testing.assertFits
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -55,6 +61,7 @@ class VoiceTest {
     private val aside = FocusRequester()
     private val android = Android()
     private lateinit var model: SearchModel
+    private var speaks by mutableStateOf(Locale.ENGLISH)
     private lateinit var activity: Activity
 
     /** Android's own question, whether Cathode may use the microphone, which the test answers. */
@@ -77,7 +84,7 @@ class VoiceTest {
             activity = LocalContext.current as Activity
             CompositionLocalProvider(LocalLifecycleOwner provides screen, LocalActivityResultRegistryOwner provides android) {
                 CathodeTheme {
-                    SearchPage(model, ear, searchKey, onOpen = {})
+                    WithLanguage(speaks) { SearchPage(model, ear, searchKey, onOpen = {}) }
                     Box(Modifier.size(10.dp).focusRequester(aside).focusable())
                 }
             }
@@ -262,6 +269,25 @@ class VoiceTest {
         ear.hears(Heard.All("northern lights"))
         assertEquals(listOf("cabin" to false, "northern lights" to false), search.asked)
         tv.compose.onNodeWithTag("card 0 0").assertIsFocused()
+    }
+
+    @Test
+    fun `what it says fits in every language`() {
+        val ear = FakeEar(mayListen = false)
+        show(ear)
+        pressVoiceKey()
+        tv.compose.runOnIdle { android.answers(false) }
+        assertSays("Cathode can't hear you")
+        tv.assertFits { speaks = it }
+
+        ear.mayListen = true
+        tv.compose.runOnIdle { searchKey.press() }
+        assertListens(ear, true)
+        tv.assertFits { speaks = it }
+        ear.fails(Deaf.Why.NotUnderstood)
+        tv.compose.waitForIdle()
+        assertListens(ear, false)
+        tv.assertFits { speaks = it }
     }
 
     @Test

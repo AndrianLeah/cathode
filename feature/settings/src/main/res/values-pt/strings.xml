@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_name">Configurações</string>
+    <string name="settings_row_accounts">Contas</string>
+    <string name="settings_accounts_body">Troque de conta, adicione outra ou remova uma desta TV.</string>
+    <string name="settings_accounts_own">Cada conta tem suas próprias configurações.</string>
+    <string name="settings_sign_in">Entrar</string>
+    <string name="settings_sign_in_body">Entre para ver suas inscrições, playlists e histórico, e um Início só seu.</string>
+    <string name="settings_row_language">Idioma</string>
+    <string name="settings_language_device">Idioma da TV</string>
+    <string name="settings_row_compact">Início compacto</string>
+    <string name="settings_compact_body">Cartões menores, quatro por fileira em vez de três, para caber mais na tela.</string>
+    <string name="settings_row_skip">Pular automaticamente</string>
+    <string name="settings_skip_body">Pula as partes de um vídeo marcadas por quem assistiu. Você escolhe quais.</string>
+    <string name="settings_skip_off">Não</string>
+    <string name="settings_skip_some">%1$d de %2$d</string>
+    <string name="settings_skip_all">Todas</string>
+    <string name="settings_skip_sponsor">Patrocínios</string>
+    <string name="settings_skip_sponsor_body">Publicidade paga que faz parte do próprio vídeo.</string>
+    <string name="settings_skip_self_promotion">Autopromoção</string>
+    <string name="settings_skip_self_promotion_body">O que o canal vende ou pede para si: seus produtos, seus outros canais, doações.</string>
+    <string name="settings_skip_reminder">Convites para se inscrever</string>
+    <string name="settings_skip_reminder_body">Pedidos rápidos para se inscrever, curtir o vídeo ou seguir o canal em outros lugares.</string>
+    <string name="settings_skip_intro">Aberturas</string>
+    <string name="settings_skip_intro_body">Um começo que ainda não conta nada: uma vinheta, uma animação, uma contagem regressiva.</string>
+    <string name="settings_skip_outro">Encerramentos</string>
+    <string name="settings_skip_outro_body">Os créditos ou as telas finais, quando tudo já foi dito.</string>
+    <string name="settings_skip_recap">Resumos</string>
+    <string name="settings_skip_recap_body">O que aconteceu em vídeos anteriores, ou uma prévia do que vem mais adiante neste.</string>
+    <string name="settings_skip_not_music">Partes sem música</string>
+    <string name="settings_skip_not_music_body">Em um clipe, as cenas e as falas em volta da música.</string>
+    <string name="settings_skip_button">Quando a opção está desativada, você pode pular essas partes com um botão.</string>
+    <string name="settings_row_about">Sobre o Cathode</string>
+    <string name="settings_about_version">Cathode %1$s</string>
+    <string name="settings_about_licence">Software livre sob a GNU General Public License, versão 3.</string>
+    <string name="settings_about_engine">Baseado no SmartTube, de Yuriy Liskov.</string>
+    <string name="settings_about_parts">As partes a pular vêm dos dados do SponsorBlock, sponsor.ajay.app, sob a licença CC BY-NC-SA 4.0.</string>
+    <string name="settings_about_looks">Fontes: Bricolage Grotesque e Google Sans Flex. Ícones: Material Symbols.</string>
+    <string name="settings_about_source">O código-fonte, com todos os projetos e licenças:\ngithub.com/AndrianLeah/cathode</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_subscribe">Suscribirse</string>
+    <string name="channel_subscribed">Suscripción activa</string>
+    <string name="channel_empty">Aún no hay vídeos</string>
+    <string name="channel_empty_body">Aquí aparece lo que publica este canal.</string>
+    <string name="channel_playlist_by">%1$s · %2$s</string>
+    <string name="channel_playlist_empty">Aún está vacía</string>
+    <string name="channel_playlist_empty_body">Aquí aparecen los vídeos de esta lista.</string>
+</resources>

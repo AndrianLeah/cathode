@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Rechercher</string>
+    <string name="search_nothing">Aucun résultat</string>
+    <string name="search_nothing_body">Vérifiez l’orthographe ou essayez avec moins de mots.</string>
+    <string name="search_nothing_change">Modifier la recherche</string>
+    <string name="search_listening">Je vous écoute</string>
+    <string name="search_listening_hint">Dites un titre, une chaîne ou un sujet</string>
+    <string name="search_not_understood">Je n’ai pas compris</string>
+    <string name="search_not_understood_body">Répétez en vous rapprochant du micro de la télécommande.</string>
+    <string name="search_not_understood_again">Réessayer</string>
+    <string name="search_not_allowed">Cathode ne vous entend pas</string>
+    <string name="search_not_allowed_body">Pour chercher à la voix, autorisez le micro dans les paramètres d’Android.</string>
+    <string name="search_not_allowed_settings">Ouvrir les paramètres</string>
+    <string name="search_key_voice">Parler</string>
+    <string name="search_key_next_letters">Lettres suivantes</string>
+    <string name="search_key_android">Clavier d’Android</string>
+    <string name="search_key_space">Espace</string>
+    <string name="search_key_accents">Accents</string>
+    <string name="search_key_digits">Chiffres et symboles</string>
+    <string name="search_key_letters">Lettres</string>
+    <string name="search_key_erase">Effacer</string>
+    <string name="search_forget">Retirer %1$s</string>
+</resources>

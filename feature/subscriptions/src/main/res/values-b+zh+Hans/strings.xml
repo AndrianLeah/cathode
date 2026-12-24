@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_name">订阅</string>
+    <string name="subscriptions_all">全部</string>
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="other">上次查看：%d 分钟前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="other">上次查看：%d 小时前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="other">上次查看：%d 天前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="other">上次查看：%d 周前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="other">上次查看：%d 个月前</item>
+    </plurals>
+    <string name="subscriptions_signed_out">登录后即可查看你的频道</string>
+    <string name="subscriptions_body">你订阅的频道有新视频时，会显示在这里。</string>
+    <string name="subscriptions_no_channels">还没有订阅频道</string>
+    <string name="subscriptions_no_videos">还没有视频</string>
+    <string name="subscriptions_no_videos_body">这个频道发布的内容会显示在这里。</string>
+</resources>

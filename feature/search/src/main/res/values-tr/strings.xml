@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Ara</string>
+    <string name="search_nothing">Sonuç bulunamadı</string>
+    <string name="search_nothing_body">Yazımı kontrol et veya daha az kelimeyle dene.</string>
+    <string name="search_nothing_change">Aramayı değiştir</string>
+    <string name="search_listening">Dinliyorum</string>
+    <string name="search_listening_hint">Bir başlık, kanal veya konu söyle</string>
+    <string name="search_not_understood">Bunu anlayamadım</string>
+    <string name="search_not_understood_body">Kumandanın mikrofonuna yakın durarak tekrar söyle.</string>
+    <string name="search_not_understood_again">Tekrar dene</string>
+    <string name="search_not_allowed">Cathode seni duyamıyor</string>
+    <string name="search_not_allowed_body">Sesle aramak için Android ayarlarından mikrofona izin ver.</string>
+    <string name="search_not_allowed_settings">Ayarları aç</string>
+    <string name="search_key_voice">Konuş</string>
+    <string name="search_key_next_letters">Sonraki harfler</string>
+    <string name="search_key_android">Android klavyesi</string>
+    <string name="search_key_space">Boşluk</string>
+    <string name="search_key_accents">Aksanlı harfler</string>
+    <string name="search_key_digits">Rakamlar ve işaretler</string>
+    <string name="search_key_letters">Harfler</string>
+    <string name="search_key_erase">Sil</string>
+    <string name="search_forget">Kaldır: %1$s</string>
+</resources>

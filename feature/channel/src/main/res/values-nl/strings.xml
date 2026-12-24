@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_subscribe">Abonneren</string>
+    <string name="channel_subscribed">Geabonneerd</string>
+    <string name="channel_empty">Nog geen video’s</string>
+    <string name="channel_empty_body">Wat dit kanaal plaatst, verschijnt hier.</string>
+    <string name="channel_playlist_by">%1$s · %2$s</string>
+    <string name="channel_playlist_empty">Er staat nog niets in</string>
+    <string name="channel_playlist_empty_body">De video’s in deze playlist verschijnen hier.</string>
+</resources>

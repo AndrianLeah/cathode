@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">Бібліотека</string>
+    <string name="library_signed_out">Увійдіть, щоб відкрити свою бібліотеку</string>
+    <string name="library_signed_out_body">Історія, плейлисти й вподобані відео зберігаються у вашому обліковому записі.</string>
+    <string name="library_history">Історія</string>
+    <string name="library_history_empty">Ви поки нічого не дивилися</string>
+    <string name="library_history_empty_body">Тут з’являться відео, які ви переглянете.</string>
+    <string name="library_later">Дивитися пізніше</string>
+    <string name="library_later_empty">Поки нічого не збережено</string>
+    <string name="library_later_empty_body">Відео, збережені в «Дивитися пізніше», чекатимуть на вас тут.</string>
+    <string name="library_liked">Вподобані відео</string>
+    <string name="library_liked_empty">Поки немає вподобаних відео</string>
+    <string name="library_liked_empty_body">Тут з’являться відео, які ви вподобаєте.</string>
+    <string name="library_playlist_empty">Тут поки порожньо</string>
+    <string name="library_playlist_empty_body">Тут з’являться відео, які ви додасте до цього плейлиста.</string>
+</resources>

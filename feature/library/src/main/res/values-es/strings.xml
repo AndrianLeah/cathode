@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">Biblioteca</string>
+    <string name="library_signed_out">Inicia sesión para ver tu biblioteca</string>
+    <string name="library_signed_out_body">El historial, las listas y los vídeos que te gustan se guardan en tu cuenta.</string>
+    <string name="library_history">Historial</string>
+    <string name="library_history_empty">Aún no has visto nada</string>
+    <string name="library_history_empty_body">Aquí aparecen los vídeos que ves.</string>
+    <string name="library_later">Ver más tarde</string>
+    <string name="library_later_empty">Aún no has guardado nada</string>
+    <string name="library_later_empty_body">Los vídeos que guardas en Ver más tarde te esperan aquí.</string>
+    <string name="library_liked">Me gusta</string>
+    <string name="library_liked_empty">Aún no hay ningún «Me gusta»</string>
+    <string name="library_liked_empty_body">Aquí aparecen los vídeos que marcas con «Me gusta».</string>
+    <string name="library_playlist_empty">Aún está vacía</string>
+    <string name="library_playlist_empty_body">Aquí aparecen los vídeos que añades a esta lista.</string>
+</resources>

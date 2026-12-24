@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.component.ExactText
 import io.github.andrianleah.cathode.core.designsystem.component.Fading
 import io.github.andrianleah.cathode.core.designsystem.component.HomePreview
@@ -138,5 +137,5 @@ internal fun LanguagesPane(chosen: Language, open: () -> Boolean, entry: FocusRe
     }
 }
 
-/** Where the second column stands, however long the names in the first. */
-private val SECOND = 166.dp
+/** Where the second column stands, however long the names in the first: a little before the middle, as drawn. */
+private val SECOND = Size.pane / 2 - Space.step7

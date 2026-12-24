@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_name">Startpagina</string>
+    <string name="home_sign_in">Log in en je startpagina vult zich met video’s voor jou</string>
+    <string name="home_sign_in_again">Log opnieuw in en je startpagina vult zich met video’s voor jou</string>
+</resources>

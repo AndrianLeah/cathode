@@ -179,16 +179,16 @@ class SettingsPageTest {
         press(listOf(Key.DirectionDown, Key.DirectionCenter))
         assertEquals("Polski", tv.focused())
         tv.press(Key.DirectionLeft)
-        assertEquals("Device language", tv.focused())
+        assertEquals("Język telewizora", tv.focused())
         tv.press(Key.DirectionLeft)
-        assertEquals("Language, Polski", tv.focused())
+        assertEquals("Język, Polski", tv.focused())
 
         tv.press(Key.DirectionRight)
         assertEquals("Polski", tv.focused())
         tv.press(Key.DirectionRight)
         assertEquals("Polski", tv.focused())
         tv.back()
-        assertEquals("Language, Polski", tv.focused())
+        assertEquals("Język, Polski", tv.focused())
         assertEquals(false, tv.left)
     }
 
@@ -232,7 +232,7 @@ class SettingsPageTest {
         press(listOf(Key.DirectionDown, Key.DirectionRight))
         assertEquals("한국어", tv.focused())
         tv.hold(Key.DirectionLeft, 2_000)
-        assertEquals("Language, 한국어", tv.focused())
+        assertEquals("언어, 한국어", tv.focused())
     }
 
     @Test

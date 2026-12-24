@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_subscribe">Підписатися</string>
+    <string name="channel_subscribed">Ви підписані</string>
+    <string name="channel_empty">Поки немає відео</string>
+    <string name="channel_empty_body">Тут з’являться публікації цього каналу.</string>
+    <string name="channel_playlist_by">%1$s · %2$s</string>
+    <string name="channel_playlist_empty">Тут поки порожньо</string>
+    <string name="channel_playlist_empty_body">Тут з’являться відео з цього плейлиста.</string>
+</resources>

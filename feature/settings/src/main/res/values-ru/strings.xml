@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_name">Настройки</string>
+    <string name="settings_row_accounts">Аккаунты</string>
+    <string name="settings_accounts_body">Здесь можно сменить аккаунт, добавить новый или удалить ненужный с этого телевизора.</string>
+    <string name="settings_accounts_own">У каждого аккаунта свои настройки.</string>
+    <string name="settings_sign_in">Войти</string>
+    <string name="settings_sign_in_body">Войдите, чтобы видеть свои подписки, плейлисты, историю и видео для вас на главной.</string>
+    <string name="settings_row_language">Язык</string>
+    <string name="settings_language_device">Как в системе</string>
+    <string name="settings_row_compact">Компактная главная</string>
+    <string name="settings_compact_body">Карточки меньше, по четыре в ряд вместо трёх: на экране помещается больше видео.</string>
+    <string name="settings_row_skip">Пропускать автоматически</string>
+    <string name="settings_skip_body">Пропускает фрагменты видео, которые отметили зрители. Какие именно, выбираете вы.</string>
+    <string name="settings_skip_off">Выкл.</string>
+    <string name="settings_skip_some">%1$d из %2$d</string>
+    <string name="settings_skip_all">Все</string>
+    <string name="settings_skip_sponsor">Реклама спонсоров</string>
+    <string name="settings_skip_sponsor_body">Оплаченная реклама внутри самого видео.</string>
+    <string name="settings_skip_self_promotion">Самореклама</string>
+    <string name="settings_skip_self_promotion_body">Реклама самого канала: его товары, другие его каналы, просьбы о донатах.</string>
+    <string name="settings_skip_reminder">Напоминания о подписке</string>
+    <string name="settings_skip_reminder_body">Короткие просьбы подписаться, поставить лайк или следить за каналом на других площадках.</string>
+    <string name="settings_skip_intro">Заставки</string>
+    <string name="settings_skip_intro_body">Начало, в котором ещё ничего не рассказывают: начальные титры, анимация, обратный отсчёт.</string>
+    <string name="settings_skip_outro">Титры</string>
+    <string name="settings_skip_outro_body">Титры или финальный экран, когда всё уже сказано.</string>
+    <string name="settings_skip_recap">Пересказы</string>
+    <string name="settings_skip_recap_body">Что было в прошлых видео или что будет дальше в этом.</string>
+    <string name="settings_skip_not_music">Фрагменты без музыки</string>
+    <string name="settings_skip_not_music_body">Сцены и разговоры в музыкальном клипе, не относящиеся к самой песне.</string>
+    <string name="settings_skip_button">Если выключено, такие фрагменты можно пропускать кнопкой.</string>
+    <string name="settings_row_about">О приложении</string>
+    <string name="settings_about_version">Cathode %1$s</string>
+    <string name="settings_about_licence">Свободная программа под лицензией GNU General Public License версии 3.</string>
+    <string name="settings_about_engine">Создано на основе SmartTube, автор: Yuriy Liskov.</string>
+    <string name="settings_about_parts">Фрагменты для пропуска: данные SponsorBlock с sponsor.ajay.app, лицензия CC BY-NC-SA 4.0.</string>
+    <string name="settings_about_looks">Шрифты: Bricolage Grotesque и Google Sans Flex. Значки: Material Symbols.</string>
+    <string name="settings_about_source">Исходный код, все проекты и лицензии:\ngithub.com/AndrianLeah/cathode</string>
+</resources>

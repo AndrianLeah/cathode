@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_name">登録チャンネル</string>
+    <string name="subscriptions_all">すべて</string>
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="other">前回のアクセス：%d分前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="other">前回のアクセス：%d時間前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="other">前回のアクセス：%d日前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="other">前回のアクセス：%d週間前</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="other">前回のアクセス：%dか月前</item>
+    </plurals>
+    <string name="subscriptions_signed_out">ログインして登録チャンネルを見る</string>
+    <string name="subscriptions_body">登録したチャンネルの新しい動画がここに表示されます。</string>
+    <string name="subscriptions_no_channels">まだチャンネルがありません</string>
+    <string name="subscriptions_no_videos">まだ動画がありません</string>
+    <string name="subscriptions_no_videos_body">このチャンネルの投稿がここに表示されます。</string>
+</resources>
