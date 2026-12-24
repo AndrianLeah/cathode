@@ -68,7 +68,8 @@
   does not fade into the one before.
 - **What is many comes little by little:** a list that fills the screen, or a row of cards, composes a few with each frame
   (`Turns`); a held key goes through rows ten a second (`HeldKey`), and what it runs past gets neither tone nor larger
-  words (`passedBy`); pictures are read one at a time, into the app's own memory (`pictureLoader`).
+  words (`passedBy`); a row it runs past asks for no more cards, while one it runs along does, as a grid does, or it would
+  end under the key; pictures are read one at a time, into the app's own memory (`pictureLoader`).
 - **The letters of what comes are found before it is drawn:** for one that has not shown yet Android reads the font's file,
   and the page waits. So `WordsAhead` measures the cards' words on another thread, as soon as the videos are known.
 - **A list keeps as much ready behind as ahead** (`ROWS_READY`): why is there. In a test it makes nothing ahead, unless

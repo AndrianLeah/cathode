@@ -1014,6 +1014,55 @@ class VideoRowsTest {
     }
 
     @Test
+    fun `rows a held key runs past ask for nothing, the one it stops on does`() {
+        show(List(20) { row("row $it", 3) })
+        tv.press(Key.DirectionDown)
+        tv.compose.runOnIdle { nearEnds.clear() }
+
+        tv.hold(Key.DirectionDown, ms = 2_000)
+
+        // The first step is that of a press, which cannot know that more will come.
+        tv.compose.runOnIdle {
+            assertTrue(state.activeRow > 4, "on row ${state.activeRow}")
+            assertEquals(listOf(2, state.activeRow), nearEnds.toList())
+        }
+    }
+
+    @Test
+    fun `a held Right asks on its way, so that the row does not end under it`() {
+        show(List(20) { row("row $it", 30) })
+        tv.hold(Key.DirectionDown, ms = 2_000)
+        val row = tv.compose.runOnIdle { state.activeRow }
+
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.onRoot().performKeyInput {
+            keyDown(Key.DirectionRight)
+            advanceEventTime(1_750)
+        }
+        repeat(2) { tv.compose.mainClock.advanceTimeByFrame() }
+        assertTrue(state.activeCard(row) in 25..28, "on card ${state.activeCard(row)}")
+        assertEquals(setOf(row), nearEnds.toSet())
+
+        tv.compose.onRoot().performKeyInput { keyUp(Key.DirectionRight) }
+        tv.compose.mainClock.autoAdvance = true
+    }
+
+    @Test
+    fun `a step along a row does not make the page again to count what is left`() {
+        show(listOf(row("a", 10)))
+        tv.compose.waitForIdle()
+        val made = List(5) {
+            tv.composed("VideoRows") {
+                tv.press(Key.DirectionRight)
+                tv.compose.waitForIdle()
+            }
+        }
+
+        assertEquals(List(5) { 0 }, made)
+        tv.compose.runOnIdle { assertEquals(listOf(0), nearEnds.toList()) }
+    }
+
+    @Test
     fun `back to the start goes to the first card of the first row`() {
         show(List(8) { row("row $it", 10) })
         tv.press(Key.DirectionDown, times = 6)
