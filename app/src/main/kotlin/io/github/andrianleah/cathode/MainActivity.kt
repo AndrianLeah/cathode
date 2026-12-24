@@ -4,8 +4,11 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.engine.DataSourceGuard
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
 import io.github.andrianleah.cathode.core.model.Accounts
@@ -26,6 +29,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var accounts: Accounts
     @Inject lateinit var searchKey: SearchKey
     @Inject lateinit var channelCall: ChannelCall
+    @Inject lateinit var language: AppLanguage
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_Cathode)
@@ -34,9 +38,12 @@ class MainActivity : ComponentActivity() {
         val showOpening = savedInstanceState == null && !intent.hasExtra(EXTRA_VIDEO_ID) &&
             !intent.getBooleanExtra(EXTRA_SMOKE, false) && intent.channel == null
         setContent {
+            val locale by language.locale.collectAsState()
             CathodeTheme {
-                Shell(features, accounts, searchKey, channelCall)
-                if (showOpening) Opening()
+                WithLanguage(locale) {
+                    Shell(features, accounts, language.locale, searchKey, channelCall)
+                    if (showOpening) Opening()
+                }
             }
         }
     }

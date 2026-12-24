@@ -18,6 +18,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import io.github.andrianleah.cathode.core.designsystem.component.OptionColumn
@@ -29,6 +30,7 @@ import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Quality
 import io.github.andrianleah.cathode.core.model.Track
 import kotlinx.coroutines.flow.emptyFlow
+import java.text.NumberFormat
 
 private const val NORMAL = 1f
 private val SPEEDS = listOf(0.75f, NORMAL, 1.25f, 1.5f, 2f)
@@ -116,11 +118,12 @@ private fun quality(quality: Quality, player: Player): Setting {
 private fun speed(speed: Float, player: Player): Setting {
     // The engine keeps one for each channel, which may be none of these.
     val speeds = (SPEEDS + speed).distinct().sorted()
+    val numbers = NumberFormat.getInstance(LocalConfiguration.current.locales[0])
     return Setting(
         stringResource(R.string.player_speed),
         speeds.map {
             if (it == NORMAL) stringResource(R.string.player_speed_normal)
-            else stringResource(R.string.player_speed_times, it.toBigDecimal().stripTrailingZeros().toPlainString())
+            else stringResource(R.string.player_speed_times, numbers.format(it))
         },
         chosen = speeds.indexOf(speed),
         onChoose = { player.setSpeed(speeds[it]) },

@@ -17,10 +17,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import coil3.SingletonImageLoader
@@ -88,7 +91,10 @@ class DrawnAheadTest {
     fun `the fonts of other alphabets are opened as the app starts, and not by the thread that draws`() {
         val openedBy = mutableMapOf<UnicodeScript, Thread>()
         runBlocking { openFonts { text -> text.codePoints().forEach { openedBy[UnicodeScript.of(it)] = Thread.currentThread() } } }
-        val alphabets = listOf(UnicodeScript.HAN, UnicodeScript.HANGUL, UnicodeScript.THAI, UnicodeScript.DEVANAGARI, UnicodeScript.ARABIC)
+        val alphabets = listOf(
+            UnicodeScript.HAN, UnicodeScript.HANGUL, UnicodeScript.THAI, UnicodeScript.DEVANAGARI, UnicodeScript.ARABIC,
+            UnicodeScript.CYRILLIC,
+        )
         assertEquals(emptyList(), alphabets - openedBy.keys)
         assertTrue(Thread.currentThread() !in openedBy.values)
     }
@@ -117,6 +123,20 @@ class DrawnAheadTest {
         assertTrue(isThere)
         clock.advanceTimeBy(2_000)
         assertFalse(isThere)
+    }
+
+    @Test
+    fun `a setting's rows are among them, one whose switch turns, and the small Home`() {
+        val clock = tv.compose.mainClock
+        clock.autoAdvance = false
+        tv.show { CathodeTheme { DrawnAhead() } }
+        val states = mutableSetOf<ToggleableState>()
+        repeat(60) {
+            clock.advanceTimeByFrame()
+            states += tv.placed(isToggleable()).map { it.config[SemanticsProperties.ToggleableState] }
+        }
+        assertEquals(setOf(ToggleableState.Off, ToggleableState.On), states)
+        assertEquals(1, tv.placed(hasTestTag("small Home")).size)
     }
 
     @Test

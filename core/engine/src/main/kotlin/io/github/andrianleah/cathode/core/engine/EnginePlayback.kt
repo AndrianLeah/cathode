@@ -94,7 +94,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         turn.take(this)
         initializer = ExoPlayerInitializer(activity)
         controller = ExoPlayerController(activity, end)
-        tracks = TrackChoices(activity, controller, channels)
+        tracks = TrackChoices(activity, controller, channels, EngineLanguage::locale)
         ear.joinTo(presenter)
         screen = EngineScreen(activity, controller, suggestions, Host())
         presenter.setView(screen) // calls back getVideo(): the controller must exist first
@@ -267,7 +267,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
 
     private fun onMetadata(metadata: MediaItemMetadata) = shown.onAbout(
         metadata.videoId,
-        metadata.toAbout(comments::of, chat::of),
+        metadata.toAbout(EngineLanguage.locale, comments::of, chat::of),
     )
 
     /** Asked for only once the media opens: before, nobody knows whether the video is live, which has none. */
@@ -311,9 +311,13 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
             shown.onVideo()
         }
 
-        /** SmartTube's ErrorFixerController may have just switched the data source to Cronet: guarded at every open. */
+        /**
+         * SmartTube's ErrorFixerController may have just switched the data source to Cronet, or made the languages anew:
+         * guarded at every open.
+         */
         override fun onOpen() {
             DataSourceGuard.enforce(activity)
+            EngineLanguage.keep()
             shown.onOpen()
             loadSegments()
             changed.tryEmit(Kind.History)

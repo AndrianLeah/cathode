@@ -165,7 +165,9 @@ internal class KeyboardState(
     }
 }
 
-/** Opens on the letters of the TV's [language]. [voice]: the TV has something to hear you with. */
+/** Opens on the letters of Cathode's language. [voice]: the TV has something to hear you with. */
 @Composable
-internal fun rememberKeyboardState(voice: Boolean, language: String = LocalConfiguration.current.locales[0].language): KeyboardState =
-    rememberSaveable(voice, saver = KeyboardState.saver(voice)) { KeyboardState(voice, Letters.of(language)) }
+internal fun rememberKeyboardState(voice: Boolean): KeyboardState {
+    val language = LocalConfiguration.current.locales[0].language
+    return rememberSaveable(voice, language, saver = KeyboardState.saver(voice)) { KeyboardState(voice, Letters.of(language)) }
+}

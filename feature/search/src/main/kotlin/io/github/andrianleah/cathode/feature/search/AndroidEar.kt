@@ -12,6 +12,7 @@ import android.util.Log
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import java.util.Locale
 
 /** What Android gives as the loudness of a silent room and of a voice close by, in dB. */
 private const val SILENCE_DB = -2f
@@ -57,6 +58,7 @@ internal class AndroidEar(private val context: Context) : Ear {
         recogniser.startListening(
             Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag()) // Cathode's, whatever the TV's.
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true),
         )
         awaitClose { recogniser.destroy() }

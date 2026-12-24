@@ -157,6 +157,29 @@ class TracksTest {
     }
 
     @Test
+    fun `of the two ways to write Chinese only Cathode's own is offered`() {
+        val spoken = caption("English (auto\u2010generated)*", own)
+        // With brackets as each of the two writes them.
+        for ((simplified, traditional) in listOf("中文（简体）*" to "中文（繁体）*", "中文 (簡體)*" to "中文 (繁體)*")) {
+            val formats = listOf(spoken, caption(simplified), caption(traditional))
+            fun translated(tag: String) = captionTracks(formats, null, Locale.forLanguageTag(tag)).all.drop(1).map { it.id }
+
+            assertEquals(listOf(formats[1].language), translated("zh-CN"))
+            assertEquals(listOf(formats[2].language), translated("zh-TW"))
+        }
+    }
+
+    @Test
+    fun `Portuguese is one language, wherever it is written`() {
+        val formats = listOf(caption("inglês (gerado automaticamente)*", own), caption("espanhol*"), caption("português*"))
+
+        assertEquals(
+            listOf("Inglês", "Português"),
+            captionTracks(formats, null, Locale.forLanguageTag("pt-BR")).all.map { it.name },
+        )
+    }
+
+    @Test
     fun `a language written by hand is not offered translated too`() {
         val formats = listOf(caption("Italian"), caption("English (auto\u2010generated)*", own), caption("Italian*"))
 

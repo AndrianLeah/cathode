@@ -14,15 +14,15 @@ import java.util.Locale
 
 /**
  * The formats of the video that plays, as the choices a person has, and what they chose: for this video, and as the
- * engine keeps it for the next ones.
+ * engine keeps it for the next ones. They are named in [locale], which the service was asked in.
  */
 internal class TrackChoices(
     private val context: Context,
     private val controller: ExoPlayerController,
     private val channels: ChannelChoices,
+    private val locale: () -> Locale,
 ) {
     private val kept: PlayerData get() = PlayerData.instance(context)
-    private val locale: Locale get() = context.resources.configuration.locales[0]
 
     /** The one of the player that runs now. */
     var selector: RestoreTrackSelector? = null
@@ -30,9 +30,9 @@ internal class TrackChoices(
     val quality: Quality
         get() = quality(controller.videoFormats, kept.getFormat(FormatItem.TYPE_VIDEO), kept.defaultVideoFormat)
 
-    val audio: Tracks get() = audioTracks(controller.audioFormats, controller.audioFormat, locale)
+    val audio: Tracks get() = audioTracks(controller.audioFormats, controller.audioFormat, locale())
 
-    val captions: Tracks get() = captionTracks(controller.subtitleFormats, controller.subtitleFormat?.language, locale)
+    val captions: Tracks get() = captionTracks(controller.subtitleFormats, controller.subtitleFormat?.language, locale())
 
     fun setQuality(height: Int?) {
         val default = kept.defaultVideoFormat

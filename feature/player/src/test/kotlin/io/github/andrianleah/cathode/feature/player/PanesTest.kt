@@ -16,6 +16,7 @@ import io.github.andrianleah.cathode.core.model.Tracks
 import io.github.andrianleah.cathode.core.testing.PlayerSamples
 import kotlin.test.assertEquals
 import org.junit.Test
+import java.util.Locale
 
 class PanesTest : PlayerScreenTest() {
     private fun option(label: String) = tv.compose.onNode(hasText(label) and isSelectable())
@@ -83,6 +84,15 @@ class PanesTest : PlayerScreenTest() {
         assertEquals(216f, top("Speed"))
         listOf("Quality", "Audio track").forEach { tv.compose.onAllNodes(hasText(it)).assertCountEquals(0) }
         assertOn("Normal")
+    }
+
+    @Test
+    fun `a speed is written as Cathode's language writes numbers`() {
+        speaks = Locale.ITALIAN
+        show()
+        openSettings()
+
+        listOf("0,75×", "1,25×", "2×").forEach { option(it).assertExists() }
     }
 
     @Test

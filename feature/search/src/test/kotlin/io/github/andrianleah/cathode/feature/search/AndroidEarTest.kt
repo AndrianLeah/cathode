@@ -24,6 +24,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowSpeechRecognizer
+import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -84,6 +85,17 @@ class AndroidEarTest {
         )
         assertTrue(job.isCompleted)
         assertTrue(recogniser.isDestroyed)
+    }
+
+    @Test
+    fun `it hears the language that Cathode speaks`() {
+        val before = Locale.getDefault()
+        for (tag in listOf("ru", "pt-BR")) {
+            Locale.setDefault(Locale.forLanguageTag(tag))
+            listen()
+            assertEquals(tag, recogniser.lastRecognizerIntent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
+        }
+        Locale.setDefault(before)
     }
 
     private fun assertFails(why: Deaf.Why, error: Int) {

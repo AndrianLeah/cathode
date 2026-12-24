@@ -51,24 +51,33 @@ import io.github.andrianleah.cathode.core.navigation.LocalFullScreen
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.core.navigation.SignInRoute
 import io.github.andrianleah.cathode.core.navigation.show
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import java.util.Locale
 
 /**
  * The app: its features' pages, and the rail over them. Pages know nothing of the rail: it opens on a Left that nothing
- * in the page used, and gives the focus back where it was. Nor do they know who is signed in, which its first item says:
- * when that changes they start again. On any of them [searchKey] shows Search, which then listens, and [channelCall] the
- * page of the channel that was asked for from the player.
+ * in the page used, and gives the focus back where it was. Nor do they know who is signed in, which its first item says,
+ * nor of another [language] than the one they asked the service in: when either changes they start again. On any of them
+ * [searchKey] shows Search, which then listens, and [channelCall] the page of the channel that was asked for from the
+ * player.
  */
 @Composable
-fun Shell(features: Set<FeatureEntry>, accounts: Accounts, searchKey: SearchKey, channelCall: ChannelCall) {
+fun Shell(
+    features: Set<FeatureEntry>,
+    accounts: Accounts,
+    language: StateFlow<Locale>,
+    searchKey: SearchKey,
+    channelCall: ChannelCall,
+) {
     val navController = rememberNavController()
     val rail = rememberRailState(
-        remember(features) { features.mapNotNull { it.railEntry }.sortedBy { it.order } }, navController,
+        remember(features) { features.mapNotNull { it.railEntry }.sortedBy { it.order } }, navController, language,
     )
     val fullScreen = remember { FullScreen() }
     val signedIn by accounts.state.collectAsStateWithLifecycle()
     val account = (signedIn as? AccountsState.Known)?.current
-    LaunchedEffect(rail, accounts) { rail.follow(accounts.state) }
+    LaunchedEffect(rail, accounts, language) { rail.follow(accounts.state, language) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle, navController, channelCall) {
         // Not before the pages are back from under the player.

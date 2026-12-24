@@ -35,3 +35,36 @@ combining it with J2V8 (or a modified version of that library), containing parts
 Public License 1.0, the licensors of Cathode grant you additional permission to convey the resulting work.
 Corresponding Source for a non-source form of such a combination shall include the source code for the parts of J2V8
 used as well as that of the covered work.
+
+## What it is built on
+
+| Project | By | Licence |
+|---|---|---|
+| [SmartTube](https://github.com/yuliskov/SmartTube), MediaServiceCore and SharedModules: the engine | Yuriy Liskov | MIT |
+| ExoPlayer 2.10.6, with SmartTube's and Amazon's changes | The Android Open Source Project | Apache 2.0 |
+| [J2V8](https://github.com/eclipsesource/J2V8) | EclipseSource | EPL 1.0 |
+| [SponsorBlock](https://sponsor.ajay.app)'s data: which parts of a video to skip | Ajay Ramachandran and its contributors | CC BY-NC-SA 4.0 |
+| [Google Sans Flex](https://github.com/googlefonts/googlesans-flex) | The Google Sans Flex Project Authors | OFL 1.1 |
+| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | The Bricolage Grotesque Project Authors | OFL 1.1 |
+| [Material Symbols](https://github.com/google/material-design-icons) | Google | Apache 2.0 |
+| AndroidX, Jetpack Compose and Material Components | The Android Open Source Project, Google | Apache 2.0 |
+| Kotlin, its coroutines and serialization, Compose Multiplatform's libraries | JetBrains | Apache 2.0 |
+| [Hilt and Dagger](https://dagger.dev), Guava, Gson, Accompanist, Cronet for OkHttp | Google | Apache 2.0 |
+| Cronet's interface | The Chromium Authors | BSD 3-Clause |
+| [Coil](https://coil-kt.github.io/coil/) | Coil Contributors | Apache 2.0 |
+| [Glide](https://github.com/bumptech/glide) | Google and its contributors | BSD, MIT and Apache 2.0 |
+| [OkHttp](https://square.github.io/okhttp/), Okio, Retrofit | Square | Apache 2.0 |
+| [ZXing](https://github.com/zxing/zxing) | ZXing authors | Apache 2.0 |
+| [Protocol Buffers](https://protobuf.dev) | Google | BSD 3-Clause |
+| [RxJava](https://github.com/ReactiveX/RxJava) and RxAndroid | RxJava Contributors | Apache 2.0 |
+| Reactive Streams | Reactive Streams SIG | CC0 |
+| [Json-path](https://github.com/json-path/JsonPath) and json-smart | their contributors | Apache 2.0 |
+| [nanojson](https://github.com/mmastrac/nanojson) | its authors | MIT or Apache 2.0 |
+| [regex](https://github.com/florianingerl/com.florianingerl.util.regex), from OpenJDK's | Oracle, Florian Ingerl | GPL 2 with the Classpath exception |
+| [dnsjava](https://github.com/dnsjava/dnsjava) | Brian Wellington and its contributors | BSD 2-Clause |
+| [Brotli](https://github.com/google/brotli)'s decoder, SLF4J | The Brotli Authors, QOS.ch | MIT |
+| [ASM](https://asm.ow2.io) | INRIA, France Telecom | BSD 3-Clause |
+| Commons IO | The Apache Software Foundation | Apache 2.0 |
+| DiskLruCache, ProcessPhoenix | Jake Wharton | Apache 2.0 |
+| NetCipher | The Guardian Project | Apache 2.0 |
+| OkHttp Profiler | LocaleBro | Apache 2.0 |
