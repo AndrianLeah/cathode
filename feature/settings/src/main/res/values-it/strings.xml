@@ -32,7 +32,7 @@
     <string name="settings_skip_button">Quando l’opzione è disattivata, puoi saltare queste parti con un pulsante.</string>
     <string name="settings_row_about">Info su Cathode</string>
     <string name="settings_about_version">Cathode %1$s</string>
-    <string name="settings_about_licence">Software libero con licenza GNU General Public License, versione 3.</string>
+    <string name="settings_about_licence">Software libero con licenza GNU General Public License, versione 3 o successiva.</string>
     <string name="settings_about_engine">Basata su SmartTube, di Yuriy Liskov.</string>
     <string name="settings_about_parts">Le parti da saltare vengono dai dati di SponsorBlock, sponsor.ajay.app, con licenza CC BY-NC-SA 4.0.</string>
     <string name="settings_about_looks">Caratteri: Bricolage Grotesque e Google Sans Flex. Icone: Material Symbols.</string>

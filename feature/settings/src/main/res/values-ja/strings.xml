@@ -32,7 +32,7 @@
     <string name="settings_skip_button">オフのときは、ボタンでスキップできます。</string>
     <string name="settings_row_about">このアプリについて</string>
     <string name="settings_about_version">Cathode %1$s</string>
-    <string name="settings_about_licence">GNU General Public License バージョン3に基づくフリーソフトウェアです。</string>
+    <string name="settings_about_licence">GNU General Public License バージョン3以降に基づくフリーソフトウェアです。</string>
     <string name="settings_about_engine">Yuriy LiskovのSmartTubeをもとに作られています。</string>
     <string name="settings_about_parts">スキップする部分には、SponsorBlockのデータ（sponsor.ajay.app、CC BY-NC-SA 4.0）を使っています。</string>
     <string name="settings_about_looks">フォント：Bricolage Grotesque、Google Sans Flex。アイコン：Material Symbols。</string>
