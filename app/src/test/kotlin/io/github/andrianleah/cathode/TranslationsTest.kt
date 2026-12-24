@@ -15,7 +15,7 @@ class TranslationsTest {
         "values-uk", "values-ja", "values-ko", "values-b+zh+Hans", "values-b+zh+Hant",
     )
 
-    private val modules = listOf("core", "feature").flatMap { File(root, it).listFiles().orEmpty().toList() }
+    private val modules = (listOf("core", "feature").flatMap { File(root, it).listFiles().orEmpty().toList() } + File(root, "app"))
         .map { File(it, "src/main/res") }.filter { File(it, "values/strings.xml").exists() }
 
     /** Its texts by name, a plural's forms by `name#form`. */
@@ -44,7 +44,7 @@ class TranslationsTest {
 
     @Test
     fun `every language has every text, with its arguments`() {
-        assertEquals(11, modules.size, "$modules")
+        assertEquals(12, modules.size, "$modules")
         fail(modules.flatMap { module ->
             val english = texts(module, "values")
             folders.flatMap { folder ->

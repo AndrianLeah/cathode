@@ -17,7 +17,8 @@
 - **Between commits `scripts/check.sh --quick`** (the tests and every check but the release build's); the whole
   `scripts/check.sh` before a push.
 - **Modules:**
-  - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run.
+  - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run, and the
+    service that keeps Cathode running while a cast is to open it (`CastingService`).
   - `:feature:home`, `:feature:live`, `:feature:subscriptions`, `:feature:library`, `:feature:account` (Sign in and
     Accounts), `:feature:search` (its keyboard, voice, results), `:feature:channel` (a channel's page and a playlist's),
     `:feature:settings` (what each account sets, and About): the pages, one module each, on core modules only, never on
@@ -106,7 +107,14 @@
   the player is left, out of the history of who is signed in. So the scripts close the app at their end.
 - **Not every service of the engine is used as it is:** some keep what is searched for, go on asking after they are left,
   or say nothing when the service refuses. Then the bridge makes the engine's own requests itself (`EngineSearchDoor`,
-  `EngineChatDoor`, `EngineSaves`), tested over `EngineWire`, from which nothing leaves the computer.
+  `EngineChatDoor`, `EngineSaves`, `PhoneLine`), tested over `EngineWire`, from which nothing leaves the computer.
+- **A cast is the engine's work, and when it listens is Cathode's:** `EngineCasting` says when, `PhoneLine` holds the line
+  to the phones, and SmartTube's own controller does what they ask. It would open the player's screen several times for
+  one cast, also after you have left it: `PlayerGate` lets it only for a video just asked for, and `PlaybackActivity`
+  closes at once without one. So every video is opened over `EnginePlayback.presenter`, whose ear has joined. When
+  `PhoneLineTest` or `EngineCastingDoorTest` fails after an alignment, the engine keeps something private elsewhere.
+- **Every permission is on the list of `scripts/check-apk.sh`,** which refuses an APK with one more or one less: a
+  library may bring its own.
 - **What the engine knows of a video beyond its card comes by `EngineEar`,** which joins the engine's own listeners, kept
   in a private field: when `EngineEarTest` fails after an alignment, look there first.
 - **What is searched for goes in no log,** typed or said, nor what is found. While typing it is asked without the account

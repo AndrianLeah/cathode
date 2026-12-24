@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="casting_name">投放</string>
+    <string name="casting_waiting">可以播放你從手機投放的影片</string>
+</resources>

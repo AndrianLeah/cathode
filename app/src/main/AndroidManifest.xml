@@ -7,6 +7,23 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <!--
+        For casts from a phone, once one is linked and a cast is to open Cathode (Settings): to start with the TV; to keep
+        listening behind other apps, for which Android wants a kind of service, and of a connected device's a permission
+        such as the network's; and to come to the front, which since Android 10 only an app that may draw over the others
+        does. The last is given in the TV's settings, and Cathode looks whether this TV has a screen for it.
+    -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <queries>
+        <intent>
+            <action android:name="android.settings.action.MANAGE_OVERLAY_PERMISSION" />
+        </intent>
+    </queries>
+
+    <!--
         largeHeap: the engine's buffer sizes and out-of-memory fixes assume the large heap, as in SmartTube.
         allowBackup: off, though the engine's libraries turn it on. The sign-ins are in the app's preferences, and a
         backup would copy them to the owner's cloud; from Android 12 on the rules keep them out of a move to a new device.
@@ -37,7 +54,22 @@
         <activity
             android:name=".PlaybackActivity"
             android:exported="false"
+            android:launchMode="singleTop"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize" />
+
+        <service
+            android:name=".casting.CastingService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <receiver
+            android:name=".casting.CastingReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- WorkManager starts lazily from CathodeApp's configuration, as in SmartTube. -->
         <provider

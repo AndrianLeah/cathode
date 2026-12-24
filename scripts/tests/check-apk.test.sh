@@ -54,9 +54,16 @@ assert_contains \
   "$(problems_with "                  E: category (line=1)" "$(attr name android.intent.category.LEANBACK_LAUNCHER)")" \
   LEANBACK_LAUNCHER "a second TV launcher entry is a problem"
 
-assert_contains "$(problems_with "      E: uses-permission (line=1)" \
-  "$(attr name android.permission.SYSTEM_ALERT_WINDOW)")" \
-  SYSTEM_ALERT_WINDOW "a forbidden permission is a problem"
+assert_eq "permission not on the list: android.permission.FOREGROUND_SERVICE_DATA_SYNC" \
+  "$(problems_with "      E: uses-permission (line=1)" "$(attr name android.permission.FOREGROUND_SERVICE_DATA_SYNC)")" \
+  "a permission that is not on the list is a problem"
+
+assert_eq "permission not on the list: com.example.OTHER" \
+  "$(problems_with "      E: uses-permission-sdk-23 (line=1)" "$(attr name com.example.OTHER)")" \
+  "so is one asked for from Android 6 on only"
+
+assert_eq "missing permission: android.permission.FOREGROUND_SERVICE" \
+  "$(problems_without '"android.permission.FOREGROUND_SERVICE"')" "a permission of the list that is not there is a problem"
 
 assert_eq 17.5 "$(apk_size_limit app/build/outputs/apk/release/app-arm64-v8a-release.apk)" "arm64-v8a's size limit"
 assert_eq 16 "$(apk_size_limit app-armeabi-v7a-release.apk)" "armeabi-v7a's size limit"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks one APK: its manifest has none of the engine's components (they would run, ask for access or clash with
-# SmartTube installed next to it), no provider authority outside Cathode's, no required feature but the TV one, none
-# of the permissions SmartTube's extras want, exactly one TV launcher entry, the large heap the engine assumes and no
+# SmartTube installed next to it), no provider authority outside Cathode's, no required feature but the TV one, the
+# permissions of the list below and no other, exactly one TV launcher entry, the large heap the engine assumes and no
 # cleartext traffic; and the APK fits its ABI's size limit.
 #
 # Usage: scripts/check-apk.sh <apk> [maxMegabytes]   (the limit defaults to the one for the ABI in the APK's name)
@@ -13,9 +13,21 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 # The one list of size limits, in MB: the two release ABIs, and the emulator's.
 APK_LIMITS=("arm64-v8a 17.5" "armeabi-v7a 16" "x86 17.5")
 
-# Permissions only SmartTube's extras want (overlay, boot start, updates, storage, TV channels).
-FORBIDDEN_PERMISSIONS="SYSTEM_ALERT_WINDOW RECEIVE_BOOT_COMPLETED REQUEST_INSTALL_PACKAGES REQUEST_DELETE_PACKAGES"
-FORBIDDEN_PERMISSIONS+=" EXTERNAL_STORAGE EPG_DATA"
+# Every permission that Cathode asks for, one on each line; "." stands for the app's own name. A library that brings
+# another one, as the engine's do for SmartTube's extras, is stopped here.
+PERMISSIONS="
+android.permission.ACCESS_NETWORK_STATE
+android.permission.BLUETOOTH
+android.permission.CHANGE_NETWORK_STATE
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE
+android.permission.INTERNET
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.RECORD_AUDIO
+android.permission.SYSTEM_ALERT_WINDOW
+android.permission.WAKE_LOCK
+.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+"
 
 # The size limit for an APK named app-<abi>-release.apk; nothing for other names.
 apk_size_limit() {
@@ -28,22 +40,26 @@ apk_size_limit() {
 
 # One line per problem in a manifest dumped by `aapt2 dump xmltree`; nothing when it is clean.
 manifest_problems() {
-  awk -v app="$2" -v forbidden="$FORBIDDEN_PERMISSIONS" '
+  awk -v app="$2" -v permissions="$(tr '\n' ' ' <<<"$PERMISSIONS")" '
+    BEGIN {
+      count = split(permissions, list, " ")
+      for (i = 1; i <= count; i++) { if (list[i] ~ /^\./) list[i] = app list[i]; listed[list[i]] = 1 }
+    }
     function value(line) { sub(/^[^=]*=/, "", line); sub(/ \(Raw:.*$/, "", line); gsub(/"/, "", line); return line }
     function flush() {
       if (type ~ /^(activity|activity-alias|service|receiver|provider)$/ &&
           name ~ /^(com\.liskovsoft\.|arte\.programar\.)/)
         print "engine component: " type " " name
       if (type == "provider") {
-        n = split(authorities, list, ";")
-        for (i = 1; i <= n; i++) if (index(list[i], app ".") != 1) print "authority outside the app: " list[i]
+        n = split(authorities, parts, ";")
+        for (i = 1; i <= n; i++) if (index(parts[i], app ".") != 1) print "authority outside the app: " parts[i]
       }
       # The TV feature may be required (Cathode is for TVs, and an engine library requires it); no other may.
       if (type == "uses-feature" && required != "false" && name != "android.software.leanback")
         print "required feature: " name
-      if (type == "uses-permission") {
-        m = split(forbidden, words, " ")
-        for (i = 1; i <= m; i++) if (index(name, words[i])) print "forbidden permission: " name
+      if (type ~ /^uses-permission/ && name != "") {
+        asked[name] = 1
+        if (!(name in listed)) print "permission not on the list: " name
       }
       if (type == "category" && name == "android.intent.category.LEANBACK_LAUNCHER") launchers++
       # The engine assumes the large heap (its buffer sizes, its out-of-memory fixes); video comes over HTTPS only.
@@ -58,7 +74,11 @@ manifest_problems() {
     /^ *A: .*:required\(/ { required = value($0) }
     /^ *A: .*:largeHeap\(/ { large_heap = value($0) }
     /^ *A: .*:usesCleartextTraffic\(/ { cleartext = value($0) }
-    END { flush(); if (launchers != 1) print "LEANBACK_LAUNCHER appears " launchers + 0 " times, not once" }
+    END {
+      flush()
+      for (i = 1; i <= count; i++) if (!(list[i] in asked)) print "missing permission: " list[i]
+      if (launchers != 1) print "LEANBACK_LAUNCHER appears " launchers + 0 " times, not once"
+    }
   ' "$1"
 }
 

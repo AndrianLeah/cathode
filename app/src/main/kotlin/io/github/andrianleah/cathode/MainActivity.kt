@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.andrianleah.cathode.casting.CastingService
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.engine.DataSourceGuard
@@ -52,6 +53,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** Android may have refused the service from behind: from here it lets it. */
+    override fun onStart() {
+        super.onStart()
+        CastingService.start(this)
     }
 
     /** From the player, for the page of a channel: the pages are as they were left under it. */

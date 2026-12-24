@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="casting_name">キャスト</string>
+    <string name="casting_waiting">スマートフォンからキャストした動画を再生できます</string>
+</resources>

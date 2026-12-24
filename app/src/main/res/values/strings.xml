@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What Android shows while Cathode waits for casts behind other apps: the name of its kind of notification, and its line. -->
+    <string name="casting_name">Casting</string>
+    <string name="casting_waiting">Ready to play what you cast from your phone</string>
+</resources>
