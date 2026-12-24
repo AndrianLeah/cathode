@@ -45,8 +45,9 @@ class CathodeApp : Application(), WorkConfiguration.Provider, CastingHost {
     override fun onCreate() {
         super.onCreate()
         EngineSetup.install(this, MainActivity::class.java, PlaybackActivity::class.java, language.tag)
-        // Before any activity shows: they must see it come.
+        // Before any activity shows, both: they must see it come. What is launched here runs only after the first has.
         accounts.get()
+        val waking = waking
         MainScope().launch { waking.collect { if (it) CastingService.start(this@CathodeApp) } }
     }
 
