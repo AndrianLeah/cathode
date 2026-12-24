@@ -38,6 +38,8 @@ SH
 printf '@bash "%%~dp0gradlew" %%*\r\n' > "$dir/gradlew.bat"
 chmod +x "$dir/gradlew" "$dir/gradlew.bat"
 check() { bash "$dir/scripts/check.sh" "$@" 2>&1 | tr -d '\r'; }
+# The release workflow runs these tests with its version set.
+unset CATHODE_VERSION
 
 whole=$(check)
 assert_contains "$whole" ":app:checkReleaseLinkage :app:assembleRelease" "the whole check builds the release"
@@ -50,6 +52,11 @@ assert_eq "$(grep '^ran ' <<<"$whole" | grep -v check-apk)" "$(grep '^ran ' <<<"
 assert_contains "$quick" "testDebugUnitTest" "the quick check runs the tests"
 assert_eq "Quick checks: PASS (the release build was not tried)" "$(tail -1 <<<"$quick")" \
   "the quick check never passes for the whole one"
+
+assert_eq "" "$(grep -- '-Pcathode.version' <<<"$whole")" "with no version set, the build keeps its own"
+released=$(CATHODE_VERSION=1.2.3 check)
+assert_contains "$released" ":app:assembleRelease -Pcathode.version=1.2.3" "a release is built with the version it is given"
+assert_eq "Checks: PASS" "$(tail -1 <<<"$released")" "and is checked like any other"
 
 assert_contains "$(check --fast)" "usage: scripts/check.sh [--quick]" "an option it does not have stops it"
 assert_eq "" "$(check --fast | grep '^ran ')" "and nothing runs"

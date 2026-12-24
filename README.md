@@ -2,6 +2,19 @@
 
 An open-source video client designed for Android TV.
 
+## Installing
+
+For Android TV 8 or later. Each [release](https://github.com/AndrianLeah/cathode/releases/latest) has two APKs:
+`cathode-arm64-v8a.apk` for 64-bit TVs, such as the NVIDIA Shield, and `cathode-armeabi-v7a.apk` for 32-bit ones, which
+also runs on the others.
+
+- **On the TV:** download the APK with a browser or a file manager and open it. Android asks once to let that app
+  install: allow it under "Install unknown apps".
+- **From a computer:** turn on network debugging in the TV's developer options, then `adb connect <TV's address>` and
+  `adb install cathode-arm64-v8a.apk`.
+
+Cathode then finds newer releases by itself and installs them when you say so.
+
 ## The engine
 
 Cathode plays videos through the engine of [SmartTube](https://github.com/yuliskov/SmartTube) by Yuriy Liskov (MIT):

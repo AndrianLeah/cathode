@@ -24,6 +24,7 @@ android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE
 android.permission.INTERNET
 android.permission.RECEIVE_BOOT_COMPLETED
 android.permission.RECORD_AUDIO
+android.permission.REQUEST_INSTALL_PACKAGES
 android.permission.SYSTEM_ALERT_WINDOW
 android.permission.WAKE_LOCK
 .DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

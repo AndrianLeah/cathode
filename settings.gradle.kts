@@ -33,6 +33,7 @@ include(
     ":core:model",
     ":core:navigation",
     ":core:testing",
+    ":core:update",
     ":feature:account",
     ":feature:channel",
     ":feature:home",

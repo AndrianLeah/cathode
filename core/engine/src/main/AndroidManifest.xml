@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     What the engine's libraries declare for parts of SmartTube that Cathode does not use: the permissions (boot start,
-    the overlay, updates, backups, TV channels) and the components behind them. Removed here, in the bridge, so the
+    the overlay, backups, TV channels) and the components behind them. Removed here, in the bridge, so the
     engine's names stay out of the app; the merge applies these removals to every library below this module. Cathode
     installs next to SmartTube and must not run, ask for or clash with any of them (scripts/check-apk.sh checks).
 -->
@@ -13,7 +13,6 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
     <uses-permission android:name="android.permission.ACTION_MANAGE_OVERLAY_PERMISSION" tools:node="remove" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" tools:node="remove" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />

@@ -7,6 +7,8 @@
   writes `engine/repo/`; Cathode's Gradle build (JDK 21) fails without it.
 - **Only the bridge sees the engine:** `:core:engine` is the one module that compiles against engine types; its public
   API names none of them.
+- **A permission `:core:engine`'s manifest removes** (`tools:node="remove"`) is removed from every library's manifest,
+  ours too: ask for it in the app's own, as casting does.
 - **Tests first;** a Kotlin warning fails the build. The scripts' tests: `scripts/tests/run.sh`.
 - **Every call links:** the engine was compiled against older libraries than some it gets, so
   `:app:checkReleaseLinkage` (in `scripts/check.sh`) fails when code on the release classpath calls a class, method or
@@ -35,6 +37,7 @@
   - `:core:model`: the types and interfaces all of them speak, without Android. What stands in a row is a `Card`: a
     `Video`, a `Channel` or a `Playlist`; `NavController.open(card)` of `:core:navigation` leads to each.
   - `:core:engine`: the bridge.
+  - `:core:update`: newer versions of Cathode from its own GitHub releases; it sees neither the engine nor a page.
   - `:core:testing`: the remote, the screen and the sample videos of the tests.
 - **A new page** is a new `:feature:` module (plugin `cathode.android.feature`) with a Hilt module that gives its
   `FeatureEntry` `@IntoSet`; the rail and the navigation take it from there. `:app` only names it in its dependencies.
