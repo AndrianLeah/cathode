@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.SurfaceView
 import androidx.activity.ComponentActivity
@@ -22,12 +23,12 @@ import kotlinx.coroutines.launch
 /** Hosts the player: the engine opens and closes it, and draws the video on the surface under [PlayerScreen]. */
 class PlaybackActivity : ComponentActivity() {
     private val playback = EnginePlayback(this)
-    private lateinit var session: PlayerSession
+    private var session: PlayerSession? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        playback.onCreate()
-        session = PlayerSession(this, playback)
+        if (!playback.onCreate()) return finish()
+        val session = PlayerSession(this, playback).also { session = it }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { session.follow() } }
         val app = application as CathodeApp
         val smoke = app.smoke
@@ -43,6 +44,12 @@ class PlaybackActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** Another video, or a phone has asked for this one again: the engine has it by now. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        playback.onNewIntent()
     }
 
     private fun leaveFor(channel: Channel) {
@@ -73,6 +80,6 @@ class PlaybackActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         playback.onDestroy()
-        session.release()
+        session?.release()
     }
 }

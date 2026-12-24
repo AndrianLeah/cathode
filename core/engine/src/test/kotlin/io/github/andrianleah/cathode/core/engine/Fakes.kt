@@ -4,6 +4,9 @@ import com.liskovsoft.mediaserviceinterfaces.ContentService
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
+import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
+import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData
 import java.lang.reflect.Proxy
 
 /** An engine interface whose getters return the given values; any other method throws. */
@@ -42,6 +45,10 @@ internal inline fun <reified T : Any> idle(): T {
         if (method.returnType == Boolean::class.javaPrimitiveType) false else null
     } as T
 }
+
+/** As at each start of the app: the engine keeps what it made in one place for all, so for the tests that come after too. */
+internal fun forgetEngine() = listOf(PlaybackPresenter::class.java, ViewManager::class.java, RemoteControlData::class.java)
+    .forEach { it.getDeclaredField("sInstance").apply { isAccessible = true }.set(null, null) }
 
 /** A video as the engine gives it; the defaults are the getters' values when the service sends nothing. */
 internal fun item(
