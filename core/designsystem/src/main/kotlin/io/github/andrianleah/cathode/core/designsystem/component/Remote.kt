@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
+import io.github.andrianleah.cathode.core.designsystem.token.Corner
+import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 
@@ -57,8 +59,10 @@ internal fun Modifier.choice(
 }
 
 /** One of several that can all be on. */
-internal fun Modifier.check(remote: Remote, checked: Boolean, onToggle: () -> Unit) = with(remote) {
-    watched().toggleable(checked, source, indication = null, role = Role.Checkbox) { onToggle() }
+internal fun Modifier.check(
+    remote: Remote, checked: Boolean, onToggle: () -> Unit, role: Role = Role.Checkbox,
+) = with(remote) {
+    watched().toggleable(checked, source, indication = null, role = role) { onToggle() }
 }
 
 /**
@@ -89,3 +93,12 @@ internal fun Modifier.container(remote: Remote, rest: Color?, corner: Dp, presse
         if (fill.value.alpha > 0f) drawRoundRect(fill.value, cornerRadius = CornerRadius(round.value.toPx().coerceAtLeast(0f)))
     }
 }
+
+/** The same for a row of a list, as tall as those are: deep red when it is the [chosen] one, and squarer. */
+@Composable
+internal fun Modifier.listRow(remote: Remote, chosen: Boolean): Modifier = container(
+    remote,
+    rest = if (chosen) SysColor.primaryContainer else null,
+    corner = if (chosen) Corner.large else Size.listRow / 2,
+    pressed = Corner.medium,
+)
