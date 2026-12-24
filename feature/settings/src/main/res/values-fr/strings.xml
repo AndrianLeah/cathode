@@ -31,7 +31,7 @@
     <string name="settings_skip_not_music_body">Dans un clip, les scènes et les dialogues autour de la chanson.</string>
     <string name="settings_skip_button">Si l’option est désactivée, un bouton permet d’ignorer ces passages.</string>
     <string name="settings_row_link">Associer un téléphone</string>
-    <string name="settings_link_body">Castez depuis votre téléphone sur cette TV. Vous saisissez un code une seule fois sur le téléphone\u00A0; ensuite, il trouve Cathode depuis n’importe quel réseau.</string>
+    <string name="settings_link_body">Castez depuis votre téléphone sur cette TV. Vous saisissez un code une seule fois sur le téléphone\u202F; ensuite, il trouve Cathode depuis n’importe quel réseau.</string>
     <string name="settings_linked">Associé</string>
     <string name="settings_linked_body">Un téléphone peut caster sur cette TV. Appuyez sur OK pour en associer un autre ou pour tous les dissocier.</string>
     <string name="settings_link_title">Castez de n’importe où</string>
@@ -51,7 +51,7 @@
     <string name="settings_wake_link_first">Associez d’abord un téléphone.</string>
     <string name="settings_wake_on_body">Quand vous castez une vidéo, Cathode s’ouvre même si la TV affiche autre chose.</string>
     <string name="settings_wake_notification">Tant que l’option est activée, une petite notification indique que Cathode est à l’écoute.</string>
-    <string name="settings_wake_unavailable">Cette TV n’a pas de réglage permettant d’ouvrir Cathode quand vous castez. Vous pouvez caster tant que Cathode est ouvert.</string>
+    <string name="settings_wake_unavailable">Cette TV n’a aucun paramètre permettant d’ouvrir Cathode quand vous castez. Vous pouvez caster tant que Cathode est ouvert.</string>
     <string name="settings_wake_title">Ouvrir Cathode en castant</string>
     <string name="settings_wake_ask">Quand vous castez une vidéo, Cathode peut s’ouvrir même si la TV affiche autre chose. Android vous demande de l’autoriser\u00A0: dans les paramètres de la TV, activez Cathode sous «\u00A0Superposer aux autres applications\u00A0», puis appuyez sur Retour.</string>
     <string name="settings_wake_without">Sans cette autorisation, vous pouvez caster tant que Cathode est ouvert.</string>
@@ -66,7 +66,7 @@
     <string name="settings_row_about">À propos de Cathode</string>
     <string name="settings_about_version">Cathode %1$s</string>
     <string name="settings_about_licence">Logiciel libre sous licence GNU General Public License, version 3 ou ultérieure.</string>
-    <string name="settings_about_engine">Basée sur SmartTube, de Yuriy Liskov.</string>
+    <string name="settings_about_engine">Basé sur SmartTube, de Yuriy Liskov.</string>
     <string name="settings_about_parts">Les passages à ignorer proviennent des données de SponsorBlock, sponsor.ajay.app, sous licence CC BY-NC-SA 4.0.</string>
     <string name="settings_about_looks">Polices\u00A0: Bricolage Grotesque et Google Sans Flex. Icônes\u00A0: Material Symbols.</string>
     <string name="settings_about_source">Le code source, avec tous les projets et licences\u00A0:\ngithub.com/AndrianLeah/cathode</string>

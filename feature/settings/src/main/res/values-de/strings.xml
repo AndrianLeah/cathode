@@ -31,7 +31,7 @@
     <string name="settings_skip_not_music_body">In einem Musikvideo die Szenen und Gespräche rund um den Song.</string>
     <string name="settings_skip_button">Wenn das aus ist, kannst du solche Teile mit einem Button überspringen.</string>
     <string name="settings_row_link">Handy verknüpfen</string>
-    <string name="settings_link_body">Streame vom Handy auf diesen Fernseher. Den Code gibst du auf dem Handy nur einmal ein; danach findet es Cathode aus jedem Netz.</string>
+    <string name="settings_link_body">Streame vom Handy auf diesen Fernseher. Du gibst auf dem Handy nur einmal einen Code ein; danach findet es Cathode aus jedem Netz.</string>
     <string name="settings_linked">Verknüpft</string>
     <string name="settings_linked_body">Ein Handy kann auf diesen Fernseher streamen. Drücke OK, um ein weiteres zu verknüpfen oder alle zu trennen.</string>
     <string name="settings_link_title">Von überall streamen</string>
@@ -53,7 +53,7 @@
     <string name="settings_wake_notification">Solange das an ist, zeigt eine kleine Benachrichtigung, dass Cathode empfangsbereit ist.</string>
     <string name="settings_wake_unavailable">Dieser Fernseher hat keine Einstellung, mit der Cathode beim Streamen starten kann. Streamen geht, solange Cathode offen ist.</string>
     <string name="settings_wake_title">Cathode per Handy starten</string>
-    <string name="settings_wake_ask">Wenn du vom Handy streamst, kann Cathode auch starten, während der Fernseher etwas anderes zeigt. Android fragt dich nach der Erlaubnis: Schalte in den Einstellungen des Fernsehers Cathode unter „Über anderen Apps einblenden“ ein und drücke dann\u00A0„Zurück“.</string>
+    <string name="settings_wake_ask">Wenn du vom Handy streamst, kann Cathode auch starten, während der Fernseher etwas anderes zeigt. Android bittet dich um Erlaubnis: Schalte in den TV-Einstellungen Cathode unter „Über anderen Apps einblenden“ ein und drücke dann\u00A0„Zurück“.</string>
     <string name="settings_wake_without">Ohne diese Erlaubnis kannst du streamen, solange Cathode offen ist.</string>
     <string name="settings_wake_open">TV-Einstellungen öffnen</string>
     <string name="settings_wake_not_now">Nicht jetzt</string>

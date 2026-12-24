@@ -49,8 +49,9 @@
 - **Cathode's language is not always the TV's:** `WithLanguage` stands around all that shows, so texts and numbers come from
   `stringResource`, `LocalResources` and `LocalConfiguration`, never from a context's own resources, which speak the TV's.
 - **A text is written fifteen times:** in English and in the 14 other languages (`values-*/strings.xml`), in the same
-  change. `TranslationsTest` finds what is missing, or said in two ways; a page's `LanguagesTest` finds, with
-  `TvRule.assertFits`, what is cut where it stands. A longer word gives way to a shorter one, never to an ellipsis.
+  change. `TranslationsTest` finds what is missing, said in two ways, or in quotes that are not the language's; a page's
+  `LanguagesTest` finds, with `TvRule.assertFits`, what is cut where it stands. A longer word gives way to a shorter one,
+  never to an ellipsis.
 - **What is set belongs to the account in use** (`KeptSettings` behind `Settings` of `:core:model`): it is known at once,
   and another account's is in place before anybody hears of the account.
 - **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.look`.

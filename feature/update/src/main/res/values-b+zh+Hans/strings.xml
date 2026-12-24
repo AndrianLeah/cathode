@@ -7,7 +7,7 @@
     <string name="update_progress">%1$d / %2$d MB</string>
     <string name="update_cancel">取消</string>
     <string name="update_allow">允许 Cathode 安装更新</string>
-    <string name="update_allow_body">Android 需要你允许一次：在电视的设置中，打开“安装未知应用”中的 Cathode，然后按返回键。</string>
+    <string name="update_allow_body">Android 需要你允许一次：在电视设置的“安装未知应用”中开启 Cathode，然后按返回键。</string>
     <string name="update_settings">打开电视设置</string>
     <string name="update_not_now">暂时不用</string>
     <string name="update_failed">更新未成功</string>

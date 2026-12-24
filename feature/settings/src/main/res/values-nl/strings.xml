@@ -31,12 +31,12 @@
     <string name="settings_skip_not_music_body">In een muziekvideo: de scènes en gesprekken rond het nummer.</string>
     <string name="settings_skip_button">Staat dit uit, dan kun je deze stukken overslaan met een knop.</string>
     <string name="settings_row_link">Telefoon koppelen</string>
-    <string name="settings_link_body">Cast van je telefoon naar deze tv. Je voert één keer een code in op je telefoon; daarna vindt die Cathode via elk netwerk.</string>
+    <string name="settings_link_body">Cast vanaf je telefoon naar deze tv. Je voert één keer een code in op je telefoon; daarna vindt je telefoon Cathode via elk netwerk.</string>
     <string name="settings_linked">Gekoppeld</string>
     <string name="settings_linked_body">Een telefoon kan naar deze tv casten. Druk op OK om er nog een te koppelen of om ze allemaal te ontkoppelen.</string>
     <string name="settings_link_title">Casten via elk netwerk</string>
     <string name="settings_link_open">Open de video-app op je telefoon</string>
-    <string name="settings_link_choose">Kies in de instellingen ‘Op tv bekijken’ en dan ‘Tv-code invoeren’</string>
+    <string name="settings_link_choose">Kies in de instellingen “Op tv bekijken” en dan “Tv-code invoeren”</string>
     <string name="settings_link_enter">Voer deze code in</string>
     <string name="settings_link_waiting">Wachten op je telefoon</string>
     <string name="settings_link_done">Klaar</string>
@@ -50,10 +50,10 @@
     <string name="settings_wake_body">Als je cast, kan Cathode ook openen terwijl de tv iets anders\u00A0toont.</string>
     <string name="settings_wake_link_first">Koppel eerst een telefoon.</string>
     <string name="settings_wake_on_body">Als je cast, opent Cathode ook terwijl de tv iets anders\u00A0toont.</string>
-    <string name="settings_wake_notification">Zolang dit aanstaat, laat een kleine melding zien dat Cathode luistert.</string>
+    <string name="settings_wake_notification">Zolang dit aanstaat, laat een kleine melding zien dat je kunt casten.</string>
     <string name="settings_wake_unavailable">Deze tv heeft geen instelling waarmee Cathode kan openen als je cast. Casten werkt zolang Cathode open\u00A0is.</string>
     <string name="settings_wake_title">Cathode openen als je cast</string>
-    <string name="settings_wake_ask">Als je cast, kan Cathode ook openen terwijl de tv iets anders\u00A0toont. Android vraagt je dit toe te staan: zet Cathode in de instellingen van de tv aan onder ‘Weergeven vóór andere apps’ en druk dan op Terug.</string>
+    <string name="settings_wake_ask">Als je cast, kan Cathode ook openen terwijl de tv iets anders\u00A0toont. Android vraagt je dit toe te staan: zet Cathode in de instellingen van de tv aan onder “Weergeven vóór andere apps” en druk dan op Terug.</string>
     <string name="settings_wake_without">Zonder die toestemming werkt casten zolang Cathode open\u00A0is.</string>
     <string name="settings_wake_open">Tv-instellingen openen</string>
     <string name="settings_wake_not_now">Niet nu</string>
