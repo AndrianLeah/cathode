@@ -152,7 +152,8 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         shown.forEachIndexed { index, row ->
             val known = rows.getOrNull(index)
             if (known != null) known.grow(row.cards.size)
-            else rows += RowState(savedCards.getOrElse(index) { 0 }, row, density, size, start)
+            // Which card it starts at is no reason to make the page again as that changes.
+            else rows += Snapshot.withoutReadObservation { RowState(savedCards.getOrElse(index) { 0 }, row, density, size, start) }
         }
         val nearest = wantedRow.coerceIn(0, rows.lastIndex.coerceAtLeast(0))
         if (starts) list = LazyListState(firstVisibleItemIndex = nearest)

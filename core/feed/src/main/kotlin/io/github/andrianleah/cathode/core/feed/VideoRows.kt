@@ -56,8 +56,8 @@ private class Shows {
 
 /**
  * Rows of videos, channels and playlists, moved by the remote alone. The row you are on stands at the top of the page and its card in the first
- * or second place; [state] knows which. [onNearEnd] says that a row is about to run out of cards. The active card takes
- * the focus as the rows show, unless [takesFocus] is false, and whenever the focus comes into them.
+ * or second place; [state] knows which. [onNearEnd] says that the row you stop on is about to run out of cards. The
+ * active card takes the focus as the rows show, unless [takesFocus] is false, and whenever the focus comes into them.
  *
  * The first card stands [start] from the screen's side. While the rows are [resting] none of them shows the focus and
  * nothing takes it, and their titles are not there; when they wake, the active card grows and takes it. All the cards are
@@ -85,12 +85,19 @@ fun <T : Card> VideoRows(
         shows.already = true
     }
 
+    val currentRows by rememberUpdatedState(rows)
     val currentNearEnd by rememberUpdatedState(onNearEnd)
     val row = state.activeRow
-    val left = rows.getOrNull(row)?.run { cards.lastIndex - state.activeCard(row) }
-    LaunchedEffect(row, left, resting, size) { if (!resting && left != null && left <= size.onScreen) currentNearEnd(row) }
+    LaunchedEffect(state, row, resting, size) {
+        if (resting) return@LaunchedEffect
+        // The rows a held key runs past need no more cards: each would be a request, ten a second. The last of them may
+        // hear that the key is up before the page has gone on to the next. Along a row it asks on its way, or the row
+        // would end under it.
+        snapshotFlow { row == state.activeRow && !state.key.runs }.first { it }
+        snapshotFlow { currentRows.getOrNull(row)?.run { cards.lastIndex - state.activeCard(row) } }
+            .collect { left -> if (left != null && left <= size.onScreen) currentNearEnd(row) }
+    }
 
-    val currentRows by rememberUpdatedState(rows)
     val currentOpen by rememberUpdatedState(onOpen)
     // While a held key runs ahead, the card with Android's focus is not yet the one that looks it: OK is for the latter.
     val open = remember(state) {
