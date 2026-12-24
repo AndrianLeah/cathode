@@ -20,8 +20,10 @@ import kotlinx.coroutines.withContext
 
 private const val HOUR = 60 * 60 * 1_000L
 private const val DAY = 24 * HOUR
+
 /** How long after finding no permission an update is still wanted: Android may kill the app as it is given. */
 private const val WANTED_FOR = 10 * 60 * 1_000L
+
 /** How long an install with no word from Android, after its question, still counts as running. */
 private const val ANSWER_MS = 20 * 1_000L
 private const val LOOKED = "looked"
@@ -32,7 +34,8 @@ private const val FOUND = "found"
 /**
  * The one keeper of what is known about newer versions. It lives as long as the app, in [scope], so a download goes on
  * when the page changes. Call it on [scope]'s thread, the main one; what blocks runs on [io]. [kept] holds when it
- * last looked and what it found, when "Later" was said, and when an update was wanted but not allowed. [installed] is null for a build whose version is none: it is offered nothing.
+ * last looked and what it found, when "Later" was said, and when an update was wanted but not allowed. [installed] is
+ * null for a build that is no release: it is offered nothing.
  */
 class GitHubUpdates(
     private val releases: ReleaseSource,

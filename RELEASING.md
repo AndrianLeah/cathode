@@ -35,8 +35,8 @@ and publishes them as a GitHub release; Cathode finds it and offers to install i
    ```
 
 5. The **Release** workflow publishes `cathode-arm64-v8a.apk` and `cathode-armeabi-v7a.apk`. Look at the release's page
-   and its notes. It refuses a tag that is not on `main`, not annotated, without a `- ` line, already released, or lower than the last
-   release.
+   and its notes. It refuses a tag that is not on `main`, not annotated, without a `- ` line, already released, or lower
+   than the last release.
 
 The names never change, so `https://github.com/AndrianLeah/cathode/releases/latest/download/cathode-arm64-v8a.apk` is
 always the newest.

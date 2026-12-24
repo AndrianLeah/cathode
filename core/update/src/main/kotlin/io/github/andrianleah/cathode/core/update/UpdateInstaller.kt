@@ -186,6 +186,7 @@ class UpdateInstaller(private val context: Context) : ApkInstaller {
             Log.w(UPDATE_LOG, "session not given up: ${e.javaClass.simpleName}")
         }
     }
+
     override fun openSettings() {
         val settings = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
         try {
