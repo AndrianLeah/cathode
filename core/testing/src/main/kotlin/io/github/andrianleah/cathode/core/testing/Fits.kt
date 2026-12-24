@@ -26,6 +26,9 @@ private fun TvRule.cutTexts(): Set<String> = compose.runOnIdle {
     }.toSet()
 }
 
+/** Nothing that shows is cut, not even a name. */
+fun TvRule.assertWhole() = cutTexts().let { if (it.isNotEmpty()) throw AssertionError("Cut: $it") }
+
 /** Whatever shows is as whole in every language as it is in English, in which [speak] has it now; names may be cut in all. */
 fun TvRule.assertFits(speak: (Locale) -> Unit) {
     fun cut(language: Locale): Set<String> {

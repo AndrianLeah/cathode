@@ -318,8 +318,8 @@ in. An account that has set nothing yet starts from what was in use as it came. 
 - **Skip automatically** opens a page with a switch for each of the seven kinds of part that viewers mark: sponsors,
   self-promotion, reminders to subscribe, intros, outros, recaps, parts without music (Andrian: "automatic skipping
   should allow to set each kind", in "un sottomenu"). All are off at first; one that is off keeps its button. A part is
-  skipped when the video plays into it from its start, once for as long as the video is open: go back to it, or land in
-  the middle of it, and it plays with its button. Parts that overlap, or follow within 3 s, are one jump. One that runs
+  skipped when the video plays into it from its start, once until the player is left: go back to it, or land in the
+  middle of it, and it plays with its button. A part under 5 s is skipped too, but has no button and no colour. Parts that overlap, or follow within 3 s, are one jump. One that runs
   to the end ends the video. Nothing is skipped while you aim on the seek bar or the video is paused. "Skipped" and the
   kind stand for 3 s where the button would be.
 - **Link a phone:** the code a phone enters once to cast from any network (see Casting). Proposed in the mockups and
@@ -347,6 +347,7 @@ As in Xtra TV (Andrian: "Many, like Xtra TV"; Xtra TV's `2026-12-15-languages-de
   Ukrainian, Japanese, Korean, Chinese (simplified), Chinese (traditional). English is the base (`values/`).
 - The device's language by default; English when the device's is none of these. Settings → Language overrides it and
   applies at once, without a restart or a flash (Android's per-app language needs Android 13; the Shield has 11).
+- A dubbed video is heard in Cathode's language too, until an audio track is chosen in the player.
 - Not now: Arabic and other right-to-left languages; with such a device the app is in English, left to right.
 - The service's own texts (titles, descriptions, comments, chat) come as it sends them. The engine asks for them in the
   app's language, and for the TV's region: that one decides what Home and Live offer, not their words, and English or

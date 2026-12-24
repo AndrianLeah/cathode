@@ -166,6 +166,17 @@ class StripTest {
     }
 
     @Test
+    fun `a row that grows again before a move's first frame still gives up how it stood`() {
+        val row = strip(4, count = 5)
+        row.grow(10)
+        row.go(5)
+        row.grow(15)
+        row.showFocus(1f)
+        repeat(120) { frame() }
+        assertSame(strip(5, count = 15).lefts(), row.lefts())
+    }
+
+    @Test
     fun `where a row grew it stays as it was, until the focus moves along it`() {
         val row = strip(4, count = 5)
         row.grow(15)

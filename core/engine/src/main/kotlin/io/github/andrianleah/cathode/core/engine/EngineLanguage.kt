@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Resources
 import com.liskovsoft.googlecommon.common.locale.LocaleManager
 import com.liskovsoft.sharedutils.locale.LocaleUpdater
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
 import java.util.Locale
 
@@ -29,20 +30,31 @@ object EngineLanguage {
             setPreferredCountry(region)
         }
         LocaleUpdater.clearCache()
-        keep()
+        keep(context)
         // The names of the captions are in the old one.
         YouTubeServiceManager.instance().invalidateFormatCache()
     }
 
     /**
      * After an error the engine makes its languages anew, and not quite as they were: "de-IT" of "de", Brazil for
-     * Portuguese. To be called at every open, as [DataSourceGuard.enforce] is.
+     * Portuguese. For another account it reads its own settings anew. To be called at every open, as
+     * [DataSourceGuard.enforce] is.
      */
-    internal fun keep() {
+    internal fun keep(context: Context) {
         val asked = asked ?: return
         LocaleManager.instance().run {
             language = asked.tag
             country = asked.region
         }
+        hear(context, asked.locale.language)
+    }
+
+    /** Of a dubbed video the engine plays the track in the TV's [language]: Cathode's, until one is chosen by hand. */
+    private fun hear(context: Context, language: String) {
+        val kept = PlayerData.instance(context)
+        if (kept.lastAudioLanguages.isNotEmpty() || kept.audioLanguage == language) return
+        kept.audioLanguage = language
+        // The engine lists there what was chosen, and this was not.
+        kept.lastAudioLanguages.clear()
     }
 }

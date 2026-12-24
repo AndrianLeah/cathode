@@ -83,7 +83,7 @@ class LanguagesTest : PlayerScreenTest() {
     }
 
     @Test
-    fun `the buttons that skip fit, whatever they skip, and so does the note`() {
+    fun `the buttons that skip fit, whatever they skip`() {
         player.state.value = PlayerSamples.video.copy(segments = PlayerSamples.segments)
         show()
         SegmentKind.entries.forEach { kind ->
@@ -92,7 +92,22 @@ class LanguagesTest : PlayerScreenTest() {
             later(500)
             assertThere("skip")
             assertFits()
+            tv.compose.runOnIdle { player.progress.value = player.progress.value.copy(positionMs = 0) }
+            later(500)
         }
+    }
+
+    @Test
+    fun `and so does the note that says what was skipped`() = SegmentKind.entries.forEach { kind ->
+        change { PlayerSamples.video.copy(video = it.video?.copy(id = "$kind"), segments = PlayerSamples.segments.map { part -> part.copy(kind = kind) }) }
+        skips = setOf(kind)
+        if (kind.ordinal == 0) show()
+        for (ms in listOf(638_000L, 638_500L, 639_000L, 639_500L, 640_000L)) {
+            tv.compose.runOnIdle { player.progress.value = player.progress.value.copy(positionMs = ms) }
+            later(100)
+        }
+        assertThere("skipped")
+        assertFits()
     }
 
     @Test

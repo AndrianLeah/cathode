@@ -18,10 +18,10 @@ private val KINDS = mapOf(
 /** What to ask the service of marked parts for. */
 internal val MARKED_CATEGORIES: Set<String> = KINDS.keys
 
-/** Below this, a part is over before you find the button that skips it. */
-private const val SHORTEST_MS = 5_000L
+/** Below this, to go past a part takes as long as the part. */
+private const val SHORTEST_MS = 1_000L
 
-/** The parts to skip, in order: of a kind, those that overlap or touch are one. */
+/** The marked parts, in order: of a kind, those that overlap or touch are one. */
 internal fun List<SponsorSegment>.toSegments(): List<Segment> = filterNot { it.action == SponsorSegment.ACTION_MUTE }
     .mapNotNull { part -> KINDS[part.category]?.let { Segment(it, part.startMs, part.endMs) } }
     .groupBy { it.kind }

@@ -107,11 +107,16 @@ private class Cards(val count: Int, private var before: Cards? = null) {
     /** How much is left of how it stood before. */
     private val left = Cursor(if (before == null) 0 else 1)
 
-    fun grown(count: Int) = Cards(count, before = if (left.value == 1f) before else this)
+    /** Whether it has begun to give that up, which nothing shows before the next frame. */
+    private var settles = false
+
+    fun grown(count: Int) = Cards(count, before = before?.takeUnless { settles } ?: this)
 
     /** Goes over to how a row of [count] cards stands; [onMove] runs at each step. */
     fun settle(scope: CoroutineScope, onMove: () -> Unit) {
-        if (before != null) left.go(0, scope) {
+        if (before == null) return
+        settles = true
+        left.go(0, scope) {
             if (left.value == 0f) before = null
             onMove()
         }

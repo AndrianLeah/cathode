@@ -135,8 +135,9 @@ internal fun Timeline(state: PlayerState, progress: () -> Progress, seeking: Boo
     val known by remember { derivedStateOf { at().durationMs } }
     val length = if (state.live && !seeking) 0L else known
     val edges = remember(state.chapters, length) { state.chapters.map { it.startMs.partOf(length) }.filterNot(Float::isNaN) }
-    val marks = remember(state.segments, length) {
-        if (length <= 0) emptyList() else state.segments.map { Mark(it.startMs.partOf(length), it.endMs.partOf(length), it.kind) }
+    val parts = remember(state.segments) { state.segments.shown() }
+    val marks = remember(parts, length) {
+        if (length <= 0) emptyList() else parts.map { Mark(it.startMs.partOf(length), it.endMs.partOf(length), it.kind) }
     }
     Column(modifier, Arrangement.spacedBy(Space.step1)) {
         SeekBar(
@@ -147,8 +148,8 @@ internal fun Timeline(state: PlayerState, progress: () -> Progress, seeking: Boo
             handle = seeking,
             modifier = Modifier.fillMaxWidth().testTag("bar"),
         )
-        val part = if (seeking && state.segments.isNotEmpty()) {
-            val here by remember(state.segments) { derivedStateOf { state.segments.at(at().positionMs) } }
+        val part = if (seeking && parts.isNotEmpty()) {
+            val here by remember(parts) { derivedStateOf { parts.at(at().positionMs) } }
             here?.let { stringResource(it.kind.partName) }
         } else null
         SeekTimes({ at().positionMs }, length, handle = seeking, live = state.live, part = part)

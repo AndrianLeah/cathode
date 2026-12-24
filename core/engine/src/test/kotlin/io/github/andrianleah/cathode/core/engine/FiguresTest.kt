@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode.core.engine
 
+import android.icu.text.SimpleDateFormat
 import io.github.andrianleah.cathode.core.model.Figure
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -47,6 +48,20 @@ class FiguresTest {
         assertEquals("Jan 13, 2026", date("Started streaming on Jan 13, 2026"))
         assertEquals("10 nov 2014", date("Pubblicato il 10 nov 2014", Locale.ITALY))
         assertEquals("Nov 10, 2014", date("Nov 10, 2014"))
+    }
+
+    /** The service writes a day as the newest Android does; the one of the TV may use other dots and other spaces. */
+    @Test
+    fun `a day is found where the TV itself writes one a little differently`() {
+        fun old(tag: String, pattern: String, september: String) = SimpleDateFormat(pattern, Locale.forLanguageTag(tag)).apply {
+            dateFormatSymbols = dateFormatSymbols.apply { shortMonths = shortMonths.also { it[8] = september } }
+        }
+        listOf(
+            Triple(old("pt-BR", "d 'de' MMM 'de' y", "set"), "Publicado em 30 de set. de 2010", "30 de set. de 2010"),
+            Triple(old("ru", "d MMM y 'г'.", "сент."), "Дата публикации: 30 сент. 2010\u202Fг.", "30 сент. 2010\u202Fг."),
+            Triple(old("uk", "d MMM y 'р'.", "вер."), "Опубліковано 30 вер. 2010\u202Fр.", "30 вер. 2010\u202Fр."),
+            Triple(old("it", "dd MMM y", "set."), "Pubblicato il giorno 30 set 2010", "30 set 2010"),
+        ).forEach { (format, text, day) -> assertEquals(Figure(text, day), dateIn(text, format)) }
     }
 
     /** What the service says of one video in a language, and the figure in each sentence. */

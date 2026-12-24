@@ -317,7 +317,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
          */
         override fun onOpen() {
             DataSourceGuard.enforce(activity)
-            EngineLanguage.keep()
+            EngineLanguage.keep(activity)
             shown.onOpen()
             loadSegments()
             changed.tryEmit(Kind.History)

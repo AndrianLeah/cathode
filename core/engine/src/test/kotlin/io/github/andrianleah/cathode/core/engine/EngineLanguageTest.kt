@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.liskovsoft.googlecommon.common.locale.LocaleManager
 import com.liskovsoft.sharedutils.locale.LocaleUpdater
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
 import okhttp3.Request
 import okio.Buffer
@@ -39,6 +40,7 @@ class EngineLanguageTest {
         LocaleUpdater(app).run { setPreferredLanguage(null); setPreferredCountry(null) }
         LocaleUpdater.clearCache()
         LocaleManager.unhold()
+        PlayerData.instance(app).lastAudioLanguages.clear()
     }
 
     private fun Request.text() = Buffer().also { body!!.writeTo(it) }.readUtf8()
@@ -91,7 +93,7 @@ class EngineLanguageTest {
             EngineLanguage.set(app, tag)
             YouTubeServiceManager.instance().invalidateCache()
 
-            EngineLanguage.keep()
+            EngineLanguage.keep(app)
 
             assertAsks(tag, "IT")
         }
@@ -105,6 +107,36 @@ class EngineLanguageTest {
             YouTubeServiceManager.instance().invalidateCache()
 
             assertContains(search().text(), "\"acceptLanguage\":\"$language-")
+        }
+    }
+
+    @Test
+    fun `a dubbed video is heard in Cathode's language, whatever the TV's`() {
+        val kept = PlayerData.instance(app)
+        for ((tag, language) in listOf("en" to "en", "pt-BR" to "pt", "zh-TW" to "zh")) {
+            EngineLanguage.set(app, tag)
+
+            assertEquals(language, kept.audioLanguage)
+        }
+        // As for another account, of which the engine keeps this apart.
+        kept.onProfileChanged()
+
+        EngineLanguage.keep(app)
+
+        assertEquals("zh", kept.audioLanguage)
+    }
+
+    @Test
+    fun `once a track was chosen by hand, the language leaves it alone`() {
+        val kept = PlayerData.instance(app)
+        for (chosen in listOf("ja", "")) { // The second: every video in its own language.
+            EngineLanguage.set(app, "en")
+            kept.audioLanguage = chosen
+
+            EngineLanguage.set(app, "de")
+
+            assertEquals(chosen, kept.audioLanguage)
+            kept.lastAudioLanguages.clear()
         }
     }
 

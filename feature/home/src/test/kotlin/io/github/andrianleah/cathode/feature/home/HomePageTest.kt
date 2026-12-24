@@ -1,5 +1,9 @@
 package io.github.andrianleah.cathode.feature.home
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
@@ -135,6 +139,45 @@ class HomePageTest {
             tv.compose.onNodeWithTag("card 1 2").assertIsFocused()
             assertEquals(152f, tv.bounds("picture", inside = "card 1 2").top, 1f)
         }
+    }
+
+    @Test
+    fun `turned on in Settings, Compact home comes back to the card that was left`() {
+        var home by mutableStateOf(true)
+        tv.show {
+            CathodeTheme {
+                val pages = rememberSaveableStateHolder() // As the navigation keeps what a page has saved.
+                if (home) pages.SaveableStateProvider("home") { HomePage(model, onOpen = { opened += it }, onSignIn = { signIns++ }) }
+            }
+        }
+        tv.press(Key.DirectionDown)
+        tv.press(Key.DirectionRight, times = 2)
+
+        tv.compose.runOnIdle { home = false }
+        tv.compose.runOnIdle { settings.setCompactHome(true) }
+        tv.compose.runOnIdle { home = true }
+
+        assertCompactOnItsCard()
+    }
+
+    @Test
+    fun `so it does in an app that had to stop`() {
+        settings.setCompactHome(true)
+        show()
+        tv.press(Key.DirectionDown)
+        tv.press(Key.DirectionRight, times = 2)
+        val place = tv.bounds("card 1 2")
+
+        tv.restore()
+
+        assertCompactOnItsCard()
+        assertEquals(place, tv.bounds("card 1 2"))
+    }
+
+    private fun assertCompactOnItsCard() {
+        tv.compose.onNodeWithTag("card 1 2").assertIsFocused()
+        assertEquals(setOf(380), cardWidths())
+        assertEquals(152f, tv.bounds("picture", inside = "card 1 2").top, 1f)
     }
 
     @Test

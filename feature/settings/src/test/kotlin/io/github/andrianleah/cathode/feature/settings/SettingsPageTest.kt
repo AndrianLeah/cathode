@@ -82,7 +82,7 @@ class SettingsPageTest {
         assertNear(Rect(1136f, 160f, 1448f, 240f), tv.bounds("language Device"), 12f)
         assertEquals(1136f, tv.bounds("language Dutch").left)
         assertEquals(832f, tv.bounds("language Dutch").top)
-        assertEquals(1468f, tv.bounds("language Polish").left)
+        assertEquals(1480f, tv.bounds("language Polish").left) // Past "Português (Brasil)" in bold.
         assertEquals(160f, tv.bounds("language Polish").top)
     }
 

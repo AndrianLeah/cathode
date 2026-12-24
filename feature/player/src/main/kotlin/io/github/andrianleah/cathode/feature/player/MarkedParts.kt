@@ -38,8 +38,8 @@ private const val SAID_MS = 3_000L
 internal fun Progress.endsAt(positionMs: Long): Boolean = durationMs > 0 && positionMs >= durationMs - TO_THE_END_MS
 
 /**
- * What becomes of the marked parts as the video plays: those of a kind that [skips] names are skipped, each once, when the
- * video plays into them from their start and nobody is [aiming]; any other has a button.
+ * What becomes of the marked parts as the video plays: those of a kind that [skips] names are skipped, each once until the
+ * player is left, when the video plays into them from their start and nobody is [aiming]; any other has a button.
  *
  * Whoever moves the video, a jump is known by the readings alone. A video opens at its start and only then goes to where
  * it was left: taken for a jump to the start of its outro, that would throw it to the next video. So until it has played
@@ -61,7 +61,8 @@ internal class MarkedParts(
         private set
 
     private var videoId: String? = null
-    private val done = mutableSetOf<Segment>()
+    /** What has been skipped, and in which video: one whose outro was goes on to the next, and you may go back for it. */
+    private val done = mutableSetOf<Pair<String?, Segment>>()
     private var saying: Job? = null
 
     /** The last reading; null before the first. */
@@ -85,7 +86,6 @@ internal class MarkedParts(
     private fun look(state: PlayerState, progress: Progress) {
         if (state.video?.id != videoId) {
             videoId = state.video?.id
-            done.clear()
             saying?.cancel()
             skipped = null
             opens()
@@ -100,7 +100,7 @@ internal class MarkedParts(
 
         val due = state.segments.filter { it.isDue(progress) }
         val now = due.firstOrNull()?.takeIf { it.startMs <= progress.positionMs }
-        offered = state.segments.at(progress.positionMs)
+        offered = state.segments.shown().at(progress.positionMs)
             ?.takeIf { now == null && it.endMs.coerceAtMost(progress.durationMs) > behind }
         if (now != null && playsOn && state.phase == Phase.Playing && !aiming()) skip(now, due, progress)
     }
@@ -129,7 +129,7 @@ internal class MarkedParts(
     /** Whether it is to be skipped, now or once the video gets there. */
     private fun Segment.isDue(progress: Progress): Boolean {
         val into = if (sought && !progress.endsAt(endMs)) INTO_MS else 0
-        return endMs > progress.positionMs && begun <= startMs + into && kind in skips() && this !in done
+        return endMs > progress.positionMs && begun <= startMs + into && kind in skips() && (videoId to this) !in done
     }
 
     /** Goes past [part], and those [due] that it runs into. */
@@ -137,7 +137,7 @@ internal class MarkedParts(
         var end = part.endMs
         for (next in due) if (next.startMs <= end + APART_MS) {
             end = maxOf(end, next.endMs)
-            done += next
+            done += videoId to next
         }
         // Never the next video: this one ends by itself, and what is read beside it is waited for.
         behind = if (progress.endsAt(end)) progress.durationMs else end

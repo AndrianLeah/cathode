@@ -283,7 +283,52 @@ class MarkedPartsTest {
     }
 
     @Test
-    fun `another video forgets what was skipped`() {
+    fun `gone back to from the next video, an outro that was skipped plays with its button`() {
+        plays(1_715, 1_725)
+        assertCalls("seekTo 1810000")
+        opens("another")
+        phase(Phase.Playing)
+        plays(0, 3)
+
+        opens(checkNotNull(sample.video).id, PlayerSamples.segments)
+        phase(Phase.Playing)
+        skips = setOf(SegmentKind.Outro)
+        plays(0, 3)
+        plays(1_700, 1_725)
+
+        assertCalls()
+        assertEquals(outro, marked.offered)
+    }
+
+    @Test
+    fun `a part too short for a button is skipped if its kind is on, and otherwise nobody hears of it`() {
+        val reminder = part(SegmentKind.Reminder, 190, 194)
+        parts(reminder)
+        skips = emptySet()
+        plays(185, 196)
+        assertCalls()
+
+        skips = setOf(SegmentKind.Reminder)
+        at(185)
+        plays(185, 192)
+        assertCalls("seekTo 194000")
+        assertEquals(reminder, marked.skipped)
+        at(194)
+        at(192)
+        assertEquals(null, marked.offered)
+    }
+
+    @Test
+    fun `nor does it hide the button of the part around it`() {
+        val around = part(SegmentKind.Sponsor, 180, 220)
+        parts(around, part(SegmentKind.Reminder, 190, 194))
+        skips = emptySet()
+        plays(178, 192)
+        assertEquals(around, marked.offered)
+    }
+
+    @Test
+    fun `what was skipped in one video is skipped in another too`() {
         plays(630, 650)
         assertCalls("seekTo 710000")
 

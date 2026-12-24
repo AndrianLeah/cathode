@@ -127,7 +127,7 @@ internal fun LanguagesPane(chosen: Language, open: () -> Boolean, entry: FocusRe
                         Option(
                             language.ownName ?: stringResource(R.string.settings_language_device),
                             chosen = language == chosen, onChoose = { onChoose(language) },
-                            Modifier.testTag("language $language").focusRequester(places.getValue(language)).widthIn(max = SECOND - Space.step4),
+                            Modifier.testTag("language $language").focusRequester(places.getValue(language)).widthIn(max = SECOND - Space.step1),
                             language = language.tag, // So that Chinese and Japanese keep their own shapes.
                         )
                     }
@@ -137,5 +137,5 @@ internal fun LanguagesPane(chosen: Language, open: () -> Boolean, entry: FocusRe
     }
 }
 
-/** Where the second column stands, however long the names in the first: a little before the middle, as drawn. */
-private val SECOND = Size.pane / 2 - Space.step7
+/** Where the second column stands, whichever is chosen: a little before the middle, past the longest name in bold. */
+private val SECOND = Size.pane / 2 - Space.step4

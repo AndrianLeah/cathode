@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.onNodeWithTag
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
@@ -18,6 +20,7 @@ import io.github.andrianleah.cathode.core.testing.FakeSettings
 import io.github.andrianleah.cathode.core.testing.RailSamples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertFits
+import io.github.andrianleah.cathode.core.testing.assertWhole
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,6 +67,24 @@ class LanguagesTest {
     fun `so does every kind of part`() {
         show { SkippingPage(settings) }
         assertRowsFit(7)
+    }
+
+    @Test
+    fun `each language's own name is whole, also as the chosen one`() {
+        showSettings(maya)
+        tv.press(Key.DirectionDown)
+        for (language in Language.entries) {
+            tv.compose.runOnIdle { settings.language.value = language }
+            tv.press(Key.DirectionRight)
+            tv.settle()
+            tv.compose.onNodeWithTag("language $language").assertIsFocused()
+            tv.assertWhole()
+            tv.back()
+        }
+        settings.language.value = Language.Device
+        tv.press(Key.DirectionRight)
+        tv.settle()
+        tv.assertFits { speaks = it }
     }
 
     @Test
