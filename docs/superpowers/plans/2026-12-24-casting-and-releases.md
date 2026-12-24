@@ -54,6 +54,11 @@ under a code: some phones only store the TV and connect at the first cast. Back 
 - Android shows no notification of Cathode's from Android 13 on, since Cathode does not ask for that: Settings says that one
   shows only where it does.
 
+**On the Shield** (2026-12-24, a script in the phone's place): a cast comes over the launcher, over the screen saver, and
+while the Shield sleeps, which wakes the TV: 3.7 s to the picture with only the service running. Alone, as after a restart,
+the service takes 96 MB and next to no processor time. After a video or the pages Cathode keeps 170 to 205 MB, for as long
+as it waits. There Android's permission is on a list of all apps, not on a page of Cathode's own.
+
 **Updates**
 
 - **Looked for** as the pages show, once a day at most, and whenever OK is pressed on the row. Never by the service.
