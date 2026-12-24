@@ -23,8 +23,12 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
@@ -32,6 +36,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.model.Badge
@@ -40,6 +45,7 @@ import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
+import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -47,6 +53,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowTrace
 
 @RunWith(RobolectricTestRunner::class)
 class VideoRowsTest {
@@ -60,6 +67,7 @@ class VideoRowsTest {
     /** The keys the rows had no use for. */
     private val passed = mutableListOf<Key>()
     private var resting by mutableStateOf(true)
+    private var size by mutableStateOf(CardSize.Default)
 
     private fun video(id: String, watched: Float? = null) =
         Video(id, "Video $id", "Channel", "1K views", Badge.Text("1:00"), watched, null)
@@ -67,12 +75,13 @@ class VideoRowsTest {
     private fun row(title: String, count: Int, from: Int = 0) =
         VideoRow(title, List(count) { video("$title ${it + from}") })
 
-    private fun show(rows: List<VideoRow> = this.rows) {
+    private fun show(rows: List<VideoRow> = this.rows, size: CardSize = CardSize.Default) {
         this.rows = rows
+        this.size = size
         tv.show {
             CathodeTheme {
                 state = rememberRowsState()
-                VideoRows(this.rows, state, onOpen = { opened += it }, onNearEnd = { nearEnds += it })
+                VideoRows(this.rows, state, onOpen = { opened += it }, onNearEnd = { nearEnds += it }, size = this.size)
             }
         }
     }
@@ -420,7 +429,7 @@ class VideoRowsTest {
                 state = rememberRowsState()
                 VideoRows(rows, state, onOpen = {}, onNearEnd = {})
                 cards.forEach { (row, card) ->
-                    Box(Modifier.size(1.dp).graphicsLayer { translationX = state.focusOf(row, card) + state.asideOf(row, card); drawn += row to card })
+                    Box(Modifier.size(1.dp).graphicsLayer { translationX = state.look(row, card).run { focus + aside }; drawn += row to card })
                 }
             }
         }
@@ -446,6 +455,227 @@ class VideoRowsTest {
         tv.press(Key.DirectionRight)
         assertFocused(0, 5)
         assertEquals(712f, picture(0, 5).left, 1f)
+    }
+
+    /** Where the pictures of the first row begin that the page has, by their places. */
+    private fun lefts() = (0..14).filter { tv.placed(hasTestTag(card(0, it))).isNotEmpty() }.associateWith { picture(0, it).left }
+
+    private fun furthest(before: Map<Int, Float>, after: Map<Int, Float>) =
+        before.keys.intersect(after.keys).maxOf { abs(after.getValue(it) - before.getValue(it)) }
+
+    /**
+     * Lets a row of five grow on its card at [from], or half way from there to the next, and then goes on: [down] or to the
+     * [right]. No key is pressed, since for the length of one a test goes through several frames at once.
+     */
+    private fun assertGrowsWithoutAJump(from: Int, onTheWay: Boolean, down: Int, right: Int, atMost: Float) {
+        val what = "from $from${if (onTheWay) " and a half" else ""}, then $down down and $right right"
+        tv.compose.runOnIdle { rows = listOf(row("a", 5), row("b", 5)) }
+        tv.compose.runOnIdle { state.toStart() }
+        tv.press(Key.DirectionRight, times = from)
+        tv.compose.waitForIdle()
+        tv.compose.mainClock.autoAdvance = false
+        if (onTheWay) {
+            tv.compose.runOnUiThread { state.move(cardsRight = 1) }
+            while (state.look(0, from).focus > 0.5f) tv.compose.mainClock.advanceTimeByFrame()
+        }
+
+        var last = lefts()
+        fun assertAFrameMoves(atMost: Float) {
+            tv.compose.mainClock.advanceTimeByFrame()
+            val now = lefts()
+            assertTrue(furthest(last, now) < atMost, "$what: ${furthest(last, now)}")
+            last = now
+        }
+        tv.compose.runOnUiThread { rows = listOf(row("a", 15), row("b", 5)) }
+        repeat(2) { assertAFrameMoves(if (onTheWay) atMost / 2 else 1f) } // By the second one the page has heard of it.
+        assertTrue(tv.compose.runOnUiThread { state.move(down, right) }, what)
+        repeat(50) { assertAFrameMoves(atMost) }
+        tv.compose.mainClock.autoAdvance = true
+    }
+
+    @Test
+    fun `a row that grows while you are at its end does not jump, wherever you go next`() {
+        show(listOf(row("a", 5), row("b", 5)))
+        for ((cards, halfAStep) in listOf(CardSize.Default to 268f, CardSize.Compact to 210f)) {
+            tv.compose.runOnIdle { size = cards }
+            for ((down, right) in listOf(0 to 1, 0 to -1, 1 to 0)) {
+                assertGrowsWithoutAJump(from = 4, onTheWay = false, down, right, atMost = halfAStep)
+                assertGrowsWithoutAJump(from = 3, onTheWay = false, down, right, atMost = halfAStep)
+                assertGrowsWithoutAJump(from = 3, onTheWay = true, down, right, atMost = halfAStep)
+            }
+        }
+    }
+
+    /** Where the pictures of the first row begin and end, across. */
+    private fun assertAcross(vararg sides: Pair<Float, Float>) = sides.forEachIndexed { card, (left, right) ->
+        val at = picture(0, card)
+        assertEquals(left, at.left, 1f, "$card")
+        assertEquals(right, at.right, 1f, "$card")
+    }
+
+    /** Two rows of Compact cards, the first with some of its videos watched. */
+    private fun showCompact(count: Int = 6) =
+        show(listOf(VideoRow("a", List(count) { video("a $it", watched = 0.5f) }), row("b", count)), CardSize.Compact)
+
+    @Test
+    fun `Compact cards stand as drawn, and the two beside the one with the focus give it their width`() {
+        showCompact()
+        assertAcross(176f to 636f, 676f to 1016f, 1056f to 1396f, 1436f to 1816f, 1856f to 2236f)
+
+        tv.press(Key.DirectionRight)
+
+        assertFocused(0, 1)
+        assertAcross(176f to 516f, 556f to 1016f, 1056f to 1396f, 1436f to 1816f, 1856f to 2236f)
+        assertNear(Rect(556f, 152f, 1016f, 411f), picture(0, 1))
+        assertNear(Rect(176f, 152f, 516f, 343f), picture(0, 0))
+        repeat(5) { assertNear(Rect(176f + it * 420f, 747f, 556f + it * 420f, 961f), picture(1, it)) }
+    }
+
+    @Test
+    fun `a Compact row ends at the same margin, the focus in its fourth place`() {
+        showCompact()
+        tv.press(Key.DirectionRight, times = 2)
+        assertEquals(556f, picture(0, 2).left, 1f)
+
+        tv.press(Key.DirectionRight, times = 3)
+
+        assertFocused(0, 5)
+        assertNear(Rect(1364f, 152f, 1824f, 411f), picture(0, 5))
+        assertEquals(listOf(340f, 340f), listOf(3, 4).map { picture(0, it).width })
+    }
+
+    @Test
+    fun `Compact cards come one with each frame too, the five that show`() {
+        fun there() = made(rows = 1, cards = 7).map { (_, card) -> card }
+        tv.compose.mainClock.autoAdvance = false
+        show(listOf(row("a", 40)), CardSize.Compact)
+        assertEquals(listOf(0), there())
+
+        val coming = List(8) { tv.compose.mainClock.advanceTimeByFrame().run { there().size } }
+        assertTrue((listOf(1) + coming).zipWithNext().all { (before, after) -> after - before in 0..1 }, "$coming")
+        assertEquals(listOf(0, 1, 2, 3, 4), there())
+    }
+
+    @Test
+    fun `a Compact row asks for more one card earlier, since it shows one more`() {
+        show(listOf(row("a", 10)), CardSize.Compact)
+        tv.press(Key.DirectionRight, times = 3)
+        tv.compose.runOnIdle { assertEquals(emptyList(), nearEnds.toList()) }
+
+        tv.press(Key.DirectionRight)
+        tv.compose.runOnIdle { assertEquals(listOf(0), nearEnds.toList()) }
+    }
+
+    /** How wide the words at rest are laid out in the cards that are there, of all [rows] or of those said. */
+    private fun wordsWidths(vararg rows: Int): Set<Int> = tv.placed(hasTestTag("title") and hasAnyAncestor(hasTestTag("at rest")))
+        .filter { title -> rows.isEmpty() || rows.any { row -> (0..40).any { title.isIn(card(row, it)) } } }.map { it.size.width }.toSet()
+
+    private fun SemanticsNode.isIn(tag: String): Boolean =
+        generateSequence(this) { it.parent }.any { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+
+    @Test
+    fun `the words of the row with the focus are all as narrow as beside it, whatever goes along it`() {
+        show(List(40) { row("r$it", 40) }, CardSize.Compact)
+        assertEquals(setOf(340) to setOf(380), wordsWidths(0) to wordsWidths(1))
+
+        tv.compose.mainClock.autoAdvance = false
+        for (key in listOf(Key.DirectionRight, Key.DirectionLeft)) {
+            tv.compose.onRoot().performKeyInput {
+                keyDown(key)
+                advanceEventTime(900)
+            }
+            assertTrue(state.key.runs)
+            repeat(6) {
+                assertEquals(setOf(340), wordsWidths(0))
+                tv.compose.mainClock.advanceTimeByFrame()
+            }
+            tv.compose.onRoot().performKeyInput { keyUp(key) }
+            repeat(20) {
+                assertEquals(setOf(340), wordsWidths(0))
+                tv.compose.mainClock.advanceTimeByFrame()
+            }
+        }
+    }
+
+    @Test
+    fun `while Down or Up is held the words stay as they are at rest, and get narrow where it stops`() {
+        show(List(40) { row("r$it", 5) }, CardSize.Compact)
+        for (key in listOf(Key.DirectionDown, Key.DirectionUp)) {
+            tv.compose.mainClock.autoAdvance = false
+            tv.compose.onRoot().performKeyInput {
+                keyDown(key)
+                advanceEventTime(900)
+            }
+            repeat(6) {
+                tv.compose.mainClock.advanceTimeByFrame()
+                assertEquals(setOf(380), wordsWidths())
+            }
+            tv.compose.onRoot().performKeyInput { keyUp(key) }
+            tv.compose.mainClock.autoAdvance = true
+            tv.compose.waitForIdle()
+            assertEquals(setOf(340), wordsWidths(state.activeRow))
+            assertEquals(setOf(380), wordsWidths(state.activeRow + 1))
+        }
+    }
+
+    @Test
+    fun `cards of another size stand in the same places, with the focus where it was`() {
+        show(List(5) { row("row $it", 10) })
+        tv.press(Key.DirectionDown, times = 3)
+        tv.press(Key.DirectionRight, times = 5)
+
+        tv.compose.runOnIdle { size = CardSize.Compact }
+
+        assertFocused(3, 5)
+        assertNear(Rect(556f, 152f, 1016f, 411f), picture(3, 5))
+        assertEquals(152f + 567f, picture(4, 0).top, 1f)
+        assertEquals(1, tv.placed(hasTestTag("with the focus")).size)
+
+        tv.compose.runOnIdle { size = CardSize.Default }
+        assertFocused(3, 5)
+        assertNear(Rect(712f, 152f, 1296f, 481f), picture(3, 5))
+        tv.press(Key.DirectionUp)
+        assertFocused(2, 0)
+    }
+
+    @Test
+    fun `a step along Compact cards is drawn again only by those it changes`() {
+        val drawn = mutableSetOf<Int>()
+        rows = listOf(row("a", 9))
+        tv.show {
+            CathodeTheme {
+                state = rememberRowsState()
+                VideoRows(rows, state, onOpen = {}, onNearEnd = {}, size = CardSize.Compact)
+                repeat(9) { card ->
+                    Box(Modifier.size(1.dp).graphicsLayer { translationX = state.look(0, card).run { focus + squeeze + aside }; drawn += card })
+                }
+            }
+        }
+        tv.press(Key.DirectionRight, times = 3)
+        tv.compose.waitForIdle()
+        drawn.clear()
+
+        tv.press(Key.DirectionRight)
+        tv.compose.waitForIdle()
+
+        assertEquals(setOf(2, 3, 4, 5, 6), drawn) // The last as the spring runs a little past its end.
+    }
+
+    /** How many texts Compose measures during [moving]. */
+    private fun textsMeasured(moving: () -> Unit): Int {
+        fun soFar() = ShadowTrace.getPreviousSections().count { it.startsWith("Text") && it.endsWith(":measure") }
+        tv.compose.waitForIdle()
+        val before = soFar()
+        moving()
+        tv.compose.waitForIdle()
+        return soFar() - before
+    }
+
+    @Test
+    fun `along a Compact row nothing is measured but the larger words of the card that gets the focus`() {
+        show(listOf(row("a", 9)), CardSize.Compact)
+        assertEquals(3, textsMeasured { tv.press(Key.DirectionRight) })
+        assertEquals(3, textsMeasured { tv.press(Key.DirectionLeft) })
     }
 
     @Test

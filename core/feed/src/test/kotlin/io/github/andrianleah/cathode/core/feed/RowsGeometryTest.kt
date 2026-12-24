@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.core.feed
 
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -10,8 +11,8 @@ import kotlin.test.assertEquals
 class RowsGeometryTest {
     private val drawings = Density(2f)
 
-    private fun rowScrolls(count: Int, focused: IntRange, start: Dp = Space.pageStart) =
-        with(drawings) { focused.map { rowScroll(it, count, videoSizes(start)) } }
+    private fun rowScrolls(count: Int, focused: IntRange, start: Dp = Space.pageStart, size: CardSize = CardSize.Default) =
+        with(drawings) { focused.map { rowScroll(it, count, videoSizes(size, start)) } }
 
     @Test
     fun `from the third card on a row brings the focus to the second place`() {
@@ -31,16 +32,28 @@ class RowsGeometryTest {
     }
 
     @Test
+    fun `a Compact row goes by its own cards, and keeps no room for the last to grow, since two beside it give that`() {
+        assertEquals(listOf(0f, 0f, 420f, 840f, 1260f), rowScrolls(count = 15, 0..4, size = CardSize.Compact))
+        assertEquals(listOf(0f, 0f, 412f, 412f, 412f), rowScrolls(count = 5, 0..4, size = CardSize.Compact))
+        assertEquals(listOf(0f, 0f, 0f, 0f), rowScrolls(count = 4, 0..3, size = CardSize.Compact))
+    }
+
+    @Test
     fun `a row is as tall as its largest card, its title and the way to the next`() {
         with(drawings) {
-            assertEquals(689f, rowHeight(hasWave = true))
-            assertEquals(661f, rowHeight(hasWave = false))
+            assertEquals(689f, rowHeight(CardSize.Default, hasWave = true))
+            assertEquals(661f, rowHeight(CardSize.Default, hasWave = false))
+            assertEquals(595f, rowHeight(CardSize.Compact, hasWave = true))
+            assertEquals(567f, rowHeight(CardSize.Compact, hasWave = false))
         }
     }
 
     @Test
     fun `without a title a row is as much lower, and as far from the next`() {
-        with(drawings) { assertEquals(661f - 104f, rowHeight(hasWave = false, hasTitle = false)) }
+        with(drawings) {
+            assertEquals(661f - 104f, rowHeight(CardSize.Default, hasWave = false, hasTitle = false))
+            assertEquals(463f, rowHeight(CardSize.Compact, hasWave = false, hasTitle = false))
+        }
     }
 
     @Test

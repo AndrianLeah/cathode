@@ -6,6 +6,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.feed.FeedPage
 import io.github.andrianleah.cathode.core.feed.rememberRowsState
 import io.github.andrianleah.cathode.core.model.Video
@@ -17,5 +18,11 @@ internal fun HomePage(model: HomeViewModel, onOpen: (Video) -> Unit, onSignIn: (
     val away by remember(state) { derivedStateOf { !state.atStart } }
     BackHandler(enabled = away) { state.toStart() }
     val invitation by model.invitation.collectAsStateWithLifecycle()
-    FeedPage(model.feed, onOpen, state = state, above = remember(invitation, onSignIn) { invitation?.let { signInLine(it, onSignIn) } })
+    val compact by model.compact.collectAsStateWithLifecycle()
+    FeedPage(
+        model.feed, onOpen,
+        state = state,
+        above = remember(invitation, onSignIn) { invitation?.let { signInLine(it, onSignIn) } },
+        size = if (compact) CardSize.Compact else CardSize.Default,
+    )
 }

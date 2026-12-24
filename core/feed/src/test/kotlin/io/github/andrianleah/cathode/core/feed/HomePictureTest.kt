@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.component.RailItem
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
@@ -28,15 +29,21 @@ class HomePictureTest {
     private var railOpen by mutableStateOf(false)
 
     /** Shows [rows] with the focus on the second card, once that has its picture's tone. */
-    private fun show(rows: List<VideoRow>, section: Int, items: List<RailItem> = RailSamples.english) {
+    private fun show(
+        rows: List<VideoRow>,
+        section: Int,
+        items: List<RailItem> = RailSamples.english,
+        size: CardSize = CardSize.Default,
+        tone: Rect = Rect(701f, 400f, 710f, 420f),
+    ) {
         tv.show {
             CathodeTheme {
-                VideoRows(rows, rememberRowsState(), onOpen = {}, onNearEnd = {})
+                VideoRows(rows, rememberRowsState(), onOpen = {}, onNearEnd = {}, size = size)
                 Rail(items, section, railOpen, onSelect = {})
             }
         }
         tv.press(Key.DirectionRight)
-        tv.waitForTone(Rect(701f, 400f, 710f, 420f))
+        tv.waitForTone(tone)
     }
 
     @Test
@@ -48,6 +55,12 @@ class HomePictureTest {
         railOpen = true
         tv.savePicture("02-home-rail-open")
         tv.savePicture("42-focus-home-with-the-rail-open")
+    }
+
+    @Test
+    fun `Compact home is drawing 04`() {
+        show(Samples.compactHome, section = 2, size = CardSize.Compact, tone = Rect(545f, 340f, 554f, 360f))
+        tv.savePicture("04-home-compact-home")
     }
 
     @Test

@@ -41,7 +41,7 @@
   `stringResource`, `LocalResources` and `LocalConfiguration`, never from a context's own resources, which speak the TV's.
 - **What is set belongs to the account in use** (`KeptSettings` behind `Settings` of `:core:model`): it is known at once,
   and another account's is in place before anybody hears of the account.
-- **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.focusOf`.
+- **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.look`.
 - **What can take the focus never stands around what can:** Compose would spend Back on moving the focus out to it, and
   the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.
 - **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--player` over a video that
