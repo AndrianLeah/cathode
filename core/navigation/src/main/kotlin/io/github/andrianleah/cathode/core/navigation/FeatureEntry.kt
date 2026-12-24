@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.core.navigation
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 
@@ -14,7 +15,11 @@ interface FeatureEntry {
     val railEntry: RailEntry? get() = null
 
     /** Adds the feature's pages to the app's navigation. */
-    fun NavGraphBuilder.register(navController: NavController)
+    fun NavGraphBuilder.register(navController: NavController) = Unit
+
+    /** What the feature has to ask whichever page shows, over that and over the rail: in [StandsOver]. */
+    @Composable
+    fun Over() = Unit
 }
 
 /** An item of the rail, and the page it opens. [order] is its place in the drawings, from the top. */

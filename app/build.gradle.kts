@@ -10,12 +10,15 @@ val releaseAbis = (findProperty("cathode.abis") as String? ?: "arm64-v8a,armeabi
 // Splits apply to every variant, so they are on only when a release is built: the debug APK stays one file for
 // every ABI, app-debug.apk, which the emulator and scripts/smoke.sh install.
 val buildingRelease = gradle.startParameter.taskNames.any { it.contains("Release") }
+// A release's tag gives the version (-Pcathode.version=1.0.0 from the tag v1.0.0); other builds are 0.1.0.
+val cathodeVersion = providers.gradleProperty("cathode.version").getOrElse("0.1.0")
+val releaseKey = releaseKey(providers, rootProject.layout.projectDirectory.file("signing.properties"))
 
 android {
     defaultConfig {
         applicationId = "io.github.andrianleah.cathode"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = versionCodeOf(cathodeVersion)
+        versionName = cathodeVersion
     }
     splits {
         abi {
@@ -29,13 +32,37 @@ android {
     packaging {
         jniLibs { useLegacyPackaging = true }
     }
+    signingConfigs {
+        if (releaseKey != null) {
+            create("release") {
+                storeType = "pkcs12"
+                storeFile = releaseKey.store
+                storePassword = releaseKey.password
+                keyAlias = releaseKey.alias
+                keyPassword = releaseKey.password
+            }
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Local builds only: the release key comes with the releases plan.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseKey != null) "release" else "debug")
+        }
+    }
+}
+
+// Said by the build's task, not as this script is read: a reused configuration cache does not read it again.
+if (releaseKey == null) {
+    tasks.configureEach {
+        if (name == "assembleRelease") {
+            doLast {
+                logger.warn(
+                    "Cathode's release is signed with the debug key: not for publishing " +
+                        "(no CATHODE_KEYSTORE or signing.properties, see RELEASING.md)",
+                )
+            }
         }
     }
 }
@@ -45,6 +72,7 @@ dependencies {
     implementation(project(":core:engine"))
     implementation(project(":core:model"))
     implementation(project(":core:navigation"))
+    implementation(project(":core:update"))
     implementation(project(":feature:account"))
     implementation(project(":feature:channel"))
     implementation(project(":feature:home"))
@@ -54,6 +82,7 @@ dependencies {
     implementation(project(":feature:search"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:subscriptions"))
+    implementation(project(":feature:update"))
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.coroutines.android)

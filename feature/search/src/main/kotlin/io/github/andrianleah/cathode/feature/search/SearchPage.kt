@@ -37,6 +37,7 @@ import io.github.andrianleah.cathode.core.feed.cardsTop
 import io.github.andrianleah.cathode.core.feed.rememberRowsState
 import io.github.andrianleah.cathode.core.model.Card
 import io.github.andrianleah.cathode.core.navigation.SearchKey
+import io.github.andrianleah.cathode.core.navigation.Undisturbed
 
 /** From the page's top to what is under the headline: the keyboard, or the results. */
 private val HEADLINE = queryHeight + Space.step8
@@ -81,6 +82,7 @@ internal fun SearchPage(model: SearchModel, ear: Ear, searchKey: SearchKey, onOp
         searchKey.pressed.collect { if (it && searchKey.take()) if (ear.isThere) listen() else toKeyboard() }
     }
     BackHandler(enabled = !typing, onBack = ::toKeyboard)
+    if (way != Way.Keys) Undisturbed() // You speak, or type on a keyboard whose keys Cathode does not hear.
     Box(
         Modifier.fillMaxSize().onKeyEvent { event ->
             when {

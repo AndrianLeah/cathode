@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_ready">Cathode %1$s 已准备就绪</string>
+    <string name="update_now">立即更新</string>
+    <string name="update_later">稍后</string>
+    <string name="update_downloading">正在更新到 Cathode %1$s</string>
+    <string name="update_progress">%1$d / %2$d MB</string>
+    <string name="update_cancel">取消</string>
+    <string name="update_allow">允许 Cathode 安装更新</string>
+    <string name="update_allow_body">Android 需要你允许一次：在电视设置的“安装未知应用”中开启 Cathode，然后重新打开 Cathode。</string>
+    <string name="update_settings">打开电视设置</string>
+    <string name="update_not_now">暂时不用</string>
+    <string name="update_failed">更新未成功</string>
+    <string name="update_failed_body">Cathode %1$s 仍保持原样。</string>
+    <string name="update_again">重试</string>
+</resources>

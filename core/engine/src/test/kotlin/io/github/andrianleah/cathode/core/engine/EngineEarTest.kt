@@ -30,4 +30,15 @@ class EngineEarTest {
         assertEquals(1, heard.size)
         assertSame(metadata, heard.single())
     }
+
+    @Test
+    fun `it hears of a video before the engine opens its screen`() {
+        val asked = mutableListOf<EngineVideo>()
+        EngineEar(heard::add, asked::add).joinTo(presenter)
+        val video = engineVideo("a")
+
+        presenter.openVideo(video)
+
+        assertSame(video, asked.single())
+    }
 }

@@ -24,6 +24,7 @@ import io.github.andrianleah.cathode.core.model.Lists
 import io.github.andrianleah.cathode.core.model.Search
 import io.github.andrianleah.cathode.core.model.Settings
 import io.github.andrianleah.cathode.core.model.VideoOpener
+import io.github.andrianleah.cathode.core.update.Version
 import kotlinx.coroutines.MainScope
 import javax.inject.Singleton
 
@@ -81,6 +82,8 @@ internal object EngineModule {
     fun settings(settings: KeptSettings): Settings = settings
 
     @Provides
-    fun version(@ApplicationContext context: Context) =
-        AppVersion(context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty())
+    fun version(@ApplicationContext context: Context): AppVersion {
+        val name = installedVersionName(context)
+        return AppVersion(Version.parse(name)?.shown ?: name)
+    }
 }

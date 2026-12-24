@@ -30,10 +30,7 @@ object EngineSetup {
         EngineLanguage.set(app, language)
         // As MainApplication: connections are not reused across the service's endpoints.
         System.setProperty("http.keepAlive", "false")
-        ViewManager.instance(app).apply {
-            setRoot(root)
-            register(PlaybackView::class.java, playback, root)
-        }
+        screens(app, root, playback)
         ExoMediaSourceFactory.installSabrLiveHead()
         DataSourceGuard.enforce(app)
         // The engine would skip the marked parts by itself, and say so in its own look: Cathode shows them, and skips them
@@ -42,5 +39,14 @@ object EngineSetup {
         // As SplashPresenter, before any screen asks for content: fetches the app info, the player data and the
         // PoToken in the background.
         YouTubeServiceManager.instance().warmUpCacheIfNeeded()
+    }
+
+    /** What the engine opens by itself: the player, while [PlayerGate] lets it. */
+    internal fun screens(app: Application, root: Class<out Activity>, playback: Class<out Activity>) {
+        val views = ViewManager.instance(app)
+        views.setRoot(root)
+        EnginePlayback.gate.allow = { on ->
+            if (on) views.register(PlaybackView::class.java, playback, root) else views.unregister(PlaybackView::class.java)
+        }
     }
 }

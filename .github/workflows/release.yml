@@ -1,0 +1,115 @@
+# A tag vX.Y.Z on main is a release: every check, the release APKs signed with the release key and built with the tag's
+# version, published as a GitHub release whose notes are the tag's message. Cathode's updater reads that release. See
+# RELEASING.md. Only the job that publishes can write to the repository; it gets the APKs and the notes from the one
+# that builds.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # The whole history, to see that the tag is on main.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag is on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main: a release is cut from main"
+            exit 1
+          fi
+      - name: Notes
+        run: |
+          # Checkout leaves a lightweight copy of the tag: fetch the annotated one for its message.
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          if [ "$(git cat-file -t "refs/tags/$GITHUB_REF_NAME")" != tag ]; then
+            echo "::error::$GITHUB_REF_NAME is not an annotated tag: its message is the release's notes (RELEASING.md)"
+            exit 1
+          fi
+          git for-each-ref "refs/tags/$GITHUB_REF_NAME" --format='%(contents)' > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '^- ' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::$GITHUB_REF_NAME says nothing new: its message needs lines that start with '- '"
+            exit 1
+          fi
+      # Said now, not after the build; the key itself is written out only once the engine, built by another project's
+      # scripts, is there.
+      - name: The release key is set
+        env:
+          HAS_KEY: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.RELEASE_STORE_PASSWORD != '' }}
+        run: |
+          if [ "$HAS_KEY" != true ]; then
+            echo "::error::Secrets RELEASE_KEYSTORE_BASE64 and RELEASE_STORE_PASSWORD are needed to sign a release"
+            exit 1
+          fi
+      # Before the engine's build, so that both builds share Gradle's cache.
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: ./.github/actions/engine
+      - name: Release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        # A secret set from Windows may end in a carriage return, which --ignore-garbage passes over.
+        run: echo "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/release.p12"
+      - name: Checks and build
+        env:
+          CATHODE_KEYSTORE: ${{ runner.temp }}/release.p12
+          CATHODE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+        run: CATHODE_VERSION="${GITHUB_REF_NAME#v}" scripts/check.sh
+      - name: Forget the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
+      # The names releases/latest/download/<name> always finds.
+      - name: Name the APKs
+        run: |
+          mkdir release
+          for abi in arm64-v8a armeabi-v7a; do
+            cp "app/build/outputs/apk/release/app-$abi-release.apk" "release/cathode-$abi.apk"
+          done
+          cp "$RUNNER_TEMP/notes.md" release/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+          # "Re-run all jobs" after a failed publish uploads it again.
+          overwrite: true
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "::error::$GITHUB_REF_NAME already has a release: a release is never replaced, tag the next version"
+            exit 1
+          fi
+          # A lower tag, mistyped or built more slowly than the next, would take the latest release's place.
+          if ! latest=$(gh release view --json tagName --jq .tagName 2> error.txt); then
+            if ! grep -q "release not found" error.txt; then
+              echo "::error::The last release could not be read: $(cat error.txt)"
+              exit 1
+            fi
+            latest=
+          fi
+          if [ -n "$latest" ] && [ "$(printf '%s\n' "$latest" "$GITHUB_REF_NAME" | sort -V | tail -1)" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::$GITHUB_REF_NAME is lower than $latest, the last release"
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" cathode-arm64-v8a.apk cathode-armeabi-v7a.apk --verify-tag \
+            --title "Cathode ${GITHUB_REF_NAME#v}" --notes-file notes.md

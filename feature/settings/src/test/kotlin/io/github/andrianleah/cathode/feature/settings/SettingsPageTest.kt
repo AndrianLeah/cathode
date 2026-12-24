@@ -1,28 +1,35 @@
 package io.github.andrianleah.cathode.feature.settings
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
+import io.github.andrianleah.cathode.core.designsystem.component.Choice
+import io.github.andrianleah.cathode.core.designsystem.component.Question
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.model.Account
 import io.github.andrianleah.cathode.core.model.AccountsState
-import io.github.andrianleah.cathode.core.model.AppVersion
 import io.github.andrianleah.cathode.core.model.Language
 import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.model.locale
+import io.github.andrianleah.cathode.core.navigation.LocalOverPages
+import io.github.andrianleah.cathode.core.navigation.OverPages
+import io.github.andrianleah.cathode.core.navigation.StandsOver
+import io.github.andrianleah.cathode.core.navigation.under
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
 import io.github.andrianleah.cathode.core.testing.FakeSettings
@@ -53,7 +60,7 @@ class SettingsPageTest {
             val language by settings.language.collectAsState()
             CathodeTheme {
                 WithLanguage(language.locale(Locale.ENGLISH)) {
-                    SettingsPage(settings, accounts, AppVersion("0.1.0"), onAccounts = { opened += "accounts" }, onSkipping = { opened += "skipping" })
+                    Page(settings, accounts, onOpen = { opened += it })
                 }
             }
         }
@@ -62,21 +69,17 @@ class SettingsPageTest {
     private fun press(keys: List<Key>) = keys.forEach { tv.press(it) }
     private fun letters(within: Rect, color: Color = SysColor.onSurface) = tv.drawn(within) { it == color }
 
-    /** What stands beside the rows, once the one before has gone. */
-    private fun beside(): List<String> {
-        tv.settle()
-        return tv.placed(hasAnyAncestor(hasTestTag("pane")) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
-            .map { it.config[SemanticsProperties.Text].single().text }
-    }
+    private fun beside() = tv.beside()
 
     @Test
     fun `everything is where it is drawn`() {
         show()
         tv.settle()
         assertNear(Rect(177f, 65f, 441f, 118f), letters(Rect(100f, 0f, 1900f, 140f)), 6f)
-        listOf("Accounts", "Language", "Compact", "Skipping", "About").forEachIndexed { index, row ->
+        listOf("Accounts", "Language", "Compact", "Skipping", "Link", "Wake", "Updates", "About").forEachIndexed { index, row ->
             assertNear(Rect(176f, 152f + 96 * index, 1072f, 248f + 96 * index), tv.bounds("row $row"))
         }
+        assertTrue(tv.bounds("row About").bottom <= 1080f - 65f, "the last row is as far from the edge as the title")
         assertEquals(Offset(1136f, 152f), tv.bounds("line 0").topLeft)
         tv.press(Key.DirectionDown)
         assertNear(Rect(1136f, 160f, 1448f, 240f), tv.bounds("language Device"), 12f)
@@ -105,8 +108,20 @@ class SettingsPageTest {
         assertEquals(listOf("Goes past the parts of a video that its viewers have marked. You choose which."), beside())
 
         tv.press(Key.DirectionDown)
+        assertEquals("Link a phone", tv.focused())
+        assertEquals(1, beside().size)
+
+        tv.press(Key.DirectionDown)
+        assertEquals("Wake up for a cast", tv.focused())
+        assertEquals("Link a phone first.", beside().last())
+
+        tv.press(Key.DirectionDown)
+        assertEquals("Updates, Version 1.0", tv.focused())
+        assertEquals(1, beside().size)
+
+        tv.press(Key.DirectionDown)
         assertEquals("About", tv.focused())
-        assertEquals("Cathode 0.1.0", beside().first())
+        assertEquals("Cathode 1.0", beside().first())
         assertTrue(beside().any { "SponsorBlock" in it && "CC BY-NC-SA 4.0" in it })
         assertTrue(beside().any { "SmartTube" in it })
 
@@ -122,7 +137,8 @@ class SettingsPageTest {
         tv.press(Key.DirectionDown, times = 3)
         tv.press(Key.DirectionCenter)
         assertEquals(listOf("accounts", "skipping"), opened)
-        press(listOf(Key.DirectionDown, Key.DirectionCenter))
+        tv.press(Key.DirectionDown, times = 4)
+        tv.press(Key.DirectionCenter)
         assertEquals(listOf("accounts", "skipping"), opened)
         assertEquals("About", tv.focused())
     }
@@ -260,11 +276,54 @@ class SettingsPageTest {
     }
 
     @Test
+    fun `a step makes again only the row it leaves and the one it comes to`() {
+        show()
+        tv.settle()
+        repeat(7) { step ->
+            val made = tv.composed("ListRow") {
+                tv.press(Key.DirectionDown)
+                tv.settle()
+            }
+            assertTrue(made <= 2, "$made rows with step ${step + 1}")
+        }
+    }
+
+    @Test
     fun `another language changes the words where they are`() {
         show()
         tv.press(Key.DirectionDown)
         tv.compose.runOnIdle { settings.setLanguage(Language.Japanese) }
         assertEquals("日本語", tv.focused().substringAfter(", "))
         assertEquals("日本語", beside().single { it == "日本語" })
+    }
+
+    /** Whoever comes to the languages begins with the chosen one; whoever comes back to them does not. */
+    @Test
+    fun `what stood over the page gives the focus back to the very language it was on`() {
+        var asks by mutableStateOf(false)
+        settings = FakeSettings()
+        tv.show {
+            val over = remember { OverPages() }
+            CompositionLocalProvider(LocalOverPages provides over) {
+                CathodeTheme {
+                    Box(Modifier.under(over)) { Page(settings) }
+                    StandsOver(asks) { Question("Now?", "", Choice("Yes") {}, null, onDismiss = {}) }
+                }
+            }
+        }
+        press(listOf(Key.DirectionDown, Key.DirectionRight, Key.DirectionDown, Key.DirectionDown))
+        tv.settle()
+        val on = tv.focused()
+        assertTrue("(" !in on && on != "Yes", on)
+
+        tv.compose.runOnIdle { asks = true }
+        tv.settle()
+        assertEquals("Yes", tv.focused())
+        tv.compose.runOnIdle { asks = false }
+        tv.settle()
+        assertEquals(on, tv.focused())
+        assertEquals(Language.Device, settings.language.value)
+        tv.back()
+        assertEquals("Language, English", tv.focused())
     }
 }

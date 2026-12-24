@@ -7,9 +7,28 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <!--
+        For casts from a phone, once one is linked and a cast is to open Cathode (Settings): to start with the TV; to keep
+        listening behind other apps, for which Android wants a kind of service, and of a connected device's a permission
+        such as the network's; and to come to the front, which since Android 10 only an app that may draw over the others
+        does. The last is given in the TV's settings, and Cathode looks whether this TV has a screen for it.
+    -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <queries>
+        <intent>
+            <action android:name="android.settings.action.MANAGE_OVERLAY_PERMISSION" />
+        </intent>
+    </queries>
+
+    <!--
         largeHeap: the engine's buffer sizes and out-of-memory fixes assume the large heap, as in SmartTube.
         allowBackup: off, though the engine's libraries turn it on. The sign-ins are in the app's preferences, and a
         backup would copy them to the owner's cloud; from Android 12 on the rules keep them out of a move to a new device.
+        enableOnBackInvokedCallback: off, or Back is no key from Android 16 on. The shell counts it with the other keys
+        before it asks anything by itself, and the search field hears of it before Android's keyboard does.
     -->
     <application
         android:name=".CathodeApp"
@@ -20,6 +39,7 @@
         android:theme="@style/Theme.Cathode"
         android:icon="@mipmap/launcher"
         android:banner="@drawable/delta_banner"
+        android:enableOnBackInvokedCallback="false"
         android:largeHeap="true">
 
         <activity
@@ -34,10 +54,30 @@
             </intent-filter>
         </activity>
 
+        <!--
+            relinquishTaskIdentity: a cast may begin the task with the player. Android would take that task for the player's
+            for good, also with the pages in it, and from there a video would open nothing: the player "is there already".
+        -->
         <activity
             android:name=".PlaybackActivity"
             android:exported="false"
+            android:relinquishTaskIdentity="true"
+            android:launchMode="singleTop"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize" />
+
+        <service
+            android:name=".casting.CastingService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <receiver
+            android:name=".casting.CastingReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- WorkManager starts lazily from CathodeApp's configuration, as in SmartTube. -->
         <provider

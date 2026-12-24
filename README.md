@@ -2,6 +2,19 @@
 
 An open-source video client designed for Android TV.
 
+## Installing
+
+For Android TV 8 or later. Each [release](https://github.com/AndrianLeah/cathode/releases/latest) has two APKs:
+`cathode-arm64-v8a.apk` for 64-bit TVs, such as the NVIDIA Shield, and `cathode-armeabi-v7a.apk` for 32-bit ones, which
+also runs on the others.
+
+- **On the TV:** download the APK with a browser or a file manager and open it. Android asks once to let that app
+  install: allow it under "Install unknown apps".
+- **From a computer:** turn on network debugging in the TV's developer options, then `adb connect <TV's address>` and
+  `adb install cathode-arm64-v8a.apk`.
+
+Cathode then finds newer releases by itself and installs them when you say so.
+
 ## The engine
 
 Cathode plays videos through the engine of [SmartTube](https://github.com/yuliskov/SmartTube) by Yuriy Liskov (MIT):
@@ -27,8 +40,11 @@ release build, the APK checks, and the checks on names and resources.
 
 ## Licence
 
-Cathode is free software under the [GNU General Public License, version 3](LICENSE). SmartTube's engine keeps its own
-MIT licence.
+Copyright (C) 2026 Andrian Leah
+
+Cathode is free software: you can redistribute it and/or modify it under the terms of the
+[GNU General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version. It comes without any warranty. SmartTube's engine keeps its own MIT licence.
 
 Additional permission under GNU GPL version 3 section 7: if you modify Cathode, or any covered work, by linking or
 combining it with J2V8 (or a modified version of that library), containing parts covered by the terms of the Eclipse

@@ -37,14 +37,18 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.toRoute
 import io.github.andrianleah.cathode.core.designsystem.R
+import io.github.andrianleah.cathode.core.designsystem.component.Choice
+import io.github.andrianleah.cathode.core.designsystem.component.Question
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.feed.FeedLoader
@@ -59,11 +63,14 @@ import io.github.andrianleah.cathode.core.navigation.ChannelCall
 import io.github.andrianleah.cathode.core.navigation.ChannelRoute
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.HomeRoute
+import io.github.andrianleah.cathode.core.navigation.LocalQuiet
+import io.github.andrianleah.cathode.core.navigation.Quiet
 import io.github.andrianleah.cathode.core.navigation.RailEntry
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.core.navigation.SearchRoute
 import io.github.andrianleah.cathode.core.navigation.SettingsRoute
 import io.github.andrianleah.cathode.core.navigation.SignInRoute
+import io.github.andrianleah.cathode.core.navigation.StandsOver
 import io.github.andrianleah.cathode.core.navigation.TakeFullScreen
 import io.github.andrianleah.cathode.core.navigation.page
 import io.github.andrianleah.cathode.core.testing.AccountSamples.livingRoom
@@ -71,6 +78,7 @@ import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.CountedResources
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
 import io.github.andrianleah.cathode.core.testing.FakeConnection
+import io.github.andrianleah.cathode.core.testing.FakeScreen
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import kotlin.test.assertEquals
@@ -140,6 +148,8 @@ class ShellTest {
     private val channelCall = ChannelCall()
     private val accountsCall = AccountsCall()
     private var homeUsesBack by mutableStateOf(false)
+    private var listsCome by mutableStateOf(false)
+    private var listsBacks = 0
     private lateinit var navController: NavController
 
     private val home = object : FeatureEntry {
@@ -149,6 +159,7 @@ class ShellTest {
             page<HomeRoute> {
                 Page("home")
                 BackHandler(homeUsesBack) { homeUsesBack = false }
+                if (listsCome) BackHandler { listsBacks++ }
             }
         }
     }
@@ -457,6 +468,21 @@ class ShellTest {
         tv.back()
         assertFocused("home 0")
         assertEquals(true, homeUsesBack)
+    }
+
+    @Test
+    fun `it does so also when what uses Back arrives on the page under the open rail`() {
+        show()
+        tv.press(Key.DirectionLeft)
+        assertFocused("rail item 0")
+        tv.compose.runOnIdle { listsCome = true }
+        tv.compose.waitForIdle()
+
+        tv.back()
+        assertFocused("home 0")
+        assertEquals(0, listsBacks)
+        tv.back()
+        assertEquals(1, listsBacks)
     }
 
     @Test
@@ -930,5 +956,160 @@ class ShellTest {
         tv.press(Key.DirectionRight)
         clock.advanceTimeBy(1_000)
         assertFocused("card 0 0")
+    }
+
+    private var asks by mutableStateOf(false)
+    private val answers = mutableListOf<String>()
+    private lateinit var quiet: Quiet
+    private val screen = FakeScreen()
+
+    /** Has something to ask over every page. */
+    private val asking = object : FeatureEntry {
+        @Composable
+        override fun Over() {
+            quiet = LocalQuiet.current
+            StandsOver(asks) {
+                Question("Now?", "", Choice("Yes") { answers += "yes" }, Choice("No") { answers += "no" }, onDismiss = { answers += "back" })
+            }
+        }
+    }
+
+    private fun ask(now: Boolean) {
+        tv.compose.runOnIdle { asks = now }
+        tv.compose.waitForIdle()
+    }
+
+    private fun assertAnswer(answer: String) = tv.compose.onNodeWithText(answer).assertIsFocused().let { }
+
+    @Test
+    fun `what a feature asks stands over the page, which gets no key, and the focus goes back where it was`() {
+        show(other, home, search, asking)
+        homeUsesBack = true
+        tv.press(Key.DirectionRight)
+        ask(true)
+        assertAnswer("Yes")
+
+        listOf(Key.DirectionLeft, Key.DirectionUp, Key.DirectionDown, Key.DirectionRight, Key.DirectionRight).forEach { tv.press(it) }
+        assertAnswer("No")
+        tv.press(Key.DirectionCenter)
+        tv.back()
+        assertEquals(listOf("no", "back"), answers)
+        assertTrue(homeUsesBack)
+        tv.press(Key.Search)
+        assertEquals(false, searchKey.take())
+        assertAnswer("No")
+
+        ask(false)
+        assertFocused("home 1")
+        tv.press(Key.DirectionRight)
+        assertFocused("home 2")
+    }
+
+    @Test
+    fun `a rail that is open stays open under it, with the focus on the same item after it`() {
+        show(other, home, asking)
+        tv.press(Key.DirectionRight)
+        tv.press(Key.DirectionLeft, times = 2)
+        tv.press(Key.DirectionDown)
+        assertFocused("rail item 1")
+
+        val made = tv.composed("Rail") { // Which opening and closing do.
+            ask(true)
+            assertAnswer("Yes")
+            tv.press(Key.DirectionRight)
+            assertAnswer("No")
+            tv.back()
+            ask(false)
+        }
+        assertEquals(0, made)
+        assertEquals(listOf("back"), answers)
+        assertFocused("rail item 1") // Its items take the focus only while it is open.
+        assertEquals(1, tv.composed("Rail") { tv.press(Key.DirectionRight) })
+        assertFocused("home 0")
+    }
+
+    @Test
+    fun `a page that opens under it has the focus after it`() {
+        show(other, home, channel, asking)
+        ask(true)
+        call("one")
+        assertEquals(listOf("one"), open())
+        assertAnswer("Yes")
+
+        ask(false)
+        assertFocused("one 0")
+        tv.back()
+        assertFocused("home 0")
+    }
+
+    @Test
+    fun `neither a key, nor a quiet moment, nor what is asked then makes a page or the shell again`() {
+        show(other, home, asking)
+        val made = mutableListOf<Int>()
+        for (what in listOf("Shell", "Page", "Rail")) {
+            made += tv.composed(what) {
+                tv.press(Key.DirectionRight)
+                tv.compose.mainClock.advanceTimeBy(2_100)
+                assertEquals(true, quiet.now.value)
+                ask(true)
+                ask(false)
+                tv.press(Key.DirectionLeft)
+                assertEquals(false, quiet.now.value)
+            }
+        }
+        assertEquals(listOf(0, 0, 0), made)
+    }
+
+    /** The app on a [screen] that something else can cover. */
+    private fun showOnScreen() = tv.show {
+        CathodeTheme {
+            CompositionLocalProvider(LocalLifecycleOwner provides screen) {
+                Shell(setOf(other, home, asking), accounts, language, searchKey, channelCall, accountsCall)
+            }
+        }
+    }
+
+    @Test
+    fun `Back is its own also after the TV's settings, or Android's question, had covered the app`() {
+        showOnScreen()
+        homeUsesBack = true
+        tv.press(Key.DirectionRight)
+        tv.press(Key.DirectionLeft, times = 2)
+        assertFocused("rail item 0")
+        ask(true)
+        tv.compose.runOnIdle { screen.leave() }
+        tv.compose.waitForIdle()
+        tv.compose.runOnIdle { screen.comeBack() }
+        tv.compose.waitForIdle()
+
+        tv.back()
+        assertEquals(listOf("back"), answers)
+        assertTrue(homeUsesBack)
+        ask(false)
+        assertFocused("rail item 0")
+        tv.back()
+        assertFocused("home 0")
+        assertTrue(homeUsesBack)
+    }
+
+    @Test
+    fun `a quiet moment is counted from the last key on any page, and not while the player is in front`() {
+        showOnScreen()
+        fun after(ms: Long): Boolean {
+            tv.compose.waitForIdle()
+            tv.compose.mainClock.advanceTimeBy(ms)
+            return tv.compose.runOnIdle { quiet.now.value }
+        }
+        tv.press(Key.DirectionRight)
+        assertEquals(false, after(1_800))
+        tv.press(Key.DirectionUp) // Nothing uses it.
+        assertEquals(false, after(1_800))
+        assertEquals(true, after(300))
+
+        tv.compose.runOnIdle { screen.leave() }
+        assertEquals(false, after(5_000))
+        tv.compose.runOnIdle { screen.comeBack() }
+        assertEquals(false, after(1_800))
+        assertEquals(true, after(300))
     }
 }

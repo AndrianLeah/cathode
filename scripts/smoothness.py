@@ -61,7 +61,7 @@ PAGE = {
 # From the first page, in English and with nothing set: what is changed here goes when the app closes.
 SETTINGS = {
     "page opens": (tap(LEFT, 1, 0.7) + tap(DOWN, 4, 0.15) + tap(OK, 1, 1.5), ""),
-    "taps down": (tap(DOWN, 4, 0.5), ""),
+    "taps down": (tap(DOWN, 7, 0.25), ""),
     "hold up": (hold(UP, 1.2), ""),
     "hold down": (hold(DOWN, 1.2), hold(UP, 1.2) + tap(DOWN, 1)),
     "languages": (tap(RIGHT, 1, 0.5) + tap(DOWN, 3) + tap(RIGHT, 1) + tap(LEFT, 1) + tap(UP, 2), ""),

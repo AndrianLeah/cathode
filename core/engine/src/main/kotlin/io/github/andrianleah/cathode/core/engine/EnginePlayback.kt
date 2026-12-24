@@ -1,7 +1,10 @@
 package io.github.andrianleah.cathode.core.engine
 
+import android.app.Activity
 import android.content.Context
+import android.os.Build
 import android.view.SurfaceView
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -56,7 +59,7 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     override val progress: StateFlow<Progress> get() = shown.progress
     override val caption: StateFlow<String> get() = shown.caption
 
-    private val presenter: PlaybackPresenter by lazy { PlaybackPresenter.instance(activity) }
+    private val presenter: PlaybackPresenter by lazy { presenter(activity) }
 
     /** A player that has been stopped or has no more to play: the engine's controller stops some videos at their end. */
     private val end by lazy { HeldEnd(presenter) { (player?.playbackState ?: Exo.STATE_IDLE) in listOf(Exo.STATE_ENDED, Exo.STATE_IDLE) } }
@@ -90,12 +93,14 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         player?.setVideoSurfaceView(surface)
     }
 
-    fun onCreate() {
+    /** False with nothing to play, as when Android makes the screen of an app it had ended again: then close it. */
+    fun onCreate(): Boolean {
+        if (!gate.hasVideo) return false
+        onNewIntent()
         turn.take(this)
         initializer = ExoPlayerInitializer(activity)
         controller = ExoPlayerController(activity, end)
         tracks = TrackChoices(activity, controller, channels, EngineLanguage::locale)
-        ear.joinTo(presenter)
         screen = EngineScreen(activity, controller, suggestions, Host())
         presenter.setView(screen) // calls back getVideo(): the controller must exist first
         presenter.onViewInitialized()
@@ -107,7 +112,11 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
                 }
             }
         }
+        return true
     }
+
+    /** The engine opens the screen, which may be there already. A TV that is off comes on for a cast, and for nothing else. */
+    fun onNewIntent() = activity.comeOn(gate.byPhone)
 
     fun onStart() {
         initializePlayer()
@@ -118,12 +127,14 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
     // opening another. It must forget it once the player leaves the front, or startView would think a closed player
     // is still there and open nothing.
     fun onResume() {
+        gate.onShown()
         ViewManager.instance(activity).addTop(activity)
         if (hasTurn) presenter.onViewResumed()
         blocked = false
     }
 
     fun onPause() {
+        if (hasTurn) gate.onLeft(forGood = activity.isFinishing)
         ViewManager.instance(activity).removeTop(activity)
         if (hasTurn) presenter.onViewPaused()
     }
@@ -379,16 +390,24 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         private val turn = Turn<EnginePlayback>()
 
         /** One for all player screens: the engine tells the presenter's listeners, and has no way to leave them. */
-        private val ear = EngineEar { turn.holder?.onMetadata(it) }
+        private val ear = EngineEar(hear = { turn.holder?.onMetadata(it) }, asked = { gate.onAsked(it) })
+
+        internal val gate = PlayerGate()
+
+        /** Whether a player's screen is there, if only to close. */
+        internal val hasScreen: Boolean get() = turn.holder != null
+
+        /** The engine's presenter, heard from its first video on. */
+        internal fun presenter(context: Context) = PlaybackPresenter.instance(context).also(ear::joinTo)
 
         /** For what is asked of the service just before the player closes. */
         private val sending = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
         /** Opens a video in the player screen registered with [EngineSetup.install]. */
-        fun open(context: Context, video: Video) = PlaybackPresenter.instance(context).openVideo(video.toEngine())
+        fun open(context: Context, video: Video) = presenter(context).openVideo(video.toEngine())
 
         /** Opens a video for a script, which knows only its id (see [forScript]). */
-        fun open(context: Context, videoId: String) = PlaybackPresenter.instance(context).openVideo(forScript(videoId))
+        fun open(context: Context, videoId: String) = presenter(context).openVideo(forScript(videoId))
     }
 }
 
@@ -401,4 +420,16 @@ internal fun forScript(videoId: String): EngineVideo = EngineVideo.from(videoId)
 internal fun PlaybackPresenter.leave(forGood: Boolean) {
     if (forGood) onFinish()
     onViewDestroyed()
+}
+
+/** Whether the TV comes on by itself for this activity. */
+internal fun Activity.comeOn(on: Boolean) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+        setShowWhenLocked(on)
+        setTurnScreenOn(on)
+    } else {
+        @Suppress("DEPRECATION")
+        val flags = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+        if (on) window.addFlags(flags) else window.clearFlags(flags)
+    }
 }

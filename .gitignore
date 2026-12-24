@@ -11,6 +11,12 @@ engine/repo/
 # Local configuration
 local.properties
 
+# The release key stays outside the repository; these would be copies or its password (RELEASING.md)
+signing.properties
+*.jks
+*.keystore
+*.p12
+
 # IDE
 .idea/
 *.iml

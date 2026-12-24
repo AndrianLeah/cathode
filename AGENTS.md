@@ -7,6 +7,8 @@
   writes `engine/repo/`; Cathode's Gradle build (JDK 21) fails without it.
 - **Only the bridge sees the engine:** `:core:engine` is the one module that compiles against engine types; its public
   API names none of them.
+- **A permission `:core:engine`'s manifest removes** (`tools:node="remove"`) is removed from every library's manifest,
+  ours too: ask for it in the app's own, as casting does.
 - **Tests first;** a Kotlin warning fails the build. The scripts' tests: `scripts/tests/run.sh`.
 - **Every call links:** the engine was compiled against older libraries than some it gets, so
   `:app:checkReleaseLinkage` (in `scripts/check.sh`) fails when code on the release classpath calls a class, method or
@@ -17,11 +19,13 @@
 - **Between commits `scripts/check.sh --quick`** (the tests and every check but the release build's); the whole
   `scripts/check.sh` before a push.
 - **Modules:**
-  - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run.
+  - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run, and the
+    service that keeps Cathode running while a cast is to open it (`CastingService`).
   - `:feature:home`, `:feature:live`, `:feature:subscriptions`, `:feature:library`, `:feature:account` (Sign in and
     Accounts), `:feature:search` (its keyboard, voice, results), `:feature:channel` (a channel's page and a playlist's),
-    `:feature:settings` (what each account sets, and About): the pages, one module each, on core modules only, never on
-    another feature.
+    `:feature:settings` (what each account sets, casting from a phone, updates and About): the pages, one module each, on
+    core modules only, never on another feature.
+  - `:feature:update`: the question about a newer version. It has no page: it stands over whichever shows.
   - `:feature:player`: the player's screen, over any `Player` of `:core:model`, with what stands beside the video: a
     `Pane` for each `Showing` that is beside it. It has no `FeatureEntry`: no page navigates to it, the engine opens it
     in `:app`'s `PlaybackActivity`.
@@ -30,23 +34,31 @@
   - `:core:navigation`: what a feature gives the shell (`FeatureEntry`) and the routes features share. A page that
     covers the rail too says so with `TakeFullScreen`. From the player, another activity, the shell is asked for the page
     of a channel with a `ChannelCall`; a page that leads to Accounts, as Settings does, asks with an `AccountsCall`.
+    What a feature has to ask over every page, the rail too, is its `FeatureEntry.Over`, in `StandsOver`: nothing below
+    gets a key or the focus meanwhile, and what had the focus has it again after. What comes by itself waits for a `Quiet`
+    moment, two seconds after the last key and never under the player; a page that is read or spoken to without a key says
+    `Undisturbed`.
   - `:core:designsystem`: tokens, generated from `design/tokens.json`, and components.
   - `:core:model`: the types and interfaces all of them speak, without Android. What stands in a row is a `Card`: a
     `Video`, a `Channel` or a `Playlist`; `NavController.open(card)` of `:core:navigation` leads to each.
   - `:core:engine`: the bridge.
+  - `:core:update`: newer versions of Cathode from its own GitHub releases; it sees neither the engine nor a page.
   - `:core:testing`: the remote, the screen and the sample videos of the tests.
 - **A new page** is a new `:feature:` module (plugin `cathode.android.feature`) with a Hilt module that gives its
   `FeatureEntry` `@IntoSet`; the rail and the navigation take it from there. `:app` only names it in its dependencies.
 - **Cathode's language is not always the TV's:** `WithLanguage` stands around all that shows, so texts and numbers come from
   `stringResource`, `LocalResources` and `LocalConfiguration`, never from a context's own resources, which speak the TV's.
 - **A text is written fifteen times:** in English and in the 14 other languages (`values-*/strings.xml`), in the same
-  change. `TranslationsTest` finds what is missing, or said in two ways; a page's `LanguagesTest` finds, with
-  `TvRule.assertFits`, what is cut where it stands. A longer word gives way to a shorter one, never to an ellipsis.
+  change. `TranslationsTest` finds what is missing, said in two ways, or in quotes that are not the language's; a page's
+  `LanguagesTest` finds, with `TvRule.assertFits`, what is cut where it stands. A longer word gives way to a shorter one,
+  never to an ellipsis.
 - **What is set belongs to the account in use** (`KeptSettings` behind `Settings` of `:core:model`): it is known at once,
   and another account's is in place before anybody hears of the account.
 - **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.look`.
 - **What can take the focus never stands around what can:** Compose would spend Back on moving the focus out to it, and
   the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.
+- **Of two that use Back, the one that came last has it,** also when it is on a page under the other: what stands over the
+  pages takes it before all of them with `BackBeforeAll`, as a `Question` and the open rail do, not with a `BackHandler`.
 - **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--compact` through the same one
   with its smaller cards, with `--settings` through the settings, with `--player` over a video that plays and what is
   beside it, with `--lists` through an account's channels, with `--search` through Search and a channel's page or with
@@ -58,7 +70,7 @@
   to be seen.
 - **The scripts change nothing that is set:** they find things by their English words, so they start Cathode with
   `launch_cathode` (`scripts/lib.sh`), which has it speak English until it closes, and Home compact or not
-  (`KeptSettings.tryOut`).
+  (`KeptSettings.tryOut`). So started it never looks for a newer version by itself: its question would get their keys.
 - **Each kind of drawing once as the app starts:** the first time an app draws a kind of shape, picture or word Android
   gets a program for it ready, for up to 0.16 s, and what it keeps from one start to the next is little. So `DrawnAhead`
   draws one of each under the black, and opens the fonts of other alphabets; a page that draws what it does not have yet
@@ -106,7 +118,14 @@
   the player is left, out of the history of who is signed in. So the scripts close the app at their end.
 - **Not every service of the engine is used as it is:** some keep what is searched for, go on asking after they are left,
   or say nothing when the service refuses. Then the bridge makes the engine's own requests itself (`EngineSearchDoor`,
-  `EngineChatDoor`, `EngineSaves`), tested over `EngineWire`, from which nothing leaves the computer.
+  `EngineChatDoor`, `EngineSaves`, `PhoneLine`), tested over `EngineWire`, from which nothing leaves the computer.
+- **A cast is the engine's work, and when it listens is Cathode's:** `EngineCasting` says when, `PhoneLine` holds the line
+  to the phones, and SmartTube's own controller does what they ask. It would open the player's screen several times for
+  one cast, also after you have left it: `PlayerGate` lets it only for a video just asked for, and `PlaybackActivity`
+  closes at once without one. So every video is opened over `EnginePlayback.presenter`, whose ear has joined. When
+  `PhoneLineTest` or `EngineCastingDoorTest` fails after an alignment, the engine keeps something private elsewhere.
+- **Every permission is on the list of `scripts/check-apk.sh`,** which refuses an APK with one more or one less: a
+  library may bring its own.
 - **What the engine knows of a video beyond its card comes by `EngineEar`,** which joins the engine's own listeners, kept
   in a private field: when `EngineEarTest` fails after an alignment, look there first.
 - **What is searched for goes in no log,** typed or said, nor what is found. While typing it is asked without the account

@@ -6,6 +6,9 @@ import android.content.res.Resources
 import androidx.work.Configuration as WorkConfiguration
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
+import io.github.andrianleah.cathode.casting.CastingHost
+import io.github.andrianleah.cathode.casting.CastingService
+import io.github.andrianleah.cathode.core.engine.EngineCasting
 import io.github.andrianleah.cathode.core.engine.EngineSetup
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.Channels
@@ -13,10 +16,12 @@ import io.github.andrianleah.cathode.core.model.Feeds
 import io.github.andrianleah.cathode.core.model.Lists
 import io.github.andrianleah.cathode.core.model.Search
 import io.github.andrianleah.cathode.core.model.Settings
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltAndroidApp
-class CathodeApp : Application(), WorkConfiguration.Provider {
+class CathodeApp : Application(), WorkConfiguration.Provider, CastingHost {
     @Inject lateinit var language: AppLanguage
     @Inject lateinit var settings: Settings
 
@@ -26,7 +31,11 @@ class CathodeApp : Application(), WorkConfiguration.Provider {
     @Inject internal lateinit var lists: Lazy<Lists>
     @Inject internal lateinit var search: Lazy<Search>
     @Inject internal lateinit var channels: Lazy<Channels>
+    @Inject internal lateinit var casting: Lazy<EngineCasting>
     val smoke by lazy { SmokeRun(feeds.get(), accounts.get(), lists.get(), search.get(), channels.get()) }
+
+    override val waking get() = casting.get().waking
+    override val spoken get() = language.locale
 
     // WorkManager starts when the engine first asks for it, as in SmartTube; its startup initializer is removed from
     // the manifest.
@@ -36,8 +45,10 @@ class CathodeApp : Application(), WorkConfiguration.Provider {
     override fun onCreate() {
         super.onCreate()
         EngineSetup.install(this, MainActivity::class.java, PlaybackActivity::class.java, language.tag)
-        // Before any activity shows: they must see it come.
+        // Before any activity shows, both: they must see it come. What is launched here runs only after the first has.
         accounts.get()
+        val waking = waking
+        MainScope().launch { waking.collect { if (it) CastingService.start(this@CathodeApp) } }
     }
 
     /** Before the activities hear of it, and those that Android makes again for it are made. */

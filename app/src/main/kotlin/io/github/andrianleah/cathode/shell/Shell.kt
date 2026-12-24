@@ -24,6 +24,7 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
@@ -34,6 +35,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import io.github.andrianleah.cathode.core.designsystem.component.BackBeforeAll
 import io.github.andrianleah.cathode.core.designsystem.component.DrawnAhead
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.component.RailItem
@@ -51,9 +53,14 @@ import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.FullScreen
 import io.github.andrianleah.cathode.core.navigation.HomeRoute
 import io.github.andrianleah.cathode.core.navigation.LocalFullScreen
+import io.github.andrianleah.cathode.core.navigation.LocalOverPages
+import io.github.andrianleah.cathode.core.navigation.LocalQuiet
+import io.github.andrianleah.cathode.core.navigation.OverPages
+import io.github.andrianleah.cathode.core.navigation.Quiet
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.core.navigation.SignInRoute
 import io.github.andrianleah.cathode.core.navigation.show
+import io.github.andrianleah.cathode.core.navigation.under
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import java.util.Locale
@@ -63,7 +70,7 @@ import java.util.Locale
  * in the page used, and gives the focus back where it was. Nor do they know who is signed in, which its first item says,
  * nor of another [language] than the one they asked the service in: when either changes they start again. On any of them
  * [searchKey] shows Search, which then listens, [channelCall] the page of the channel that was asked for from the player,
- * and [accountsCall] Accounts, for a page that leads there.
+ * and [accountsCall] Accounts, for a page that leads there. What a feature has to ask stands over all of it.
  */
 @Composable
 fun Shell(
@@ -79,6 +86,8 @@ fun Shell(
         remember(features) { features.mapNotNull { it.railEntry }.sortedBy { it.order } }, navController, language,
     )
     val fullScreen = remember { FullScreen() }
+    val quiet = remember { Quiet() }
+    val over = remember { OverPages() }
     val signedIn by accounts.state.collectAsStateWithLifecycle()
     val account = (signedIn as? AccountsState.Known)?.current
     LaunchedEffect(rail, accounts, language) { rail.follow(accounts.state, language) }
@@ -89,6 +98,7 @@ fun Shell(
             channelCall.waiting.filterNotNull().collect { channelCall.take()?.let(navController::show) }
         }
     }
+    LaunchedEffect(lifecycle, quiet) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { quiet.count() } }
     // One that comes while it is still being read who is signed in leads nowhere.
     LaunchedEffect(rail, accounts, accountsCall) {
         accountsCall.waiting.collect {
@@ -106,70 +116,81 @@ fun Shell(
     // Before the pages, so that theirs come first.
     BackHandler(enabled = !rail.atHome) { rail.goBack() }
     Box(
-        Modifier.fillMaxSize().background(SysColor.background).showsTheFocus().onKeyEvent { event ->
-            event.isPress(Key.Search).also { search ->
-                if (search && !event.isRepeated) {
-                    close()
-                    rail.goSearch()
-                    searchKey.press()
-                }
+        Modifier
+            .fillMaxSize()
+            .background(SysColor.background)
+            .showsTheFocus()
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown) quiet.pressed()
+                false
             }
-        },
+            .onKeyEvent { event ->
+                event.isPress(Key.Search).also { search ->
+                    if (search && !event.isRepeated && !over.stands) {
+                        close()
+                        rail.goSearch()
+                        searchKey.press()
+                    }
+                }
+            },
     ) {
         DrawnAhead()
-        CompositionLocalProvider(LocalFullScreen provides fullScreen) {
-            NavHost(
-                navController = navController,
-                startDestination = HomeRoute,
-                modifier = Modifier
-                    .onKeyEvent { event ->
-                        val left = event.isPress(Key.DirectionLeft)
-                        if (left && !focus.moveFocus(FocusDirection.Left) && !event.isRepeated && !fullScreen.taken) rail.open = true
-                        left
+        CompositionLocalProvider(LocalFullScreen provides fullScreen, LocalQuiet provides quiet, LocalOverPages provides over) {
+            Box(Modifier.fillMaxSize().under(over)) {
+                NavHost(
+                    navController = navController,
+                    startDestination = HomeRoute,
+                    modifier = Modifier
+                        .onKeyEvent { event ->
+                            val left = event.isPress(Key.DirectionLeft)
+                            if (left && !focus.moveFocus(FocusDirection.Left) && !event.isRepeated && !fullScreen.taken) rail.open = true
+                            left
+                        }
+                        .focusRequester(page)
+                        .focusProperties { onEnter = { if (rail.open) cancelFocusChange() } }
+                        .focusGroup()
+                        .focusRestorer() // On a group of its own: it has its own onEnter.
+                        .focusGroup(),
+                ) {
+                    features.forEach { feature -> with(feature) { register(navController) } }
+                }
+                AnimatedVisibility(!fullScreen.taken, enter = fadeIn(Springs.defaultEffects()), exit = fadeOut(Springs.defaultEffects())) {
+                    val resources = LocalResources.current
+                    val items = remember(rail, account, resources) {
+                        rail.sections.map { entry ->
+                            val person = account?.takeIf { entry.route == AccountsRoute }
+                            val picture = person?.let { RailPerson(it.pictureUrl) }
+                            RailItem(person?.name ?: resources.getString(entry.label), entry.icon, entry.iconFilled, picture)
+                        }
                     }
-                    .focusRequester(page)
-                    .focusProperties { onEnter = { if (rail.open) cancelFocusChange() } }
-                    .focusGroup()
-                    .focusRestorer() // On a group of its own: it has its own onEnter.
-                    .focusGroup(),
-            ) {
-                features.forEach { feature -> with(feature) { register(navController) } }
-            }
-        }
-        AnimatedVisibility(!fullScreen.taken, enter = fadeIn(Springs.defaultEffects()), exit = fadeOut(Springs.defaultEffects())) {
-            val resources = LocalResources.current
-            val items = remember(rail, account, resources) {
-                rail.sections.map { entry ->
-                    val person = account?.takeIf { entry.route == AccountsRoute }
-                    val picture = person?.let { RailPerson(it.pictureUrl) }
-                    RailItem(person?.name ?: resources.getString(entry.label), entry.icon, entry.iconFilled, picture)
+                    Rail(
+                        items = items,
+                        selected = rail.sections.indexOf(rail.section),
+                        open = rail.open,
+                        onSelect = { index ->
+                            close()
+                            val to = rail.sections[index]
+                            if (to.route == AccountsRoute && account == null) navController.signIn() else rail.go(to)
+                        },
+                        modifier = Modifier.onKeyEvent { event ->
+                            event.isPress(Key.DirectionRight).also { right -> if (right) close() }
+                        },
+                    )
                 }
             }
-            Rail(
-                items = items,
-                selected = rail.sections.indexOf(rail.section),
-                open = rail.open,
-                onSelect = { index ->
-                    close()
-                    val to = rail.sections[index]
-                    if (to.route == AccountsRoute && account == null) navController.signIn() else rail.go(to)
-                },
-                modifier = Modifier.onKeyEvent { event ->
-                    event.isPress(Key.DirectionRight).also { right -> if (right) close() }
-                },
-            )
+            BackCloses(rail, close)
+            features.forEach { it.Over() } // Last, so that Back is theirs first.
         }
-        BackCloses(rail, close)
     }
 }
 
 /**
- * Only there while the [rail] is open, so that it comes before any of the pages'. On its own: what reads whether the rail
- * is open is made again as it opens, and that frame has enough to do.
+ * While the [rail] is open. On its own: what reads whether the rail is open is made again as it opens, and that frame has
+ * enough to do.
  */
 @Composable
 private fun BackCloses(rail: RailState, close: () -> Unit) {
-    if (rail.open) BackHandler(onBack = close)
+    if (rail.open) BackBeforeAll(close)
 }
 
 private fun NavController.signIn() = navigate(SignInRoute) { launchSingleTop = true }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Delta's triangle alone, as large as the icon: Android draws a notification's icon in one colour of its own. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="198" android:viewportHeight="198">
+    <group android:translateX="-131" android:translateY="-117">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M170.208,136.685L170.208,295.315L307.584,216Z" />
+    </group>
+</vector>
