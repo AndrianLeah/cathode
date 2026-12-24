@@ -2,6 +2,9 @@ package io.github.andrianleah.cathode.feature.player
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Segment
@@ -137,6 +140,85 @@ class SkipButtonTest : PlayerScreenTest() {
         assertEquals(880f, tv.bounds("caption").bottom)
         at(720)
         assertEquals(984f, tv.bounds("caption").bottom)
+    }
+
+    /** Plays into the sponsor, which is skipped. */
+    private fun skipSponsor() {
+        skips = setOf(SegmentKind.Sponsor)
+        at(639)
+        at(640)
+        assertCalls("seekTo 710000")
+        at(710)
+    }
+
+    @Test
+    fun `a part skipped by itself says so for three seconds, and leaves the focus where it was`() {
+        show()
+        skipSponsor()
+        assertGone("skip")
+        tv.compose.onNodeWithText("Skipped · Sponsor").assertExists()
+        assertNear(Rect(1442f, 920f, 1824f, 1000f), tv.bounds("skipped"), px = 6f)
+        assertHasFocus()
+        assertEquals(0, tv.compose.onAllNodes(isFocused() and hasTestTag("skipped")).fetchSemanticsNodes().size)
+
+        later(3_500)
+        assertGone("skipped")
+        assertHasFocus()
+    }
+
+    @Test
+    fun `OK brings the controls as always, and what was skipped is no longer said`() {
+        show()
+        skipSponsor()
+        pressOk()
+        assertControls()
+        later(500)
+        assertGone("skipped")
+    }
+
+    @Test
+    fun `after a skip, the button of the next part takes the place of the note`() {
+        change { it.copy(segments = listOf(Segment(SegmentKind.Sponsor, 640_000, 710_000), Segment(SegmentKind.Recap, 710_000, 730_000))) }
+        show()
+        skipSponsor()
+        later(500)
+        assertOffered("Skip recap")
+        assertGone("skipped")
+    }
+
+    @Test
+    fun `what is said stands over the note too`() {
+        show()
+        skipSponsor()
+        tv.compose.runOnIdle { player.caption.value = "The sky began to move." }
+        assertEquals(880f, tv.bounds("caption").bottom)
+        later(3_500)
+        assertEquals(984f, tv.bounds("caption").bottom)
+    }
+
+    @Test
+    fun `the note is made ahead, and only where a part is to be skipped`() {
+        fun made() = tv.compose.onAllNodesWithTag("skipped", useUnmergedTree = true).fetchSemanticsNodes().map { it.id }
+        skips = setOf(SegmentKind.Sponsor)
+        change { it.copy(segments = emptyList()) }
+        show()
+        assertEquals(emptyList(), made())
+        change { it.copy(segments = PlayerSamples.segments) }
+        later(1_500)
+        val ready = made()
+        assertEquals(1, ready.size)
+        assertGone("skipped")
+
+        skipSponsor()
+        assertThere("skipped")
+        assertEquals(ready, made())
+    }
+
+    @Test
+    fun `the note is draft 09`() {
+        showPicture("aurora-lake")
+        skipSponsor()
+        tv.savePicture("09-the-player-has-skipped-a-part")
     }
 
     @Test

@@ -4,6 +4,8 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.NativeKeyEvent
 import io.github.andrianleah.cathode.core.model.Opinion
 import io.github.andrianleah.cathode.core.model.Phase
+import io.github.andrianleah.cathode.core.model.Progress
+import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.model.YourSide
 import io.github.andrianleah.cathode.core.testing.FakePlayer
 import io.github.andrianleah.cathode.core.testing.PlayerSamples
@@ -25,7 +27,7 @@ class PlayerScreenStateTest {
     private lateinit var screen: PlayerScreenState
 
     private fun test(body: TestScope.() -> Unit) = runTest {
-        screen = PlayerScreenState(player, backgroundScope)
+        screen = PlayerScreenState(player, backgroundScope, skips = { SegmentKind.entries.toSet() })
         runCurrent()
         body()
     }
@@ -127,6 +129,44 @@ class PlayerScreenStateTest {
             testScheduler.advanceTimeBy(60_000)
             assertEquals(Showing.Comments, screen.showing, "$phase")
         }
+    }
+
+    /** The video of the drawings, its marked parts too, plays from [fromS] on, for two seconds. */
+    private fun TestScope.plays(fromS: Int) {
+        player.state.value = PlayerSamples.video.copy(segments = PlayerSamples.segments)
+        for (half in 0..4) {
+            player.progress.value = Progress(fromS * 1_000L + half * 500, PlayerSamples.progress.durationMs)
+            runCurrent()
+        }
+    }
+
+    @Test
+    fun `an outro is skipped beside the comments too, by going to the end, where the next video waits`() = test {
+        plays(1_717)
+        screen.open(Showing.Comments)
+        calls()
+
+        plays(1_719)
+
+        assertEquals(listOf("seekTo 1810000"), calls())
+        assertEquals(Showing.Comments, screen.showing)
+        assertEquals(null, screen.skipped)
+        screen.onBack()
+        screen.onBack()
+        assertEquals(SegmentKind.Outro, screen.skipped?.kind)
+    }
+
+    @Test
+    fun `no part is skipped while you aim, and it is once you give up`() = test {
+        plays(637)
+        press(NativeKeyEvent.KEYCODE_MEDIA_REWIND)
+        plays(639)
+        assertEquals(listOf(), calls())
+
+        screen.onBack()
+        plays(641)
+
+        assertEquals(listOf("seekTo 710000"), calls())
     }
 
     @Test

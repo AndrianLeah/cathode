@@ -23,6 +23,7 @@ import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.PlayerState
+import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.testing.FakePlayer
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
@@ -45,12 +46,17 @@ abstract class PlayerScreenTest {
     protected var leaves = 0
     protected val channels = mutableListOf<Channel>()
 
+    /** The kinds of part that are skipped by themselves. */
+    protected var skips = emptySet<SegmentKind>()
+
     /** The video has played [forMs], by default for so long that what may come over it is ready. */
     protected fun show(forMs: Long = 2_200, video: @Composable (Modifier) -> Unit = { Box(it.background(Color.DarkGray)) }) {
         tv.show {
             CathodeTheme {
                 WithLanguage(speaks) {
-                    PlayerScreen(player, onLeave = { leaves++ }, onChannel = { channels += it }) { video(it.testTag("video")) }
+                    PlayerScreen(player, onLeave = { leaves++ }, onChannel = { channels += it }, skips = { skips }) {
+                        video(it.testTag("video"))
+                    }
                 }
             }
         }

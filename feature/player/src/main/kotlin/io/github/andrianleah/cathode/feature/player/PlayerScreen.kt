@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import io.github.andrianleah.cathode.core.designsystem.token.Type
 import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
+import io.github.andrianleah.cathode.core.model.SegmentKind
 import kotlinx.coroutines.delay
 
 /** From a video's first picture until what may come over it is made: what said that it was waited for is gone by then. */
@@ -42,11 +44,19 @@ private const val AHEAD_MS = 1_000L
 /**
  * What [player] plays, and over it what the remote calls for. [video] fills the box it is given, which already has the
  * picture's proportions; that box is moved and scaled by a layer. [onChannel] leaves the video for a channel's page.
+ * [skips] is asked at each moment for the kinds of marked part that are skipped by themselves.
  */
 @Composable
-fun PlayerScreen(player: Player, onLeave: () -> Unit, onChannel: (Channel) -> Unit, video: @Composable (Modifier) -> Unit) {
+fun PlayerScreen(
+    player: Player,
+    onLeave: () -> Unit,
+    onChannel: (Channel) -> Unit,
+    skips: () -> Set<SegmentKind> = { emptySet() },
+    video: @Composable (Modifier) -> Unit,
+) {
     val scope = rememberCoroutineScope()
-    val screen = remember(player) { PlayerScreenState(player, scope) }
+    val kinds by rememberUpdatedState(skips)
+    val screen = remember(player) { PlayerScreenState(player, scope, skips = { kinds() }) }
     val state by player.state.collectAsStateWithLifecycle()
     val progress = player.progress.collectAsStateWithLifecycle()
     val aim = remember(screen) { { progress.value.run { copy(positionMs = screen.seek.targetMs ?: positionMs) } } }
@@ -138,12 +148,16 @@ fun PlayerScreen(player: Player, onLeave: () -> Unit, onChannel: (Channel) -> Un
         Fading(showing == Showing.Video || showing == Showing.Controls, Modifier.fillMaxSize()) {
             val clear = when {
                 showing == Showing.Controls -> UNDER_BAR + BAR_HEIGHT + Space.step6
-                screen.offered != null -> OVER_SKIP + Space.step6
+                screen.offered != null || screen.skipped != null -> OVER_SKIP + Space.step6
                 else -> Space.playerSide
             }
             Caption(player, Type.caption, bottom = clear)
         }
         Fading(screen.offered, Modifier.fillMaxSize()) { SkipButton(it, screen::skip, places.skip) }
+        Fading(
+            screen.skipped, Modifier.fillMaxSize(),
+            ahead = if (ready) state.segments.firstOrNull { it.kind in skips() } else null,
+        ) { SkippedNote(it) }
         NoticeMessage(screen.notices, onLeave)
     }
 }
