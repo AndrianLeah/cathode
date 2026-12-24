@@ -16,7 +16,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val DAY = 24 * 60 * 60 * 1_000L
+private const val HOUR = 60 * 60 * 1_000L
+private const val DAY = 24 * HOUR
 private const val LOOKED = "looked"
 private const val LATER = "later"
 
@@ -75,6 +76,8 @@ class GitHubUpdates(
                 throw e
             } catch (e: Exception) {
                 Log.w(UPDATE_LOG, "no answer about releases: ${e.javaClass.simpleName}")
+                // A TV just turned on may have no network yet: the day's look is due again in an hour.
+                kept.edit().putLong(LOOKED, clock() - DAY + HOUR).apply()
                 if (!silent) states.value = UpdateState.NoAnswer
             }
         }.also { looking = it }

@@ -21,7 +21,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-private const val DAY = 24 * 60 * 60 * 1_000L
+private const val HOUR = 60 * 60 * 1_000L
+private const val DAY = 24 * HOUR
 
 @RunWith(RobolectricTestRunner::class)
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -160,6 +161,26 @@ class GitHubUpdatesTest {
         now += DAY
         look(updates)
         assertEquals(3, asked)
+    }
+
+    @Test
+    fun aLookWithNoAnswerIsTriedAgainInAnHour() = runTest {
+        error = IOException("the TV's network is not up yet")
+        look(updates())
+        now += HOUR - 1
+        look(updates())
+        assertEquals(1, asked)
+
+        error = null
+        now += 1
+        val updates = updates()
+        look(updates)
+        assertEquals(2, asked)
+        assertEquals(UpdateState.Ready(offered), updates.state.value)
+
+        now += HOUR
+        look(updates)
+        assertEquals("an answer is the day's", 2, asked)
     }
 
     @Test
