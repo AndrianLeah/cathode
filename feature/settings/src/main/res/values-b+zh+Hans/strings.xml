@@ -32,7 +32,7 @@
     <string name="settings_skip_button">关闭时，你可以用按钮手动跳过。</string>
     <string name="settings_row_about">关于 Cathode</string>
     <string name="settings_about_version">Cathode %1$s</string>
-    <string name="settings_about_licence">自由软件，采用 GNU General Public License 第 3 版许可。</string>
+    <string name="settings_about_licence">自由软件，采用 GNU General Public License 第 3 版或更高版本许可。</string>
     <string name="settings_about_engine">基于 Yuriy Liskov 的 SmartTube 开发。</string>
     <string name="settings_about_parts">可跳过的片段来自 SponsorBlock 的数据（sponsor.ajay.app），采用 CC BY-NC-SA 4.0 许可。</string>
     <string name="settings_about_looks">字体：Bricolage Grotesque 和 Google Sans Flex。图标：Material Symbols。</string>

@@ -32,7 +32,7 @@
     <string name="settings_skip_button">Якщо вимкнено, такі фрагменти можна пропускати кнопкою.</string>
     <string name="settings_row_about">Про застосунок</string>
     <string name="settings_about_version">Cathode %1$s</string>
-    <string name="settings_about_licence">Вільна програма за ліцензією GNU General Public License версії 3.</string>
+    <string name="settings_about_licence">Вільна програма за ліцензією GNU General Public License версії 3 або новішої.</string>
     <string name="settings_about_engine">Створено на основі SmartTube, автор: Yuriy Liskov.</string>
     <string name="settings_about_parts">Фрагменти для пропускання: дані SponsorBlock із sponsor.ajay.app, ліцензія CC BY-NC-SA 4.0.</string>
     <string name="settings_about_looks">Шрифти: Bricolage Grotesque і Google Sans Flex. Значки: Material Symbols.</string>

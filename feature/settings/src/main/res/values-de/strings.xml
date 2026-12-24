@@ -32,7 +32,7 @@
     <string name="settings_skip_button">Wenn das aus ist, kannst du solche Teile mit einem Button überspringen.</string>
     <string name="settings_row_about">Über Cathode</string>
     <string name="settings_about_version">Cathode %1$s</string>
-    <string name="settings_about_licence">Freie Software unter der GNU General Public License, Version 3.</string>
+    <string name="settings_about_licence">Freie Software unter der GNU General Public License, Version 3 oder später.</string>
     <string name="settings_about_engine">Basiert auf SmartTube von Yuriy Liskov.</string>
     <string name="settings_about_parts">Die Daten zu den Teilen, die übersprungen werden, stammen von SponsorBlock (sponsor.ajay.app) und stehen unter CC BY-NC-SA 4.0.</string>
     <string name="settings_about_looks">Schriften: Bricolage Grotesque und Google Sans Flex. Symbole: Material Symbols.</string>

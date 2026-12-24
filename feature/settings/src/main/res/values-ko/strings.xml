@@ -32,7 +32,7 @@
     <string name="settings_skip_button">꺼 두면 버튼을 눌러 직접 건너뛸 수 있습니다.</string>
     <string name="settings_row_about">Cathode 정보</string>
     <string name="settings_about_version">Cathode %1$s</string>
-    <string name="settings_about_licence">GNU General Public License 버전 3에 따라 배포되는 자유 소프트웨어입니다.</string>
+    <string name="settings_about_licence">GNU General Public License 버전 3 이상에 따라 배포되는 자유 소프트웨어입니다.</string>
     <string name="settings_about_engine">Yuriy Liskov의 SmartTube를 기반으로 만들었습니다.</string>
     <string name="settings_about_parts">건너뛸 구간은 SponsorBlock(sponsor.ajay.app)의 데이터이며 CC BY-NC-SA 4.0 라이선스를 따릅니다.</string>
     <string name="settings_about_looks">글꼴: Bricolage Grotesque, Google Sans Flex. 아이콘: Material Symbols.</string>

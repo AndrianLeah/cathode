@@ -32,7 +32,7 @@
     <string name="settings_skip_button">Staat dit uit, dan kun je deze stukken overslaan met een knop.</string>
     <string name="settings_row_about">Over Cathode</string>
     <string name="settings_about_version">Cathode %1$s</string>
-    <string name="settings_about_licence">Vrije software onder de GNU General Public License, versie 3.</string>
+    <string name="settings_about_licence">Vrije software onder de GNU General Public License, versie 3 of later.</string>
     <string name="settings_about_engine">Gebouwd op SmartTube van Yuriy Liskov.</string>
     <string name="settings_about_parts">De gegevens over de stukken die worden overgeslagen, komen van SponsorBlock (sponsor.ajay.app) en vallen onder CC BY-NC-SA 4.0.</string>
     <string name="settings_about_looks">Lettertypen: Bricolage Grotesque en Google Sans Flex. Pictogrammen: Material Symbols.</string>

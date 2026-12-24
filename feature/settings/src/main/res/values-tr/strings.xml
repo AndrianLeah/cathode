@@ -32,7 +32,7 @@
     <string name="settings_skip_button">Bu ayar kapalıyken bu tür kısımları bir düğmeyle atlayabilirsin.</string>
     <string name="settings_row_about">Cathode hakkında</string>
     <string name="settings_about_version">Cathode %1$s</string>
-    <string name="settings_about_licence">GNU General Public License, sürüm 3 ile lisanslanmış özgür yazılım.</string>
+    <string name="settings_about_licence">GNU General Public License, sürüm 3 veya sonrası ile lisanslanmış özgür yazılım.</string>
     <string name="settings_about_engine">Yuriy Liskov’un SmartTube uygulaması temel alınarak geliştirildi.</string>
     <string name="settings_about_parts">Atlanacak kısımların verileri SponsorBlock’tan (sponsor.ajay.app) alınır ve CC BY-NC-SA 4.0 ile lisanslanmıştır.</string>
     <string name="settings_about_looks">Yazı tipleri: Bricolage Grotesque ve Google Sans Flex. Simgeler: Material Symbols.</string>

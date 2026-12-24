@@ -32,7 +32,7 @@
     <string name="settings_skip_button">Если выключено, такие фрагменты можно пропускать кнопкой.</string>
     <string name="settings_row_about">О приложении</string>
     <string name="settings_about_version">Cathode %1$s</string>
-    <string name="settings_about_licence">Свободная программа под лицензией GNU General Public License версии 3.</string>
+    <string name="settings_about_licence">Свободная программа под лицензией GNU General Public License версии 3 или более поздней.</string>
     <string name="settings_about_engine">Создано на основе SmartTube, автор: Yuriy Liskov.</string>
     <string name="settings_about_parts">Фрагменты для пропуска: данные SponsorBlock с sponsor.ajay.app, лицензия CC BY-NC-SA 4.0.</string>
     <string name="settings_about_looks">Шрифты: Bricolage Grotesque и Google Sans Flex. Значки: Material Symbols.</string>
