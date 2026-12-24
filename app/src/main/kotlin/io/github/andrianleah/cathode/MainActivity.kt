@@ -101,8 +101,11 @@ class MainActivity : ComponentActivity() {
  * first time, these only go: what you had left is there again, a video too.
  */
 internal fun Activity.beginAgain(): Boolean {
-    if (isTaskRoot || intent.channel != null) return false
-    if (isOverPlayer()) startActivity(Intent(intent).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+    if (intent.channel != null) return false
+    // Not from isTaskRoot: over a player, which gives its task up to them, most versions of Android say it of these too.
+    val overPlayer = isOverPlayer()
+    if (isTaskRoot && !overPlayer) return false
+    if (overPlayer) startActivity(Intent(intent).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     finish()
     return true
 }

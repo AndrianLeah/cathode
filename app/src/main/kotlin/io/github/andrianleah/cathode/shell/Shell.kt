@@ -35,6 +35,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import io.github.andrianleah.cathode.core.designsystem.component.BackBeforeAll
 import io.github.andrianleah.cathode.core.designsystem.component.DrawnAhead
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.component.RailItem
@@ -184,12 +185,12 @@ fun Shell(
 }
 
 /**
- * Only there while the [rail] is open, so that it comes before any of the pages'. On its own: what reads whether the rail
- * is open is made again as it opens, and that frame has enough to do.
+ * While the [rail] is open. On its own: what reads whether the rail is open is made again as it opens, and that frame has
+ * enough to do.
  */
 @Composable
 private fun BackCloses(rail: RailState, close: () -> Unit) {
-    if (rail.open) BackHandler(onBack = close)
+    if (rail.open) BackBeforeAll(close)
 }
 
 private fun NavController.signIn() = navigate(SignInRoute) { launchSingleTop = true }

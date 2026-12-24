@@ -14,22 +14,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.navigationevent.NavigationEventDispatcher
-import androidx.navigationevent.NavigationEventHandler
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
@@ -38,23 +32,6 @@ import io.github.andrianleah.cathode.core.designsystem.token.Type
 
 /** One of a question's answers. */
 data class Choice(val label: String, val onChoose: () -> Unit)
-
-/**
- * Back is [onBack], whatever uses it on the page under this. A BackHandler would lose it to one that arrives there later,
- * with a list that has loaded.
- */
-@Composable
-private fun BackBeforeAll(onBack: () -> Unit) {
-    val back by rememberUpdatedState(onBack)
-    val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
-    DisposableEffect(dispatcher) {
-        val handler = object : NavigationEventHandler<NavigationEventInfo>(NavigationEventInfo.None, true) {
-            override fun onBackCompleted() = back()
-        }
-        dispatcher.addHandler(handler, NavigationEventDispatcher.PRIORITY_OVERLAY)
-        onDispose { handler.remove() }
-    }
-}
 
 /** As many lines of a question's text as fit on the screen, with its title and its answers. */
 private const val MOST_LINES = 18

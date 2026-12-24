@@ -58,7 +58,7 @@
 - **What can take the focus never stands around what can:** Compose would spend Back on moving the focus out to it, and
   the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.
 - **Of two that use Back, the one that came last has it,** also when it is on a page under the other: what stands over the
-  pages takes it before all of them, as `Question` does, and not with a `BackHandler`.
+  pages takes it before all of them with `BackBeforeAll`, as a `Question` and the open rail do, not with a `BackHandler`.
 - **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--compact` through the same one
   with its smaller cards, with `--settings` through the settings, with `--player` over a video that plays and what is
   beside it, with `--lists` through an account's channels, with `--search` through Search and a channel's page or with

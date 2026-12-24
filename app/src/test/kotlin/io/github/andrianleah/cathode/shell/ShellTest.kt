@@ -148,6 +148,8 @@ class ShellTest {
     private val channelCall = ChannelCall()
     private val accountsCall = AccountsCall()
     private var homeUsesBack by mutableStateOf(false)
+    private var listsCome by mutableStateOf(false)
+    private var listsBacks = 0
     private lateinit var navController: NavController
 
     private val home = object : FeatureEntry {
@@ -157,6 +159,7 @@ class ShellTest {
             page<HomeRoute> {
                 Page("home")
                 BackHandler(homeUsesBack) { homeUsesBack = false }
+                if (listsCome) BackHandler { listsBacks++ }
             }
         }
     }
@@ -465,6 +468,21 @@ class ShellTest {
         tv.back()
         assertFocused("home 0")
         assertEquals(true, homeUsesBack)
+    }
+
+    @Test
+    fun `it does so also when what uses Back arrives on the page under the open rail`() {
+        show()
+        tv.press(Key.DirectionLeft)
+        assertFocused("rail item 0")
+        tv.compose.runOnIdle { listsCome = true }
+        tv.compose.waitForIdle()
+
+        tv.back()
+        assertFocused("home 0")
+        assertEquals(0, listsBacks)
+        tv.back()
+        assertEquals(1, listsBacks)
     }
 
     @Test

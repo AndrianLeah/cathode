@@ -36,16 +36,19 @@ class BeginAgainTest {
         shadowOf(getSystemService(ActivityManager::class.java)).setAppTasks(listOf(task))
     }
 
+    /** The player gives its task up to the pages: Android 8 to 12 then call these the first of it, and 15 and 16 do not. */
     @Test
     fun `over a player that a cast had opened, the pages begin the task again`() {
-        val pages = pages(launch, first = false)
-        pages.over(PlaybackActivity::class.java)
+        for (first in listOf(true, false)) {
+            val pages = pages(launch, first)
+            pages.over(PlaybackActivity::class.java)
 
-        assertTrue(pages.beginAgain())
-        assertTrue(pages.isFinishing)
-        val again = shadowOf(pages).nextStartedActivity
-        assertTrue(again.filterEquals(launch))
-        assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK, again.flags)
+            assertTrue(pages.beginAgain())
+            assertTrue(pages.isFinishing)
+            val again = shadowOf(pages).nextStartedActivity
+            assertTrue(again.filterEquals(launch))
+            assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK, again.flags)
+        }
     }
 
     @Test
