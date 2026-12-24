@@ -41,4 +41,11 @@ class ManifestTest {
         assertEquals(ActivityInfo.LAUNCH_SINGLE_TOP, player.launchMode)
         assertTrue(!player.exported)
     }
+
+    @Test
+    fun `a task that a cast began with the player is the pages' as soon as they come`() {
+        val player = app.packageManager.getActivityInfo(ComponentName(app, PlaybackActivity::class.java), 0)
+        // Without it Android takes whatever opens the player from there for that task's own icon, and opens nothing.
+        assertTrue(player.flags and ActivityInfo.FLAG_RELINQUISH_TASK_IDENTITY != 0)
+    }
 }

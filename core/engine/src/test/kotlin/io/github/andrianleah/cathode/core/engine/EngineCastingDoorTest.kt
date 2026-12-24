@@ -115,6 +115,19 @@ class EngineCastingDoorTest {
     }
 
     @Test
+    fun `it listens at once, or a cast sent meanwhile would be lost`() {
+        door.listen(true)
+        idle(0)
+        assertEquals(1, listening())
+        idle(11) // When the engine would have.
+        assertEquals(1, lines.size)
+
+        door.listen(false)
+        door.listen(true)
+        assertEquals(1, listening())
+    }
+
+    @Test
     fun `it listens on one line, until told to stop`() {
         listen()
         listen()
@@ -285,6 +298,20 @@ class EngineCastingDoorTest {
     fun `with no player, what is of no video opens none`() {
         listen()
         for (type in listOf(Command.TYPE_NEXT, Command.TYPE_PREVIOUS, Command.TYPE_GET_STATE, Command.TYPE_STOP, Command.TYPE_CONNECTED, Command.TYPE_DISCONNECTED)) say(type)
+        idle(10)
+        assertEquals(0, opened())
+        assertFalse(gate.hasVideo)
+    }
+
+    @Test
+    fun `Pause, a place and subtitles open no video of before`() {
+        listen()
+        say(Command.TYPE_OPEN_VIDEO, "a")
+        gate.onShown()
+        opened()
+        gate.onLeft(forGood = true) // Back.
+        for (type in listOf(Command.TYPE_PAUSE, Command.TYPE_SEEK)) say(type)
+        say(Command.TYPE_SUBTITLES, "a")
         idle(10)
         assertEquals(0, opened())
         assertFalse(gate.hasVideo)

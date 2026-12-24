@@ -1,5 +1,7 @@
 package io.github.andrianleah.cathode.feature.settings
 
+import android.app.Application
+import android.app.NotificationManager
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.test.core.app.ApplicationProvider
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.model.WakePermission
@@ -20,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -96,6 +100,25 @@ class WakeUpTest {
         assertFalse(casting.wakes.value)
         assertSwitch(on = false)
         assertEquals(ROW, tv.focused())
+    }
+
+    private fun notifications(on: Boolean) = ApplicationProvider.getApplicationContext<Application>()
+        .getSystemService(NotificationManager::class.java).let { shadowOf(it).setNotificationsEnabled(on) }
+
+    @Test
+    fun `where Android shows no notification of Cathode's, none is promised`() {
+        notifications(on = false) // As from Android 13 on.
+        show()
+        assertEquals(listOf(can), tv.beside())
+        press(Key.DirectionCenter)
+        assertEquals(listOf(does), tv.beside())
+        press(Key.DirectionCenter)
+
+        comeBack(with = WakePermission.Missing)
+        assertEquals(asks - notification, tv.beside())
+        notifications(on = true)
+        comeBack(with = WakePermission.Missing)
+        assertEquals(asks, tv.beside())
     }
 
     @Test

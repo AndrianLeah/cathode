@@ -7,6 +7,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.andrianleah.cathode.MainActivity
 import io.github.andrianleah.cathode.core.model.Updates
 import io.github.andrianleah.cathode.core.update.ApkDownloader
 import io.github.andrianleah.cathode.core.update.GitHubReleases
@@ -45,7 +46,7 @@ internal object UpdateModule {
             releases = GitHubReleases(http, name, Build.SUPPORTED_ABIS.toList()),
             // In the cache: Android may take it back, and each start deletes what an earlier run left.
             downloader = ApkDownloader(http, File(context.cacheDir, "update")),
-            installer = UpdateInstaller(context),
+            installer = UpdateInstaller(context) { it is MainActivity },
             installed = releasedVersion(name),
             kept = context.getSharedPreferences("updates", Context.MODE_PRIVATE),
             scope = MainScope(),

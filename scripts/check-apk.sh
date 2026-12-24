@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Checks one APK: its manifest has none of the engine's components (they would run, ask for access or clash with
 # SmartTube installed next to it), no provider authority outside Cathode's, no required feature but the TV one, the
-# permissions of the list below and no other, exactly one TV launcher entry, the large heap the engine assumes and no
-# cleartext traffic; and the APK fits its ABI's size limit.
+# permissions of the list below and no other, exactly one TV launcher entry, the large heap the engine assumes, Back as a
+# key and no cleartext traffic; and the APK fits its ABI's size limit.
 #
 # Usage: scripts/check-apk.sh <apk> [maxMegabytes]   (the limit defaults to the one for the ABI in the APK's name)
 # Prints the size and OK, or each problem as a FAIL line, and exits 1. Sourced, it only defines its functions
@@ -66,7 +66,9 @@ manifest_problems() {
       # The engine assumes the large heap (its buffer sizes, its out-of-memory fixes); video comes over HTTPS only.
       if (type == "application" && large_heap != "true") print "largeHeap is not true"
       if (type == "application" && cleartext == "true") print "usesCleartextTraffic is true"
-      type = name = authorities = required = large_heap = cleartext = ""
+      # Android 16 would else keep Back from the shell, which counts it as a key.
+      if (type == "application" && back_callback != "false") print "enableOnBackInvokedCallback is not false"
+      type = name = authorities = required = large_heap = cleartext = back_callback = ""
     }
     { sub(/\r$/, "") }
     /^ *E: / { flush(); type = $2; next }
@@ -75,6 +77,7 @@ manifest_problems() {
     /^ *A: .*:required\(/ { required = value($0) }
     /^ *A: .*:largeHeap\(/ { large_heap = value($0) }
     /^ *A: .*:usesCleartextTraffic\(/ { cleartext = value($0) }
+    /^ *A: .*:enableOnBackInvokedCallback\(/ { back_callback = value($0) }
     END {
       flush()
       for (i = 1; i <= count; i++) if (!(list[i] in asked)) print "missing permission: " list[i]

@@ -43,6 +43,7 @@ class PhoneLineTest {
     private val awake = Semaphore(0)
     @Volatile private var online = true
     @Volatile private var refused = false
+    @Volatile private var back = false
 
     /** What the service says while the line is open: closed and new at each opening. */
     @Volatile private var speech = Pipe(1L shl 20)
@@ -74,6 +75,7 @@ class PhoneLineTest {
     private val line = PhoneLine(OkHttpClient.Builder().addInterceptor(service).build()) {
         rests += it
         awake.acquire()
+        back
     }
 
     @BeforeTest
@@ -181,6 +183,19 @@ class PhoneLineTest {
         speech.sink.close()
         waitUntil("rests") { rests.size == 7 }
         assertEquals(3_000L, rests.last())
+    }
+
+    @Test
+    fun `once the network is back it begins again with short rests`() {
+        online = false
+        listen()
+        repeat(4) { times ->
+            waitUntil("rest $times") { rests.size == times + 1 }
+            back = times == 2
+            awake.release()
+        }
+        waitUntil("rest 4") { rests.size == 5 }
+        assertEquals(listOf(6_000L, 12_000, 24_000, 6_000, 12_000), rests)
     }
 
     /** The threads that hold a line. */

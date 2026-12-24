@@ -41,11 +41,25 @@ under a code: some phones only store the TV and connect at the first cast. Back 
 - The engine does not turn the screen on without an activity, so the player's does it for a cast, and only for a cast.
 - The engine brings the player back 5 s after a cast has opened it. If you have left it by then it stays closed.
 
+**Found in the trials on Android 11,** and in the second review:
+
+- What a phone sends while nobody listens is lost. So the engine's 10 s before it listens are passed over (Cathode has
+  waited 3 s by itself), and a network that comes ends the line's rest, which grows to half a minute without one.
+- A cast may begin Cathode's task with the player. Android takes such a task for the player's for good, and from the pages
+  opened in it no video would open: the player gives the task up to them (`relinquishTaskIdentity`).
+- Pages opened over that player begin the task again, so that Back does not lead to it; over other pages they only go, and
+  what was left is there again.
+- With the player left, the phone's Pause, a place and subtitles do nothing; the engine would open the last video. Play
+  brings it back.
+- Android shows no notification of Cathode's from Android 13 on, since Cathode does not ask for that: Settings says that one
+  shows only where it does.
+
 **Updates**
 
 - **Looked for** as the pages show, once a day at most, and whenever OK is pressed on the row. Never by the service.
 - **The question** comes by itself only over the pages, never over a video, and once no key has been pressed for 2 s: an OK
-  meant for a card must not start an update. "Later" keeps it away for a day; the row in Settings ignores that.
+  meant for a card must not start an update. "Later" keeps it away for a day; the row in Settings ignores that. Android's
+  own question is given up over a video, as after Home, and Cathode asks again over the pages.
 - **The APK** is the first of the device's ABIs that the release has. Its SHA-256 is compared with the one GitHub gives;
   Android itself refuses another signature.
 - **Versions** are `X.Y.Z`, code `X*10000 + Y*100 + Z`, as in Xtra TV. People read "1.0" for 1.0.0, and "1.0.1".
@@ -187,7 +201,7 @@ and counters of what was asked. The words of the notification are in `:app`, in 
 
 **How the engine does it** (`common`, read-only copy in `F:/Progetti/cathode/common`): `RemoteController`, made with
 `PlaybackPresenter.instance`, listens while `RemoteControlData.isRemoteListeningEnabled`, and hears every change of that
-data; it starts 10 s after it is told. A phone that connects shows as `RemoteControlData.isConnectedBefore`, told by its
+data; it starts 10 s after it is told (`mStartListeningInt`, private, starts it at once). A phone that connects shows as `RemoteControlData.isConnectedBefore`, told by its
 `setOnChange` listeners, kept weakly. The code is `RemoteControlService.getPairingCodeObserve`; it can be null, and may come
 with dashes. `resetDataObserve` forgets the phones. The engine's own `device link` is only "listen now" here: what is
 linked and what wakes is kept by `EngineCasting`.

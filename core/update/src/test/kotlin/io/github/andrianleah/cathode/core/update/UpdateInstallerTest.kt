@@ -34,7 +34,9 @@ private const val SESSION = 42
 @OptIn(ExperimentalCoroutinesApi::class)
 class UpdateInstallerTest {
     private val context: Application = ApplicationProvider.getApplicationContext()
-    private val installer = UpdateInstaller(context)
+    private class Player : Activity()
+
+    private val installer = UpdateInstaller(context) { it !is Player }
     private fun apk() = File(context.cacheDir, "cathode-1.2.0.apk").apply { writeBytes(ByteArray(4_096) { 1 }) }
     private fun sessions() = context.packageManager.packageInstaller.allSessions
 
@@ -189,6 +191,23 @@ class UpdateInstallerTest {
         screen.pause()
         assertFalse(installer.inFront.value)
         screen.resume()
+        assertTrue(installer.inFront.value)
+    }
+
+    @Test
+    fun thePlayerIsNotOneOfThePages() {
+        // A cast may open it first of all.
+        val player = Robolectric.buildActivity(Player::class.java).setup()
+        assertFalse(installer.inFront.value)
+        player.pause()
+        val pages = Robolectric.buildActivity(Activity::class.java).setup()
+        assertTrue(installer.inFront.value)
+
+        pages.pause()
+        player.resume()
+        assertFalse(installer.inFront.value)
+        player.pause()
+        pages.resume()
         assertTrue(installer.inFront.value)
     }
 

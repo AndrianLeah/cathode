@@ -33,7 +33,8 @@ import java.util.concurrent.TimeUnit
 internal class PhoneLine(
     // The service says something every half a minute or so: after a minute without a word the line is dead.
     private val client: OkHttpClient = OkHttpClient.Builder().readTimeout(1, TimeUnit.MINUTES).build(),
-    private val rest: (Long) -> Unit = Thread::sleep,
+    /** For so many ms, or until the network is back: then true. */
+    private val rest: (Long) -> Boolean,
 ) {
     /** The engine's own client, which is closed to other modules. */
     private val engine by lazy { RetrofitHelper.buildRetrofit(object : Converter.Factory() {}).callFactory() }
@@ -53,7 +54,7 @@ internal class PhoneLine(
             while (!listener.isDisposed) {
                 failures = if (listen()) 0 else failures + 1
                 try {
-                    if (!listener.isDisposed) rest((REST_MS shl failures.coerceAtMost(4)).coerceAtMost(LONGEST_REST_MS))
+                    if (!listener.isDisposed && rest((REST_MS shl failures.coerceAtMost(4)).coerceAtMost(LONGEST_REST_MS))) failures = 0
                 } catch (_: InterruptedException) {
                     // Nobody listens any longer.
                 }

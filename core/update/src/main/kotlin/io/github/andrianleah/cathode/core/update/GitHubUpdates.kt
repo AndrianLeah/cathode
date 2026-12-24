@@ -180,7 +180,7 @@ class GitHubUpdates(
             is InstallEvent.Question -> when {
                 // Given up with "Later", or an older try's.
                 !current -> installer.abandon(event.session)
-                // Home during the download: it would open over another app, or not at all.
+                // Home during the download, or a video: it would open over another app or over that, or not at all.
                 !installer.inFront.value -> {
                     installer.abandon(event.session)
                     end(UpdateState.Ready(installing.version))

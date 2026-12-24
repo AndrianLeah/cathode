@@ -42,7 +42,7 @@ sealed interface InstallEvent {
 interface ApkInstaller {
     val events: Flow<InstallEvent>
 
-    /** Whether one of the app's screens is in front, resumed. */
+    /** Whether the app's pages are in front, resumed: its player is not one of them, and no update asks anything over it. */
     val inFront: StateFlow<Boolean>
 
     fun canInstall(): Boolean
@@ -104,9 +104,9 @@ internal fun handOver(dexMetadata: ByteArray?, session: (ByteArray?) -> Boolean)
 /**
  * Android's `PackageInstaller`. Android then asks by itself (its question, which [UpdateInstallReceiver] hands on) and
  * refuses an APK that is not signed with the app's key. Make it as the app's screens are made, not later: it watches
- * them from then on.
+ * them from then on, and asks of each whether it [isPages].
  */
-class UpdateInstaller(private val context: Context) : ApkInstaller {
+class UpdateInstaller(private val context: Context, private val isPages: (Activity) -> Boolean) : ApkInstaller {
     override val events: Flow<InstallEvent> get() = UpdateInstallReceiver.events
 
     // Before the first screen is seen, the process's own standing says whether there is one.
@@ -119,7 +119,7 @@ class UpdateInstaller(private val context: Context) : ApkInstaller {
     init {
         val callbacks = object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {
-                front.value = true
+                front.value = isPages(activity)
             }
 
             override fun onActivityPaused(activity: Activity) {

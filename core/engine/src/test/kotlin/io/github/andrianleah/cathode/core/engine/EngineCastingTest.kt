@@ -103,6 +103,22 @@ class EngineCastingTest {
     }
 
     @Test
+    fun `a code left with Home is listened for again once Cathode is back`() {
+        for (linked in listOf(false, true)) casting(linked = linked) { casting ->
+            inFront.value = true
+            val (_, page) = linking(casting)
+            assertEquals(true, door.listens)
+
+            inFront.value = false
+            assertEquals(false, door.listens)
+            inFront.value = true
+            assertEquals(true, door.listens)
+            page.cancel()
+            inFront.value = false
+        }
+    }
+
+    @Test
     fun `with a phone linked it listens while Cathode is in front`() = casting(linked = true) {
         assertEquals(false, door.listens)
         inFront.value = true
@@ -186,6 +202,7 @@ class EngineCastingTest {
 
     @Test
     fun `a code comes before it listens, and reads in four groups`() = casting { casting ->
+        inFront.value = true
         door.told.clear()
         val (told, page) = linking(casting)
 
@@ -269,6 +286,7 @@ class EngineCastingTest {
 
     @Test
     fun `all of it is there after a restart`() = casting { casting ->
+        inFront.value = true
         val (_, page) = linking(casting)
         door.connections.emit(Unit)
         page.join()

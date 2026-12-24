@@ -59,6 +59,7 @@ N: android=http://schemas.android.com/apk/res/android (line=2)
         A: http://schemas.android.com/apk/res/android:extractNativeLibs(0x010104ea)=true
         A: http://schemas.android.com/apk/res/android:appComponentFactory(0x0101057a)="androidx.core.app.CoreComponentFactory" (Raw: "androidx.core.app.CoreComponentFactory")
         A: http://schemas.android.com/apk/res/android:requestLegacyExternalStorage(0x01010603)=true
+        A: http://schemas.android.com/apk/res/android:enableOnBackInvokedCallback(0x0101066c)=false
           E: activity (line=46)
             A: http://schemas.android.com/apk/res/android:theme(0x01010000)=@0x7f12023f
             A: http://schemas.android.com/apk/res/android:name(0x01010003)="io.github.andrianleah.cathode.MainActivity" (Raw: "io.github.andrianleah.cathode.MainActivity")

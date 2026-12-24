@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode.feature.settings
 
+import android.app.NotificationManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -9,7 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.andrianleah.cathode.core.designsystem.component.Choice
@@ -60,22 +63,38 @@ internal fun rememberPermission(casting: Casting, onAnswer: (WakePermission) -> 
     return permission
 }
 
+/**
+ * What says that a notification shows, where Android shows it: from Android 13 on it shows none of an app that has not
+ * asked for them, and Cathode does not, for this one.
+ */
+@Composable
+private fun notificationLine(): Array<String> {
+    val manager = LocalContext.current.getSystemService(NotificationManager::class.java)
+    var shows by remember(manager) { mutableStateOf(manager.areNotificationsEnabled()) }
+    LifecycleResumeEffect(manager) {
+        shows = manager.areNotificationsEnabled()
+        onPauseOrDispose {}
+    }
+    return if (shows) arrayOf(stringResource(R.string.settings_wake_notification)) else emptyArray()
+}
+
 /** What waking up is, and what it needs. [entry] and [open] are those of its [Answers]. */
 @Composable
 internal fun WakePane(waking: Waking, entry: FocusRequester, open: () -> Boolean, onSettings: () -> Unit, onNotNow: () -> Unit) {
+    val notification = notificationLine()
     Fading(waking.takeIf { it != Waking.Missing }) {
         when (it) {
             Waking.Unavailable -> Lines(stringResource(R.string.settings_wake_unavailable))
             Waking.Unlinked -> Lines(stringResource(R.string.settings_wake_body), stringResource(R.string.settings_wake_link_first))
-            Waking.On -> Lines(stringResource(R.string.settings_wake_on_body), stringResource(R.string.settings_wake_notification))
-            else -> Lines(stringResource(R.string.settings_wake_body), stringResource(R.string.settings_wake_notification))
+            Waking.On -> Lines(stringResource(R.string.settings_wake_on_body), *notification)
+            else -> Lines(stringResource(R.string.settings_wake_body), *notification)
         }
     }
     Fading(waking == Waking.Missing) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.step8)) {
             Lines(
                 stringResource(R.string.settings_wake_ask),
-                stringResource(R.string.settings_wake_notification),
+                *notification,
                 stringResource(R.string.settings_wake_without),
                 title = stringResource(R.string.settings_wake_title),
             )

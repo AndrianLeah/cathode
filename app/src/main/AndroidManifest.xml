@@ -27,6 +27,8 @@
         largeHeap: the engine's buffer sizes and out-of-memory fixes assume the large heap, as in SmartTube.
         allowBackup: off, though the engine's libraries turn it on. The sign-ins are in the app's preferences, and a
         backup would copy them to the owner's cloud; from Android 12 on the rules keep them out of a move to a new device.
+        enableOnBackInvokedCallback: off, or Back is no key from Android 16 on. The shell counts it with the other keys
+        before it asks anything by itself, and the search field hears of it before Android's keyboard does.
     -->
     <application
         android:name=".CathodeApp"
@@ -37,6 +39,7 @@
         android:theme="@style/Theme.Cathode"
         android:icon="@mipmap/launcher"
         android:banner="@drawable/delta_banner"
+        android:enableOnBackInvokedCallback="false"
         android:largeHeap="true">
 
         <activity
@@ -51,9 +54,14 @@
             </intent-filter>
         </activity>
 
+        <!--
+            relinquishTaskIdentity: a cast may begin the task with the player. Android would take that task for the player's
+            for good, also with the pages in it, and from there a video would open nothing: the player "is there already".
+        -->
         <activity
             android:name=".PlaybackActivity"
             android:exported="false"
+            android:relinquishTaskIdentity="true"
             android:launchMode="singleTop"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize" />
 

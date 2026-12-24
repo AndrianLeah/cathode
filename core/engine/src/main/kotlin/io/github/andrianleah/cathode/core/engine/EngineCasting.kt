@@ -52,8 +52,8 @@ internal interface OverlayDoor {
 }
 
 /**
- * Casting over SmartTube's RemoteController. This says when it listens: while a code shows; with a phone linked, while
- * Cathode is in front; and always when a cast may also open Cathode.
+ * Casting over SmartTube's RemoteController. This says when it listens: while Cathode is in front, with a phone linked or
+ * a code that shows; and always when a cast may also open Cathode.
  */
 class EngineCasting internal constructor(
     private val kept: SharedPreferences,
@@ -86,7 +86,7 @@ class EngineCasting internal constructor(
         scope.launch { inFront.collect { if (it) permission() } }
         scope.launch {
             delay(START)
-            combine(codes, _linked, inFront, waking) { codes, linked, inFront, waking -> codes > 0 || linked && (inFront || waking) }
+            combine(codes, _linked, inFront, waking) { codes, linked, inFront, waking -> waking || inFront && (linked || codes > 0) }
                 .distinctUntilChanged()
                 .collect(door::listen)
         }

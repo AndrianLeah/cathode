@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -94,13 +95,20 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * A cast may have opened the player with no pages under it. Pages over that player would open no other video: for Android
- * the player is what their task is for, and is there already. So they begin the task again, and the player goes: it has
- * written down its place. True when they do, and these are closing.
+ * Whether these pages, opened over others of Cathode's, are closing for that. A cast may have opened the player with no
+ * pages under it: Back from these would lead to that video, so they begin the task again, and the player goes: it has
+ * written down its place. Over the pages themselves, which Android does when Cathode is opened in another way than the
+ * first time, these only go: what you had left is there again, a video too.
  */
 internal fun Activity.beginAgain(): Boolean {
     if (isTaskRoot || intent.channel != null) return false
-    startActivity(Intent(intent).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+    if (isOverPlayer()) startActivity(Intent(intent).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     finish()
     return true
+}
+
+@Suppress("DEPRECATION") // The task's id has another name since Android 10, which 8 and 9 do not know.
+private fun Activity.isOverPlayer(): Boolean = getSystemService(ActivityManager::class.java).appTasks.any {
+    val task = it.taskInfo
+    task?.id == taskId && task.baseActivity?.className == PlaybackActivity::class.java.name
 }

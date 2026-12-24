@@ -1,6 +1,8 @@
 package io.github.andrianleah.cathode
 
 import android.app.Activity
+import android.app.ActivityManager
+import android.content.ComponentName
 import android.content.Intent
 import io.github.andrianleah.cathode.core.model.Channel
 import org.junit.runner.RunWith
@@ -8,6 +10,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAppTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -21,15 +24,38 @@ class BeginAgainTest {
     private fun pages(intent: Intent, first: Boolean): Activity =
         Robolectric.buildActivity(Activity::class.java, intent).get().also { shadowOf(it).setIsTaskRoot(first) }
 
+    /** At the bottom of the task that these pages came into is a [bottom]. */
+    @Suppress("DEPRECATION") // taskId is not there before Android 10.
+    private fun Activity.over(bottom: Class<*>) {
+        val task = ShadowAppTask.newInstance()
+        val info = ActivityManager.RecentTaskInfo().also {
+            it.id = taskId
+            it.baseActivity = ComponentName(this, bottom)
+        }
+        shadowOf(task).setTaskInfo(info)
+        shadowOf(getSystemService(ActivityManager::class.java)).setAppTasks(listOf(task))
+    }
+
     @Test
     fun `over a player that a cast had opened, the pages begin the task again`() {
         val pages = pages(launch, first = false)
+        pages.over(PlaybackActivity::class.java)
 
         assertTrue(pages.beginAgain())
         assertTrue(pages.isFinishing)
         val again = shadowOf(pages).nextStartedActivity
         assertTrue(again.filterEquals(launch))
         assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK, again.flags)
+    }
+
+    @Test
+    fun `over other pages, or a video opened from them, they only go, and what you had left is there again`() {
+        val pages = pages(launch, first = false)
+        pages.over(MainActivity::class.java)
+
+        assertTrue(pages.beginAgain())
+        assertTrue(pages.isFinishing)
+        assertNull(shadowOf(pages).nextStartedActivity)
     }
 
     @Test

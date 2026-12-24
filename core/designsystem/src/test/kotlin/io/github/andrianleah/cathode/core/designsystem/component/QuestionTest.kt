@@ -38,6 +38,7 @@ class QuestionTest {
     @get:Rule val tv = TvRule()
 
     private val heard = mutableListOf<String>()
+    private var arrived by mutableStateOf(false)
 
     private fun show(title: String = "Remove Living room from this TV?") = tv.show {
         CathodeTheme {
@@ -50,7 +51,17 @@ class QuestionTest {
                 second = Choice("Remove") { heard += "remove" },
                 onDismiss = { heard += "dismiss" },
             )
+            if (arrived) BackHandler { heard += "late page's back" }
         }
+    }
+
+    @Test
+    fun `Back is its own, also when something that uses Back arrives on the page under it`() {
+        show()
+        tv.compose.runOnIdle { arrived = true }
+        tv.compose.waitForIdle()
+        tv.back()
+        assertEquals(listOf("dismiss"), heard)
     }
 
     @Test

@@ -35,6 +35,9 @@ assert_eq "" "$(manifest_problems "$fixture" "$app")" "a clean manifest has no p
 
 assert_contains "$(problems_without ':largeHeap(')" largeHeap "an application without the large heap is a problem"
 
+assert_contains "$(problems_without ':enableOnBackInvokedCallback(')" enableOnBackInvokedCallback \
+  "an application for which Android 16 makes Back no key is a problem"
+
 assert_contains "$(problems_with "      E: application (line=1)" \
   "            A: http://schemas.android.com/apk/res/android:usesCleartextTraffic(0x010104ec)=true")" \
   usesCleartextTraffic "an application that allows cleartext traffic is a problem"
