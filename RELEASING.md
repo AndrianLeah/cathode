@@ -11,10 +11,15 @@ and publishes them as a GitHub release; Cathode finds it and offers to install i
 
    ```powershell
    .\gradlew :app:assembleRelease "-Pcathode.version=1.0.0"
-   adb install -r app/build/outputs/apk/release/app-arm64-v8a-release.apk
    ```
 
-   Without the quotes PowerShell splits the option at the dot.
+   Without the quotes PowerShell splits the option at the dot. Install it with its compile profile, or it stutters until
+   Android compiles it, when the TV is next idle. In Git Bash, with the TV's address:
+
+   ```sh
+   source scripts/lib.sh
+   install_apk <address>:5555 app/build/outputs/apk/release/app-arm64-v8a-release.apk
+   ```
 3. Write what is new in a file, say `notes.txt`, as lines that start with `- `. The update question shows the first six.
 
    ```
@@ -30,13 +35,17 @@ and publishes them as a GitHub release; Cathode finds it and offers to install i
    ```
 
 5. The **Release** workflow publishes `cathode-arm64-v8a.apk` and `cathode-armeabi-v7a.apk`. Look at the release's page
-   and its notes. It refuses a tag that is not on `main`, not annotated, without a `- ` line, or already released.
+   and its notes. It refuses a tag that is not on `main`, not annotated, without a `- ` line, already released, or lower than the last
+   release.
 
 The names never change, so `https://github.com/AndrianLeah/cathode/releases/latest/download/cathode-arm64-v8a.apk` is
 always the newest.
 
 Versions are plain `vX.Y.Z` with minor and patch below 100. The version code is `X*10000 + Y*100 + Z`, so every release
 must be higher than the last. Drafts and pre-releases are never offered.
+
+An update that Cathode installs takes its compile profile along on Android 9 to 11. From Android 12 on it does not, and
+the TV compiles it when next idle, as after installing the APK by hand.
 
 ## The release key
 

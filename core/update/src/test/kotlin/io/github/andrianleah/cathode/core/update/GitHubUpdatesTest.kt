@@ -10,23 +10,35 @@ import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 private const val HOUR = 60 * 60 * 1_000L
 private const val DAY = 24 * HOUR
+private const val MINUTE = 60 * 1_000L
 
 @RunWith(RobolectricTestRunner::class)
 @OptIn(ExperimentalCoroutinesApi::class)
 class GitHubUpdatesTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    /** The downloaded file, there until whoever holds it deletes it. */
+    private val apk by lazy { folder.newFile("cathode-1.1.0.apk") }
+
     private val context: Application = ApplicationProvider.getApplicationContext()
     private val kept = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
     private var now = 10 * DAY
@@ -60,17 +72,44 @@ class GitHubUpdatesTest {
     }
 
     private val installer = object : ApkInstaller {
-        override val outcomes = MutableSharedFlow<InstallOutcome>()
-        override val returns = MutableSharedFlow<Unit>()
+        override val events = MutableSharedFlow<InstallEvent>(extraBufferCapacity = 8)
+        override val inFront = MutableStateFlow(true)
         var allowed = true
         var takes = true
-        var installed = mutableListOf<File>()
+
+        /** Whether the APK has a profile that this Android takes. */
+        var hasProfile = false
+        var whileInstalling = {}
+
+        /** Each APK handed over, and whether its profile went along. */
+        val installed = mutableListOf<Pair<File, Boolean>>()
+        val abandoned = mutableListOf<Int>()
+
+        /** The sessions whose question was opened. */
+        val opened = mutableListOf<Int>()
         var settingsOpened = 0
         override fun canInstall() = allowed
-        override fun install(apk: File) = takes.also { installed += apk }
+        override fun install(apk: File, profiled: Boolean, created: (Int, Boolean) -> Unit): Boolean {
+            installed += apk to (profiled && hasProfile)
+            created(installed.size, profiled && hasProfile)
+            whileInstalling()
+            return takes
+        }
+
+        override fun abandon(session: Int) {
+            abandoned += session
+        }
+
         override fun openSettings() {
             settingsOpened++
         }
+
+        fun question(session: Int, opens: Boolean = true) = events.tryEmit(
+            InstallEvent.Question(session) {
+                opened += session
+                opens
+            },
+        )
     }
 
     private fun TestScope.updates(installed: Version? = Version(1, 0, 0)) = GitHubUpdates(
@@ -86,18 +125,34 @@ class GitHubUpdatesTest {
 
     private fun TestScope.installing(): GitHubUpdates = offered().also {
         it.update()
-        downloader.end.complete(Download.Done(File("a.apk")))
+        downloader.end.complete(Download.Done(apk))
         runCurrent()
     }
 
-    private fun TestScope.say(outcome: InstallOutcome) {
-        backgroundScope.launch { installer.outcomes.emit(outcome) }
+    /** Android's question is open over Cathode. */
+    private fun TestScope.questioned(): GitHubUpdates = installing().also {
+        ask(1)
+        screen(false)
+    }
+
+    private fun TestScope.say(event: InstallEvent) {
+        installer.events.tryEmit(event)
+        runCurrent()
+    }
+
+    private fun TestScope.ask(session: Int, opens: Boolean = true) {
+        installer.question(session, opens)
+        runCurrent()
+    }
+
+    private fun TestScope.screen(inFront: Boolean) {
+        installer.inFront.value = inFront
         runCurrent()
     }
 
     private fun TestScope.comeBack() {
-        backgroundScope.launch { installer.returns.emit(Unit) }
-        runCurrent()
+        screen(false)
+        screen(true)
     }
 
     @Test
@@ -185,6 +240,7 @@ class GitHubUpdatesTest {
 
     @Test
     fun theDayOfTheLastLookIsKept() = runTest {
+        latest = null
         look(updates())
         look(updates())
         assertEquals(1, asked)
@@ -250,10 +306,11 @@ class GitHubUpdatesTest {
         runCurrent()
         assertEquals(UpdateState.Downloading(offered, 500, 1_000), updates.state.value)
         updates.update()
-        downloader.end.complete(Download.Done(File("a.apk")))
+        downloader.end.complete(Download.Done(apk))
         runCurrent()
         assertEquals(1, downloader.downloads)
-        assertEquals(listOf(File("a.apk")), installer.installed)
+        assertEquals(listOf(apk to false), installer.installed)
+        assertFalse("the session has its copy", apk.exists())
         assertEquals(UpdateState.Installing(offered), updates.state.value)
     }
 
@@ -292,14 +349,14 @@ class GitHubUpdatesTest {
     @Test
     fun cancelInAndroidsQuestionGoesBackToTheOffer() = runTest {
         val updates = installing()
-        say(InstallOutcome.Cancelled)
+        say(InstallEvent.Cancelled(1))
         assertEquals(UpdateState.Ready(offered), updates.state.value)
     }
 
     @Test
     fun anInstallThatFailsIsSaid() = runTest {
         val updates = installing()
-        say(InstallOutcome.Failed)
+        say(InstallEvent.Failed(1))
         assertEquals(UpdateState.Failed(offered), updates.state.value)
     }
 
@@ -317,7 +374,7 @@ class GitHubUpdatesTest {
         val updates = offered()
         updates.update()
         look(updates, asked = true)
-        downloader.end.complete(Download.Done(File("a.apk")))
+        downloader.end.complete(Download.Done(apk))
         runCurrent()
         look(updates, asked = true)
         assertEquals(1, asked)
@@ -330,10 +387,10 @@ class GitHubUpdatesTest {
         updates.update()
         runCurrent()
         updates.later()
-        downloader.end.complete(Download.Done(File("a.apk")))
+        downloader.end.complete(Download.Done(apk))
         runCurrent()
         assertEquals(UpdateState.Unknown, updates.state.value)
-        assertEquals(emptyList<File>(), installer.installed)
+        assertEquals(emptyList<Pair<File, Boolean>>(), installer.installed)
         look(updates, asked = true)
         updates.update()
         runCurrent()
@@ -372,5 +429,223 @@ class GitHubUpdatesTest {
         comeBack()
         assertEquals(UpdateState.Ready(offered), updates.state.value)
         assertEquals(0, downloader.downloads)
+    }
+
+    @Test
+    fun anOfferNotAnsweredIsShownAgainAfterARestart() = runTest {
+        offered()
+        now += MINUTE
+        val next = updates()
+        look(next)
+        assertEquals(UpdateState.Ready(offered), next.state.value)
+        assertEquals(2, asked)
+        // Once found again, it is the day's.
+        look(next)
+        assertEquals(2, asked)
+    }
+
+    @Test
+    fun anOfferThatWasInstalledMeanwhileIsNotLookedForAgain() = runTest {
+        offered()
+        look(updates(Version(1, 1, 0)))
+        assertEquals(1, asked)
+    }
+
+    @Test
+    fun aRestartWithNoNetworkAsksOnceAnHourForTheOfferNotAnswered() = runTest {
+        offered()
+        error = IOException("offline")
+        val next = updates()
+        look(next)
+        look(next)
+        assertEquals(2, asked)
+        now += HOUR
+        look(next)
+        assertEquals(3, asked)
+    }
+
+    /** Android 11 kills the app as the permission is given: the next run goes on. */
+    @Test
+    fun allowedAndKilledTheNextRunGoesOnByItself() = runTest {
+        installer.allowed = false
+        offered().update()
+        installer.allowed = true
+        now += 10 * MINUTE - 1
+        val next = updates()
+        look(next)
+        assertEquals(UpdateState.Downloading(offered, 500, 1_000), next.state.value)
+        assertEquals(1, downloader.downloads)
+    }
+
+    @Test
+    fun killedAndStillNotAllowedNothingIsDownloaded() = runTest {
+        installer.allowed = false
+        offered().update()
+        val next = updates()
+        look(next)
+        assertEquals(UpdateState.Ready(offered), next.state.value)
+        assertEquals(0, downloader.downloads)
+    }
+
+    @Test
+    fun allowedMuchLaterItIsOnlyOffered() = runTest {
+        installer.allowed = false
+        offered().update()
+        installer.allowed = true
+        now += 10 * MINUTE
+        val next = updates()
+        look(next)
+        assertEquals(UpdateState.Ready(offered), next.state.value)
+        assertEquals(0, downloader.downloads)
+    }
+
+    @Test
+    fun whatWasWantedIsForgottenWithLater() = runTest {
+        installer.allowed = false
+        val updates = offered()
+        updates.update()
+        updates.later()
+        installer.allowed = true
+        val next = updates()
+        look(next)
+        assertEquals(UpdateState.Unknown, next.state.value)
+        assertEquals(1, asked)
+    }
+
+    @Test
+    fun whatWasWantedGoesPastAnEarlierLater() = runTest {
+        val updates = offered()
+        updates.later()
+        look(updates, asked = true)
+        installer.allowed = false
+        updates.update()
+        installer.allowed = true
+        val next = updates()
+        look(next)
+        assertEquals(1, downloader.downloads)
+    }
+
+    @Test
+    fun whatWasWantedIsDoneOnce() = runTest {
+        installer.allowed = false
+        offered().update()
+        installer.allowed = true
+        look(updates())
+        look(updates())
+        assertEquals(1, downloader.downloads)
+    }
+
+    @Test
+    fun androidsQuestionIsOpenedOverCathode() = runTest {
+        val updates = installing()
+        ask(1)
+        assertEquals(listOf(1), installer.opened)
+        assertEquals(UpdateState.Installing(offered), updates.state.value)
+    }
+
+    @Test
+    fun aQuestionThatCannotBeOpenedIsAFailure() = runTest {
+        val updates = installing()
+        ask(1, opens = false)
+        assertEquals(UpdateState.Failed(offered), updates.state.value)
+    }
+
+    /** Home during the download: the question would open over another app, or not at all. */
+    @Test
+    fun aQuestionWithNoScreenInFrontIsGivenUp() = runTest {
+        val updates = installing()
+        screen(false)
+        ask(1)
+        assertEquals(emptyList<Int>(), installer.opened)
+        assertEquals(listOf(1), installer.abandoned)
+        assertEquals(UpdateState.Ready(offered), updates.state.value)
+    }
+
+    @Test
+    fun laterWhileTheApkIsHandedOverOpensNoQuestion() = runTest {
+        val updates = offered()
+        installer.whileInstalling = { updates.later() }
+        updates.update()
+        downloader.end.complete(Download.Done(apk))
+        runCurrent()
+        ask(1)
+        assertEquals(emptyList<Int>(), installer.opened)
+        assertEquals(listOf(1), installer.abandoned)
+        assertEquals(UpdateState.Unknown, updates.state.value)
+        assertFalse(apk.exists())
+    }
+
+    @Test
+    fun whatAnOldSessionSaysChangesNothing() = runTest {
+        val updates = installing()
+        say(InstallEvent.Cancelled(7))
+        say(InstallEvent.Failed(7))
+        ask(7)
+        assertEquals(listOf(7), installer.abandoned)
+        assertEquals(emptyList<Int>(), installer.opened)
+        assertEquals(UpdateState.Installing(offered), updates.state.value)
+    }
+
+    /** Home at Android's question sends no word. */
+    @Test
+    fun backWithoutAnAnswerTheOfferReturnsAfterAWhile() = runTest {
+        val updates = questioned()
+        screen(true)
+        advanceTimeBy(19_999)
+        assertEquals(UpdateState.Installing(offered), updates.state.value)
+        advanceTimeBy(2)
+        assertEquals(UpdateState.Ready(offered), updates.state.value)
+    }
+
+    @Test
+    fun anAnswerInTimeStands() = runTest {
+        val updates = questioned()
+        screen(true)
+        say(InstallEvent.Failed(1))
+        advanceTimeBy(30_000)
+        assertEquals(UpdateState.Failed(offered), updates.state.value)
+    }
+
+    @Test
+    fun beforeTheQuestionComingBackStartsNoWait() = runTest {
+        val updates = installing()
+        comeBack()
+        advanceTimeBy(30_000)
+        assertEquals(UpdateState.Installing(offered), updates.state.value)
+    }
+
+    @Test
+    fun aRefusedProfileIsLeftOutAndTheApkInstalledAlone() = runTest {
+        installer.hasProfile = true
+        val updates = installing()
+        assertTrue("the APK stays until Android has answered", apk.exists())
+        say(InstallEvent.Failed(1))
+        assertEquals(listOf(apk to true, apk to false), installer.installed)
+        assertEquals(UpdateState.Installing(offered), updates.state.value)
+        assertFalse(apk.exists())
+        ask(2)
+        assertEquals(listOf(2), installer.opened)
+        say(InstallEvent.Failed(2))
+        assertEquals(UpdateState.Failed(offered), updates.state.value)
+        assertEquals(2, installer.installed.size)
+    }
+
+    @Test
+    fun cancelIsNotTriedAgainAndLeavesNoFile() = runTest {
+        installer.hasProfile = true
+        val updates = installing()
+        say(InstallEvent.Cancelled(1))
+        assertEquals(1, installer.installed.size)
+        assertFalse(apk.exists())
+        assertEquals(UpdateState.Ready(offered), updates.state.value)
+    }
+
+    @Test
+    fun aProfiledApkGivenUpLeavesNoFile() = runTest {
+        installer.hasProfile = true
+        installing()
+        screen(false)
+        ask(1)
+        assertFalse(apk.exists())
     }
 }
