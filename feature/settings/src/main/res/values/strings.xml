@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page's name, over it and on the rail. -->
+    <string name="settings_name">Settings</string>
+
+    <!-- A row, and beside it what it leads to. -->
+    <string name="settings_row_accounts">Accounts</string>
+    <string name="settings_accounts_body">Change account, add one, or remove one from this TV.</string>
+    <string name="settings_accounts_own">Each account has its own settings.</string>
+    <!-- At the row's end with nobody signed in: OK opens the sign-in. -->
+    <string name="settings_sign_in">Sign in</string>
+    <string name="settings_sign_in_body">Sign in to see your subscriptions, playlists and history, and a Home of your own.</string>
+
+    <string name="settings_row_language">Language</string>
+    <!-- The first of the languages, which are written each in itself: whatever the TV speaks. It stands in a narrow column. -->
+    <string name="settings_language_device">Device language</string>
+
+    <!-- Turns on smaller cards; beside it a small Home shows them. -->
+    <string name="settings_row_compact">Compact home</string>
+    <string name="settings_compact_body">Smaller cards, four in a row instead of three, so more of Home fits on the screen.</string>
+
+    <!-- Opens the kinds of part that a video goes past by itself; how many are on stands at its end: "2 of 7". -->
+    <string name="settings_row_skip">Skip automatically</string>
+    <string name="settings_skip_body">Goes past the parts of a video that its viewers have marked. You choose which.</string>
+    <string name="settings_skip_off">Off</string>
+    <string name="settings_skip_some">%1$d of %2$d</string>
+    <string name="settings_skip_all">All</string>
+
+    <!-- The kinds, one under the other, and beside each what it is. -->
+    <string name="settings_skip_sponsor">Sponsors</string>
+    <string name="settings_skip_sponsor_body">Paid advertising that is part of the video itself.</string>
+    <string name="settings_skip_self_promotion">Self-promotion</string>
+    <string name="settings_skip_self_promotion_body">What the channel sells or asks for itself: its merchandise, its other channels, donations.</string>
+    <string name="settings_skip_reminder">Reminders to subscribe</string>
+    <string name="settings_skip_reminder_body">Short requests to subscribe, to like the video, or to follow the channel elsewhere.</string>
+    <string name="settings_skip_intro">Intros</string>
+    <string name="settings_skip_intro_body">An opening that tells nothing yet: a title sequence, an animation, a countdown.</string>
+    <string name="settings_skip_outro">Outros</string>
+    <string name="settings_skip_outro_body">The credits, or the end cards, once everything has been said.</string>
+    <string name="settings_skip_recap">Recaps</string>
+    <string name="settings_skip_recap_body">What happened in earlier videos, or a taste of what comes later in this one.</string>
+    <string name="settings_skip_not_music">Parts without music</string>
+    <string name="settings_skip_not_music_body">In a music video, the scenes and the talking around the song.</string>
+    <!-- Under the words for a kind. -->
+    <string name="settings_skip_button">While this is off, a button lets you skip them.</string>
+
+    <!-- The version, the licence and whose work Cathode is built on. Names and addresses stay as they are. -->
+    <string name="settings_row_about">About</string>
+    <string name="settings_about_version">Cathode %1$s</string>
+    <string name="settings_about_licence">Free software under the GNU General Public License, version 3.</string>
+    <string name="settings_about_engine">Built on SmartTube by Yuriy Liskov.</string>
+    <string name="settings_about_parts">The parts to skip are SponsorBlock\'s data, from sponsor.ajay.app, under CC BY-NC-SA 4.0.</string>
+    <string name="settings_about_looks">Letters: Bricolage Grotesque and Google Sans Flex. Icons: Material Symbols.</string>
+    <string name="settings_about_source">The source, and every project and licence:\ngithub.com/AndrianLeah/cathode</string>
+</resources>

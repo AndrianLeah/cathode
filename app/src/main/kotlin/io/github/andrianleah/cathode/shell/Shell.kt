@@ -31,6 +31,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import io.github.andrianleah.cathode.core.designsystem.component.DrawnAhead
@@ -42,6 +43,7 @@ import io.github.andrianleah.cathode.core.designsystem.token.Springs
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.AccountsState
+import io.github.andrianleah.cathode.core.navigation.AccountsCall
 import io.github.andrianleah.cathode.core.navigation.AccountsRoute
 import io.github.andrianleah.cathode.core.navigation.ChannelCall
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
@@ -59,8 +61,8 @@ import java.util.Locale
  * The app: its features' pages, and the rail over them. Pages know nothing of the rail: it opens on a Left that nothing
  * in the page used, and gives the focus back where it was. Nor do they know who is signed in, which its first item says,
  * nor of another [language] than the one they asked the service in: when either changes they start again. On any of them
- * [searchKey] shows Search, which then listens, and [channelCall] the page of the channel that was asked for from the
- * player.
+ * [searchKey] shows Search, which then listens, [channelCall] the page of the channel that was asked for from the player,
+ * and [accountsCall] Accounts, for a page that leads there.
  */
 @Composable
 fun Shell(
@@ -69,6 +71,7 @@ fun Shell(
     language: StateFlow<Locale>,
     searchKey: SearchKey,
     channelCall: ChannelCall,
+    accountsCall: AccountsCall,
 ) {
     val navController = rememberNavController()
     val rail = rememberRailState(
@@ -85,6 +88,13 @@ fun Shell(
             channelCall.waiting.filterNotNull().collect { channelCall.take()?.let(navController::show) }
         }
     }
+    // One that comes while it is still being read who is signed in leads nowhere.
+    LaunchedEffect(rail, accounts, accountsCall) {
+        accountsCall.waiting.collect {
+            val known = accounts.state.value as? AccountsState.Known
+            if (accountsCall.take() && known != null) if (known.current == null) navController.signIn() else rail.goAccounts()
+        }
+    }
     val page = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     val close: () -> Unit = {
@@ -93,7 +103,7 @@ fun Shell(
     }
 
     // Before the pages, so that theirs come first.
-    BackHandler(enabled = !rail.atHome) { rail.goHome() }
+    BackHandler(enabled = !rail.atHome) { rail.goBack() }
     Box(
         Modifier.fillMaxSize().background(SysColor.background).onKeyEvent { event ->
             event.isPress(Key.Search).also { search ->
@@ -137,7 +147,7 @@ fun Shell(
                 onSelect = { index ->
                     close()
                     val to = rail.sections[index]
-                    if (to.route == AccountsRoute && account == null) navController.navigate(SignInRoute) else rail.go(to)
+                    if (to.route == AccountsRoute && account == null) navController.signIn() else rail.go(to)
                 },
                 modifier = Modifier.onKeyEvent { event ->
                     event.isPress(Key.DirectionRight).also { right -> if (right) close() }
@@ -148,5 +158,7 @@ fun Shell(
         if (rail.open) BackHandler(onBack = close)
     }
 }
+
+private fun NavController.signIn() = navigate(SignInRoute) { launchSingleTop = true }
 
 private fun KeyEvent.isPress(wanted: Key) = type == KeyEventType.KeyDown && key == wanted

@@ -19,8 +19,9 @@
 - **Modules:**
   - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run.
   - `:feature:home`, `:feature:live`, `:feature:subscriptions`, `:feature:library`, `:feature:account` (Sign in and
-    Accounts), `:feature:search` (its keyboard, voice, results), `:feature:channel` (a channel's page and a playlist's):
-    the pages, one module each, on core modules only, never on another feature.
+    Accounts), `:feature:search` (its keyboard, voice, results), `:feature:channel` (a channel's page and a playlist's),
+    `:feature:settings` (what each account sets, and About): the pages, one module each, on core modules only, never on
+    another feature.
   - `:feature:player`: the player's screen, over any `Player` of `:core:model`, with what stands beside the video: a
     `Pane` for each `Showing` that is beside it. It has no `FeatureEntry`: no page navigates to it, the engine opens it
     in `:app`'s `PlaybackActivity`.
@@ -28,7 +29,7 @@
     they load, wait, fail and move with the focus. A page that needs somebody signed in stands in `WithAccount`.
   - `:core:navigation`: what a feature gives the shell (`FeatureEntry`) and the routes features share. A page that
     covers the rail too says so with `TakeFullScreen`. From the player, another activity, the shell is asked for the page
-    of a channel with a `ChannelCall`.
+    of a channel with a `ChannelCall`; a page that leads to Accounts, as Settings does, asks with an `AccountsCall`.
   - `:core:designsystem`: tokens, generated from `design/tokens.json`, and components.
   - `:core:model`: the types and interfaces all of them speak, without Android. What stands in a row is a `Card`: a
     `Video`, a `Channel` or a `Playlist`; `NavController.open(card)` of `:core:navigation` leads to each.
@@ -36,6 +37,10 @@
   - `:core:testing`: the remote, the screen and the sample videos of the tests.
 - **A new page** is a new `:feature:` module (plugin `cathode.android.feature`) with a Hilt module that gives its
   `FeatureEntry` `@IntoSet`; the rail and the navigation take it from there. `:app` only names it in its dependencies.
+- **Cathode's language is not always the TV's:** `WithLanguage` stands around all that shows, so texts and numbers come from
+  `stringResource`, `LocalResources` and `LocalConfiguration`, never from a context's own resources, which speak the TV's.
+- **What is set belongs to the account in use** (`KeptSettings` behind `Settings` of `:core:model`): it is known at once,
+  and another account's is in place before anybody hears of the account.
 - **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.focusOf`.
 - **What can take the focus never stands around what can:** Compose would spend Back on moving the focus out to it, and
   the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.

@@ -4,6 +4,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import io.github.andrianleah.cathode.core.navigation.AccountsCall
 import io.github.andrianleah.cathode.core.navigation.ChannelCall
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import javax.inject.Singleton
@@ -19,4 +20,8 @@ internal object ShellModule {
     @Provides
     @Singleton
     fun channelCall() = ChannelCall()
+
+    @Provides
+    @Singleton
+    fun accountsCall() = AccountsCall()
 }

@@ -50,6 +50,7 @@ import io.github.andrianleah.cathode.core.model.Account
 import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.VideoRow
+import io.github.andrianleah.cathode.core.navigation.AccountsCall
 import io.github.andrianleah.cathode.core.navigation.AccountsRoute
 import io.github.andrianleah.cathode.core.navigation.ChannelCall
 import io.github.andrianleah.cathode.core.navigation.ChannelRoute
@@ -133,6 +134,7 @@ class ShellTest {
     private val language = MutableStateFlow(Locale.ENGLISH)
     private val searchKey = SearchKey()
     private val channelCall = ChannelCall()
+    private val accountsCall = AccountsCall()
     private var homeUsesBack by mutableStateOf(false)
     private lateinit var navController: NavController
 
@@ -206,7 +208,7 @@ class ShellTest {
 
     private fun show(vararg features: FeatureEntry = arrayOf(other, home, whole)) = tv.show {
         val speaks by language.collectAsState()
-        CathodeTheme { WithLanguage(speaks) { Shell(features.toSet(), accounts, language, searchKey, channelCall) } }
+        CathodeTheme { WithLanguage(speaks) { Shell(features.toSet(), accounts, language, searchKey, channelCall, accountsCall) } }
     }
 
     /** Home at its fourth box, then the other page at its second, each as it was left. */
@@ -736,6 +738,82 @@ class ShellTest {
         assertEquals(2, loaded.count { it == "other" })
     }
 
+    private fun callAccounts(times: Int = 1) {
+        tv.compose.runOnIdle { repeat(times) { accountsCall.call() } }
+        tv.compose.waitForIdle()
+    }
+
+    @Test
+    fun `Accounts asked for from Settings is the avatar's, and Back leads to Settings as it was left`() {
+        signedIn(maya, livingRoom)
+        showSettings()
+        callAccounts()
+        assertFocused("accounts 0")
+        tv.press(Key.DirectionLeft)
+        tv.compose.onNodeWithTag("rail item 0").assertIsFocused()
+        tv.press(Key.DirectionRight)
+
+        tv.back()
+        assertFocused("settings 1")
+        tv.back()
+        assertFocused("home 0")
+    }
+
+    @Test
+    fun `Back does so also when the app had to stop in Accounts`() {
+        signedIn(maya, livingRoom)
+        showSettings()
+        callAccounts()
+        tv.restore()
+        assertFocused("accounts 0")
+        tv.back()
+        assertFocused("settings 1")
+    }
+
+    @Test
+    fun `whoever has gone elsewhere from there comes back from Accounts to Home`() {
+        signedIn(maya, livingRoom)
+        showSettings()
+        callAccounts()
+        choose(1)
+        assertFocused("home 0")
+        choose(0)
+        assertFocused("accounts 0")
+        tv.back()
+        assertFocused("home 0")
+    }
+
+    @Test
+    fun `another account chosen in Accounts opened from Settings shows Home, and Back leaves it`() {
+        signedIn(maya, livingRoom)
+        showSettings()
+        callAccounts()
+        change { it.copy(current = livingRoom) }
+        assertFocused("home 0")
+        tv.back()
+        assertTrue(tv.left)
+    }
+
+    @Test
+    fun `with nobody signed in it opens Sign in, once, which leads back to Settings`() {
+        showSettings()
+        callAccounts(times = 2)
+        callAccounts()
+        assertFocused("whole 0")
+        tv.back()
+        assertFocused("settings 1")
+    }
+
+    @Test
+    fun `asked for while it is still being read who is signed in, nothing opens, nor later`() {
+        accounts.state.value = AccountsState.Reading
+        showSettings()
+        callAccounts()
+        assertFocused("settings 1")
+        tv.compose.runOnIdle { accounts.state.value = AccountsState.Known(listOf(maya), maya) }
+        assertFocused("settings 1")
+    }
+
     @Test
     fun `the search key shows Search from any page, which is told once`() {
         show(other, home, search)
@@ -784,7 +862,7 @@ class ShellTest {
         }
         val clock = tv.compose.mainClock
         clock.autoAdvance = false // While it waits the page turns for ever.
-        tv.show { CathodeTheme { Shell(setOf(feature), accounts, language, searchKey, channelCall) } }
+        tv.show { CathodeTheme { Shell(setOf(feature), accounts, language, searchKey, channelCall, accountsCall) } }
         clock.advanceTimeBy(1_000)
         assertFocused("feed")
         tv.press(Key.DirectionLeft)

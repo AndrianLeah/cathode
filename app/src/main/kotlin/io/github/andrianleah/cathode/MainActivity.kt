@@ -12,6 +12,7 @@ import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.engine.DataSourceGuard
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
 import io.github.andrianleah.cathode.core.model.Accounts
+import io.github.andrianleah.cathode.core.navigation.AccountsCall
 import io.github.andrianleah.cathode.core.navigation.ChannelCall
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.SearchKey
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var accounts: Accounts
     @Inject lateinit var searchKey: SearchKey
     @Inject lateinit var channelCall: ChannelCall
+    @Inject lateinit var accountsCall: AccountsCall
     @Inject lateinit var language: AppLanguage
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,7 +43,7 @@ class MainActivity : ComponentActivity() {
             val locale by language.locale.collectAsState()
             CathodeTheme {
                 WithLanguage(locale) {
-                    Shell(features, accounts, language.locale, searchKey, channelCall)
+                    Shell(features, accounts, language.locale, searchKey, channelCall, accountsCall)
                     if (showOpening) Opening()
                 }
             }

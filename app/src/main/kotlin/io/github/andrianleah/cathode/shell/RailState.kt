@@ -27,23 +27,31 @@ internal fun rememberRailState(
     val home = sections.first { it.route == HomeRoute }
     return rememberSaveable(
         sections, navController,
-        saver = listSaver<RailState, Any>(save = { listOf(it.section.order, it.madeIn) }, restore = { (order, madeIn) ->
-            RailState(sections, navController, sections.find { it.order == order } ?: home, madeIn as String)
-        }),
-    ) { RailState(sections, navController, home, language.value.toLanguageTag()) }
+        saver = listSaver<RailState, Any?>(
+            save = { listOf(it.section.order, it.openedFrom?.order, it.madeIn) },
+            restore = { (order, from, madeIn) ->
+                fun section(of: Any?) = sections.find { it.order == of }
+                RailState(sections, navController, section(order) ?: home, section(from), madeIn as String)
+            },
+        ),
+    ) { RailState(sections, navController, home, openedFrom = null, language.value.toLanguageTag()) }
 }
 
 /**
- * Whether the rail is open, and which section the app is in: a section's own pages can lead deeper into it. [madeIn] is
- * the language that the pages asked the service in.
+ * Whether the rail is open, and which section the app is in: a section's own pages can lead deeper into it. [openedFrom]
+ * is the section whose page has opened this one, if not the rail. [madeIn] is the language that the pages asked the
+ * service in.
  */
 @Stable
 internal class RailState(
     val sections: List<RailEntry>,
     private val navController: NavController,
     section: RailEntry,
+    openedFrom: RailEntry?,
     madeIn: String,
 ) {
+    var openedFrom = openedFrom
+        private set
     var madeIn = madeIn
         private set
     var open by mutableStateOf(false)
@@ -53,7 +61,15 @@ internal class RailState(
 
     val atHome: Boolean get() = section.route == HomeRoute
 
-    fun goHome() = go(sections.first { it.route == HomeRoute })
+    /** Back from a section's first page: to Home, or to the page that has opened it. */
+    fun goBack() = go(openedFrom ?: home)
+
+    /** Shows Accounts, for a page of the section that shows now, which Back leads to again. */
+    fun goAccounts() {
+        val from = section
+        go(sections.first { it.route == AccountsRoute })
+        if (from != section) openedFrom = from
+    }
 
     /** Shows [to] as it was left. Sections stand side by side, never one on another: each keeps its own way back. */
     fun go(to: RailEntry) {
@@ -65,7 +81,7 @@ internal class RailState(
             }
             restoreState = true
         }
-        chosen = sections.indexOf(to)
+        nowIn(to)
     }
 
     /** Shows the first page of Search, also from one that was opened there. */
@@ -94,7 +110,7 @@ internal class RailState(
                     section.route != AccountsRoute -> restart(section)
                     // You are still at it: the page shows who is left.
                     now.all.size < was.all.size && now.current != null -> forget()
-                    else -> goHomeAnew()
+                    else -> restart(home)
                 }
                 // All words are Cathode's own there: they have changed already, under the one who changed them.
                 translated && (section.route == SettingsRoute || section.route == AccountsRoute) -> forget()
@@ -103,13 +119,18 @@ internal class RailState(
         }
     }
 
-    private fun goHomeAnew() = restart(sections.first { it.route == HomeRoute })
+    private val home: RailEntry get() = sections.first { it.route == HomeRoute }
+
+    private fun nowIn(section: RailEntry) {
+        chosen = sections.indexOf(section)
+        openedFrom = null
+    }
 
     /** Shows [at] as if for the first time, and so every other section when it is next opened. */
     private fun restart(at: RailEntry) {
         forget()
         navController.navigate(at.route) { popUpTo(section.route) { inclusive = true } }
-        chosen = sections.indexOf(at)
+        nowIn(at)
     }
 
     /**
