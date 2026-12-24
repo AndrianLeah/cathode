@@ -236,17 +236,9 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
     }
 }
 
-/**
- * How the card at [index] of a grid looks while the focus moves, each heard only when it changes, as with [CardLook]: how
- * much of the focus it has, how much of its width it gives to the one that has it, both from 0 to 1, and how far aside it
- * stands.
- */
+/** How the card at [index] of a grid looks while the focus moves. */
 @Stable
-internal class GridCardLook(val index: Int) {
-    var focus by mutableFloatStateOf(0f)
-    var squeeze by mutableFloatStateOf(0f)
-    var aside by mutableFloatStateOf(0f)
-}
+internal class GridCardLook(val index: Int) : CardLook()
 
 /** How much lower than at rest the line at [line] stands, in px. */
 @Stable

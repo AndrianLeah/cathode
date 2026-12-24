@@ -36,7 +36,7 @@
   - `:core:testing`: the remote, the screen and the sample videos of the tests.
 - **A new page** is a new `:feature:` module (plugin `cathode.android.feature`) with a Hilt module that gives its
   `FeatureEntry` `@IntoSet`; the rail and the navigation take it from there. `:app` only names it in its dependencies.
-- **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.focusOf`.
+- **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.look`.
 - **What can take the focus never stands around what can:** Compose would spend Back on moving the focus out to it, and
   the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.
 - **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--player` over a video that

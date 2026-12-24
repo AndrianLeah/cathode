@@ -109,9 +109,9 @@ private val CARDS = listOf(0f, 0.2f, 0.7f, 1f).flatMap { grown ->
     listOf<@Composable () -> Unit>(
         { FeedCard(SEEN, { grown }, onOpen = {}) },
         { FeedCard(PERSON, { grown }, onOpen = {}) },
-        { FeedCard(BARE, { grown }, onOpen = {}, size = CardSize.Compact, squeeze = { (1f - grown) / 2 }) },
+        { FeedCard(SEEN, { grown }, onOpen = {}, size = CardSize.Compact, squeeze = { (1f - grown) / 2 }) },
     )
-}
+} + { FeedCard(BARE, { 0f }, onOpen = {}) }
 
 /** What the rail has more of when it has come [opening] of the way: it is itself no part of this, since it holds the focus. */
 @Composable
