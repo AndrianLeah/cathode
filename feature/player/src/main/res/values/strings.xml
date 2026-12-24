@@ -54,6 +54,8 @@
     <string name="player_skip_outro">Skip outro</string>
     <string name="player_skip_recap">Skip recap</string>
     <string name="player_skip_not_music">Skip to the music</string>
+    <!-- When it was skipped by itself, with one of the names below: "Skipped · Sponsor". -->
+    <string name="player_skipped">Skipped · %1$s</string>
 
     <!-- The settings beside the video, and their values. -->
     <string name="player_quality">Quality</string>
@@ -71,7 +73,8 @@
     <!-- Over the videos that follow. -->
     <string name="player_up_next">Up next</string>
 
-    <!-- The parts of a video that its viewers marked, beside the time you aim at: "11:06 · Sponsor". -->
+    <!-- The parts of a video that its viewers marked, beside the time you aim at, "11:06 · Sponsor",
+         and when one was skipped. -->
     <string name="player_part_sponsor">Sponsor</string>
     <string name="player_part_self_promotion">Self-promotion</string>
     <string name="player_part_reminder">Reminder</string>

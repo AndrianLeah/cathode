@@ -14,11 +14,11 @@ import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.Segment
+import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.model.Video
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -37,19 +37,21 @@ internal enum class Showing {
 /** How long the controls stay without a key, while the video plays. */
 private const val ALONE_MS = 3_000L
 
-/** A marked part that ends this near the video's end runs to it: where that is was marked by hand. */
-private const val TO_THE_END_MS = 1_000L
-
 private val ARROWS = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
 private val BACKWARD = setOf(Key.DirectionLeft, Key.MediaRewind)
 private val FORWARD = setOf(Key.DirectionRight, Key.MediaFastForward)
 
 /**
  * What shows over the video, and what each key of the remote does there. It hears every key before what is on the screen
- * does, so that none is lost while things come and go; those it has no use for go on to the button with the focus.
+ * does, so that none is lost while things come and go; those it has no use for go on to the button with the focus. [skips]
+ * says which kinds of marked part are skipped by themselves.
  */
 @Stable
-internal class PlayerScreenState(private val player: Player, private val scope: CoroutineScope) {
+internal class PlayerScreenState(
+    private val player: Player,
+    private val scope: CoroutineScope,
+    skips: () -> Set<SegmentKind>,
+) {
     var showing by mutableStateOf(Showing.Video)
         private set
 
@@ -67,11 +69,14 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
         onDropped = { if (showing == Showing.Seeking) show(Showing.Video) },
     )
 
-    /** The marked part the video is in. */
-    private var part by mutableStateOf<Segment?>(null)
+    private val marked = MarkedParts(player, scope, skips, aiming = { seek.targetMs != null })
+    private val bare get() = showing == Showing.Video && notices.message == null
 
     /** The marked part there is a button to skip, which has the focus: only over the video alone. */
-    val offered: Segment? get() = part?.takeIf { showing == Showing.Video && notices.message == null }
+    val offered: Segment? get() = marked.offered?.takeIf { bare }
+
+    /** The marked part that was just skipped by itself, for a note in the same place: the next part's button goes first. */
+    val skipped: Segment? get() = marked.skipped?.takeIf { bare && marked.offered == null }
 
     /** The keys that are down and did something here: what they do next, and that they come up, is no button's. */
     private val used = mutableSetOf<Key>()
@@ -90,10 +95,6 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
                 }
                 last = state.video?.id
             }
-        }
-        scope.launch {
-            combine(player.state.map { it.segments }, player.progress) { parts, progress -> parts.at(progress.positionMs) }
-                .distinctUntilChanged().collect { part = it }
         }
         scope.launch {
             player.state.map { it.phase }.distinctUntilChanged().collect { phase ->
@@ -134,8 +135,7 @@ internal class PlayerScreenState(private val player: Player, private val scope: 
     /** Goes past the part the video is in, or to the next video when nothing comes after it. */
     fun skip() {
         val end = offered?.endMs ?: return
-        val duration = player.progress.value.durationMs
-        if (duration > 0 && end >= duration - TO_THE_END_MS) player.next() else player.seekTo(end)
+        if (player.progress.value.endsAt(end)) player.next() else player.seekTo(end)
     }
 
     /** Plays one of the videos that follow; the engine still has their row to find it in, until it hears it is closed. */

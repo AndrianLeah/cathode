@@ -36,7 +36,8 @@ object EngineSetup {
         }
         ExoMediaSourceFactory.installSabrLiveHead()
         DataSourceGuard.enforce(app)
-        // The engine would skip the marked parts by itself: Cathode shows them, and a button that skips.
+        // The engine would skip the marked parts by itself, and say so in its own look: Cathode shows them, and skips them
+        // itself or has a button for it.
         SponsorBlockData.instance(app).isSponsorBlockEnabled = false
         // As SplashPresenter, before any screen asks for content: fetches the app info, the player data and the
         // PoToken in the background.
