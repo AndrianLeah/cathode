@@ -263,9 +263,67 @@ linked and what wakes is kept by `EngineCasting`.
 
 ### Task 4: The drawings
 
-In `.superpowers/casting/` (git-ignored) until Andrian approves them; then into `design/cathode.figcraft`, and the spec's
-"Settings" and "Casting" say what they settle. The page has its eight rows, "Skip automatically" with its value.
+Eighteen drafts, approved by Andrian on 2026-12-24 ("Approve them"), in `.superpowers/casting/` (git-ignored): `01` to `07`
+Link a phone, `08` to `10` Wake up for a cast, `11` to `14` Updates, `15` to `17` the question, `18` German. They win over
+pictures 30 and 31 where these show older rows.
 
-### Task 5: The rows of Settings · Task 6: The question · Task 7: The other languages · Task 8: All of it together
+- [ ] Publish them into `design/cathode.figcraft` with `draw.py --publish`; the spec's "Settings" and "Casting" say what they
+  settle; `docs/design-system.md` gains the small loading indicator (48 px container, 38 px shape) and the question that shows
+  progress, with their tokens. `python3 scripts/check-tokens.py` passes. Commit.
 
-Written after Task 4 is approved, over the interfaces above and `FakeCasting` and `FakeUpdates`.
+### Task 5: The rows of Settings
+
+**Files:** Modify `feature/settings/.../SettingsPage.kt`, `SettingsPanes.kt`, `SettingsFeature.kt`; create
+`LinkPane.kt`; strings in 15 languages. Test: `SettingsPageTest`, `SettingsPictureTest` (01 to 14), `LanguagesTest`.
+**Interfaces:** Consumes `Casting`, `Updates`, `FakeCasting`, `FakeUpdates`. The rows, in order: Accounts, Language, Compact
+home, Skip automatically, Link a phone, Wake up for a cast, Updates, About.
+
+| On | OK | Right | Back |
+|---|---|---|---|
+| Link a phone | asks for a code; the focus stays on the row until the code is there, then goes to "Done" | the same | from the pane to the row, which ends the asking |
+| Done | `setLinked`, back to the row | | |
+| Try again (03) | asks again | | the row |
+| Unlink all phones (07) | `unlink`, back to the row | | |
+| Wake up, nothing linked | goes to the row Link a phone | | Home |
+| Wake up, off, permission missing | picture 30's pane: "Open the TV's settings", "Not now" | the same | the row |
+| Wake up, off, permission given | turns on | | Home |
+| Wake up, on | turns off | | Home |
+| Wake up, unavailable (10) | nothing | | Home |
+| Updates | `look(asked = true)` | | Home |
+
+- [ ] Tests first for each cell, and: back from the TV's settings with the permission given turns the switch on, without it
+  nothing changes; the permission taken away shows the switch off; leaving the row while a code is on its way asks for it no
+  more; a code that comes when you have left the row takes no focus; Updates shows 11 to 14 for `Unknown`, `Looking`,
+  `UpToDate`, `NoAnswer`; the row's value is "Version 1.0"; the eight rows fit the screen.
+- [ ] "Install unknown apps" and "something else" keep together (no-break spaces). German says "Handy", as it does already, and
+  "Von überall streamen". A title that would wrap in the pane in some language gets a shorter one (`TvRule.assertFits`).
+
+### Task 6: The question
+
+**Files:** Create module `feature/update/` (`UpdateFeature.kt`, `UpdateQuestion.kt`), strings in 15 languages; modify
+`core/navigation/.../FeatureEntry.kt` (`@Composable fun Over() = Unit`: what stands over every page, the rail too),
+`core/designsystem/.../Question.kt` (one answer or two, and progress under the title), `app/.../shell/Shell.kt`,
+`MainActivity.kt` (looks as the pages show, `look(asked = false)`), `settings.gradle.kts`, `app/build.gradle.kts`,
+`AGENTS.md` (the modules). Test: `UpdateQuestionTest`, `UpdatePictureTest` (32, 15 to 17), `ShellTest`.
+
+- [ ] Tests first: `Ready` found by itself shows only when no key has been pressed for 2 s, and not at all while the player is
+  in front; asked for in Settings it shows at once; the focus starts on "Update now" and goes back where it was; Back and
+  "Later" are `later()`, "Cancel" too; `Downloading` shows the wave and "6 of 14 MB"; `NotAllowed` leads to the TV's settings;
+  `Installing` keeps the last picture with no button that does nothing; `Failed` tries again; six lines of changes, and a line
+  of 200 letters, fit; no page below gets a key meanwhile; a rail that is open stays open under it.
+
+### Task 7: The languages read again
+
+- [ ] Each of the 14 translations of Tasks 1, 5 and 6 read by somebody who did not write it, against the English and the rest
+  of that language's `strings.xml`: the same word for the same thing everywhere, natural on a TV, short. Android's own names
+  of its settings ("Display over other apps", "Install unknown apps") as Android says them in that language.
+
+### Task 8: All of it together
+
+- [ ] Merge `claude/updates`, `claude/settings-rows` into `claude/casting-and-releases`; bind the real `Casting` and `Updates`;
+  the whole `scripts/check.sh`.
+- [ ] On `emulator-5582` (Android 8, signed out): `scripts/smoke.sh`; a cast sent by a script that plays the phone (kept out of
+  the repository), with Cathode open, behind and closed, after a restart, and left within 5 s; an update from a release served
+  by this computer, through Android's own question.
+- [ ] One review of the whole branch; then, with Andrian's OK, the Shield (a real phone, the service's memory, smoothness), the
+  push and the pull request.
