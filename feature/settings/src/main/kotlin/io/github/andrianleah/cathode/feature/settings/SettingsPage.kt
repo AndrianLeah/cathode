@@ -32,6 +32,7 @@ import io.github.andrianleah.cathode.core.model.Settings
 import io.github.andrianleah.cathode.core.model.Updates
 import io.github.andrianleah.cathode.core.model.WakePermission
 import io.github.andrianleah.cathode.core.model.on
+import io.github.andrianleah.cathode.core.navigation.LocalQuiet
 import kotlinx.coroutines.launch
 
 /** The rows of Settings, as they stand. */
@@ -56,6 +57,7 @@ internal fun SettingsPage(
     var inside by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
+    val quiet = LocalQuiet.current
     val linked by casting.linked.collectAsStateWithLifecycle()
     val link = remember(casting) { PhoneLink(casting, scope) }
     val linkRow = remember { FocusRequester() }
@@ -126,7 +128,11 @@ internal fun SettingsPage(
                 Setting.Updates -> ListRow(
                     stringResource(R.string.settings_row_updates),
                     Trailing.Value(stringResource(R.string.settings_updates_version, version.name)),
-                    onPress = { scope.launch { updates.look(asked = true) } }, modifier,
+                    onPress = {
+                        quiet.expected() // The question of the version it finds.
+                        scope.launch { updates.look(asked = true) }
+                    },
+                    modifier,
                 )
                 Setting.About -> ListRow(stringResource(R.string.settings_row_about), Trailing.None, onPress = {}, modifier)
             }

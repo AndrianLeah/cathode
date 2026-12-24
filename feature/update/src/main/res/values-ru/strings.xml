@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_ready">Версия Cathode %1$s готова</string>
+    <string name="update_now">Обновить сейчас</string>
+    <string name="update_later">Позже</string>
+    <string name="update_downloading">Обновление до Cathode %1$s</string>
+    <string name="update_progress">%1$d из %2$d МБ</string>
+    <string name="update_cancel">Отмена</string>
+    <string name="update_allow">Разрешите Cathode устанавливать обновления</string>
+    <string name="update_allow_body">Android просит разрешить это один раз: в настройках телевизора включите Cathode в разделе «Неизвестные\u00A0приложения», затем нажмите «Назад».</string>
+    <string name="update_settings">Настройки телевизора</string>
+    <string name="update_not_now">Не сейчас</string>
+    <string name="update_failed">Не удалось обновить</string>
+    <string name="update_failed_body">Cathode %1$s по-прежнему здесь, без изменений.</string>
+    <string name="update_again">Повторить</string>
+</resources>

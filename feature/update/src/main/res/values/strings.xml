@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A newer version was found: its name, and under it what is new. -->
+    <string name="update_ready">Cathode %1$s is ready</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+
+    <!-- While it is downloaded, and while Android installs it. -->
+    <string name="update_downloading">Updating to Cathode %1$s</string>
+    <string name="update_progress">%1$d of %2$d MB</string>
+    <string name="update_cancel">Cancel</string>
+
+    <!-- Between the quotes: the page of the TV's settings, as Android calls it in this language. -->
+    <string name="update_allow">Let Cathode install its updates</string>
+    <string name="update_allow_body">Android asks you to allow it once: in the TV\'s settings, turn on Cathode under “Install\u00A0unknown\u00A0apps”, then press Back.</string>
+    <string name="update_settings">Open the TV\'s settings</string>
+    <string name="update_not_now">Not now</string>
+
+    <string name="update_failed">The update did not work</string>
+    <string name="update_failed_body">Cathode %1$s is still here, as it was.</string>
+    <string name="update_again">Try again</string>
+</resources>

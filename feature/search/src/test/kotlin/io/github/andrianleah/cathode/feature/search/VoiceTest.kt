@@ -12,6 +12,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -32,6 +33,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
+import io.github.andrianleah.cathode.core.navigation.LocalQuiet
+import io.github.andrianleah.cathode.core.navigation.Quiet
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.core.testing.FakeConnection
 import io.github.andrianleah.cathode.core.testing.FakeScreen
@@ -59,6 +62,7 @@ class VoiceTest {
     private val searchKey = SearchKey()
     private val screen = FakeScreen()
     private val aside = FocusRequester()
+    private val quiet = Quiet()
     private val android = Android()
     private lateinit var model: SearchModel
     private var speaks by mutableStateOf(Locale.ENGLISH)
@@ -84,7 +88,8 @@ class VoiceTest {
             activity = LocalContext.current as Activity
             CompositionLocalProvider(LocalLifecycleOwner provides screen, LocalActivityResultRegistryOwner provides android) {
                 CathodeTheme {
-                    WithLanguage(speaks) { SearchPage(model, ear, searchKey, onOpen = {}) }
+                    LaunchedEffect(Unit) { quiet.count() }
+                    WithLanguage(speaks) { CompositionLocalProvider(LocalQuiet provides quiet) { SearchPage(model, ear, searchKey, onOpen = {}) } }
                     Box(Modifier.size(10.dp).focusRequester(aside).focusable())
                 }
             }
@@ -118,6 +123,26 @@ class VoiceTest {
         tv.compose.onNodeWithContentDescription(key).assertIsFocused()
         assertEquals("", model.words.value)
         assertEquals(emptyList(), search.asked)
+    }
+
+    private fun isQuietAfter(ms: Long): Boolean {
+        tv.compose.mainClock.advanceTimeBy(ms)
+        return tv.compose.runOnIdle { quiet.now.value }
+    }
+
+    @Test
+    fun `nothing comes over the page by itself while you speak, nor over Android's keyboard, whose keys are not heard here`() {
+        show(FakeEar())
+        assertTrue(isQuietAfter(3_000))
+        for (key in listOf("Speak", "Android's keyboard")) {
+            tv.compose.onNodeWithContentDescription(key).requestFocus()
+            tv.press(Key.DirectionCenter)
+            tv.compose.waitForIdle()
+            assertFalse(isQuietAfter(10_000), key)
+            tv.back()
+            tv.compose.waitForIdle()
+            assertTrue(isQuietAfter(3_000), key)
+        }
     }
 
     @Test

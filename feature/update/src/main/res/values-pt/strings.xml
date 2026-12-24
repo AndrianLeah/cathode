@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_ready">O Cathode %1$s está pronto</string>
+    <string name="update_now">Atualizar agora</string>
+    <string name="update_later">Mais tarde</string>
+    <string name="update_downloading">Atualizando para o Cathode %1$s</string>
+    <string name="update_progress">%1$d de %2$d MB</string>
+    <string name="update_cancel">Cancelar</string>
+    <string name="update_allow">Permita que o Cathode instale as atualizações</string>
+    <string name="update_allow_body">O Android pede que você permita isso uma vez: nas configurações da TV, ative o Cathode em “Instalar\u00A0apps\u00A0desconhecidos” e pressione Voltar.</string>
+    <string name="update_settings">Abrir configurações da TV</string>
+    <string name="update_not_now">Agora não</string>
+    <string name="update_failed">A atualização não funcionou</string>
+    <string name="update_failed_body">O Cathode %1$s continua aqui, como estava.</string>
+    <string name="update_again">Tentar de novo</string>
+</resources>

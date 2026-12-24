@@ -1,7 +1,13 @@
 package io.github.andrianleah.cathode.feature.settings
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -10,6 +16,8 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithTag
+import io.github.andrianleah.cathode.core.designsystem.component.Choice
+import io.github.andrianleah.cathode.core.designsystem.component.Question
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
@@ -18,6 +26,10 @@ import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.model.Language
 import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.model.locale
+import io.github.andrianleah.cathode.core.navigation.LocalOverPages
+import io.github.andrianleah.cathode.core.navigation.OverPages
+import io.github.andrianleah.cathode.core.navigation.StandsOver
+import io.github.andrianleah.cathode.core.navigation.under
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
 import io.github.andrianleah.cathode.core.testing.FakeSettings
@@ -283,5 +295,35 @@ class SettingsPageTest {
         tv.compose.runOnIdle { settings.setLanguage(Language.Japanese) }
         assertEquals("日本語", tv.focused().substringAfter(", "))
         assertEquals("日本語", beside().single { it == "日本語" })
+    }
+
+    /** Whoever comes to the languages begins with the chosen one; whoever comes back to them does not. */
+    @Test
+    fun `what stood over the page gives the focus back to the very language it was on`() {
+        var asks by mutableStateOf(false)
+        settings = FakeSettings()
+        tv.show {
+            val over = remember { OverPages() }
+            CompositionLocalProvider(LocalOverPages provides over) {
+                CathodeTheme {
+                    Box(Modifier.under(over)) { Page(settings) }
+                    StandsOver(asks) { Question("Now?", "", Choice("Yes") {}, null, onDismiss = {}) }
+                }
+            }
+        }
+        press(listOf(Key.DirectionDown, Key.DirectionRight, Key.DirectionDown, Key.DirectionDown))
+        tv.settle()
+        val on = tv.focused()
+        assertTrue("(" !in on && on != "Yes", on)
+
+        tv.compose.runOnIdle { asks = true }
+        tv.settle()
+        assertEquals("Yes", tv.focused())
+        tv.compose.runOnIdle { asks = false }
+        tv.settle()
+        assertEquals(on, tv.focused())
+        assertEquals(Language.Device, settings.language.value)
+        tv.back()
+        assertEquals("Language, English", tv.focused())
     }
 }

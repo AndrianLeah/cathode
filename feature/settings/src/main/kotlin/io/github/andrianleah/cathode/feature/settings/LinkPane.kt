@@ -30,6 +30,7 @@ import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 import io.github.andrianleah.cathode.core.model.Casting
 import io.github.andrianleah.cathode.core.model.Linking
+import io.github.andrianleah.cathode.core.navigation.Undisturbed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
@@ -102,6 +103,7 @@ internal fun LinkPane(link: PhoneLink, linked: Boolean, here: () -> Boolean, onD
     val step = link.step
     val underCode = remember { FocusRequester() }
     val underWords = remember { FocusRequester() }
+    if (step is LinkStep.Enter) Undisturbed() // It is read, and typed on the phone.
     LaunchedEffect(step) {
         when {
             step == null || link.asking || !here() -> Unit

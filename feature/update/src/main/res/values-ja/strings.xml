@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_ready">Cathode %1$sの準備ができました</string>
+    <string name="update_now">今すぐ更新</string>
+    <string name="update_later">後で</string>
+    <string name="update_downloading">Cathode %1$sに更新しています</string>
+    <string name="update_progress">%1$d / %2$d MB</string>
+    <string name="update_cancel">キャンセル</string>
+    <string name="update_allow">Cathodeに更新のインストールを許可</string>
+    <string name="update_allow_body">Androidの許可が1回だけ必要です。テレビの設定の「不明なアプリのインストール」でCathodeをオンにしてから、戻るボタンを押してください。</string>
+    <string name="update_settings">テレビの設定を開く</string>
+    <string name="update_not_now">今はしない</string>
+    <string name="update_failed">更新できませんでした</string>
+    <string name="update_failed_body">Cathode %1$sはそのまま使えます。</string>
+    <string name="update_again">もう一度試す</string>
+</resources>

@@ -1,11 +1,14 @@
 package io.github.andrianleah.cathode.feature.settings
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.model.NewVersion
 import io.github.andrianleah.cathode.core.model.UpdateState
+import io.github.andrianleah.cathode.core.navigation.LocalQuiet
+import io.github.andrianleah.cathode.core.navigation.Quiet
 import io.github.andrianleah.cathode.core.testing.FakeUpdates
 import io.github.andrianleah.cathode.core.testing.TvRule
 import org.junit.Rule
@@ -20,11 +23,12 @@ class UpdatesRowTest {
     @get:Rule val tv = TvRule()
 
     private val updates = FakeUpdates()
+    private val quiet = Quiet()
 
     /** The page with the focus on the row, unless it goes [down] less far. */
     private fun show(down: Int = 6) {
         tv.compose.mainClock.autoAdvance = false // What turns while it looks never ends.
-        tv.show { CathodeTheme { Page(updates = updates) } }
+        tv.show { CompositionLocalProvider(LocalQuiet provides quiet) { CathodeTheme { Page(updates = updates) } } }
         tv.settle()
         repeat(down) {
             tv.press(Key.DirectionDown)
@@ -46,6 +50,14 @@ class UpdatesRowTest {
         tv.settle()
         assertEquals(listOf(true), updates.looks)
         assertEquals("Updates, Version 1.0", tv.focused())
+    }
+
+    @Test
+    fun `what OK looks for may be asked about at once`() {
+        show()
+        assertEquals(false, quiet.now.value)
+        tv.press(Key.DirectionCenter)
+        assertEquals(true, quiet.now.value)
     }
 
     @Test

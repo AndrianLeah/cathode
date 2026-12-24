@@ -22,6 +22,7 @@
     Accounts), `:feature:search` (its keyboard, voice, results), `:feature:channel` (a channel's page and a playlist's),
     `:feature:settings` (what each account sets, casting from a phone, updates and About): the pages, one module each, on
     core modules only, never on another feature.
+  - `:feature:update`: the question about a newer version. It has no page: it stands over whichever shows.
   - `:feature:player`: the player's screen, over any `Player` of `:core:model`, with what stands beside the video: a
     `Pane` for each `Showing` that is beside it. It has no `FeatureEntry`: no page navigates to it, the engine opens it
     in `:app`'s `PlaybackActivity`.
@@ -30,6 +31,10 @@
   - `:core:navigation`: what a feature gives the shell (`FeatureEntry`) and the routes features share. A page that
     covers the rail too says so with `TakeFullScreen`. From the player, another activity, the shell is asked for the page
     of a channel with a `ChannelCall`; a page that leads to Accounts, as Settings does, asks with an `AccountsCall`.
+    What a feature has to ask over every page, the rail too, is its `FeatureEntry.Over`, in `StandsOver`: nothing below
+    gets a key or the focus meanwhile, and what had the focus has it again after. What comes by itself waits for a `Quiet`
+    moment, two seconds after the last key and never under the player; a page that is read or spoken to without a key says
+    `Undisturbed`.
   - `:core:designsystem`: tokens, generated from `design/tokens.json`, and components.
   - `:core:model`: the types and interfaces all of them speak, without Android. What stands in a row is a `Card`: a
     `Video`, a `Channel` or a `Playlist`; `NavController.open(card)` of `:core:navigation` leads to each.
@@ -58,7 +63,7 @@
   to be seen.
 - **The scripts change nothing that is set:** they find things by their English words, so they start Cathode with
   `launch_cathode` (`scripts/lib.sh`), which has it speak English until it closes, and Home compact or not
-  (`KeptSettings.tryOut`).
+  (`KeptSettings.tryOut`). So started it never looks for a newer version by itself: its question would get their keys.
 - **Each kind of drawing once as the app starts:** the first time an app draws a kind of shape, picture or word Android
   gets a program for it ready, for up to 0.16 s, and what it keeps from one start to the next is little. So `DrawnAhead`
   draws one of each under the black, and opens the fonts of other alphabets; a page that draws what it does not have yet

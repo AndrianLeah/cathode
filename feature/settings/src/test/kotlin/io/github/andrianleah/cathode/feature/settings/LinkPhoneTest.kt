@@ -4,6 +4,8 @@ import android.util.Log
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -20,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.model.Linking
+import io.github.andrianleah.cathode.core.navigation.LocalQuiet
+import io.github.andrianleah.cathode.core.navigation.Quiet
 import io.github.andrianleah.cathode.core.testing.FakeCasting
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
@@ -41,6 +45,8 @@ class LinkPhoneTest {
     private lateinit var casting: FakeCasting
     private var there by mutableStateOf(true)
 
+    private val quiet = Quiet()
+
     private val forNothingLinked =
         listOf("Cast from your phone to this TV. You enter a code on the phone once; from then on it finds Cathode from any network.")
     private val forLinked = listOf("A phone can cast to this TV. Press OK to link another, or to unlink them all.")
@@ -56,7 +62,8 @@ class LinkPhoneTest {
         casting = FakeCasting(linked)
         tv.show {
             CathodeTheme {
-                if (there) Page(casting = casting)
+                LaunchedEffect(Unit) { quiet.count() }
+                CompositionLocalProvider(LocalQuiet provides quiet) { if (there) Page(casting = casting) }
                 Box(Modifier.size(1.dp).testTag("elsewhere").focusable())
             }
         }
@@ -271,6 +278,20 @@ class LinkPhoneTest {
         comes(Linking.Linked)
         tv.compose.onNodeWithTag("elsewhere").assertIsFocused()
         assertEquals("Your phone is linked", tv.beside().first())
+    }
+
+    @Test
+    fun `nothing comes over a code by itself, however long the phone takes`() {
+        fun isQuietAfter(ms: Long): Boolean {
+            tv.compose.mainClock.advanceTimeBy(ms)
+            return quiet.now.value
+        }
+        show()
+        assertTrue(isQuietAfter(3_000))
+        showCode()
+        assertFalse(isQuietAfter(60_000))
+        back()
+        assertTrue(isQuietAfter(3_000))
     }
 
     @Test
