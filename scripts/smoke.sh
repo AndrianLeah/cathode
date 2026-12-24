@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Installs an APK, starts it and waits for a video card with the focus on its screen, then runs the smoke run (SmokeRun
-# in the app): Home loads, then a video plays past two seconds, its comments, the replies to one and its description
+# Installs an APK, starts it and waits for a video card with the focus on its screen, goes by the rail to Settings and
+# down its rows, then runs the smoke run (SmokeRun in the app): Home loads, then a video plays past two seconds, its comments, the replies to one and its description
 # load, then a second one plays in the same player screen, then the lists of whoever is signed in load or, with nobody
 # signed in, a search and the page of a channel. Last, the remote's pause key stops the video and brings the controls,
 # with the focus on the play button. The videos stay out of the history of whoever is signed in.
@@ -8,7 +8,7 @@
 # Usage: scripts/smoke.sh [--shield-ok] <apk> [extra am-start arguments, e.g. --ei dataSource 2]
 # Device: $CATHODE_DEVICE, default emulator-5580 (Cathode_API30). An emulator must be Cathode_API30 or Cathode_API26;
 # the Shield (192.168.1.142:5555) only with --shield-ok, given once Andrian has said yes in chat.
-# Prints "PASS screen", the run's lines (PASS, SKIP, FAIL, DONE) and "PASS controls"; exits 1 on a FAIL, or when no card
+# Prints "PASS screen", "PASS settings", the run's lines (PASS, SKIP, FAIL, DONE) and "PASS controls"; exits 1 on a FAIL, or when no card
 # comes within 60 s or no DONE within 180 s. The lists are SKIPped with nobody signed in, the
 # search with somebody, and Home when the service sends an empty one, as it sometimes does with nobody.
 set -euo pipefail
@@ -33,6 +33,15 @@ install_apk "$device" "$apk"
 start_cathode "$device" || { echo "FAIL screen: no video card with the focus within 60 s"; exit 1; }
 echo "PASS screen"
 
+# By the rail to Settings, its last section, and down its rows, none of which is changed.
+press() { "$adb" -s "$device" shell input keyevent "$@"; }
+press KEYCODE_DPAD_LEFT
+await_focus "$device" 10 Home && press KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN &&
+  await_focus "$device" 10 Settings && press KEYCODE_DPAD_CENTER && sleep 1 && press KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN &&
+  await_focus "$device" 10 "Compact home" && press KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN &&
+  await_focus "$device" 10 About || { echo "FAIL settings: the rail does not lead there, or its rows are not as they should"; exit 1; }
+echo "PASS settings"
+
 # The run's lines are streamed to a file from before the start: the engine logs so much that logcat's ring buffer
 # would drop the early ones before the end of the run.
 log=$(mktemp)
@@ -41,7 +50,7 @@ log=$(mktemp)
 logcat_pid=$!
 trap 'kill "$logcat_pid" 2>/dev/null || true; rm -f "$log"; close_cathode "$device"' EXIT
 
-"$adb" -s "$device" shell am start -S -W -n "$package/.MainActivity" --ez smoke true "$@" > /dev/null
+launch_cathode "$device" --ez smoke true "$@"
 # Only this run's process counts: logcat -c does not always clear the last run's lines before the stream starts.
 pid=$("$adb" -s "$device" shell pidof "$package" | tr -d '\r')
 [ -n "$pid" ] || { echo "FAIL smoke: $package is not running after the start" >&2; exit 1; }

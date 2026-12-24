@@ -127,8 +127,17 @@ close_cathode() {
   "$(sdk_tool platform-tools/adb)" -s "$1" shell am force-stop "$cathode_package" || true
 }
 
-# Starts Cathode and waits up to 60 s for a video card with the focus; fails when none comes. Usage: start_cathode <device>
+# Starts Cathode again, in English and with Home's usual cards, whatever is set on the device, which stays as it is: the
+# scripts find things by their English names. Usage: launch_cathode <device> [am start's options, e.g. --ez compact true]
+launch_cathode() {
+  local device=$1
+  shift
+  "$(sdk_tool platform-tools/adb)" -s "$device" shell \
+    am start -S -W -n "$cathode_package/.MainActivity" --ez compact false "$@" > /dev/null
+}
+
+# The same, then waits up to 60 s for a video card with the focus; fails when none comes. Usage: as launch_cathode's.
 start_cathode() {
-  "$(sdk_tool platform-tools/adb)" -s "$1" shell am start -S -W -n "$cathode_package/.MainActivity" > /dev/null
+  launch_cathode "$@"
   await_focus "$1" 60
 }
