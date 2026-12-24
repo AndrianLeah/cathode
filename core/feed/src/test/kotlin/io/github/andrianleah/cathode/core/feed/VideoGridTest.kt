@@ -127,6 +127,21 @@ class VideoGridTest {
     }
 
     @Test
+    fun `while the grid moves a service that reads the screen hears of nothing in it, and then of all`() {
+        tv.turnOnService()
+        show(section(1..90))
+        fun hears() = tv.compose.onAllNodes(hasTestTag("card ${state.activeLine} 0")).fetchSemanticsNodes(false).isNotEmpty()
+        listOf(Key.DirectionDown, Key.DirectionRight, Key.DirectionUp).forEach { key ->
+            tv.compose.mainClock.autoAdvance = false
+            tv.press(key)
+            assertEquals(List(20) { false }, List(20) { tv.compose.mainClock.advanceTimeByFrame().let { hears() } }, "$key")
+            tv.compose.mainClock.autoAdvance = true
+            tv.compose.waitForIdle()
+            assertTrue(hears(), "$key")
+        }
+    }
+
+    @Test
     fun `while a key is held Android's focus waits, and goes to where it stops`() {
         show(section(1..90))
         tv.compose.mainClock.autoAdvance = false

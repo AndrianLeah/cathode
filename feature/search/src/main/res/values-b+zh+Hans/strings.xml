@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">搜索</string>
+    <string name="search_nothing">没有找到结果</string>
+    <string name="search_nothing_body">检查一下有没有错字，或减少几个词试试。</string>
+    <string name="search_nothing_change">修改搜索词</string>
+    <string name="search_listening">正在聆听</string>
+    <string name="search_listening_hint">说出标题、频道或主题</string>
+    <string name="search_not_understood">没有听清</string>
+    <string name="search_not_understood_body">请靠近遥控器的麦克风，再说一遍。</string>
+    <string name="search_not_understood_again">重试</string>
+    <string name="search_not_allowed">Cathode 听不到你的声音</string>
+    <string name="search_not_allowed_body">要使用语音搜索，请在 Android 设置中允许使用麦克风。</string>
+    <string name="search_not_allowed_settings">打开设置</string>
+    <string name="search_key_voice">语音输入</string>
+    <string name="search_key_next_letters">下一组字母</string>
+    <string name="search_key_android">Android 键盘</string>
+    <string name="search_key_space">空格</string>
+    <string name="search_key_accents">重音字母</string>
+    <string name="search_key_digits">数字和符号</string>
+    <string name="search_key_letters">字母</string>
+    <string name="search_key_erase">删除</string>
+    <string name="search_forget">移除“%1$s”</string>
+</resources>

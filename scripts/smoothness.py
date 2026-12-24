@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """What scripts/smoothness.sh asks of a device, and what it makes of the answer.
 
-Usage: smoothness.py keys [--player | --lists | --search | --chat]
+Usage: smoothness.py keys [--compact | --settings | --player | --lists | --search | --chat]
            prints the script to run on the device: it presses a remote's keys, in many ways of moving through a page of
-           rows, over a video that plays and through what stands beside it, from the first page to an account's channels
-           and through their videos, or to Search, through what a word finds and into the channel it finds first, or it
-           watches a live chat, and prints what Android says of the frames of each
-       smoothness.py report [--player | --lists | --search | --chat]
+           rows, through the settings, over a video that plays and through what stands beside it, from the first page to
+           an account's channels and through their videos, or to Search, through what a word finds and into the channel
+           it finds first, or it watches a live chat, and prints what Android says of the frames of each
+       smoothness.py report [--compact | --settings | --player | --lists | --search | --chat]
            reads that on stdin and prints a table; exits 1 past the limits below
 """
 import json
@@ -55,6 +55,20 @@ PAGE = {
     "hold right 2": (hold(RIGHT, 1.5), hold(LEFT, 1.8)),
     "menu": (tap(LEFT, 1, 0.7) + tap(RIGHT, 1, 0.7), ""),
     "quick mix": (tap(DOWN, 3, 0.08) + tap(RIGHT, 4, 0.08) + tap(UP, 3, 0.08) + tap(LEFT, 3, 0.08), ""),
+}
+
+
+# From the first page, in English and with nothing set: what is changed here goes when the app closes.
+SETTINGS = {
+    "page opens": (tap(LEFT, 1, 0.7) + tap(DOWN, 4, 0.15) + tap(OK, 1, 1.5), ""),
+    "taps down": (tap(DOWN, 4, 0.5), ""),
+    "hold up": (hold(UP, 1.2), ""),
+    "hold down": (hold(DOWN, 1.2), hold(UP, 1.2) + tap(DOWN, 1)),
+    "languages": (tap(RIGHT, 1, 0.5) + tap(DOWN, 3) + tap(RIGHT, 1) + tap(LEFT, 1) + tap(UP, 2), ""),
+    "another one": (tap(OK, 1, 1.2), tap(UP, 1)),
+    "and back": (tap(OK, 1, 1.2), tap(LEFT, 1) + tap(DOWN, 1)),
+    "compact home": (tap(OK, 2, 0.7), tap(DOWN, 1)),
+    "what to skip": (tap(OK, 1, 1) + tap(DOWN, 3) + tap(OK, 2) + tap(BACK, 1, 0.8), ""),
 }
 
 
@@ -171,7 +185,8 @@ def report(moves, answer):
     if len(parts) != len(moves):
         print(f"FAIL smoothness: {len(parts)} of {len(moves)} ways of moving were measured")
         return 1
-    print(f"{'':14}{'frames':>6}{'missed':>8}{'slow':>8}{'longest':>9}   main thread, drawing: the longest")
+    print(f"{'':14}{'frames':>6}{'missed':>8}{'slow':>8}{'longest':>9}   main thread, drawing: the longest"
+          "   the longest frame: main thread + drawing + waiting for its turn")
     all_frames, all_missed = [], 0
     for name, part in zip(moves, parts):
         took = list(frames(part))
@@ -180,8 +195,9 @@ def report(moves, answer):
             return 1
         missed = int(re.search(r"Number Missed Vsync: (\d+)", part)[1])
         total, main, drawing = zip(*took)
-        print(f"{name:14}{len(took):6}{missed:8}{sum(ms > FRAME for ms in total):8}{max(total):9.0f}"
-              f"   {max(main):.0f}, {max(drawing):.0f}")
+        longest, its_main, its_drawing = max(took)
+        print(f"{name:14}{len(took):6}{missed:8}{sum(ms > FRAME for ms in total):8}{longest:9.0f}"
+              f"   {max(main):.0f}, {max(drawing):.0f}   {its_main:.0f} + {its_drawing:.0f} + {longest - its_main - its_drawing:.0f}")
         all_frames += total
         all_missed += missed
     slow = sum(ms > FRAME for ms in all_frames)
@@ -195,7 +211,7 @@ def report(moves, answer):
 
 if __name__ == "__main__":
     asked, *of = sys.argv[1:] or [""]
-    ways = {(): PAGE, ("--player",): PLAYER, ("--lists",): LISTS, ("--search",): SEARCH,
+    ways = {(): PAGE, ("--compact",): PAGE, ("--settings",): SETTINGS, ("--player",): PLAYER, ("--lists",): LISTS, ("--search",): SEARCH,
             ("--chat",): CHAT}.get(tuple(of))
     if asked == "keys" and ways:
         print(keys(ways))

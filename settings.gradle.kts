@@ -40,5 +40,6 @@ include(
     ":feature:live",
     ":feature:player",
     ":feature:search",
+    ":feature:settings",
     ":feature:subscriptions",
 )

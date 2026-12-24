@@ -3,6 +3,7 @@ package io.github.andrianleah.cathode.core.engine
 import android.icu.text.CompactDecimalFormat
 import android.icu.text.CompactDecimalFormat.CompactStyle
 import android.icu.text.DateFormat
+import android.icu.text.SimpleDateFormat
 import io.github.andrianleah.cathode.core.model.Figure
 import java.text.ParsePosition
 import java.util.Locale
@@ -34,11 +35,24 @@ private fun shortWords(locale: Locale): List<String> {
 }
 
 /** The day in a sentence of the service, as [locale] writes one: "Aug 21, 2026" of "Published on Aug 21, 2026". */
-internal fun dateIn(text: String, locale: Locale): Figure {
-    val format = DateFormat.getDateInstance(DateFormat.MEDIUM, locale).apply { isLenient = false }
+internal fun dateIn(text: String, locale: Locale): Figure =
+    dateIn(text, DateFormat.getDateInstance(DateFormat.MEDIUM, locale) as SimpleDateFormat)
+
+/** The service writes a day as the newest Android does: an older one's [format] may have other spaces, and no dot after a month. */
+internal fun dateIn(text: String, format: SimpleDateFormat): Figure {
+    format.isLenient = false
+    format.applyPattern(format.toPattern().withPlainSpaces())
+    val dotted = (format.clone() as SimpleDateFormat).apply {
+        dateFormatSymbols = dateFormatSymbols.apply { shortMonths = shortMonths.map { it.removeSuffix(".") + "." }.toTypedArray() }
+    }
+    val plain = text.withPlainSpaces()
     val date = text.indices.firstNotNullOfOrNull { start ->
-        val end = ParsePosition(start)
-        format.parse(text, end)?.let { text.substring(start, end.index).trim() }
+        listOf(format, dotted).firstNotNullOfOrNull { format ->
+            val end = ParsePosition(start)
+            format.parse(plain, end)?.let { text.substring(start, end.index).trim() }
+        }
     }
     return Figure(text, date)
 }
+
+private fun String.withPlainSpaces() = replace('\u00A0', ' ').replace('\u202F', ' ')

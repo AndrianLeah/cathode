@@ -1,8 +1,13 @@
 package io.github.andrianleah.cathode.feature.home
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
@@ -13,6 +18,7 @@ import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
 import io.github.andrianleah.cathode.core.testing.FakeConnection
+import io.github.andrianleah.cathode.core.testing.FakeSettings
 import io.github.andrianleah.cathode.core.testing.RailSamples
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
@@ -36,13 +42,14 @@ class HomePageTest {
     private val there = MutableStateFlow(true) // Whether the service has answered.
     private var suggested = Samples.home
     private val accounts = FakeAccounts()
+    private val settings = FakeSettings()
     private var signIns = 0
     private val model by lazy {
         val feeds = object : Feeds {
             override fun home() = there.filter { it }.map { suggested }.take(1)
             override fun live() = flowOf(Samples.live)
         }
-        HomeViewModel(feeds, accounts, FakeConnection())
+        HomeViewModel(feeds, accounts, FakeConnection(), settings)
     }
 
     private fun show() = tv.show {
@@ -94,6 +101,83 @@ class HomePageTest {
         show()
 
         tv.compose.onNodeWithText("Sign in again, and Home fills with videos for you").assertExists()
+    }
+
+    /** How wide the cards are that are there. */
+    private fun cardWidths(): Set<Int> =
+        (0..1).flatMap { row -> (0..3).flatMap { tv.placed(hasTestTag("card $row $it")) } }.map { it.size.width }.toSet()
+
+    @Test
+    fun `Compact home has its own cards from the first frame, and never the others`() {
+        settings.setCompactHome(true)
+        tv.compose.mainClock.autoAdvance = false
+        show()
+        val widths = List(20) { cardWidths().also { tv.compose.mainClock.advanceTimeByFrame() } }
+        assertEquals(setOf(380), widths.first())
+        assertEquals(setOf(setOf(380)), widths.toSet())
+    }
+
+    @Test
+    fun `what is live, shown in place of Home, has them too`() {
+        suggested = emptyList()
+        settings.setCompactHome(true)
+        show()
+        assertEquals(setOf(380), cardWidths())
+        tv.compose.onNodeWithTag("action").assertExists()
+    }
+
+    @Test
+    fun `as Compact home goes on or off, the focus stays on its card`() {
+        show()
+        assertEquals(setOf(496), cardWidths())
+        tv.press(Key.DirectionDown)
+        tv.press(Key.DirectionRight, times = 2)
+
+        for ((on, width) in listOf(true to 380, false to 496)) {
+            tv.compose.runOnIdle { settings.setCompactHome(on) }
+            assertEquals(setOf(width), cardWidths())
+            tv.compose.onNodeWithTag("card 1 2").assertIsFocused()
+            assertEquals(152f, tv.bounds("picture", inside = "card 1 2").top, 1f)
+        }
+    }
+
+    @Test
+    fun `turned on in Settings, Compact home comes back to the card that was left`() {
+        var home by mutableStateOf(true)
+        tv.show {
+            CathodeTheme {
+                val pages = rememberSaveableStateHolder() // As the navigation keeps what a page has saved.
+                if (home) pages.SaveableStateProvider("home") { HomePage(model, onOpen = { opened += it }, onSignIn = { signIns++ }) }
+            }
+        }
+        tv.press(Key.DirectionDown)
+        tv.press(Key.DirectionRight, times = 2)
+
+        tv.compose.runOnIdle { home = false }
+        tv.compose.runOnIdle { settings.setCompactHome(true) }
+        tv.compose.runOnIdle { home = true }
+
+        assertCompactOnItsCard()
+    }
+
+    @Test
+    fun `so it does in an app that had to stop`() {
+        settings.setCompactHome(true)
+        show()
+        tv.press(Key.DirectionDown)
+        tv.press(Key.DirectionRight, times = 2)
+        val place = tv.bounds("card 1 2")
+
+        tv.restore()
+
+        assertCompactOnItsCard()
+        assertEquals(place, tv.bounds("card 1 2"))
+    }
+
+    private fun assertCompactOnItsCard() {
+        tv.compose.onNodeWithTag("card 1 2").assertIsFocused()
+        assertEquals(setOf(380), cardWidths())
+        assertEquals(152f, tv.bounds("picture", inside = "card 1 2").top, 1f)
     }
 
     @Test

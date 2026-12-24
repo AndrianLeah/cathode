@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Нет подключения к интернету</string>
+    <string name="feed_offline_body">Когда связь восстановится, Cathode продолжит с того же места.</string>
+    <string name="feed_error_title">Что-то пошло не так</string>
+    <string name="feed_error_body">Попробуйте ещё раз чуть позже. Если не поможет, перезапустите Cathode.</string>
+    <string name="feed_try_again">Повторить</string>
+    <string name="feed_sign_in_again_title">Войдите снова</string>
+    <string name="feed_sign_in_again_body">Вход в аккаунт %1$s больше не действует. Так бывает после смены пароля.</string>
+    <string name="feed_sign_in">Войти</string>
+</resources>

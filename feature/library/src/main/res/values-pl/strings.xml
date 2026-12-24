@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">Biblioteka</string>
+    <string name="library_signed_out">Zaloguj się, aby zobaczyć swoją bibliotekę</string>
+    <string name="library_signed_out_body">Historia, playlisty i polubione filmy są zapisane na Twoim koncie.</string>
+    <string name="library_history">Historia</string>
+    <string name="library_history_empty">Historia jest jeszcze pusta</string>
+    <string name="library_history_empty_body">Tu pojawią się filmy, które obejrzysz.</string>
+    <string name="library_later">Do obejrzenia</string>
+    <string name="library_later_empty">Nic tu jeszcze nie zapisano</string>
+    <string name="library_later_empty_body">Filmy zapisane na liście „Do obejrzenia” będą tu na Ciebie czekać.</string>
+    <string name="library_liked">Polubione filmy</string>
+    <string name="library_liked_empty">Nie ma jeszcze polubionych filmów</string>
+    <string name="library_liked_empty_body">Tu pojawią się filmy, które polubisz.</string>
+    <string name="library_playlist_empty">Nic tu jeszcze nie ma</string>
+    <string name="library_playlist_empty_body">Tu pojawią się filmy, które dodasz do tej playlisty.</string>
+</resources>

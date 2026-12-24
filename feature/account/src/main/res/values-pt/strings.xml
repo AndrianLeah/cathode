@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_name">Entrar</string>
+    <string name="sign_in_step_open">Escaneie o código QR com o celular ou abra\n%1$s</string>
+    <string name="sign_in_step_enter">Digite este código</string>
+    <string name="sign_in_step_choose">Escolha a conta para usar nesta TV</string>
+    <string name="sign_in_getting_code">Obtendo um código</string>
+    <string name="sign_in_waiting">Aguardando o celular</string>
+    <string name="accounts_name">Contas</string>
+    <string name="accounts_note">O Cathode abre com a última conta que você usou.</string>
+    <string name="accounts_add">Adicionar conta</string>
+    <string name="accounts_remove">Remover</string>
+    <string name="accounts_remove_title">Remover %1$s desta TV?</string>
+    <string name="accounts_remove_body">Só o login salvo nesta TV é excluído: a conta não muda. Para usá-la aqui de novo, entre com um novo código.</string>
+    <string name="account_cancel">Cancelar</string>
+</resources>

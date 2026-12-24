@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_name">Subskrypcje</string>
+    <string name="subscriptions_all">Wszystkie</string>
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="one">Ostatnia wizyta: %d minutę temu</item>
+        <item quantity="few">Ostatnia wizyta: %d minuty temu</item>
+        <item quantity="many">Ostatnia wizyta: %d minut temu</item>
+        <item quantity="other">Ostatnia wizyta: %d minuty temu</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="one">Ostatnia wizyta: %d godzinę temu</item>
+        <item quantity="few">Ostatnia wizyta: %d godziny temu</item>
+        <item quantity="many">Ostatnia wizyta: %d godzin temu</item>
+        <item quantity="other">Ostatnia wizyta: %d godziny temu</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="one">Ostatnia wizyta: %d dzień temu</item>
+        <item quantity="few">Ostatnia wizyta: %d dni temu</item>
+        <item quantity="many">Ostatnia wizyta: %d dni temu</item>
+        <item quantity="other">Ostatnia wizyta: %d dnia temu</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="one">Ostatnia wizyta: %d tydzień temu</item>
+        <item quantity="few">Ostatnia wizyta: %d tygodnie temu</item>
+        <item quantity="many">Ostatnia wizyta: %d tygodni temu</item>
+        <item quantity="other">Ostatnia wizyta: %d tygodnia temu</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="one">Ostatnia wizyta: %d miesiąc temu</item>
+        <item quantity="few">Ostatnia wizyta: %d miesiące temu</item>
+        <item quantity="many">Ostatnia wizyta: %d miesięcy temu</item>
+        <item quantity="other">Ostatnia wizyta: %d miesiąca temu</item>
+    </plurals>
+    <string name="subscriptions_signed_out">Zaloguj się, aby zobaczyć swoje kanały</string>
+    <string name="subscriptions_body">Tu pojawią się nowe filmy z kanałów, które subskrybujesz.</string>
+    <string name="subscriptions_no_channels">Nie ma jeszcze kanałów</string>
+    <string name="subscriptions_no_videos">Nie ma jeszcze filmów</string>
+    <string name="subscriptions_no_videos_body">Tu pojawi się to, co opublikuje ten kanał.</string>
+</resources>

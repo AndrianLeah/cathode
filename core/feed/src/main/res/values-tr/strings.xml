@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Çevrimdışısın</string>
+    <string name="feed_offline_body">Bağlantı geri geldiğinde Cathode kaldığın yerden devam eder.</string>
+    <string name="feed_error_title">Bir sorun oluştu</string>
+    <string name="feed_error_body">Birazdan tekrar dene. Sorun sürerse Cathode’u yeniden başlat.</string>
+    <string name="feed_try_again">Tekrar dene</string>
+    <string name="feed_sign_in_again_title">Yeniden oturum aç</string>
+    <string name="feed_sign_in_again_body">%1$s hesabının oturumu artık geçerli değil. Bu, örneğin şifre değiştiğinde olur.</string>
+    <string name="feed_sign_in">Oturum aç</string>
+</resources>

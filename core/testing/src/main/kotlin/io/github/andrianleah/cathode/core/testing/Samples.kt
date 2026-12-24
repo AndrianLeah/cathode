@@ -45,6 +45,21 @@ object Samples {
         ),
     )
 
+    /** Drawing 04's rows; made only when asked for, since the lists they pick from are themselves made with what is here. */
+    val compactHome: List<VideoRow> by lazy {
+        fun VideoRow.pick(vararg names: String) = names.map { name -> cards.first { it.id == name } }
+        listOf(
+            VideoRow(
+                "Continue watching",
+                ListSamples.history.pick("night-sky", "river-canyon", "aurora-lake", "desk-setup", "autumn-trail"),
+            ),
+            VideoRow(
+                "New from your subscriptions",
+                ListSamples.all.pick("synth-studio", "cabin-roof-boards", "harbour-dawn-lamps", "coast-road-bend", "sourdough-oven"),
+            ),
+        )
+    }
+
     /** Drawing 25's rows. */
     val live: List<VideoRow> = listOf(
         VideoRow(

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Buscar</string>
+    <string name="search_nothing">No hay resultados</string>
+    <string name="search_nothing_body">Revisa la ortografía o prueba con menos palabras.</string>
+    <string name="search_nothing_change">Cambiar las palabras</string>
+    <string name="search_listening">Te escucho</string>
+    <string name="search_listening_hint">Di un título, un canal o un tema</string>
+    <string name="search_not_understood">No te he entendido</string>
+    <string name="search_not_understood_body">Repítelo cerca del micrófono del control remoto.</string>
+    <string name="search_not_understood_again">Reintentar</string>
+    <string name="search_not_allowed">Cathode no puede oírte</string>
+    <string name="search_not_allowed_body">Para buscar por voz, permite el micrófono en los ajustes de Android.</string>
+    <string name="search_not_allowed_settings">Abrir ajustes</string>
+    <string name="search_key_voice">Hablar</string>
+    <string name="search_key_next_letters">Más letras</string>
+    <string name="search_key_android">Teclado de Android</string>
+    <string name="search_key_space">Espacio</string>
+    <string name="search_key_accents">Acentos</string>
+    <string name="search_key_digits">Números y símbolos</string>
+    <string name="search_key_letters">Letras</string>
+    <string name="search_key_erase">Borrar</string>
+    <string name="search_forget">Quitar %1$s</string>
+</resources>

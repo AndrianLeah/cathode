@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_name">Увійти</string>
+    <string name="sign_in_step_open">Відскануйте QR-код телефоном або відкрийте\n%1$s</string>
+    <string name="sign_in_step_enter">Введіть цей код</string>
+    <string name="sign_in_step_choose">Виберіть обліковий запис для цього телевізора</string>
+    <string name="sign_in_getting_code">Отримуємо код</string>
+    <string name="sign_in_waiting">Чекаємо на підтвердження на телефоні</string>
+    <string name="accounts_name">Облікові записи</string>
+    <string name="accounts_note">Cathode відкривається з останнім обліковим записом, яким ви користувалися.</string>
+    <string name="accounts_add">Додати ще один</string>
+    <string name="accounts_remove">Видалити</string>
+    <string name="accounts_remove_title">Видалити обліковий запис %1$s із цього телевізора?</string>
+    <string name="accounts_remove_body">Буде видалено лише дані для входу, збережені на цьому телевізорі. Сам обліковий запис не зміниться. Щоб знову користуватися ним тут, увійдіть із новим кодом.</string>
+    <string name="account_cancel">Скасувати</string>
+</resources>

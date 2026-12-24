@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="card_badge_live">В ЭФИРЕ</string>
+    <string name="card_playlist">Плейлист</string>
+    <string name="column_row_new">%1$s, есть новые видео</string>
+</resources>

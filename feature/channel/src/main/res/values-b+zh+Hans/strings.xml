@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_subscribe">订阅</string>
+    <string name="channel_subscribed">已订阅</string>
+    <string name="channel_empty">还没有视频</string>
+    <string name="channel_empty_body">这个频道发布的内容会显示在这里。</string>
+    <string name="channel_playlist_by">%1$s · %2$s</string>
+    <string name="channel_playlist_empty">这里还是空的</string>
+    <string name="channel_playlist_empty_body">这个播放列表中的视频会显示在这里。</string>
+</resources>

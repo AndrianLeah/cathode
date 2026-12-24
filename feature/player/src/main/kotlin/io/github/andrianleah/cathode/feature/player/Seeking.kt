@@ -81,6 +81,12 @@ private fun MomentPicture(player: Player, aim: () -> Progress, modifier: Modifie
     }
 }
 
+/** Below this, a part is over before you find the button that skips it. */
+private const val SHORTEST_MS = 5_000L
+
+/** The parts that show, by a colour and a button: a shorter one is only ever skipped by itself. */
+internal fun List<Segment>.shown(): List<Segment> = filter { it.endMs - it.startMs >= SHORTEST_MS }
+
 /** The marked part at [positionMs]: of two that meet or overlap, the one that began last. */
 internal fun List<Segment>.at(positionMs: Long): Segment? = lastOrNull { positionMs >= it.startMs && positionMs < it.endMs }
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">Kitaplık</string>
+    <string name="library_signed_out">Kitaplığını görmek için oturum aç</string>
+    <string name="library_signed_out_body">Geçmişin, oynatma listelerin ve beğendiğin videolar hesabında saklanır.</string>
+    <string name="library_history">Geçmiş</string>
+    <string name="library_history_empty">Henüz bir şey izlemedin</string>
+    <string name="library_history_empty_body">İzlediğin videolar burada görünür.</string>
+    <string name="library_later">Daha sonra izle</string>
+    <string name="library_later_empty">Henüz bir şey kaydetmedin</string>
+    <string name="library_later_empty_body">“Daha sonra izle” listesine kaydettiğin videolar burada seni bekler.</string>
+    <string name="library_liked">Beğenilenler</string>
+    <string name="library_liked_empty">Henüz beğenilen video yok</string>
+    <string name="library_liked_empty_body">Beğendiğin videolar burada görünür.</string>
+    <string name="library_playlist_empty">Henüz boş</string>
+    <string name="library_playlist_empty_body">Bu oynatma listesine eklediğin videolar burada görünür.</string>
+</resources>

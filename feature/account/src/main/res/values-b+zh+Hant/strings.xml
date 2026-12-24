@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_name">登入</string>
+    <string name="sign_in_step_open">用手機掃描 QR 碼，或開啟\n%1$s</string>
+    <string name="sign_in_step_enter">輸入此代碼</string>
+    <string name="sign_in_step_choose">選擇要在這台電視上使用的帳號</string>
+    <string name="sign_in_getting_code">正在取得代碼</string>
+    <string name="sign_in_waiting">正在等待手機上的操作</string>
+    <string name="accounts_name">帳號</string>
+    <string name="accounts_note">Cathode 啟動時會使用你上次用的帳號。</string>
+    <string name="accounts_add">新增帳號</string>
+    <string name="accounts_remove">移除</string>
+    <string name="accounts_remove_title">要從這台電視移除 %1$s 嗎？</string>
+    <string name="accounts_remove_body">只會刪除儲存在這台電視上的登入資訊，帳號本身不受影響。想再次在這裡使用時，用新代碼登入即可。</string>
+    <string name="account_cancel">取消</string>
+</resources>

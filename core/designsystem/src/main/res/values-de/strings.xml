@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="card_badge_live">LIVE</string>
+    <string name="card_playlist">Playlist</string>
+    <string name="column_row_new">%1$s, neue Videos</string>
+</resources>

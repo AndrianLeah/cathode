@@ -49,7 +49,7 @@ import io.github.andrianleah.cathode.core.model.Playlist
 import io.github.andrianleah.cathode.core.model.Video
 import androidx.compose.ui.geometry.Size as Area
 
-/** How large a video's card is: in a row of its own, or one of three beside a column. */
+/** How large a video's card is: in a row, or smaller, in a grid beside a column and in the rows of Compact home. */
 enum class CardSize(internal val picture: PictureSizes, internal val atRest: Look, internal val withFocus: Look) {
     Default(
         PictureSizes(Size.cardWidth, Size.cardThumbnail, Size.cardWidthFocused, Size.cardThumbnailFocused),

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Je bent offline</string>
+    <string name="feed_offline_body">Zodra de verbinding terug is, gaat Cathode verder waar je was.</string>
+    <string name="feed_error_title">Er ging iets mis</string>
+    <string name="feed_error_body">Probeer het zo nog eens. Blijft het gebeuren, start Cathode dan opnieuw.</string>
+    <string name="feed_try_again">Opnieuw proberen</string>
+    <string name="feed_sign_in_again_title">Opnieuw inloggen</string>
+    <string name="feed_sign_in_again_body">%1$s is niet meer ingelogd. Dat gebeurt bijvoorbeeld als het wachtwoord is gewijzigd.</string>
+    <string name="feed_sign_in">Inloggen</string>
+</resources>

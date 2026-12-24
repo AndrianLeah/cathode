@@ -1,6 +1,9 @@
 package io.github.andrianleah.cathode.feature.library
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
@@ -9,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.model.Account
 import io.github.andrianleah.cathode.core.model.VideoList
 import io.github.andrianleah.cathode.core.model.VideoList.Kind
@@ -19,10 +23,12 @@ import io.github.andrianleah.cathode.core.testing.FakeLists
 import io.github.andrianleah.cathode.core.testing.ListSamples
 import io.github.andrianleah.cathode.core.testing.RailSamples
 import io.github.andrianleah.cathode.core.testing.TvRule
+import io.github.andrianleah.cathode.core.testing.assertFits
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.Locale
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
@@ -32,16 +38,19 @@ class LibraryPageTest {
     private var lists = FakeLists(ListSamples.library, mapOf("history" to ListSamples.history))
     private val opened = mutableListOf<String>()
     private var signIns = 0
+    private var speaks by mutableStateOf(Locale.ENGLISH)
 
     private fun show(vararg accounts: Account) {
         val fake = FakeAccounts(*accounts)
         tv.show {
             CathodeTheme {
-                LibraryPage(
-                    remember { LibraryViewModel(lists, fake, FakeConnection()) },
-                    onOpen = { opened += it.id },
-                    onSignIn = { signIns++ },
-                )
+                WithLanguage(speaks) {
+                    LibraryPage(
+                        remember { LibraryViewModel(lists, fake, FakeConnection()) },
+                        onOpen = { opened += it.id },
+                        onSignIn = { signIns++ },
+                    )
+                }
                 Rail(if (accounts.isEmpty()) RailSamples.english else RailSamples.signedIn, selected = 5, open = false, onSelect = {})
             }
         }
@@ -116,5 +125,22 @@ class LibraryPageTest {
     @Test
     fun `on the rail it stands after Live`() {
         assertEquals(5, LibraryFeature.entry(opener = {}).railEntry?.order)
+    }
+
+    @Test
+    fun `the lists and what an empty one says fit in every language`() {
+        lists = FakeLists(ListSamples.library)
+        show(maya)
+        tv.assertFits { speaks = it }
+        (1..3).forEach {
+            down(it)
+            tv.assertFits { language -> speaks = language }
+        }
+    }
+
+    @Test
+    fun `so does what signing in is for`() {
+        show()
+        tv.assertFits { speaks = it }
     }
 }

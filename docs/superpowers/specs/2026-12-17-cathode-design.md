@@ -208,10 +208,10 @@ the same cards as Home. What you search for is the page's headline, very large; 
   joins its search history.
 - **Suggestions,** four at most: past searches that begin with your words, two at most, then the service's; with nothing
   typed, your last four. Each account has its own on this TV, and can take one off it.
-- **Letters:** the keyboard opens on those of the TV's language: Latin, Russian or Ukrainian. Digits, signs and the
+- **Letters:** the keyboard opens on those of Cathode's language: Latin, Russian or Ukrainian. Digits, signs and the
   accents of eight languages take the letters' place. A real keyboard plugged into the TV types too, and
   its Enter searches.
-- **Voice** is the TV's own recogniser. The words show as you say them; OK, or ten seconds with no new one, ends it. On a
+- **Voice** is the TV's own recogniser, asked in Cathode's language. The words show as you say them; OK, or ten seconds with no new one, ends it. On a
   TV without one there is no voice key.
 - **Channels and playlists** stand among the videos, where the service puts them. A channel is its picture, large and in
   a shape of its own, always the same: one of five of Material's (Andrian chose it over round pictures and over one
@@ -245,8 +245,8 @@ the same cards as Home. What you search for is the page's headline, very large; 
   handle, 320 × 180: the service gives 160 × 90, and larger showed its pixels (Andrian: "tutte pixellate", then "A").
 - Settings, captions and Save to do not open a menu over the video: the video steps aside and keeps playing, and the
   options stand on black beside it (Andrian: "va bene A").
-- SponsorBlock: on by default, with SmartTube's default categories; each segment shows a skip button; a setting turns on
-  automatic skipping. The seek bar colours them (Andrian chose three colours, by what the part is: promotion, intro or
+- SponsorBlock: on by default, with SmartTube's default categories; each segment shows a skip button, or is skipped by
+  itself if you chose so for its kind (see Settings). The seek bar colours them (Andrian chose three colours, by what the part is: promotion, intro or
   outro, not music), and seeking into one says its name.
 - Player behaviour this document does not mention follows SmartTube's defaults.
 
@@ -264,7 +264,7 @@ the same cards as Home. What you search for is the page's headline, very large; 
   the service's top ones, twenty at a time; one longer than the pane scrolls to its end before the next. Opened again for
   the same video they are as you left them.
 - **Description:** likes, views and date; the channel (opens the channel card); the description text, which Down scrolls.
-  The service sends sentences: the figure or the date is found in them by the rules of the TV's language and shows large,
+  The service sends sentences: the figure or the date is found in them by the rules of Cathode's language and shows large,
   over Cathode's own word; where none can be told apart the sentence shows whole, small. Links and times in the text are
   only text.
 - **Live chat** for live streams: read-only, scrolling as messages arrive. The engine has them in lots; they come in one by
@@ -306,18 +306,29 @@ player (watch, like, subscribe) shows in the lists when you come back to them.
 
 ### Settings
 
-One page of eight rows, with what the one you are on does beside it (Compact home shows a small Home). In order:
+One page of eight rows, with what the one you are on does beside it (Compact home shows a small Home). Five come with
+the page; Link a phone, Wake up for a cast and Updates join them in their places with casting and the releases.
+
+What is set belongs to the account in use (Andrian: "settings belong to an account"), or to the TV with nobody signed
+in. An account that has set nothing yet starts from what was in use as it came. In order:
 
 - **Accounts** opens the page above.
 - **Language** (see Languages).
 - **Compact home.**
-- **Skip sponsors automatically:** SponsorBlock's automatic skipping, off at first.
+- **Skip automatically** opens a page with a switch for each of the seven kinds of part that viewers mark: sponsors,
+  self-promotion, reminders to subscribe, intros, outros, recaps, parts without music (Andrian: "automatic skipping
+  should allow to set each kind", in "un sottomenu"). All are off at first; one that is off keeps its button. A part is
+  skipped when the video plays into it from its start, once until the player is left: go back to it, or land in the
+  middle of it, and it plays with its button. A part under 5 s is skipped too, but has no button and no colour. Parts that overlap, or follow within 3 s, are one jump. One that runs
+  to the end ends the video. Nothing is skipped while you aim on the seek bar or the video is paused. "Skipped" and the
+  kind stand for 3 s where the button would be.
 - **Link a phone:** the code a phone enters once to cast from any network (see Casting). Proposed in the mockups and
   approved with them.
 - **Wake up for a cast:** says what permission it needs before it opens the TV's own settings (see Casting).
 - **Updates:** the version installed; OK looks for a new one, and the pane says so when there is none. When one is
   ready, a question over the page says what changes and offers "Update now" and "Later".
-- **About:** the pane says the version, the licence and the projects Cathode is built on.
+- **About:** the pane says the version, the licence and the projects Cathode is built on, with the credit that
+  SponsorBlock's data asks for; `README.md` lists every project with its licence.
 
 Anything else needs Andrian's approval in the mockups.
 
@@ -336,9 +347,11 @@ As in Xtra TV (Andrian: "Many, like Xtra TV"; Xtra TV's `2026-12-15-languages-de
   Ukrainian, Japanese, Korean, Chinese (simplified), Chinese (traditional). English is the base (`values/`).
 - The device's language by default; English when the device's is none of these. Settings → Language overrides it and
   applies at once, without a restart or a flash (Android's per-app language needs Android 13; the Shield has 11).
+- A dubbed video is heard in Cathode's language too, until an audio track is chosen in the player.
 - Not now: Arabic and other right-to-left languages; with such a device the app is in English, left to right.
-- The service's own texts (titles, descriptions, comments, chat) come as it sends them. The language and region the
-  engine asks it for follow the app's language (Claude's call).
+- The service's own texts (titles, descriptions, comments, chat) come as it sends them. The engine asks for them in the
+  app's language, and for the TV's region: that one decides what Home and Live offer, not their words, and English or
+  Spanish name none (Claude's call).
 - Claude translates; no native speaker checks the texts.
 
 ## Casting
@@ -387,7 +400,7 @@ SmartTube's update addresses.
 What the screens show (the rail's items, Subscriptions' order, the player's controls and side panels, Search's keyboard,
 the channel page, Library's contents) was approved with the mockups. Still to confirm:
 
-- What OK does on Updates when there is no new version, and what About says: the drawings show only their rows.
+- What OK does on Updates when there is no new version: the drawings show only its row.
 - Two APKs per release, GitHub Releases and an in-app updater.
 - Cathode copies Xtra TV's design system as its starting point; the two apps do not share a library.
 - Shorts hidden in every feed; SmartTube's default SponsorBlock categories; SmartTube's defaults for unmentioned player

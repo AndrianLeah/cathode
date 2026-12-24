@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="card_badge_live">直播</string>
+    <string name="card_playlist">播放列表</string>
+    <string name="column_row_new">%1$s，有新视频</string>
+</resources>

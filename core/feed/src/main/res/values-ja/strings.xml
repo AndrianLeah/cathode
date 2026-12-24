@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">オフラインです</string>
+    <string name="feed_offline_body">接続が戻ると、Cathodeは続きから再開します。</string>
+    <string name="feed_error_title">問題が発生しました</string>
+    <string name="feed_error_body">しばらくしてからもう一度お試しください。何度も起こる場合は、Cathodeを再起動してください。</string>
+    <string name="feed_try_again">もう一度試す</string>
+    <string name="feed_sign_in_again_title">もう一度ログインしてください</string>
+    <string name="feed_sign_in_again_body">%1$sのログインが無効になりました。パスワードを変更すると、こうなることがあります。</string>
+    <string name="feed_sign_in">ログイン</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_subscribe">チャンネル登録</string>
+    <string name="channel_subscribed">登録済み</string>
+    <string name="channel_empty">まだ動画がありません</string>
+    <string name="channel_empty_body">このチャンネルの投稿がここに表示されます。</string>
+    <string name="channel_playlist_by">%1$s · %2$s</string>
+    <string name="channel_playlist_empty">まだ何もありません</string>
+    <string name="channel_playlist_empty_body">この再生リストの動画がここに表示されます。</string>
+</resources>

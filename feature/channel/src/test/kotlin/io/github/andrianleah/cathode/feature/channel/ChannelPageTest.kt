@@ -71,6 +71,7 @@ class ChannelPageTest {
         assertEquals(Pair(416f, 48f), tv.bounds("channel's name").run { left to top })
         assertEquals(Pair(416f, 168f), tv.bounds("action").run { left to top })
         assertEquals(376f, tv.bounds("picture", inside = "card 0 0").top)
+        assertEquals(496f, tv.bounds("picture", inside = "card 0 1").width)
         assertFocused("card 0 0")
         tv.waitForTone(Rect(165f, 640f, 172f, 700f))
         tv.savePicture("23-channel-page")

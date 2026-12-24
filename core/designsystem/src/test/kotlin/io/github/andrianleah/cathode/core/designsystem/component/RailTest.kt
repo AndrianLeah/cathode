@@ -1,17 +1,24 @@
 package io.github.andrianleah.cathode.core.designsystem.component
 
+import android.app.Application
+import android.content.ComponentCallbacks2
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsFocused
@@ -19,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.requestFocus
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
+import io.github.andrianleah.cathode.core.testing.CountedResources
 import io.github.andrianleah.cathode.core.testing.RailSamples
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
@@ -50,6 +58,30 @@ class RailTest {
                 Rail(items, chosen, this.open, onSelect = { picked += it })
             }
         }
+    }
+
+    @Test
+    fun `opening reads no icon from the app's file again, though Android has taken memory back since`() {
+        lateinit var resources: CountedResources
+        lateinit var app: Context
+        tv.show {
+            app = LocalContext.current.applicationContext
+            resources = LocalResources.current.let { remember { CountedResources(it) } }
+            CompositionLocalProvider(LocalResources provides resources) {
+                CathodeTheme { Rail(RailSamples.english, home, open, onSelect = {}) }
+            }
+        }
+        tv.compose.waitForIdle()
+        val before = resources.read
+        assertTrue(before > 0)
+
+        tv.compose.runOnIdle {
+            (app as Application).onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
+            open = true
+        }
+        tv.compose.waitForIdle()
+
+        assertEquals(before, resources.read)
     }
 
     private val account = Rect(0f, 40f, 512f, 146f)

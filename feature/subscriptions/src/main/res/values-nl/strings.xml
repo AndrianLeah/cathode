@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_name">Abonnementen</string>
+    <string name="subscriptions_all">Alle</string>
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="one">Je laatste bezoek, %d minuut geleden</item>
+        <item quantity="other">Je laatste bezoek, %d minuten geleden</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="one">Je laatste bezoek, %d uur geleden</item>
+        <item quantity="other">Je laatste bezoek, %d uur geleden</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="one">Je laatste bezoek, %d dag geleden</item>
+        <item quantity="other">Je laatste bezoek, %d dagen geleden</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="one">Je laatste bezoek, %d week geleden</item>
+        <item quantity="other">Je laatste bezoek, %d weken geleden</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="one">Je laatste bezoek, %d maand geleden</item>
+        <item quantity="other">Je laatste bezoek, %d maanden geleden</item>
+    </plurals>
+    <string name="subscriptions_signed_out">Log in om je kanalen te zien</string>
+    <string name="subscriptions_body">Nieuwe video’s van de kanalen waarop je bent geabonneerd, verschijnen hier.</string>
+    <string name="subscriptions_no_channels">Nog geen kanalen</string>
+    <string name="subscriptions_no_videos">Nog geen video’s</string>
+    <string name="subscriptions_no_videos_body">Wat dit kanaal plaatst, verschijnt hier.</string>
+</resources>

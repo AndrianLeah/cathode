@@ -54,6 +54,18 @@ rm "$build/output-metadata.json"
 assert_eq "" "$(profile_of "$build/app-arm.apk" 30)" "nor has an APK that is not a build's"
 rm -r "$build"
 
+# A device that writes down what it is asked.
+sdk=$(mktemp -d)
+mkdir -p "$sdk/platform-tools"
+printf '#!/usr/bin/env bash\necho "$*" >> "$(dirname "$0")/asked"\n' > "$sdk/platform-tools/adb"
+chmod +x "$sdk/platform-tools/adb"
+cp "$sdk/platform-tools/adb" "$sdk/platform-tools/adb.exe"
+started() { ANDROID_HOME=$sdk launch_cathode emulator-5999 "$@"; tail -1 "$sdk/platform-tools/asked"; }
+assert_contains "$(started)" "cathode/.MainActivity --ez compact false" "Cathode starts in English, whatever is set, and with the usual Home"
+assert_contains "$(started --ez compact true)" "--ez compact false --ez compact true" "or with the compact one, if asked: the last word counts"
+rm -r "$sdk"
+assert_eq "scripts/lib.sh" "$(cd "$(cathode_root)" && grep -l '\.MainActivity' scripts/*.sh)" "no script starts it any other way"
+
 assert_contains "$(check_device 192.168.1.142:5555 0 2>&1)" "Refusing the Shield" "check_device keeps off the Shield"
 assert_eq ok "$(check_device 192.168.1.142:5555 1 && echo ok)" "unless Andrian has said yes"
 

@@ -16,9 +16,11 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.model.CardRow
 import io.github.andrianleah.cathode.core.model.Video
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.sync.Mutex
 import kotlin.math.roundToInt
 
 /**
@@ -62,6 +64,12 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
 
     internal val key = HeldKey(scope)
 
+    /** Whether the page is on its way to where you are, or the row you are on. */
+    internal val moves: Boolean get() = vertical.moves || attention.moves || rows.getOrNull(activeRow)?.cursor?.moves == true
+
+    /** What the rows take turns by, for their cards to come: see [Turns]. */
+    internal val oneByOne = Mutex()
+
     /** Whether Android's focus is in the rows. */
     internal var hasFocus = false
 
@@ -73,7 +81,6 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
     /** The row to come back to: the active one, unless it is still on its way. */
     private var wantedRow = activeRow
     private val rows = mutableStateListOf<RowState>() // Those who ask where you are hear when the rows come and go.
-    private lateinit var density: Density
     private var vertical by mutableStateOf(Cursor(activeRow))
 
     /** Whether the rows show the focus and take it, once they have shown; [attention] goes from one to the other. */
@@ -123,17 +130,17 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
     }
 
     /**
-     * Takes note of what the page shows now, before it is laid out. Should there be less than before, it starts again.
-     * [start] and [resting] are those of [VideoRows], and here only for the first time it shows.
+     * Takes note of what the page shows now, before it is laid out. Should there be less than before, or cards of another
+     * [size], it starts again where you were. [start] and [resting] are those of [VideoRows], and here only for the first
+     * time it shows.
      */
-    internal fun fit(shown: List<CardRow<*>>, density: Density, start: Dp, resting: Boolean, above: Above?) {
-        this.density = density
+    internal fun fit(shown: List<CardRow<*>>, density: Density, size: CardSize, start: Dp, resting: Boolean, above: Above?) {
         aboveHeight = with(density) { above?.height?.roundToPx() ?: 0 }.toFloat()
         aboveTakesFocus = above?.takesFocus == true
         val leaves = isAbove && !aboveTakesFocus
         if (leaves) isAbove = false
         val less = rows.withIndex().any { (index, row) -> row.count > (shown.getOrNull(index)?.cards?.size ?: 0) }
-        if (less) {
+        if (less || rows.any { it.size != size || it.density != density }) {
             savedCards = rows.map { it.active }
             rows.clear()
         }
@@ -144,8 +151,8 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         }
         shown.forEachIndexed { index, row ->
             val known = rows.getOrNull(index)
-            if (known != null) known.count = row.cards.size
-            else rows += RowState(savedCards.getOrElse(index) { 0 }, row, density, start)
+            if (known != null) known.grow(row.cards.size)
+            else rows += RowState(savedCards.getOrElse(index) { 0 }, row, density, size, start)
         }
         val nearest = wantedRow.coerceIn(0, rows.lastIndex.coerceAtLeast(0))
         if (starts) list = LazyListState(firstVisibleItemIndex = nearest)
@@ -193,7 +200,7 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         activeRow = row
         wantedRow = row
         focusOwed = true
-        rows[row].moveTo(card, scope, density, ::showFocus)
+        rows[row].moveTo(card, scope, ::showFocus)
         if (elsewhere) goTo(row)
     }
 
@@ -233,16 +240,11 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
     private fun heights(): List<Float> = rows.indices.map(::height)
 
     /**
-     * How much of the focus the card at [row], [card] shows, from 0 to 1. Layers read this and [asideOf] as they are,
-     * never through a `derivedStateOf`: working one out there tells every waiting layer to change, and Compose UI (1.13)
-     * fills them all through one shared scope, so the layer being filled would keep the look of the last one told.
+     * How the card at [row], [card] looks, for as long as its row is there. Layers read it as it is, never through a
+     * `derivedStateOf`: working one out there tells every waiting layer to change, and Compose UI (1.13) fills them all
+     * through one shared scope, so the layer being filled would keep the look of the last one told.
      */
-    internal fun focusOf(row: Int, card: Int): Float = look(row, card)?.focus ?: 0f
-
-    /** How much of a focused card's growth the card at [row], [card] has moved aside for, from 0 to 1. */
-    internal fun asideOf(row: Int, card: Int): Float = look(row, card)?.aside ?: 0f
-
-    private fun look(row: Int, card: Int): CardLook? = rows.getOrNull(row)?.look(card) { share(row) }
+    internal fun look(row: Int, card: Int): CardLook = rows[row].look(card) { share(row) }
 
     private companion object {
         /** The place of what stands above the first row, among the rows. */
@@ -252,12 +254,12 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
 
 /** A row of the page. */
 @Stable
-internal class RowState(active: Int, row: CardRow<*>, density: Density, start: Dp) :
-    Strip(active, row.cards.size, videoSizes(start), density) {
+internal class RowState(active: Int, row: CardRow<*>, density: Density, val size: CardSize, start: Dp) :
+    Strip(active, row.cards.size, videoSizes(size, start), density) {
     /** Whether there is room for the wave under a picture, decided by the videos the row starts with. */
     val hasWave = row.cards.any { (it as? Video)?.watched != null }
     val hasTitle = row.title.isNotBlank()
-    val height = density.rowHeight(hasWave, hasTitle)
+    val height = density.rowHeight(size, hasWave, hasTitle)
     private val requesters = mutableMapOf<Int, FocusRequester>()
 
     fun requester(card: Int): FocusRequester = requesters.getOrPut(card) { FocusRequester() }

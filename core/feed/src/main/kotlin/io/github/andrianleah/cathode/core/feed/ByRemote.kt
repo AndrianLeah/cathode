@@ -27,14 +27,21 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Remeasurement
 import androidx.compose.ui.layout.RemeasurementModifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.SemanticsModifierNode
+import androidx.compose.ui.node.invalidateSemantics
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import io.github.andrianleah.cathode.core.designsystem.component.KeyPace
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
+import io.github.andrianleah.cathode.core.designsystem.component.rememberScreenReader
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 // What rows and grids of videos share: the remote moves the focus in them, and only it.
 
@@ -78,26 +85,60 @@ internal class HeldKey(private val scope: CoroutineScope) {
     }
 }
 
-private val Unread = Modifier.clearAndSetSemantics {}
-
 /**
  * Whether a service that reads the screen [hears] of what stands here. It is told of all that comes and goes, and at each
  * change Compose goes through the page for it: with a service on, that takes as long as the drawing. So it does not hear
- * of what is ready but does not show, nor of what a held key runs through, until that stops.
+ * of what is ready but does not show, nor of what a held key runs through, until that stops. As that changes nothing is
+ * made again.
  */
-internal fun Modifier.readAloud(hears: Boolean): Modifier = if (hears) this else then(Unread)
+internal fun Modifier.readAloud(hears: () -> Boolean): Modifier = this then ReadAloud(hears)
+
+/**
+ * [readAloud] for a page of lists, which one goes through by [key]. While something on it [moves] only a screen reader
+ * hears it: for any other service Compose would go through all of it in each frame that scrolls, and between them.
+ */
+@Composable
+internal fun Modifier.readAloudAtRest(key: HeldKey, moves: () -> Boolean): Modifier {
+    val screenReader = rememberScreenReader()
+    return readAloud { !key.runs && (screenReader.value || !moves()) }
+}
+
+private data class ReadAloud(val hears: () -> Boolean) : ModifierNodeElement<ReadAloudNode>() {
+    override fun create() = ReadAloudNode(hears)
+
+    override fun update(node: ReadAloudNode) {
+        node.hears = hears
+        node.invalidateSemantics()
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "readAloud"
+    }
+}
+
+private class ReadAloudNode(var hears: () -> Boolean) : Modifier.Node(), SemanticsModifierNode {
+    override val shouldClearDescendantSemantics: Boolean get() = !hears()
+
+    override fun SemanticsPropertyReceiver.applySemantics() = Unit
+}
 
 /**
  * What a list shows as it first comes: the item at [first], and with each frame [atOnce] more either way until the
  * [onScreen] nearest have come. Made all at once, those that fill the screen would hold the page still. Those further away
- * are made ahead, when there is time, and never wait.
+ * are made ahead, when there is time, and never wait. Lists that stand on a page together share [oneByOne], so that they
+ * take turns too.
  *
  * What a list makes ready past the screen's edge may itself be such a list. There Compose lays out nothing that comes
  * later, until it shows, and then all of it within one frame. As a modifier around the list, this has each laid out with
  * the frame after it came.
  */
 @Stable
-internal class Turns(private val first: Int, private val atOnce: Int, private val onScreen: Int) : RemeasurementModifier {
+internal class Turns(
+    private val first: Int,
+    private val atOnce: Int,
+    private val onScreen: Int,
+    private val oneByOne: Mutex,
+) : RemeasurementModifier {
     private var come by mutableIntStateOf(atOnce)
     private var around: Remeasurement? = null
 
@@ -109,15 +150,15 @@ internal class Turns(private val first: Int, private val atOnce: Int, private va
 
     suspend fun run() {
         while (come < onScreen) {
-            withFrameNanos { come += atOnce }
+            oneByOne.withLock { withFrameNanos { come += atOnce } }
             withFrameNanos { around?.forceRemeasure() }
         }
     }
 }
 
 @Composable
-internal fun rememberTurns(first: Int, atOnce: Int, onScreen: Int): Turns {
-    val turns = remember { Turns(first, atOnce, onScreen) }
+internal fun rememberTurns(first: Int, atOnce: Int, onScreen: Int, oneByOne: Mutex? = null): Turns {
+    val turns = remember { Turns(first, atOnce, onScreen, oneByOne ?: Mutex()) }
     LaunchedEffect(turns) { turns.run() }
     return turns
 }

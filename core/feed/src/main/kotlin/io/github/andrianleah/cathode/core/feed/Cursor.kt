@@ -20,6 +20,8 @@ internal class Cursor(place: Int) {
 
     val value: Float get() = motion.value
 
+    val moves: Boolean get() = motion.isRunning
+
     /** 1 for the item the focus is on, 0 for the others, and in between while it goes from one to the next. */
     fun nearness(item: Int): Float = (1f - abs(value - item)).coerceAtLeast(0f)
 

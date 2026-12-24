@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Vous êtes hors ligne</string>
+    <string name="feed_offline_body">Cathode reprendra où vous en étiez dès le retour de la connexion.</string>
+    <string name="feed_error_title">Un problème est survenu</string>
+    <string name="feed_error_body">Réessayez dans un instant. Si cela se reproduit, redémarrez Cathode.</string>
+    <string name="feed_try_again">Réessayer</string>
+    <string name="feed_sign_in_again_title">Reconnectez-vous</string>
+    <string name="feed_sign_in_again_body">La connexion de %1$s n’est plus valable. Cela arrive après un changement de mot de passe.</string>
+    <string name="feed_sign_in">Se connecter</string>
+</resources>

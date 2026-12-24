@@ -50,6 +50,7 @@ class EngineAccountsTest {
     private val engine = FakeEngine()
     private val presenter = FakePresenter(app)
     private var stored: String? = null
+    private var ahead: (AccountsState.Known) -> Unit = {}
     private var renewed = 0
 
     /** The engine's own service, as far as accounts go: it listens weakly, and one of its accounts at most is in use. */
@@ -120,7 +121,7 @@ class EngineAccountsTest {
     ): EngineAccount =
         StoredAccount.from(Helpers.mergeData(0, name, picture, false, "token $name $page", email, true, page, name))
 
-    private fun TestScope.accounts() = EngineAccounts(app, { engine }, { stored }, { presenter }, { renewed++ }, backgroundScope)
+    private fun TestScope.accounts() = EngineAccounts(app, { engine }, { stored }, { presenter }, { renewed++ }, backgroundScope) { ahead(it) }
     private fun known(accounts: EngineAccounts) = assertIs<AccountsState.Known>(accounts.state.value)
     private fun AccountsState.Known.names() = all.map(Account::name)
 
@@ -220,6 +221,21 @@ class EngineAccountsTest {
         ready.await()
 
         assertEquals(1, renewed)
+    }
+
+    @Test
+    fun `who is about to be shown is said ahead, before anybody else hears of it`() = runTest {
+        engine.put(account("Maya"), account("Guest", "guest@example.com"))
+        lateinit var accounts: EngineAccounts
+        val said = mutableListOf<Pair<String?, String?>>()
+        ahead = { next -> said += next.current?.name to (accounts.state.value as? AccountsState.Known)?.current?.name }
+        accounts = accounts()
+        runCurrent()
+
+        accounts.choose(known(accounts).all[1])
+
+        assertEquals("Maya" to null, said.first())
+        assertEquals("Guest" to "Maya", said.first { it.first == "Guest" })
     }
 
     @Test

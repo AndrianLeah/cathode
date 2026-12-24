@@ -4,11 +4,14 @@ import android.os.Bundle
 import android.view.SurfaceView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
 import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.feature.player.PlayerScreen
@@ -26,13 +29,17 @@ class PlaybackActivity : ComponentActivity() {
         playback.onCreate()
         session = PlayerSession(this, playback)
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { session.follow() } }
-        val smoke = (application as CathodeApp).smoke
+        val app = application as CathodeApp
+        val smoke = app.smoke
         smoke.playerScreenOpened()
         lifecycleScope.launch { combine(playback.state, playback.progress, smoke::publish).collect() }
         setContent {
+            val locale by app.language.locale.collectAsState()
             CathodeTheme {
-                PlayerScreen(playback, onLeave = ::finish, onChannel = ::leaveFor) { modifier ->
-                    AndroidView({ SurfaceView(it).also(playback::attachSurface) }, modifier)
+                WithLanguage(locale) {
+                    PlayerScreen(playback, onLeave = ::finish, onChannel = ::leaveFor, skips = app.settings.skipped::value) { modifier ->
+                        AndroidView({ SurfaceView(it).also(playback::attachSurface) }, modifier)
+                    }
                 }
             }
         }

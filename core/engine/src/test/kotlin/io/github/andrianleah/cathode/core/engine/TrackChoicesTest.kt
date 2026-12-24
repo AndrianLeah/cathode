@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.Restore
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,7 +32,8 @@ class TrackChoicesTest {
     private val controller = ExoPlayerController(context, idle<PlayerEventListener>())
     private val selector = RestoreTrackSelector(AdaptiveTrackSelection.Factory())
     private val channels = ChannelChoices(context)
-    private val tracks = TrackChoices(context, controller, channels).also { it.selector = selector }
+    private var language = Locale.ENGLISH
+    private val tracks = TrackChoices(context, controller, channels) { language }.also { it.selector = selector }
 
     /** Held here: the controller does not. */
     private var video: EngineVideo? = null

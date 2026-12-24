@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">Biblioteca</string>
+    <string name="library_signed_out">Entre para ver sua biblioteca</string>
+    <string name="library_signed_out_body">Seu histórico, suas playlists e os vídeos que você curtiu ficam na sua conta.</string>
+    <string name="library_history">Histórico</string>
+    <string name="library_history_empty">Você ainda não assistiu a nada</string>
+    <string name="library_history_empty_body">Os vídeos que você assiste aparecem aqui.</string>
+    <string name="library_later">Ver mais tarde</string>
+    <string name="library_later_empty">Você ainda não salvou nada</string>
+    <string name="library_later_empty_body">Os vídeos que você salva em Ver mais tarde esperam por você aqui.</string>
+    <string name="library_liked">Vídeos curtidos</string>
+    <string name="library_liked_empty">Ainda não há vídeos curtidos</string>
+    <string name="library_liked_empty_body">Os vídeos que você curte aparecem aqui.</string>
+    <string name="library_playlist_empty">Ainda está vazia</string>
+    <string name="library_playlist_empty_body">Os vídeos que você adiciona a esta playlist aparecem aqui.</string>
+</resources>

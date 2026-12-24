@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">Библиотека</string>
+    <string name="library_signed_out">Войдите, чтобы открыть свою библиотеку</string>
+    <string name="library_signed_out_body">История, плейлисты и понравившиеся видео хранятся в вашем аккаунте.</string>
+    <string name="library_history">История</string>
+    <string name="library_history_empty">Вы пока ничего не смотрели</string>
+    <string name="library_history_empty_body">Здесь появятся видео, которые вы посмотрите.</string>
+    <string name="library_later">Смотреть позже</string>
+    <string name="library_later_empty">Пока ничего не сохранено</string>
+    <string name="library_later_empty_body">Видео, сохранённые в «Смотреть позже», будут ждать вас здесь.</string>
+    <string name="library_liked">Понравившиеся</string>
+    <string name="library_liked_empty">Пока нет понравившихся видео</string>
+    <string name="library_liked_empty_body">Здесь появятся видео, которым вы поставите лайк.</string>
+    <string name="library_playlist_empty">Здесь пока пусто</string>
+    <string name="library_playlist_empty_body">Здесь появятся видео, которые вы добавите в этот плейлист.</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_name">Ayarlar</string>
+    <string name="settings_row_accounts">Hesaplar</string>
+    <string name="settings_accounts_body">Hesap değiştir, yeni hesap ekle veya bir hesabı bu TV’den kaldır.</string>
+    <string name="settings_accounts_own">Her hesabın kendi ayarları vardır.</string>
+    <string name="settings_sign_in">Oturum aç</string>
+    <string name="settings_sign_in_body">Aboneliklerini, oynatma listelerini, geçmişini ve sana özel ana sayfanı görmek için oturum aç.</string>
+    <string name="settings_row_language">Dil</string>
+    <string name="settings_language_device">TV’nin dili</string>
+    <string name="settings_row_compact">Kompakt ana sayfa</string>
+    <string name="settings_compact_body">Daha küçük kartlar: Bir sırada üç yerine dört kart olur, ana sayfanın daha fazlası ekrana sığar.</string>
+    <string name="settings_row_skip">Otomatik atla</string>
+    <string name="settings_skip_body">Bir videoda izleyicilerin işaretlediği kısımları atlar. Hangilerinin atlanacağını sen seçersin.</string>
+    <string name="settings_skip_off">Kapalı</string>
+    <string name="settings_skip_some">%1$d / %2$d</string>
+    <string name="settings_skip_all">Tümü</string>
+    <string name="settings_skip_sponsor">Sponsorlar</string>
+    <string name="settings_skip_sponsor_body">Videonun içinde yer alan ücretli reklamlar.</string>
+    <string name="settings_skip_self_promotion">Kanal tanıtımı</string>
+    <string name="settings_skip_self_promotion_body">Kanalın kendisi için yaptığı tanıtımlar: kendi ürünleri, diğer kanalları, bağışlar.</string>
+    <string name="settings_skip_reminder">Abone olma hatırlatmaları</string>
+    <string name="settings_skip_reminder_body">Abone olman, videoyu beğenmen veya kanalı başka yerlerde takip etmen için kısa ricalar.</string>
+    <string name="settings_skip_intro">İntrolar</string>
+    <string name="settings_skip_intro_body">Henüz bir şey anlatılmayan açılış: jenerik, animasyon, geri sayım.</string>
+    <string name="settings_skip_outro">Outrolar</string>
+    <string name="settings_skip_outro_body">Her şey söylendikten sonra gelen jenerik veya bitiş ekranı.</string>
+    <string name="settings_skip_recap">Özetler</string>
+    <string name="settings_skip_recap_body">Önceki videolarda olanlar veya bu videonun devamından kısa bir ön izleme.</string>
+    <string name="settings_skip_not_music">Müzik dışı kısımlar</string>
+    <string name="settings_skip_not_music_body">Müzik videolarında şarkının dışında kalan sahneler ve konuşmalar.</string>
+    <string name="settings_skip_button">Bu ayar kapalıyken bu tür kısımları bir düğmeyle atlayabilirsin.</string>
+    <string name="settings_row_about">Cathode hakkında</string>
+    <string name="settings_about_version">Cathode %1$s</string>
+    <string name="settings_about_licence">GNU General Public License, sürüm 3 ile lisanslanmış özgür yazılım.</string>
+    <string name="settings_about_engine">Yuriy Liskov’un SmartTube uygulaması temel alınarak geliştirildi.</string>
+    <string name="settings_about_parts">Atlanacak kısımların verileri SponsorBlock’tan (sponsor.ajay.app) alınır ve CC BY-NC-SA 4.0 ile lisanslanmıştır.</string>
+    <string name="settings_about_looks">Yazı tipleri: Bricolage Grotesque ve Google Sans Flex. Simgeler: Material Symbols.</string>
+    <string name="settings_about_source">Kaynak kodu, tüm projeler ve lisanslar:\ngithub.com/AndrianLeah/cathode</string>
+</resources>

@@ -57,6 +57,17 @@ class AboveTest {
     private fun height(card: Int) = tv.bounds("picture", inside = "card 0 $card").height
 
     @Test
+    fun `a step makes no card again but the one that takes the focus, with something above too`() {
+        show()
+        val there = listOf(Key.DirectionRight, Key.DirectionLeft, Key.DirectionDown, Key.DirectionUp)
+        there.forEach { tv.press(it) } // The first time, what they lead to comes.
+        tv.compose.waitForIdle()
+        there.forEach { key ->
+            assertEquals(2, tv.composed("CardInRow") { tv.press(key).also { tv.compose.waitForIdle() } }, "$key")
+        }
+    }
+
+    @Test
     fun `it stands over the first row, whose first card has the focus`() {
         show()
 

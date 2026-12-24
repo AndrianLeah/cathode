@@ -21,6 +21,9 @@ assert_contains "$out" "50 frames, 0 missed, 0 (0 %) over 16.7 ms, the longest 1
 assert_contains "$out" "Smoothness: PASS" "a page whose frames are all in time passes"
 assert_contains "$out" "$(printf '%-14s%6d%8d%8d%9d' "quick mix" 5 0 0 14)" "and it says so for each way of moving"
 
+frame() { echo "0,1000000,$(($1 * 1000000 + 1000000)),$((($1 + $2) * 1000000 + 1000000)),$((($1 + $2) * 1000000 + 1000000)),$((($1 + $2 + $3) * 1000000 + 1000000)),"; }
+out=$({ smooth; part 0 10; frame 0 26 6; frame 20 5 15; } | report)
+assert_contains "$out" "$(printf '%9d   26, 15   5 + 15 + 20' 40)" "of the longest it says what it was made of, waiting for the one before too"
 assert_contains "$({ smooth; part 1 10 10 10 10 60; } | report)" "Smoothness: FAIL" "one long frame fails"
 assert_contains "$({ smooth; part 0 10 10 10 18 18; } | report)" "Smoothness: FAIL" "so do too many slightly slow ones"
 assert_contains "$(smooth | report)" "FAIL smoothness: 9 of 10" "an answer cut short is no result"
@@ -37,7 +40,7 @@ keys=$(python3 "$here/../smoothness.py" keys --lists | tr -d '\r')
 assert_contains "$keys" "hid -" "an account's lists have their own ways of moving too"
 assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "in a script that a shell can read"
 assert_contains "$({ smooth; part 0 10; } | python3 "$here/../smoothness.py" report --lists)" "FAIL smoothness: 10 of 9" "and are measured whole"
-assert_contains "$(bash "$here/../smoothness.sh" --lists 2>&1)" "usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search | --chat <video id>] <apk>" "smoothness.sh knows them"
+assert_contains "$(bash "$here/../smoothness.sh" --lists 2>&1)" "usage: scripts/smoothness.sh [--shield-ok] [--compact | --settings | --player | --lists | --search | --chat <video id>] <apk>" "smoothness.sh knows them"
 keys=$(python3 "$here/../smoothness.py" keys --search | tr -d '\r')
 assert_eq "" "$(bash -n <<<"$keys" 2>&1)" "a search has a script that a shell can read"
 # N, A, S and A as a keyboard sends them.
@@ -74,3 +77,11 @@ assert_eq "" "$(grep -oE 'exit 1; [^@]*MEDIA_PLAY' <<<"$player$chat")" "it press
 assert_eq 17 "$(ways_with '<node content-desc="Live chat" focused="true" />' "$chat")" "a live chat is measured for thirty seconds"
 assert_eq 1 "$(ways_with "$beside" "$chat")" "unless the video has none"
 assert_contains "$(bash "$here/../smoothness.sh" --chat 2>&1)" "usage: scripts/smoothness.sh" "smoothness.sh asks which stream"
+assert_eq "$(python3 "$here/../smoothness.py" keys)" "$(python3 "$here/../smoothness.py" keys --compact)" "a compact Home is gone through as the other is"
+assert_contains "$({ smooth; part 0 10; } | python3 "$here/../smoothness.py" report --compact)" "Smoothness: PASS" "and measured as whole"
+assert_contains "$(bash "$here/../smoothness.sh" --compact 2>&1)" "usage: scripts/smoothness.sh" "smoothness.sh knows it"
+settings=$(python3 "$here/../smoothness.py" keys --settings | tr -d '\r')
+assert_eq "" "$(bash -n <<<"$settings" 2>&1)" "Settings has a script that a shell can read"
+assert_eq 9 "$(ways_with '<node content-desc="Settings" focused="true" />' "$settings")" "and ways of moving of its own"
+assert_contains "$(for _ in {1..9}; do part 0 10; done | python3 "$here/../smoothness.py" report --settings)" "Smoothness: PASS" "and is measured whole"
+assert_contains "$(bash "$here/../smoothness.sh" --settings 2>&1)" "usage: scripts/smoothness.sh" "smoothness.sh knows it too"

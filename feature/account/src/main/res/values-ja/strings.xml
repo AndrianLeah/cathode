@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_name">ログイン</string>
+    <string name="sign_in_step_open">スマートフォンでQRコードをスキャンするか、次のアドレスを開く\n%1$s</string>
+    <string name="sign_in_step_enter">このコードを入力</string>
+    <string name="sign_in_step_choose">このテレビで使うアカウントを選ぶ</string>
+    <string name="sign_in_getting_code">コードを取得しています</string>
+    <string name="sign_in_waiting">スマートフォンでの操作を待っています</string>
+    <string name="accounts_name">アカウント</string>
+    <string name="accounts_note">Cathodeは、最後に使ったアカウントで開きます。</string>
+    <string name="accounts_add">アカウントを追加</string>
+    <string name="accounts_remove">削除</string>
+    <string name="accounts_remove_title">%1$sをこのテレビから削除しますか？</string>
+    <string name="accounts_remove_body">削除されるのは、このテレビに保存されたログイン情報だけです。アカウント自体は変わりません。もう一度ここで使うには、新しいコードでログインしてください。</string>
+    <string name="account_cancel">キャンセル</string>
+</resources>

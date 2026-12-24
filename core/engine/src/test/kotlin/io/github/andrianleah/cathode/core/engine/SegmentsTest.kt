@@ -34,14 +34,15 @@ class SegmentsTest {
     }
 
     @Test
-    fun `filler, highlights, muted parts and what is too short to skip are left out`() {
+    fun `filler, highlights, muted parts and what is over at once are left out`() {
         val segments = listOf(
             marked(SponsorSegment.CATEGORY_FILLER, 0, 60), marked(SponsorSegment.CATEGORY_POI_HIGHLIGHT, 70, 90),
-            marked(SponsorSegment.CATEGORY_SPONSOR, 100, 104), marked(SponsorSegment.CATEGORY_SPONSOR, 200, 230, SponsorSegment.ACTION_MUTE),
+            marked(SponsorSegment.CATEGORY_INTERACTION, 100, 101), marked(SponsorSegment.CATEGORY_SPONSOR, 200, 230, SponsorSegment.ACTION_MUTE),
             marked(SponsorSegment.CATEGORY_SPONSOR, 300, 305, action = null),
+            fake("getCategory" to SponsorSegment.CATEGORY_INTRO, "getStartMs" to 0L, "getEndMs" to 999L, "getAction" to SponsorSegment.ACTION_SKIP),
         ).toSegments()
 
-        assertEquals(listOf(segment(SegmentKind.Sponsor, 300, 305)), segments)
+        assertEquals(listOf(segment(SegmentKind.Reminder, 100, 101), segment(SegmentKind.Sponsor, 300, 305)), segments)
         assertFalse(SponsorSegment.CATEGORY_FILLER in MARKED_CATEGORIES)
     }
 

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_name">구독</string>
+    <string name="subscriptions_all">전체</string>
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="other">마지막 방문: %d분 전</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="other">마지막 방문: %d시간 전</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="other">마지막 방문: %d일 전</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="other">마지막 방문: %d주 전</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="other">마지막 방문: %d개월 전</item>
+    </plurals>
+    <string name="subscriptions_signed_out">로그인하고 구독 채널을 확인하세요</string>
+    <string name="subscriptions_body">구독한 채널의 새 동영상이 여기에 표시됩니다.</string>
+    <string name="subscriptions_no_channels">아직 구독한 채널이 없습니다</string>
+    <string name="subscriptions_no_videos">아직 동영상이 없습니다</string>
+    <string name="subscriptions_no_videos_body">이 채널에 올라오는 동영상이 여기에 표시됩니다.</string>
+</resources>

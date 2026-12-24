@@ -22,6 +22,10 @@ data object SignInRoute
 @Serializable
 data object AccountsRoute
 
+/** What Cathode lets you set. */
+@Serializable
+data object SettingsRoute
+
 /** A channel's own page. What the card that opens it knows comes along, so that it is there at once. */
 @Serializable
 data class ChannelRoute(

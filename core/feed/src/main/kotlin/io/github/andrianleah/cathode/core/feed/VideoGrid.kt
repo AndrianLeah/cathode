@@ -73,7 +73,7 @@ fun VideoGrid(
             state = state.list,
             modifier = modifier
                 .fillMaxSize()
-                .readAloud(!state.key.runs)
+                .readAloudAtRest(state.key) { state.moves }
                 .onFocusChanged { state.onFocus(it.hasFocus) }
                 .focusProperties { onEnter = { state.requestFocus() } }
                 .focusGroup()

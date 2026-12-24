@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.R
@@ -50,11 +51,11 @@ import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 import androidx.compose.ui.geometry.Size as Area
 
-/** One of a few values: its label, on deep red when it is the [chosen] one. */
+/** One of a few values: its label, on deep red when it is the [chosen] one. [language]: that of the label, if not the app's. */
 @Composable
-fun Option(label: String, chosen: Boolean, onChoose: () -> Unit, modifier: Modifier = Modifier) {
+fun Option(label: String, chosen: Boolean, onChoose: () -> Unit, modifier: Modifier = Modifier, language: String? = null) {
     val remote = rememberRemote()
-    OptionLook(label, chosen, remote, modifier.choice(remote, chosen, onChoose))
+    OptionLook(label, chosen, remote, modifier.choice(remote, chosen, onChoose), language = language)
 }
 
 /** One of several that can all be on: the same, with a check after its label while it is [checked]. */
@@ -65,7 +66,9 @@ private fun CheckOption(label: String, checked: Boolean, onToggle: () -> Unit, m
 }
 
 @Composable
-private fun OptionLook(label: String, chosen: Boolean, remote: Remote, modifier: Modifier, withCheck: Boolean = false) {
+private fun OptionLook(
+    label: String, chosen: Boolean, remote: Remote, modifier: Modifier, withCheck: Boolean = false, language: String? = null,
+) {
     val color = remote.content(if (chosen) SysColor.onPrimaryContainer else SysColor.onSurface)
     Row(
         modifier = modifier
@@ -80,9 +83,10 @@ private fun OptionLook(label: String, chosen: Boolean, remote: Remote, modifier:
         horizontalArrangement = Arrangement.spacedBy(Space.step3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val style = if (chosen || remote.focused) Type.titleMediumEmphasized else Type.titleMedium
         ExactText(
             text = label,
-            style = if (chosen || remote.focused) Type.titleMediumEmphasized else Type.titleMedium,
+            style = if (language == null) style else style.copy(localeList = LocaleList(language)),
             color = color,
             modifier = Modifier.weight(1f, fill = false),
         )

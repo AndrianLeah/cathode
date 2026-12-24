@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">ライブラリ</string>
+    <string name="library_signed_out">ログインしてライブラリを見る</string>
+    <string name="library_signed_out_body">履歴、再生リスト、高く評価した動画はアカウントに保存されます。</string>
+    <string name="library_history">履歴</string>
+    <string name="library_history_empty">まだ何も見ていません</string>
+    <string name="library_history_empty_body">見た動画がここに表示されます。</string>
+    <string name="library_later">後で見る</string>
+    <string name="library_later_empty">まだ何も保存されていません</string>
+    <string name="library_later_empty_body">「後で見る」に保存した動画がここに表示されます。</string>
+    <string name="library_liked">高く評価した動画</string>
+    <string name="library_liked_empty">高く評価した動画はまだありません</string>
+    <string name="library_liked_empty_body">高く評価した動画がここに表示されます。</string>
+    <string name="library_playlist_empty">まだ何もありません</string>
+    <string name="library_playlist_empty_body">この再生リストに追加した動画がここに表示されます。</string>
+</resources>

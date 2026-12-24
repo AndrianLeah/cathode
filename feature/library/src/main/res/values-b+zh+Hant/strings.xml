@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">媒體庫</string>
+    <string name="library_signed_out">登入後即可查看媒體庫</string>
+    <string name="library_signed_out_body">觀看紀錄、播放清單和按讚的影片都保存在你的帳號中。</string>
+    <string name="library_history">觀看紀錄</string>
+    <string name="library_history_empty">還沒有看過影片</string>
+    <string name="library_history_empty_body">你看過的影片會顯示在這裡。</string>
+    <string name="library_later">稍後觀看</string>
+    <string name="library_later_empty">還沒有儲存影片</string>
+    <string name="library_later_empty_body">儲存到「稍後觀看」的影片會在這裡等你。</string>
+    <string name="library_liked">按讚的影片</string>
+    <string name="library_liked_empty">還沒有對影片按讚</string>
+    <string name="library_liked_empty_body">你按讚的影片會顯示在這裡。</string>
+    <string name="library_playlist_empty">這裡還是空的</string>
+    <string name="library_playlist_empty_body">你加入這個播放清單的影片會顯示在這裡。</string>
+</resources>

@@ -1,6 +1,9 @@
 package io.github.andrianleah.cathode.feature.subscriptions
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
@@ -9,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.model.Account
 import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
@@ -18,11 +22,13 @@ import io.github.andrianleah.cathode.core.testing.FakeLists
 import io.github.andrianleah.cathode.core.testing.ListSamples
 import io.github.andrianleah.cathode.core.testing.RailSamples
 import io.github.andrianleah.cathode.core.testing.TvRule
+import io.github.andrianleah.cathode.core.testing.assertFits
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.days
 
@@ -35,6 +41,7 @@ class SubscriptionsPageTest {
     private var lists = FakeLists(ListSamples.channels, mapOf("all" to ListSamples.all, "Quiet Hours" to ListSamples.quietHours))
     private val opened = mutableListOf<String>()
     private var signIns = 0
+    private var speaks by mutableStateOf(Locale.ENGLISH)
 
     private fun show(vararg accounts: Account, expired: Boolean = false) {
         val fake = FakeAccounts(*accounts)
@@ -42,7 +49,7 @@ class SubscriptionsPageTest {
         tv.show {
             CathodeTheme {
                 val model = remember { SubscriptionsViewModel(lists, fake, FakeConnection(), visits) }
-                SubscriptionsPage(model, onOpen = { opened += it.id }, onSignIn = { signIns++ })
+                WithLanguage(speaks) { SubscriptionsPage(model, onOpen = { opened += it.id }, onSignIn = { signIns++ }) }
                 Rail(if (accounts.isEmpty()) RailSamples.english else RailSamples.signedIn, selected = 3, open = false, onSelect = {})
             }
         }
@@ -120,5 +127,32 @@ class SubscriptionsPageTest {
     @Test
     fun `on the rail it stands between Home and Live`() {
         assertEquals(3, SubscriptionsFeature.entry(opener = {}).railEntry?.order)
+    }
+
+    @Test
+    fun `the column and the last visit fit in every language`() {
+        visits.begin(maya, ListSamples.all.cards.drop(3))
+        now += 60.days.inWholeMilliseconds
+        show(maya)
+        tv.assertFits { speaks = it }
+    }
+
+    @Test
+    fun `so does what it says of nobody followed`() {
+        lists = FakeLists(ListSamples.channels.take(1))
+        show(maya)
+        tv.assertFits { speaks = it }
+    }
+
+    @Test
+    fun `and to who has to sign in`() {
+        show()
+        tv.assertFits { speaks = it }
+    }
+
+    @Test
+    fun `and to who has to sign in again`() {
+        show(maya, expired = true)
+        tv.assertFits { speaks = it }
     }
 }

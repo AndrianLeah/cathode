@@ -2,6 +2,8 @@
 # The libraries' own profiles leave out much of what a TV page uses, and know nothing of Cathode's code.
 Lio/github/andrianleah/cathode/**;
 HSPLio/github/andrianleah/cathode/**->**(**)**
+Landroidx/activity/**;
+HSPLandroidx/activity/**->**(**)**
 Landroidx/compose/**;
 HSPLandroidx/compose/**->**(**)**
 Landroidx/collection/**;
@@ -12,6 +14,8 @@ Landroidx/lifecycle/**;
 HSPLandroidx/lifecycle/**->**(**)**
 Landroidx/navigation/**;
 HSPLandroidx/navigation/**->**(**)**
+Landroidx/navigationevent/**;
+HSPLandroidx/navigationevent/**->**(**)**
 Landroidx/palette/**;
 HSPLandroidx/palette/**->**(**)**
 Lcoil3/**;

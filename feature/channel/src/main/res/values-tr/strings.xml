@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_subscribe">Abone ol</string>
+    <string name="channel_subscribed">Abone olundu</string>
+    <string name="channel_empty">Henüz video yok</string>
+    <string name="channel_empty_body">Bu kanalın paylaştıkları burada görünür.</string>
+    <string name="channel_playlist_by">%1$s · %2$s</string>
+    <string name="channel_playlist_empty">Henüz boş</string>
+    <string name="channel_playlist_empty_body">Bu oynatma listesindeki videolar burada görünür.</string>
+</resources>

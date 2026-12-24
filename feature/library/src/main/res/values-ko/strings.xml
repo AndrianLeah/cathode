@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">보관함</string>
+    <string name="library_signed_out">로그인하고 보관함을 확인하세요</string>
+    <string name="library_signed_out_body">시청 기록과 재생목록, 좋아요 표시한 동영상은 계정에 저장됩니다.</string>
+    <string name="library_history">시청 기록</string>
+    <string name="library_history_empty">아직 시청한 동영상이 없습니다</string>
+    <string name="library_history_empty_body">시청한 동영상이 여기에 표시됩니다.</string>
+    <string name="library_later">나중에 볼 동영상</string>
+    <string name="library_later_empty">아직 저장한 동영상이 없습니다</string>
+    <string name="library_later_empty_body">‘나중에 볼 동영상’에 저장한 동영상이 여기에 표시됩니다.</string>
+    <string name="library_liked">좋아요한 동영상</string>
+    <string name="library_liked_empty">아직 좋아요 표시한 동영상이 없습니다</string>
+    <string name="library_liked_empty_body">좋아요 표시한 동영상이 여기에 표시됩니다.</string>
+    <string name="library_playlist_empty">아직 비어 있습니다</string>
+    <string name="library_playlist_empty_body">이 재생목록에 추가한 동영상이 여기에 표시됩니다.</string>
+</resources>

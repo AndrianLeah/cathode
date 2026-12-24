@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_name">Войти</string>
+    <string name="sign_in_step_open">Отсканируйте QR-код телефоном или откройте\n%1$s</string>
+    <string name="sign_in_step_enter">Введите этот код</string>
+    <string name="sign_in_step_choose">Выберите аккаунт для этого телевизора</string>
+    <string name="sign_in_getting_code">Получаем код</string>
+    <string name="sign_in_waiting">Ждём подтверждения на телефоне</string>
+    <string name="accounts_name">Аккаунты</string>
+    <string name="accounts_note">Cathode открывается с последним аккаунтом, которым вы пользовались.</string>
+    <string name="accounts_add">Добавить аккаунт</string>
+    <string name="accounts_remove">Удалить</string>
+    <string name="accounts_remove_title">Удалить аккаунт %1$s с этого телевизора?</string>
+    <string name="accounts_remove_body">Удалятся только данные для входа, сохранённые на этом телевизоре. Сам аккаунт не изменится. Чтобы снова пользоваться им здесь, войдите с новым кодом.</string>
+    <string name="account_cancel">Отмена</string>
+</resources>

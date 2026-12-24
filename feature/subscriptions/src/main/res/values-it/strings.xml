@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subscriptions_name">Iscrizioni</string>
+    <string name="subscriptions_all">Tutti</string>
+    <plurals name="subscriptions_last_visit_minutes">
+        <item quantity="one">La tua ultima visita, %d minuto fa</item>
+        <item quantity="other">La tua ultima visita, %d minuti fa</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_hours">
+        <item quantity="one">La tua ultima visita, %d ora fa</item>
+        <item quantity="other">La tua ultima visita, %d ore fa</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_days">
+        <item quantity="one">La tua ultima visita, %d giorno fa</item>
+        <item quantity="other">La tua ultima visita, %d giorni fa</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_weeks">
+        <item quantity="one">La tua ultima visita, %d settimana fa</item>
+        <item quantity="other">La tua ultima visita, %d settimane fa</item>
+    </plurals>
+    <plurals name="subscriptions_last_visit_months">
+        <item quantity="one">La tua ultima visita, %d mese fa</item>
+        <item quantity="other">La tua ultima visita, %d mesi fa</item>
+    </plurals>
+    <string name="subscriptions_signed_out">Accedi per vedere i tuoi canali</string>
+    <string name="subscriptions_body">Qui trovi i nuovi video dei canali a cui ti iscrivi.</string>
+    <string name="subscriptions_no_channels">Ancora nessun canale</string>
+    <string name="subscriptions_no_videos">Ancora nessun video</string>
+    <string name="subscriptions_no_videos_body">Qui trovi quello che pubblica questo canale.</string>
+</resources>

@@ -52,6 +52,7 @@ dependencies {
     implementation(project(":feature:live"))
     implementation(project(":feature:player"))
     implementation(project(":feature:search"))
+    implementation(project(":feature:settings"))
     implementation(project(":feature:subscriptions"))
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)

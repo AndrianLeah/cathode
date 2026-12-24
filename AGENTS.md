@@ -19,8 +19,9 @@
 - **Modules:**
   - `:app`: the one activity, the shell (the rail and the page beside it), Hilt's bindings, the smoke run.
   - `:feature:home`, `:feature:live`, `:feature:subscriptions`, `:feature:library`, `:feature:account` (Sign in and
-    Accounts), `:feature:search` (its keyboard, voice, results), `:feature:channel` (a channel's page and a playlist's):
-    the pages, one module each, on core modules only, never on another feature.
+    Accounts), `:feature:search` (its keyboard, voice, results), `:feature:channel` (a channel's page and a playlist's),
+    `:feature:settings` (what each account sets, and About): the pages, one module each, on core modules only, never on
+    another feature.
   - `:feature:player`: the player's screen, over any `Player` of `:core:model`, with what stands beside the video: a
     `Pane` for each `Showing` that is beside it. It has no `FeatureEntry`: no page navigates to it, the engine opens it
     in `:app`'s `PlaybackActivity`.
@@ -28,7 +29,7 @@
     they load, wait, fail and move with the focus. A page that needs somebody signed in stands in `WithAccount`.
   - `:core:navigation`: what a feature gives the shell (`FeatureEntry`) and the routes features share. A page that
     covers the rail too says so with `TakeFullScreen`. From the player, another activity, the shell is asked for the page
-    of a channel with a `ChannelCall`.
+    of a channel with a `ChannelCall`; a page that leads to Accounts, as Settings does, asks with an `AccountsCall`.
   - `:core:designsystem`: tokens, generated from `design/tokens.json`, and components.
   - `:core:model`: the types and interfaces all of them speak, without Android. What stands in a row is a `Card`: a
     `Video`, a `Channel` or a `Playlist`; `NavController.open(card)` of `:core:navigation` leads to each.
@@ -36,17 +37,28 @@
   - `:core:testing`: the remote, the screen and the sample videos of the tests.
 - **A new page** is a new `:feature:` module (plugin `cathode.android.feature`) with a Hilt module that gives its
   `FeatureEntry` `@IntoSet`; the rail and the navigation take it from there. `:app` only names it in its dependencies.
-- **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.focusOf`.
+- **Cathode's language is not always the TV's:** `WithLanguage` stands around all that shows, so texts and numbers come from
+  `stringResource`, `LocalResources` and `LocalConfiguration`, never from a context's own resources, which speak the TV's.
+- **A text is written fifteen times:** in English and in the 14 other languages (`values-*/strings.xml`), in the same
+  change. `TranslationsTest` finds what is missing, or said in two ways; a page's `LanguagesTest` finds, with
+  `TvRule.assertFits`, what is cut where it stands. A longer word gives way to a shorter one, never to an ellipsis.
+- **What is set belongs to the account in use** (`KeptSettings` behind `Settings` of `:core:model`): it is known at once,
+  and another account's is in place before anybody hears of the account.
+- **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.look`.
 - **What can take the focus never stands around what can:** Compose would spend Back on moving the focus out to it, and
   the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.
-- **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--player` over a video that
-  plays and what is beside it, with `--lists` through an account's channels, with `--search` through Search and a
-  channel's page or with `--chat <video id>` before the live chat of a stream, and says how long each frame took; run it
-  for every change to what these draw. A page keeps to it by drawing again only what a
-  step changes (each card has its own `CardLook`), by composing nothing that does not show yet, and by being few nodes to
-  an accessibility service: the Shield has one on for the remote's keys, and Android goes through every node many times a
-  second. Over a video, where nothing moves until a key is pressed, what the first key brings is made ahead, out of
-  sight (`Fading`'s `ahead`), and drawn once, too faint to be seen.
+- **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--compact` through the same one
+  with its smaller cards, with `--settings` through the settings, with `--player` over a video that plays and what is
+  beside it, with `--lists` through an account's channels, with `--search` through Search and a channel's page or with
+  `--chat <video id>` before the live chat of a stream, and says how long each frame took; run it for every change to
+  what these draw. A page keeps to it by drawing again only what a step changes (each card has its own `CardLook`), by
+  composing nothing that does not show yet, and by being few nodes to an accessibility service: the Shield has one on for
+  the remote's keys, and Android goes through every node many times a second. Over a video, where nothing moves until a
+  key is pressed, what the first key brings is made ahead, out of sight (`Fading`'s `ahead`), and drawn once, too faint
+  to be seen.
+- **The scripts change nothing that is set:** they find things by their English words, so they start Cathode with
+  `launch_cathode` (`scripts/lib.sh`), which has it speak English until it closes, and Home compact or not
+  (`KeptSettings.tryOut`).
 - **Each kind of drawing once as the app starts:** the first time an app draws a kind of shape, picture or word Android
   gets a program for it ready, for up to 0.16 s, and what it keeps from one start to the next is little. So `DrawnAhead`
   draws one of each under the black, and opens the fonts of other alphabets; a page that draws what it does not have yet
@@ -63,7 +75,15 @@
   the test asks for it with `TvRule.makeAhead()`.
 - **One shape, one node:** with an accessibility service on, Compose goes through the whole page again whenever a layer
   that clips gets another `Shape`, so one that changes as it moves is one object (`GrowingCorners`); and what takes the
-  focus is a single node that says it all (`saysAll`). What does not show, or is run past, is not read (`readAloud`).
+  focus is a single node that says it all (`saysAll`). What does not show, or is run past, is not read (`readAloud`), nor
+  is a page of cards while it moves (`readAloudAtRest`): there Compose would do so in each frame that scrolls. With a
+  screen reader on it is (`rememberScreenReader`).
+- **What changes with each step is read as far in as it can be:** what reads it is made again with everything in it, as a
+  row was with all its cards, or the whole app as the rail opened. A test counts it (`TvRule.composed`). Nor is a text or
+  an icon read from the app's file in a frame that moves (`CountedResources`): the TV may have to wait for the disk.
+- **A step waits for no other program:** Compose has Android's window manager bring into view what takes the focus, and the
+  app stands still until it answers. The shell does without (`showsTheFocus`), so a page shows by itself what has the
+  focus; `am trace-ipc` lists such calls on an emulator.
 - **No large `Path` that changes from frame to frame:** Android paints one on the processor, as many pixels as it covers,
   and sends them to the graphics each time; on the Shield that cost up to 0.1 s. Draw rectangles, round ones and lines
   (`RoundCorners` in the player's `Stage`); a path is for what is small, or stays as it is.

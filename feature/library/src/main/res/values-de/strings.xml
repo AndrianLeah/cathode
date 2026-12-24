@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">Mediathek</string>
+    <string name="library_signed_out">Melde dich an, um deine Mediathek zu sehen</string>
+    <string name="library_signed_out_body">Dein Verlauf, deine Playlists und die Videos, die du magst, sind in deinem Konto gespeichert.</string>
+    <string name="library_history">Verlauf</string>
+    <string name="library_history_empty">Noch nichts angesehen</string>
+    <string name="library_history_empty_body">Videos, die du ansiehst, erscheinen hier.</string>
+    <string name="library_later">Später ansehen</string>
+    <string name="library_later_empty">Noch nichts gespeichert</string>
+    <string name="library_later_empty_body">Videos, die du unter „Später ansehen“ speicherst, warten hier auf dich.</string>
+    <string name="library_liked">Mag ich</string>
+    <string name="library_liked_empty">Noch keine Videos mit „Mag ich“</string>
+    <string name="library_liked_empty_body">Videos, die du mit „Mag ich“ bewertest, erscheinen hier.</string>
+    <string name="library_playlist_empty">Noch nichts drin</string>
+    <string name="library_playlist_empty_body">Videos, die du zu dieser Playlist hinzufügst, erscheinen hier.</string>
+</resources>

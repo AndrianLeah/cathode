@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_name">Paramètres</string>
+    <string name="settings_row_accounts">Comptes</string>
+    <string name="settings_accounts_body">Changez de compte, ajoutez-en un ou retirez-en un de cette TV.</string>
+    <string name="settings_accounts_own">Chaque compte a ses propres paramètres.</string>
+    <string name="settings_sign_in">Se connecter</string>
+    <string name="settings_sign_in_body">Connectez-vous pour retrouver vos abonnements, vos playlists et votre historique, et un accueil rien qu’à vous.</string>
+    <string name="settings_row_language">Langue</string>
+    <string name="settings_language_device">Langue de la TV</string>
+    <string name="settings_row_compact">Accueil compact</string>
+    <string name="settings_compact_body">Des vignettes plus petites, quatre par rangée au lieu de trois, pour en voir plus à l’écran.</string>
+    <string name="settings_row_skip">Ignorer automatiquement</string>
+    <string name="settings_skip_body">Ignore les passages d’une vidéo marqués par ses spectateurs. Vous choisissez lesquels.</string>
+    <string name="settings_skip_off">Non</string>
+    <string name="settings_skip_some">%1$d sur %2$d</string>
+    <string name="settings_skip_all">Tous</string>
+    <string name="settings_skip_sponsor">Sponsors</string>
+    <string name="settings_skip_sponsor_body">De la publicité payée, intégrée à la vidéo elle-même.</string>
+    <string name="settings_skip_self_promotion">Autopromotion</string>
+    <string name="settings_skip_self_promotion_body">Ce que la chaîne vend ou demande pour elle-même\u00A0: ses produits, ses autres chaînes, des dons.</string>
+    <string name="settings_skip_reminder">Appels à s’abonner</string>
+    <string name="settings_skip_reminder_body">De courtes invitations à s’abonner, à aimer la vidéo ou à suivre la chaîne ailleurs.</string>
+    <string name="settings_skip_intro">Intros</string>
+    <string name="settings_skip_intro_body">Un début qui ne raconte encore rien\u00A0: un générique, une animation, un compte à rebours.</string>
+    <string name="settings_skip_outro">Génériques de fin</string>
+    <string name="settings_skip_outro_body">Le générique ou les écrans de fin, une fois que tout est dit.</string>
+    <string name="settings_skip_recap">Résumés</string>
+    <string name="settings_skip_recap_body">Ce qui s’est passé dans les vidéos précédentes, ou un aperçu de la suite de celle-ci.</string>
+    <string name="settings_skip_not_music">Passages sans musique</string>
+    <string name="settings_skip_not_music_body">Dans un clip, les scènes et les dialogues autour de la chanson.</string>
+    <string name="settings_skip_button">Si l’option est désactivée, un bouton permet d’ignorer ces passages.</string>
+    <string name="settings_row_about">À propos de Cathode</string>
+    <string name="settings_about_version">Cathode %1$s</string>
+    <string name="settings_about_licence">Logiciel libre sous licence GNU General Public License, version 3.</string>
+    <string name="settings_about_engine">Basée sur SmartTube, de Yuriy Liskov.</string>
+    <string name="settings_about_parts">Les passages à ignorer proviennent des données de SponsorBlock, sponsor.ajay.app, sous licence CC BY-NC-SA 4.0.</string>
+    <string name="settings_about_looks">Polices\u00A0: Bricolage Grotesque et Google Sans Flex. Icônes\u00A0: Material Symbols.</string>
+    <string name="settings_about_source">Le code source, avec tous les projets et licences\u00A0:\ngithub.com/AndrianLeah/cathode</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_name">首頁</string>
+    <string name="home_sign_in">登入後，首頁會為你推薦影片</string>
+    <string name="home_sign_in_again">重新登入後，首頁會為你推薦影片</string>
+</resources>

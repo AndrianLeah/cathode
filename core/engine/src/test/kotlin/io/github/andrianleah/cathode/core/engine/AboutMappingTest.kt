@@ -25,7 +25,7 @@ class AboutMappingTest {
     private val chats = mutableMapOf<String, Flow<ChatMessage>>()
 
     @BeforeTest
-    fun `the TV speaks English`() = Locale.setDefault(Locale.US)
+    fun `the TV speaks Italian, and Cathode English`() = Locale.setDefault(Locale.ITALY)
 
     @AfterTest
     fun `and then what it spoke`() = Locale.setDefault(before)
@@ -48,6 +48,7 @@ class AboutMappingTest {
         "getLikeCount" to likes, "getViewCount" to views, "getPublishedDate" to published, "getDescription" to description,
         "getCommentsKey" to commentsKey, "getLiveChatKey" to chatKey, "isLive" to live, "isUpcoming" to upcoming,
     ).toAbout(
+        Locale.US,
         comments = { key -> comments.getOrPut(key) { Pages { Page(emptyList(), null) } } },
         chat = { key -> chats.getOrPut(key) { emptyFlow() } },
     )

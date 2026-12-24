@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_subscribe">구독</string>
+    <string name="channel_subscribed">구독 중</string>
+    <string name="channel_empty">아직 동영상이 없습니다</string>
+    <string name="channel_empty_body">이 채널에 올라오는 동영상이 여기에 표시됩니다.</string>
+    <string name="channel_playlist_by">%1$s · %2$s</string>
+    <string name="channel_playlist_empty">아직 비어 있습니다</string>
+    <string name="channel_playlist_empty_body">이 재생목록의 동영상이 여기에 표시됩니다.</string>
+</resources>

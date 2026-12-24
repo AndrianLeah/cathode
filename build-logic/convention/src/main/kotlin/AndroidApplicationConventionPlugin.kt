@@ -15,6 +15,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 minSdk = CathodeBuild.MIN_SDK
                 targetSdk = CathodeBuild.TARGET_SDK
             }
+            // The engine and its libraries speak eighty languages: these are Cathode's, with the ways a TV may ask for them.
+            androidResources.localeFilters += LANGUAGES
         }
         configureKotlin()
         enforceModuleRules()
@@ -23,5 +25,12 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         // The engine and its libraries were compiled against older versions than some it gets: check every call.
         registerLinkageChecks()
         addTestLibraries()
+    }
+
+    private companion object {
+        val LANGUAGES = listOf(
+            "en", "it", "es", "pt", "pt-rBR", "fr", "de", "nl", "pl", "tr", "ru", "uk", "ja", "ko",
+            "zh", "zh-rCN", "zh-rTW", "zh-rHK", "b+zh+Hans", "b+zh+Hant",
+        )
     }
 }

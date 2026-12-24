@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# Installs a release APK and says how smoothly its first page moves, or with --player what comes over a video that plays,
-# and beside it, with --lists the page of an account's channels, which needs somebody signed in, with --search the way
-# from the keyboard to what a word finds, into a channel and back, or with --chat half a minute of the live chat of a
-# stream, which must be live: a remote's keys are tapped and held in many ways, and Android tells how long each frame
-# took. The word is searched for without the account, and taken off the past searches after; the videos stay out of the
-# history of whoever is signed in.
+# Installs a release APK and says how smoothly its first page moves, or with --compact that page with its smaller cards,
+# with --settings the page of the settings, with --player what comes over a video that plays, and beside it, with --lists
+# the page of an account's channels, which needs somebody signed in, with --search the way from the keyboard to what a
+# word finds, into a channel and back, or with --chat half a minute of the live chat of a stream, which must be live: a
+# remote's keys are tapped and held in many ways, and Android tells how long each frame took. The word is searched for
+# without the account, and taken off the past searches after; the videos stay out of the history of whoever is signed in,
+# and what is set on the device stays as it is.
 # Run it for every change to what a page or the player draws.
 # Only the Shield's result counts, an emulator's is the PC's; keep the screen's mirror (scrcpy) closed, which costs the
 # Shield frames.
 #
-# Usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search | --chat <video id>] <apk>
+# Usage: scripts/smoothness.sh [--shield-ok] [--compact | --settings | --player | --lists | --search | --chat <video id>]
+#          <apk>
 # Device: as scripts/smoke.sh, but not Android 8, whose `hid` cannot be a remote. It wakes the Shield, and with it the
 # TV: put it back to sleep after.
 # Takes about two minutes; prints a table and "Smoothness: PASS" or FAIL (the limits are in smoothness.py).
@@ -23,21 +25,23 @@ what=
 if [ "${1:-}" = "--shield-ok" ]; then shield_ok=1; shift; fi
 stream=
 case "${1:-}" in
-  --player | --lists | --search) what=$1; shift ;;
+  --compact | --settings | --player | --lists | --search) what=$1; shift ;;
   --chat) what=$1; stream=${2:-}; shift; [ $# -eq 0 ] || shift ;;
 esac
-apk=${1:?usage: scripts/smoothness.sh [--shield-ok] [--player | --lists | --search | --chat <video id>] <apk>}
+apk=${1:?usage: scripts/smoothness.sh [--shield-ok] [--compact | --settings | --player | --lists | --search | --chat <video id>] <apk>}
 if command -v cygpath > /dev/null; then apk=$(cygpath -m "$apk"); fi
 device="${CATHODE_DEVICE:-emulator-5580}"
 adb=$(sdk_tool platform-tools/adb)
 script=$(python3 "$(cathode_root)/scripts/smoothness.py" keys $what | tr -d '\r')
+compact=false
+if [ "$what" = --compact ]; then compact=true; fi
 
 # Opens a video, by default the smoke run's with much to read beside it, and waits up to 60 s until Android hears that
 # it plays.
 start_video() {
   local id=${1:-} deadline=$((SECONDS + 60))
   [ -n "$id" ] || id=$(sed -n 's/.*SINTEL = "\(.*\)"/\1/p' "$(cathode_root)/app/src/main/kotlin/io/github/andrianleah/cathode/TestVideos.kt")
-  "$adb" -s "$device" shell am start -S -W -n "$cathode_package/.MainActivity" --es videoId "$id" > /dev/null
+  launch_cathode "$device" --es videoId "$id"
   until "$adb" -s "$device" shell dumpsys media_session | grep -A 12 "$cathode_package/player" | grep -q "state=3"; do
     [ "$SECONDS" -lt "$deadline" ] || return 1
     sleep 1
@@ -65,7 +69,7 @@ for _ in uncounted counted; do
   if [ "$what" = --player ] || [ "$what" = --chat ]; then
     start_video "$stream" || { echo "FAIL smoothness: no video plays within 60 s"; exit 1; }
   else
-    start_cathode "$device" || { echo "FAIL smoothness: no video card with the focus within 60 s"; exit 1; }
+    start_cathode "$device" --ez compact $compact || { echo "FAIL smoothness: no video card with the focus within 60 s"; exit 1; }
   fi
   sleep 4
   answer=$("$adb" -s "$device" shell "$script")

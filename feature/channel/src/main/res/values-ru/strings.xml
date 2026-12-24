@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_subscribe">Подписаться</string>
+    <string name="channel_subscribed">Вы подписаны</string>
+    <string name="channel_empty">Пока нет видео</string>
+    <string name="channel_empty_body">Здесь появятся публикации этого канала.</string>
+    <string name="channel_playlist_by">%1$s · %2$s</string>
+    <string name="channel_playlist_empty">Здесь пока пусто</string>
+    <string name="channel_playlist_empty_body">Здесь появятся видео из этого плейлиста.</string>
+</resources>

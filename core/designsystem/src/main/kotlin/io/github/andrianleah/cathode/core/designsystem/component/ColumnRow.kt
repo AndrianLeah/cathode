@@ -22,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.R
-import io.github.andrianleah.cathode.core.designsystem.token.Corner
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
@@ -70,12 +69,7 @@ fun ColumnRow(
                 Modifier
                     .weight(1f, fill = false)
                     .fillMaxHeight()
-                    .container(
-                        remote,
-                        rest = if (chosen) SysColor.primaryContainer else null,
-                        corner = if (chosen) Corner.large else Size.listRow / 2,
-                        pressed = Corner.medium,
-                    )
+                    .listRow(remote, chosen)
                     .padding(start = Space.step3, end = Space.step4),
                 Arrangement.spacedBy(Space.step4),
                 Alignment.CenterVertically,

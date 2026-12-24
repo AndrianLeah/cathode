@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feed_offline_title">Sin conexión</string>
+    <string name="feed_offline_body">Cuando vuelva la conexión, Cathode seguirá donde lo dejaste.</string>
+    <string name="feed_error_title">Algo ha salido mal</string>
+    <string name="feed_error_body">Vuelve a intentarlo en un momento. Si sigue pasando, reinicia Cathode.</string>
+    <string name="feed_try_again">Reintentar</string>
+    <string name="feed_sign_in_again_title">Inicia sesión de nuevo</string>
+    <string name="feed_sign_in_again_body">La sesión de %1$s ya no es válida. Suele pasar al cambiar la contraseña.</string>
+    <string name="feed_sign_in">Iniciar sesión</string>
+</resources>

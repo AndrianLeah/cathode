@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -28,6 +29,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.testTag
@@ -109,15 +111,23 @@ private val CARDS = listOf(0f, 0.2f, 0.7f, 1f).flatMap { grown ->
     listOf<@Composable () -> Unit>(
         { FeedCard(SEEN, { grown }, onOpen = {}) },
         { FeedCard(PERSON, { grown }, onOpen = {}) },
-        { FeedCard(BARE, { grown }, onOpen = {}, size = CardSize.Compact, squeeze = { (1f - grown) / 2 }) },
+        { FeedCard(SEEN, { grown }, onOpen = {}, size = CardSize.Compact, squeeze = { (1f - grown) / 2 }) },
     )
-}
+} + { FeedCard(BARE, { 0f }, onOpen = {}) }
 
 /** What the rail has more of when it has come [opening] of the way: it is itself no part of this, since it holds the focus. */
 @Composable
 private fun OpenRail(opening: Float) = Row(Modifier.fillMaxSize().drawBehind { drawGround(Size.railExpanded, opening, opening) }) {
     Icon(painterResource(R.drawable.symbol_home_filled), contentDescription = null, Modifier.size(Size.iconRail), SysColor.onSurface)
     AvatarShape.entries.forEach { Avatar("Name", SAMPLE_PICTURE, Size.avatarRail, shape = it) }
+}
+
+/** A row whose switch turns once: on its way it is drawn otherwise than at either end. */
+@Composable
+private fun TurningRow() {
+    var on by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { on = true }
+    ListRow("Name", Trailing.Switch(on), onPress = {})
 }
 
 /** So much of what fades at its ends is past them that it fades whole. */
@@ -128,6 +138,10 @@ private val KINDS = listOf<@Composable () -> Unit>({ NewToAndroid() }) + CARDS +
     { OpenRail(0.5f) },
     { ColumnRow("Name", RowPicture.Person(SAMPLE_PICTURE), new = true, chosen = false, onChoose = {}) },
     { ColumnRow("Name", RowPicture.Person(SAMPLE_PICTURE), new = false, chosen = true, onChoose = {}) },
+    { ListRow("Name", Trailing.Value("Value"), onPress = {}, chosen = true) },
+    { ListRow("Name", Trailing.Switch(false), onPress = {}) },
+    { TurningRow() },
+    { HomePreview(cards = 3, Modifier.testTag("small Home")) },
     { LoadingShape() },
     { AccountCard("Name", "Address", SAMPLE_PICTURE, inUse = true, busy = false, onChoose = {}) },
     { ListeningSign { 0.5f } },
@@ -162,10 +176,10 @@ private fun NewToAndroid() {
 
 /**
  * A little of each alphabet, and of the signs, that Android keeps in a font of its own: a smile, a sign with a picture and
- * a flag, Chinese, Japanese, Korean, Arabic, Hebrew, Hindi, Thai, Tamil, letters for mathematics, and signs.
+ * a flag, Russian, Chinese, Japanese, Korean, Arabic, Hebrew, Hindi, Thai, Tamil, letters for mathematics, and signs.
  */
-private const val LETTERS = "\uD83D\uDE42 \u2744\uFE0F \uD83C\uDDEE\uD83C\uDDF9 \u4E2D \u3042 \uD55C \u0645 \u05E9 \u0928 \u0E17 \u0BA4 " +
-    "\uD835\uDC00 \uFF5C \u2605"
+private const val LETTERS = "\uD83D\uDE42 \u2744\uFE0F \uD83C\uDDEE\uD83C\uDDF9 \u044F \u4E2D \u3042 \uD55C \u0645 " +
+    "\u05E9 \u0928 \u0E17 \u0BA4 \uD835\uDC00 \uFF5C \u2605"
 
 /**
  * Has [measure] open the fonts of all [LETTERS]: the first title with a letter of one waits for that, for up to 0.07 s on

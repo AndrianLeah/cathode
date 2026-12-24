@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_name">Einstellungen</string>
+    <string name="settings_row_accounts">Konten</string>
+    <string name="settings_accounts_body">Wechsle das Konto, füge eins hinzu oder entferne eins von diesem Fernseher.</string>
+    <string name="settings_accounts_own">Jedes Konto hat seine eigenen Einstellungen.</string>
+    <string name="settings_sign_in">Anmelden</string>
+    <string name="settings_sign_in_body">Melde dich an, um deine Abonnements, deine Playlists, deinen Verlauf und deine eigene Startseite zu sehen.</string>
+    <string name="settings_row_language">Sprache</string>
+    <string name="settings_language_device">Gerätesprache</string>
+    <string name="settings_row_compact">Kompakte Startseite</string>
+    <string name="settings_compact_body">Kleinere Kacheln, vier statt drei pro Reihe: So passt mehr von der Startseite auf den Bildschirm.</string>
+    <string name="settings_row_skip">Automatisch überspringen</string>
+    <string name="settings_skip_body">Überspringt Teile eines Videos, die Zuschauer markiert haben. Du wählst, welche.</string>
+    <string name="settings_skip_off">Aus</string>
+    <string name="settings_skip_some">%1$d von %2$d</string>
+    <string name="settings_skip_all">Alle</string>
+    <string name="settings_skip_sponsor">Sponsoren</string>
+    <string name="settings_skip_sponsor_body">Bezahlte Werbung, die zum Video selbst gehört.</string>
+    <string name="settings_skip_self_promotion">Eigenwerbung</string>
+    <string name="settings_skip_self_promotion_body">Was der Kanal für sich selbst bewirbt: Merchandise, weitere Kanäle, Spenden.</string>
+    <string name="settings_skip_reminder">Abo-Erinnerungen</string>
+    <string name="settings_skip_reminder_body">Kurze Bitten, zu abonnieren, das Video zu liken oder dem Kanal anderswo zu folgen.</string>
+    <string name="settings_skip_intro">Intros</string>
+    <string name="settings_skip_intro_body">Ein Anfang, in dem noch nichts passiert: Vorspann, Animation, Countdown.</string>
+    <string name="settings_skip_outro">Outros</string>
+    <string name="settings_skip_outro_body">Der Abspann oder die Videotipps am Ende, wenn alles gesagt ist.</string>
+    <string name="settings_skip_recap">Rückblicke</string>
+    <string name="settings_skip_recap_body">Was in früheren Videos passiert ist, oder ein Vorgeschmack auf das, was in diesem noch kommt.</string>
+    <string name="settings_skip_not_music">Teile ohne Musik</string>
+    <string name="settings_skip_not_music_body">In einem Musikvideo die Szenen und Gespräche rund um den Song.</string>
+    <string name="settings_skip_button">Wenn das aus ist, kannst du solche Teile mit einem Button überspringen.</string>
+    <string name="settings_row_about">Über Cathode</string>
+    <string name="settings_about_version">Cathode %1$s</string>
+    <string name="settings_about_licence">Freie Software unter der GNU General Public License, Version 3.</string>
+    <string name="settings_about_engine">Basiert auf SmartTube von Yuriy Liskov.</string>
+    <string name="settings_about_parts">Die Daten zu den Teilen, die übersprungen werden, stammen von SponsorBlock (sponsor.ajay.app) und stehen unter CC BY-NC-SA 4.0.</string>
+    <string name="settings_about_looks">Schriften: Bricolage Grotesque und Google Sans Flex. Symbole: Material Symbols.</string>
+    <string name="settings_about_source">Der Quellcode sowie alle Projekte und Lizenzen:\ngithub.com/AndrianLeah/cathode</string>
+</resources>

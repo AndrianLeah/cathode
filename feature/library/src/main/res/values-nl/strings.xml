@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_name">Bibliotheek</string>
+    <string name="library_signed_out">Log in om je bibliotheek te zien</string>
+    <string name="library_signed_out_body">Je geschiedenis, je playlists en de video’s die je leuk vindt, worden bij je account bewaard.</string>
+    <string name="library_history">Geschiedenis</string>
+    <string name="library_history_empty">Nog niets bekeken</string>
+    <string name="library_history_empty_body">De video’s die je bekijkt, verschijnen hier.</string>
+    <string name="library_later">Later bekijken</string>
+    <string name="library_later_empty">Nog niets opgeslagen</string>
+    <string name="library_later_empty_body">Video’s die je opslaat in Later bekijken, staan hier voor je klaar.</string>
+    <string name="library_liked">Leuke video’s</string>
+    <string name="library_liked_empty">Nog geen video’s die je leuk vindt</string>
+    <string name="library_liked_empty_body">Video’s die je een like geeft, verschijnen hier.</string>
+    <string name="library_playlist_empty">Er staat nog niets in</string>
+    <string name="library_playlist_empty_body">De video’s die je aan deze playlist toevoegt, verschijnen hier.</string>
+</resources>

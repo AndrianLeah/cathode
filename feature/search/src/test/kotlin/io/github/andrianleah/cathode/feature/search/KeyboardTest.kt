@@ -2,6 +2,7 @@ package io.github.andrianleah.cathode.feature.search
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,12 +22,14 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.isOneToRead
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -44,9 +47,12 @@ class KeyboardTest {
     private val done = mutableListOf<String>()
     private val passed = mutableListOf<Key>()
 
-    private fun show(language: String = "en", voice: Boolean = true, onEnd: () -> Unit = {}) = tv.show {
+    /** What Cathode speaks, on this Italian TV. */
+    private var speaks by mutableStateOf(Locale.ENGLISH)
+
+    private fun show(voice: Boolean = true, onEnd: () -> Unit = {}) = tv.show {
         DisposableEffect(Unit) { onDispose(onEnd) }
-        CathodeTheme {
+        InCathodes(speaks) {
             Box(
                 Modifier.padding(start = 88.dp, top = 104.dp, end = 48.dp).onKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown) passed += event.key
@@ -54,7 +60,7 @@ class KeyboardTest {
                 },
             ) {
                 Keyboard(
-                    rememberKeyboardState(voice, language),
+                    rememberKeyboardState(voice),
                     words,
                     suggestions,
                     onType = { words += it },
@@ -67,6 +73,9 @@ class KeyboardTest {
             }
         }
     }
+
+    @Composable
+    private fun InCathodes(locale: Locale, content: @Composable () -> Unit) = CathodeTheme { WithLanguage(locale, content) }
 
     private fun assertOn(says: String) = tv.compose.onNode(isFocused()).assertContentDescriptionEquals(says)
 
@@ -346,10 +355,21 @@ class KeyboardTest {
     }
 
     @Test
-    fun `it opens on the letters of the TV's language`() {
-        show(language = "uk")
+    fun `it opens on the letters of Cathode's language`() {
+        speaks = Locale.forLanguageTag("uk")
+        show()
         assertOn("п")
         assertTrue(exists("ґ"))
+    }
+
+    @Test
+    fun `another language brings its letters, also where the keyboard was open before`() {
+        show()
+        assertOn("g")
+        speaks = Locale.forLanguageTag("ru")
+        assertTrue(exists("ы") && !exists("q"))
+        tv.restore()
+        assertTrue(exists("ы") && !exists("q"))
     }
 
     @Test

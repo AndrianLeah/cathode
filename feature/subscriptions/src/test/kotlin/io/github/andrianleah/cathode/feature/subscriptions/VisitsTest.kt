@@ -124,4 +124,27 @@ class VisitsTest {
         assertEquals("Your last visit, 2 weeks ago", said(14.days))
         assertEquals("Your last visit, 2 months ago", said(60.days))
     }
+
+    @Test
+    fun `where a number changes the word, the word is right`() {
+        // 21 is said of minutes: after 14 days it counts weeks.
+        fun said(language: String, before: String, after: String): List<String> {
+            RuntimeEnvironment.setQualifiers("+$language")
+            return (listOf(1, 2, 5, 12).map { it.days } + listOf(1, 2, 5, 12, 21).map { it.minutes })
+                .map { context.resources.lastVisit(it).removeSurrounding(before, after) }
+        }
+
+        assertEquals(
+            listOf("1 день", "2 дня", "5 дней", "12 дней", "1 минуту", "2 минуты", "5 минут", "12 минут", "21 минуту"),
+            said("ru", "Вы заходили ", " назад"),
+        )
+        assertEquals(
+            listOf("1 день", "2 дні", "5 днів", "12 днів", "1 хвилину", "2 хвилини", "5 хвилин", "12 хвилин", "21 хвилину"),
+            said("uk", "Ви заходили ", " тому"),
+        )
+        assertEquals(
+            listOf("1 dzień", "2 dni", "5 dni", "12 dni", "1 minutę", "2 minuty", "5 minut", "12 minut", "21 minut"),
+            said("pl", "Ostatnia wizyta: ", " temu"),
+        )
+    }
 }

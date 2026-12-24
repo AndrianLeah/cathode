@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_subscribe">訂閱</string>
+    <string name="channel_subscribed">已訂閱</string>
+    <string name="channel_empty">還沒有影片</string>
+    <string name="channel_empty_body">這個頻道發布的內容會顯示在這裡。</string>
+    <string name="channel_playlist_by">%1$s · %2$s</string>
+    <string name="channel_playlist_empty">這裡還是空的</string>
+    <string name="channel_playlist_empty_body">這個播放清單中的影片會顯示在這裡。</string>
+</resources>

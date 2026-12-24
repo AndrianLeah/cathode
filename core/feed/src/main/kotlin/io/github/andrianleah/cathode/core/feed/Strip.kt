@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.util.lerp
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.roundToInt
@@ -49,16 +50,16 @@ fun CardStrip(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val strip = remember(count, sizes, density) { Strip(active, count, sizes, density) }
-    LaunchedEffect(strip, active) { strip.moveTo(active, scope, density) { strip.showFocus(1f) } }
+    LaunchedEffect(strip, active) { strip.moveTo(active, scope) { strip.showFocus(1f) } }
     StripRow(strip, count, height, modifier) { index ->
         val look = remember(strip, index) { strip.look(index) { 1f } }
-        card(index, { look.focus }, Modifier.graphicsLayer { translationX = sizes.growth.toPx() * look.aside })
+        card(index, { look.focus }, Modifier.graphicsLayer { translationX = look.aside })
     }
 }
 
 /**
  * The [count] cards of [strip], where it says. The row begins where the active card's tone does: what has gone by is cut
- * there. Unless it is to be [ready], only what shows is made.
+ * there. Until it is to be [ready], only what shows is made.
  */
 @Composable
 internal fun StripRow(
@@ -66,7 +67,7 @@ internal fun StripRow(
     count: Int,
     height: Dp,
     modifier: Modifier = Modifier,
-    ready: Boolean = true,
+    ready: () -> Boolean = { true },
     card: @Composable (index: Int) -> Unit,
 ) = LazyRow(
     state = strip.list,
@@ -77,7 +78,7 @@ internal fun StripRow(
     contentPadding = PaddingValues(start = Space.focusInset, end = strip.sizes.end),
     horizontalArrangement = Arrangement.spacedBy(strip.sizes.gap),
     userScrollEnabled = false,
-    cacheWindow = remember(strip.sizes, ready) { if (ready) ready(strip.sizes) else NothingReady },
+    cacheWindow = ready().let { now -> remember(strip.sizes, now) { if (now) ready(strip.sizes) else NothingReady } },
 ) {
     items(count) { card(it) }
 }
@@ -87,22 +88,53 @@ internal fun StripRow(
  * from the moving focus itself, a step would draw every card of the page again.
  */
 @Stable
-internal class CardLook {
+internal open class CardLook {
+    /** How much of the focus it shows, from 0 to 1. */
     var focus by mutableFloatStateOf(0f)
-        private set
-    var aside by mutableFloatStateOf(0f)
-        private set
 
-    /** For the item [card] of a row that has [share] of the focus, which stands at [cursor]. */
-    fun show(card: Int, cursor: Cursor, share: Float) {
-        focus = share * cursor.nearness(card)
-        aside = share * (card - cursor.value).coerceIn(0f, 1f)
+    /** How much of its width it gives to the one with the focus, from 0 to 1. */
+    var squeeze by mutableFloatStateOf(0f)
+
+    /** How far it has moved aside, in px. */
+    var aside by mutableFloatStateOf(0f)
+}
+
+/**
+ * How many cards a row has and, should some have come since, how it stood [before]: it goes on standing so, and gives that
+ * up only as the focus moves on, since where each card stands near the row's end is another in a longer row.
+ */
+private class Cards(val count: Int, private var before: Cards? = null) {
+    /** How much is left of how it stood before. */
+    private val left = Cursor(if (before == null) 0 else 1)
+
+    /** Whether it has begun to give that up, which nothing shows before the next frame. */
+    private var settles = false
+
+    fun grown(count: Int) = Cards(count, before = before?.takeUnless { settles } ?: this)
+
+    /** Goes over to how a row of [count] cards stands; [onMove] runs at each step. */
+    fun settle(scope: CoroutineScope, onMove: () -> Unit) {
+        if (before == null) return
+        settles = true
+        left.go(0, scope) {
+            if (left.value == 0f) before = null
+            onMove()
+        }
+    }
+
+    /** What is worked out from the row's count, as the row stands now. */
+    fun of(value: (count: Int) -> Float): Float {
+        val now = value(count)
+        val then = before?.of(value) ?: return now
+        return lerp(now, then, left.value)
     }
 }
 
 /** A row of cards: the one you are on in it, how far it is scrolled, and how each of them looks. */
 @Stable
-internal open class Strip(active: Int, var count: Int, val sizes: StripSizes, density: Density) {
+internal open class Strip(active: Int, count: Int, val sizes: StripSizes, val density: Density) {
+    private var cards = Cards(count)
+    val count: Int get() = cards.count
     var active by mutableIntStateOf(active.coerceIn(0, (count - 1).coerceAtLeast(0)))
         private set
     val cursor = Cursor(this.active)
@@ -112,24 +144,58 @@ internal open class Strip(active: Int, var count: Int, val sizes: StripSizes, de
     }
     private val looks = mutableMapOf<Int, CardLook>()
 
+    /** How much of the focus the row had as the looks were last told; not known at first. */
+    private var told = Float.NaN
+
     /** The look of [card], which the first to ask for it makes; [share] is how much of the focus this row has. */
     fun look(card: Int, share: () -> Float): CardLook = looks.getOrPut(card) {
-        Snapshot.withoutReadObservation { CardLook().apply { show(card, cursor, share()) } }
+        Snapshot.withoutReadObservation {
+            val now = share()
+            if (now != 0f) told = now
+            CardLook().apply { show(card, now) }
+        }
     }
 
-    fun showFocus(share: Float) = looks.forEach { (card, look) -> look.show(card, cursor, share) }
+    /** Tells every card how it looks; those of a row without the focus once, since at rest they look alike wherever it was. */
+    fun showFocus(share: Float) {
+        if (share == 0f && told == 0f) return
+        told = share
+        looks.forEach { (card, look) -> look.show(card, share) }
+    }
+
+    private fun CardLook.show(card: Int, share: Float) = with(density) {
+        val narrows = share > 0f && sizes.narrows
+        val before = if (narrows) narrowBefore(card) else 0f
+        focus = share * cursor.nearness(card)
+        squeeze = if (narrows) share * (narrowBefore(card + 1) - before) else 0f
+        aside = share * (sizes.growth.toPx() * (card - cursor.value).coerceIn(0f, 1f) - sizes.squeeze.toPx() * before)
+    }
+
+    /** How many cards before the one at [card] are narrower now, in part while the focus moves. */
+    private fun narrowBefore(card: Int): Float = ofRow { focused, count -> narrowBefore(card, focused, count).toFloat() }
+
+    /** What [value] gives for a row's count and the place of the focus, as the row stands now. */
+    private inline fun ofRow(crossinline value: (focused: Int, count: Int) -> Float): Float =
+        cards.of { count -> between(cursor.value, count) { value(it, count) } }
+
+    /** More cards have come: there are [count] now. */
+    fun grow(count: Int) {
+        if (count != this.count) cards = cards.grown(count)
+    }
+
+    /** How far the row is scrolled now, in px. */
+    fun scroll(): Float = ofRow { focused, count -> density.rowScroll(focused, count, sizes) }
 
     /** Moves the focus to [card]; [onMove] runs at each step, once the row is scrolled. */
-    fun moveTo(card: Int, scope: CoroutineScope, density: Density, onMove: () -> Unit) {
+    fun moveTo(card: Int, scope: CoroutineScope, onMove: () -> Unit) {
         if (card == active) return
         active = card
-        cursor.go(card, scope) {
-            with(density) {
-                val before = list.firstVisibleItemIndex * cardStep(sizes)
-                list.scrollTo(between(cursor.value, count) { rowScroll(it, count, sizes) }, before)
-            }
+        val step = {
+            list.scrollTo(scroll(), before = list.firstVisibleItemIndex * density.cardStep(sizes))
             onMove()
         }
+        cursor.go(card, scope, step)
+        cards.settle(scope, step)
     }
 }
 
