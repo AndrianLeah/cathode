@@ -59,7 +59,7 @@ fun CardStrip(
 
 /**
  * The [count] cards of [strip], where it says. The row begins where the active card's tone does: what has gone by is cut
- * there. Unless it is to be [ready], only what shows is made.
+ * there. Until it is to be [ready], only what shows is made.
  */
 @Composable
 internal fun StripRow(
@@ -67,7 +67,7 @@ internal fun StripRow(
     count: Int,
     height: Dp,
     modifier: Modifier = Modifier,
-    ready: Boolean = true,
+    ready: () -> Boolean = { true },
     card: @Composable (index: Int) -> Unit,
 ) = LazyRow(
     state = strip.list,
@@ -78,7 +78,7 @@ internal fun StripRow(
     contentPadding = PaddingValues(start = Space.focusInset, end = strip.sizes.end),
     horizontalArrangement = Arrangement.spacedBy(strip.sizes.gap),
     userScrollEnabled = false,
-    cacheWindow = remember(strip.sizes, ready) { if (ready) ready(strip.sizes) else NothingReady },
+    cacheWindow = ready().let { now -> remember(strip.sizes, now) { if (now) ready(strip.sizes) else NothingReady } },
 ) {
     items(count) { card(it) }
 }
@@ -144,12 +144,24 @@ internal open class Strip(active: Int, count: Int, val sizes: StripSizes, val de
     }
     private val looks = mutableMapOf<Int, CardLook>()
 
+    /** How much of the focus the row had as the looks were last told; not known at first. */
+    private var told = Float.NaN
+
     /** The look of [card], which the first to ask for it makes; [share] is how much of the focus this row has. */
     fun look(card: Int, share: () -> Float): CardLook = looks.getOrPut(card) {
-        Snapshot.withoutReadObservation { CardLook().apply { show(card, share()) } }
+        Snapshot.withoutReadObservation {
+            val now = share()
+            if (now != 0f) told = now
+            CardLook().apply { show(card, now) }
+        }
     }
 
-    fun showFocus(share: Float) = looks.forEach { (card, look) -> look.show(card, share) }
+    /** Tells every card how it looks; those of a row without the focus once, since at rest they look alike wherever it was. */
+    fun showFocus(share: Float) {
+        if (share == 0f && told == 0f) return
+        told = share
+        looks.forEach { (card, look) -> look.show(card, share) }
+    }
 
     private fun CardLook.show(card: Int, share: Float) = with(density) {
         val narrows = share > 0f && sizes.narrows

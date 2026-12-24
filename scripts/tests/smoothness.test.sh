@@ -21,6 +21,9 @@ assert_contains "$out" "50 frames, 0 missed, 0 (0 %) over 16.7 ms, the longest 1
 assert_contains "$out" "Smoothness: PASS" "a page whose frames are all in time passes"
 assert_contains "$out" "$(printf '%-14s%6d%8d%8d%9d' "quick mix" 5 0 0 14)" "and it says so for each way of moving"
 
+frame() { echo "0,1000000,$(($1 * 1000000 + 1000000)),$((($1 + $2) * 1000000 + 1000000)),$((($1 + $2) * 1000000 + 1000000)),$((($1 + $2 + $3) * 1000000 + 1000000)),"; }
+out=$({ smooth; part 0 10; frame 0 26 6; frame 20 5 15; } | report)
+assert_contains "$out" "$(printf '%9d   26, 15   5 + 15 + 20' 40)" "of the longest it says what it was made of, waiting for the one before too"
 assert_contains "$({ smooth; part 1 10 10 10 10 60; } | report)" "Smoothness: FAIL" "one long frame fails"
 assert_contains "$({ smooth; part 0 10 10 10 18 18; } | report)" "Smoothness: FAIL" "so do too many slightly slow ones"
 assert_contains "$(smooth | report)" "FAIL smoothness: 9 of 10" "an answer cut short is no result"

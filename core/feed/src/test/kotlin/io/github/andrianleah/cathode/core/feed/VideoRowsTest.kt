@@ -1,9 +1,13 @@
 package io.github.andrianleah.cathode.core.feed
 
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.Context
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -33,6 +37,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.test.core.app.ApplicationProvider
 import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.token.Space
@@ -50,6 +59,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowTrace
 
 @RunWith(RobolectricTestRunner::class)
@@ -207,7 +217,7 @@ class VideoRowsTest {
         tv.compose.mainClock.autoAdvance = false
         repeat(20) {
             tv.press(Key.DirectionRight)
-            tv.compose.onAllNodes(isFocused()).assertCountEquals(1)
+            tv.compose.onAllNodes(isFocused(), useUnmergedTree = true).assertCountEquals(1)
         }
         tv.compose.mainClock.autoAdvance = true
 
@@ -288,6 +298,16 @@ class VideoRowsTest {
     }
 
     @Test
+    fun `the cards of all rows, too, come one with each frame`() {
+        tv.compose.mainClock.autoAdvance = false
+        show(List(3) { row("r$it", 40) })
+
+        val coming = List(16) { made(rows = 3, cards = 6).size.also { tv.compose.mainClock.advanceTimeByFrame() } }
+        assertTrue(coming.zipWithNext().all { (before, after) -> after - before in 0..1 }, "$coming")
+        assertEquals(4 * coming.first(), coming.last(), "$coming")
+    }
+
+    @Test
     fun `the cards of a row still to come are laid out as they are made, not all as it shows`() {
         tv.makeAhead()
         show(List(12) { row("r$it", 6) })
@@ -306,6 +326,117 @@ class VideoRowsTest {
         tv.press(Key.DirectionDown, times = 3)
         assertEquals(listOf(3, 4), toRead())
         assertTrue(made(rows = 12, cards = 1).size >= 5)
+    }
+
+    /** The rows whose active card a service hears of. */
+    private fun heard() = rows.indices.filter { row ->
+        tv.compose.onAllNodes(hasTestTag(card(row, state.activeCard(row)))).fetchSemanticsNodes(false).isNotEmpty()
+    }
+
+    /** Whether it hears of the row you are on at each of 20 frames after a press of [key], and then once all is still. */
+    private fun heardAfter(key: Key): Pair<List<Boolean>, Boolean> {
+        fun hears() = state.activeRow in heard()
+        tv.compose.mainClock.autoAdvance = false
+        tv.press(key)
+        val moving = List(20) { tv.compose.mainClock.advanceTimeByFrame().let { hears() } }
+        tv.compose.mainClock.autoAdvance = true
+        tv.compose.waitForIdle()
+        return moving to hears()
+    }
+
+    @Test
+    fun `while the page or a row moves a service that reads the screen hears of nothing on it, and then of all`() {
+        tv.turnOnService()
+        show(List(12) { row("r$it", 12) })
+        listOf(Key.DirectionDown, Key.DirectionRight, Key.DirectionUp).forEach { key ->
+            assertEquals(List(20) { false } to true, heardAfter(key), "$key")
+        }
+    }
+
+    @Test
+    fun `nor does it between one step and the next, while the first still goes on`() {
+        tv.turnOnService()
+        show(List(12) { row("r$it", 12) })
+        tv.compose.mainClock.autoAdvance = false
+        listOf(Key.DirectionDown, Key.DirectionDown, Key.DirectionRight, Key.DirectionUp, Key.DirectionLeft).forEach { key ->
+            tv.press(key)
+            repeat(7) {
+                tv.compose.mainClock.advanceTimeByFrame()
+                assertEquals(emptyList<Int>(), heard(), "$key, frame $it")
+            }
+        }
+    }
+
+    @Test
+    fun `one that is turned on over the page is heard of too`() {
+        fun speaks(on: Boolean) = AccessibilityServiceInfo().apply {
+            feedbackType = if (on) AccessibilityServiceInfo.FEEDBACK_SPOKEN else AccessibilityServiceInfo.FEEDBACK_HAPTIC
+        }
+        val services = shadowOf(ApplicationProvider.getApplicationContext<Context>().getSystemService(AccessibilityManager::class.java))
+        val app = object : LifecycleOwner {
+            override val lifecycle = LifecycleRegistry(this).apply { currentState = Lifecycle.State.RESUMED }
+        }
+        rows = List(12) { row("r$it", 12) }
+        tv.show {
+            CathodeTheme {
+                state = rememberRowsState()
+                CompositionLocalProvider(LocalLifecycleOwner provides app) { VideoRows(rows, state, onOpen = {}, onNearEnd = {}) }
+            }
+        }
+        fun hearsAll() = heardAfter(if (state.activeRow == 0) Key.DirectionDown else Key.DirectionUp).first.all { it }
+        assertEquals(false, hearsAll())
+
+        // The first service of all, which speaks.
+        tv.compose.runOnIdle {
+            services.setEnabledAccessibilityServiceList(listOf(speaks(true)))
+            services.setEnabled(true)
+        }
+        assertEquals(true, hearsAll(), "the first service")
+
+        // It goes, and one for the remote's keys stays: with that on, a reader says so only by asking for touches.
+        tv.compose.runOnIdle {
+            services.setEnabled(false)
+            services.setEnabledAccessibilityServiceList(listOf(speaks(false)))
+            services.setEnabled(true)
+        }
+        assertEquals(false, hearsAll(), "only the remote's")
+        tv.compose.runOnIdle { services.setTouchExplorationEnabled(true) }
+        assertEquals(true, hearsAll(), "by touch")
+        tv.compose.runOnIdle { services.setTouchExplorationEnabled(false) }
+        assertEquals(false, hearsAll(), "gone again")
+
+        // Or, of one that does not, as the app comes back from where it was turned on.
+        tv.compose.runOnIdle {
+            app.lifecycle.currentState = Lifecycle.State.STARTED
+            services.setEnabledAccessibilityServiceList(listOf(speaks(true)))
+        }
+        assertEquals(false, hearsAll(), "not known yet")
+        tv.compose.runOnIdle { app.lifecycle.currentState = Lifecycle.State.RESUMED }
+        assertEquals(true, hearsAll(), "back again")
+    }
+
+    @Test
+    fun `a screen reader hears of the page also while it moves`() {
+        tv.turnOnService(speaks = true)
+        show(List(12) { row("r$it", 12) })
+        listOf(Key.DirectionDown, Key.DirectionRight, Key.DirectionUp).forEach { key ->
+            assertEquals(List(20) { true } to true, heardAfter(key), "$key")
+        }
+    }
+
+    @Test
+    fun `while the page or a row scrolls Compose does not go through it at every frame for a service that reads the screen`() {
+        tv.turnOnService()
+        tv.makeAhead()
+        show(List(12) { row("r$it", 12) })
+        tv.press(Key.DirectionRight, times = 2)
+        tv.compose.waitForIdle()
+        tv.compose.mainClock.autoAdvance = false
+        listOf(Key.DirectionDown, Key.DirectionUp, Key.DirectionRight).forEach { key ->
+            tv.press(key)
+            val times = List(40) { tv.timesReadInFrame() }
+            assertTrue(times.sum() <= 7, "$key: $times") // Some ten times a second it does whatever the page does.
+        }
     }
 
     @Test
@@ -659,6 +790,94 @@ class VideoRowsTest {
 
         assertEquals(3, textsMeasured { tv.press(Key.DirectionDown) })
         assertEquals(3, textsMeasured { tv.press(Key.DirectionUp) })
+    }
+
+    @Test
+    fun `cards of another size, and then of the first again, keep the focus as it moves on`() {
+        tv.makeAhead()
+        show(List(14) { row("r$it", 20) })
+        repeat(4) { n ->
+            CardSize.entries.forEach { size ->
+                tv.compose.runOnIdle { this.size = size }
+                tv.compose.waitForIdle()
+                assertFocused(0, 0)
+                tv.press(Key.DirectionDown, times = 6)
+                assertFocused(6, 0)
+                tv.press(Key.DirectionRight, times = 3)
+                assertFocused(6, 3)
+                tv.press(Key.DirectionLeft, times = 3)
+                tv.press(Key.DirectionUp, times = 6)
+                assertFocused(0, 0)
+            }
+        }
+    }
+
+    private fun cardsMade(moving: () -> Unit): Int {
+        tv.compose.waitForIdle()
+        return tv.composed("CardInRow") {
+            moving()
+            tv.compose.waitForIdle()
+        }
+    }
+
+    @Test
+    fun `a step makes no card again but the one that takes the focus`() {
+        show(List(3) { row("r$it", 9) })
+        CardSize.entries.forEach { size ->
+            tv.compose.runOnIdle { this.size = size }
+            tv.press(Key.DirectionDown) // The first time the next row is made.
+            tv.press(Key.DirectionUp)
+
+            // As it is to take the focus, and as it has.
+            assertEquals(2, cardsMade { tv.press(Key.DirectionDown) }, "$size, down")
+            assertEquals(2, cardsMade { tv.press(Key.DirectionUp) }, "$size, up")
+
+            tv.press(Key.DirectionRight) // The first time the card at the right edge comes.
+            tv.press(Key.DirectionLeft)
+            assertEquals(2, cardsMade { tv.press(Key.DirectionRight) }, "$size, right")
+            assertEquals(2, cardsMade { tv.press(Key.DirectionLeft) }, "$size, left")
+        }
+    }
+
+    @Test
+    fun `nor does a key held down, as it starts to run and as it is let go`() {
+        show(List(3) { row("r$it", 9) })
+        tv.press(Key.DirectionDown, times = 2)
+        tv.press(Key.DirectionUp, times = 2)
+
+        tv.compose.mainClock.autoAdvance = false
+        val running = cardsMade {
+            tv.compose.onRoot().performKeyInput {
+                keyDown(Key.DirectionDown)
+                advanceEventTime(600)
+            }
+        }
+        val stopping = cardsMade {
+            tv.compose.onRoot().performKeyInput { keyUp(Key.DirectionDown) }
+            tv.compose.mainClock.autoAdvance = true
+        }
+
+        assertEquals(2, state.activeRow)
+        // The first press is a step like any other: its card takes the focus.
+        assertEquals(2 to 2, running to stopping)
+    }
+
+    @Test
+    fun `the rows a held key ran past get ready one with each frame, once it is let go`() {
+        tv.makeAhead()
+        show(List(40) { row("r$it", 9) })
+        tv.compose.waitForIdle()
+        tv.compose.mainClock.autoAdvance = false
+        tv.compose.onRoot().performKeyInput {
+            keyDown(Key.DirectionDown)
+            advanceEventTime(1_200)
+        }
+        repeat(6) { tv.compose.mainClock.advanceTimeByFrame() }
+
+        tv.compose.onRoot().performKeyInput { keyUp(Key.DirectionDown) }
+        val lists = List(12) { tv.composed("StripRow") { tv.compose.mainClock.advanceTimeByFrame() } }
+
+        assertTrue(lists.sum() >= 4 && lists.all { it <= 1 }, "$lists")
     }
 
     @Test

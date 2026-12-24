@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -24,6 +26,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsFocused
@@ -65,6 +68,7 @@ import io.github.andrianleah.cathode.core.navigation.TakeFullScreen
 import io.github.andrianleah.cathode.core.navigation.page
 import io.github.andrianleah.cathode.core.testing.AccountSamples.livingRoom
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
+import io.github.andrianleah.cathode.core.testing.CountedResources
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
 import io.github.andrianleah.cathode.core.testing.FakeConnection
 import io.github.andrianleah.cathode.core.testing.Samples
@@ -329,6 +333,34 @@ class ShellTest {
         assertTrue(seen.first().blue < 0.1f, "${seen.first()}")
         assertEquals(seen.map { it.blue }.sorted(), seen.map { it.blue })
         assertEquals(Color.Blue, seen.last())
+    }
+
+    @Test
+    fun `the rail opens and closes with no item made again but the one with the focus, and nothing read again`() {
+        lateinit var resources: CountedResources
+        tv.show {
+            CathodeTheme {
+                WithLanguage(Locale.ENGLISH) {
+                    resources = LocalResources.current.let { remember { CountedResources(it) } }
+                    CompositionLocalProvider(LocalResources provides resources) {
+                        Shell(setOf(other, home, whole, account), accounts, language, searchKey, channelCall, accountsCall)
+                    }
+                }
+            }
+        }
+        tv.compose.waitForIdle()
+        val before = resources.read
+        assertTrue(before > 0)
+
+        fun made(what: String) = listOf(Key.DirectionLeft, Key.DirectionRight).map { key ->
+            tv.composed(what) {
+                tv.press(key)
+                tv.compose.waitForIdle()
+            }
+        }
+        assertEquals(listOf(1, 1), made("Item"))
+        assertEquals(listOf(0, 0), made("Shell"))
+        assertEquals(before, resources.read)
     }
 
     @Test

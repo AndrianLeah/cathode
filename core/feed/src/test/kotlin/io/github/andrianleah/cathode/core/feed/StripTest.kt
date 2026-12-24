@@ -128,6 +128,30 @@ class StripTest {
     }
 
     @Test
+    fun `a row that has let the focus go works nothing out as it moves on elsewhere, until it is back`() {
+        var asked = 0
+        val counts = object : Density {
+            override val density: Float get() = DRAWINGS.density.also { asked++ }
+            override val fontScale = DRAWINGS.fontScale
+        }
+        val row = Strip(1, 20, videoSizes(CardSize.Compact, Space.pageStart), counts)
+        fun looks() = List(20) { row.lookOf(it).run { listOf(focus, squeeze, aside) } }
+        val with = looks()
+        row.showFocus(0f)
+        val without = looks()
+        assertEquals(List(20) { listOf(0f, 0f, 0f) }, without)
+
+        asked = 0
+        repeat(10) { row.showFocus(0f) }
+        assertEquals(0, asked)
+
+        row.showFocus(1f)
+        assertEquals(with, looks())
+        row.showFocus(0f)
+        assertEquals(without, looks())
+    }
+
+    @Test
     fun `a row that grows moves nothing, whether it rests or moves, nor does the step after it jump`() {
         val moments = listOf(Triple(4, 4, 0), Triple(3, 3, 0)) + (1..25).map { Triple(3, 4, it) } + (1..25).map { Triple(4, 3, it) }
         for ((size, halfAStep) in halfASteps) for ((from, to, frames) in moments) for (next in listOf(to + 1, to - 1)) {

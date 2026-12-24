@@ -20,6 +20,7 @@ import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.model.CardRow
 import io.github.andrianleah.cathode.core.model.Video
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.sync.Mutex
 import kotlin.math.roundToInt
 
 /**
@@ -62,6 +63,12 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         private set
 
     internal val key = HeldKey(scope)
+
+    /** Whether the page is on its way to where you are, or the row you are on. */
+    internal val moves: Boolean get() = vertical.moves || attention.moves || rows.getOrNull(activeRow)?.cursor?.moves == true
+
+    /** What the rows take turns by, for their cards to come: see [Turns]. */
+    internal val oneByOne = Mutex()
 
     /** Whether Android's focus is in the rows. */
     internal var hasFocus = false

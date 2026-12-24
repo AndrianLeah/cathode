@@ -33,19 +33,22 @@ class Above(
 
 /** Takes the focus when the rows of [state] give it to what stands over them. */
 @Composable
-internal fun Modifier.aboveFocus(state: RowsState): Modifier =
-    focusOnce(state.focusOwed && state.isAbove, state.aboveRequester, state::onAboveFocused)
+internal fun Modifier.aboveFocus(state: RowsState): Modifier {
+    // The focus is owed for a frame at each step, also among the cards: that is no news here, nor makes the row again.
+    val awaited by remember(state) { derivedStateOf { state.focusOwed && state.isAbove } }
+    return focusOnce(awaited, state.aboveRequester, state::onAboveFocused)
+}
 
 /** [above] for as long as its page shows, over the rows of [state] as they scroll; [onDown] says where Down goes from it. */
 @Composable
 internal fun BoxScope.Header(above: Above, state: RowsState, onDown: () -> Unit) {
-    val shows by remember(state) { derivedStateOf { state.activeRow == 0 } }
+    val shows = remember(state) { derivedStateOf { state.activeRow == 0 } }
     Box(
         Modifier
             .graphicsLayer { translationY = -state.scrolledAway() }
             .padding(top = Space.pageTop)
             .height(above.height)
-            .readAloud(shows)
+            .readAloud { shows.value }
             .onFocusChanged { state.headerHasFocus = it.hasFocus }
             .arrowsStay()
             .onKeyEvent { event -> event.isDown(Key.DirectionDown).also { if (it) onDown() } },

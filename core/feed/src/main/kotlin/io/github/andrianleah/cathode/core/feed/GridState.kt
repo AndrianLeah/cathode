@@ -51,6 +51,9 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
 
     internal val key = HeldKey(scope)
 
+    /** Whether the grid is on its way to where you are. */
+    internal val moves: Boolean get() = down.moves || across.moves || attention.moves
+
     /** The focus is to go to the active card, as soon as that is there to take it. */
     internal var focusOwed by mutableStateOf(false)
         private set
@@ -66,9 +69,9 @@ class GridState internal constructor(private val scope: CoroutineScope, active: 
     private var shown: List<VideoRow>? = null
     private lateinit var density: Density
     private var tops = FloatArray(0)
-    private var down = Cursor(0)
-    private var across = Cursor(0)
-    private var attention = Cursor(0)
+    private var down by mutableStateOf(Cursor(0))
+    private var across by mutableStateOf(Cursor(0))
+    private var attention by mutableStateOf(Cursor(0))
     private val requesters = mutableMapOf<Int, FocusRequester>()
 
     /** Those of the cards and lines that are composed, the only ones told: a list may have thousands. */

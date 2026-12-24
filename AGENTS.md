@@ -75,7 +75,12 @@
   the test asks for it with `TvRule.makeAhead()`.
 - **One shape, one node:** with an accessibility service on, Compose goes through the whole page again whenever a layer
   that clips gets another `Shape`, so one that changes as it moves is one object (`GrowingCorners`); and what takes the
-  focus is a single node that says it all (`saysAll`). What does not show, or is run past, is not read (`readAloud`).
+  focus is a single node that says it all (`saysAll`). What does not show, or is run past, is not read (`readAloud`), nor
+  is a page of cards while it moves (`readAloudAtRest`): there Compose would do so in each frame that scrolls. With a
+  screen reader on it is (`rememberScreenReader`).
+- **What changes with each step is read as far in as it can be:** what reads it is made again with everything in it, as a
+  row was with all its cards, or the whole app as the rail opened. A test counts it (`TvRule.composed`). Nor is a text or
+  an icon read from the app's file in a frame that moves (`CountedResources`): the TV may have to wait for the disk.
 - **No large `Path` that changes from frame to frame:** Android paints one on the processor, as many pixels as it covers,
   and sends them to the graphics each time; on the Shield that cost up to 0.1 s. Draw rectangles, round ones and lines
   (`RoundCorners` in the player's `Stage`); a path is for what is small, or stays as it is.

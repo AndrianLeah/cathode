@@ -3,6 +3,7 @@ package io.github.andrianleah.cathode.core.testing
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Looper
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
@@ -10,6 +11,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Composer
+import androidx.compose.runtime.CompositionTracer
+import androidx.compose.runtime.InternalComposeTracingApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -152,11 +156,17 @@ class TvRule(
         compose.waitForIdle()
     }
 
-    /** Turns on a service that reads the screen, as many a TV has one for its remote's keys: before anything is shown. */
-    fun turnOnService() {
+    /**
+     * Turns on a service that reads the screen, as many a TV has one for its remote's keys: before anything is shown. A
+     * screen reader is one that [speaks].
+     */
+    fun turnOnService(speaks: Boolean = false) {
         val services = ApplicationProvider.getApplicationContext<Context>().getSystemService(AccessibilityManager::class.java)
+        val service = AccessibilityServiceInfo().apply {
+            feedbackType = if (speaks) AccessibilityServiceInfo.FEEDBACK_SPOKEN else AccessibilityServiceInfo.FEEDBACK_HAPTIC
+        }
         shadowOf(services).run {
-            setEnabledAccessibilityServiceList(listOf(AccessibilityServiceInfo()))
+            setEnabledAccessibilityServiceList(listOf(service))
             setEnabled(true)
         }
     }
@@ -188,6 +198,36 @@ class TvRule(
     }
 
     private fun readThrough() = ShadowTrace.getPreviousSections().count { it == "Compose:semantics:checkForSemanticsChanges" }
+
+    /** How often it does so within the next frame, which then waits for it: with a clock that does not go on by itself. */
+    fun timesReadInFrame(): Int {
+        fun times() = ShadowTrace.getPreviousSections().count { it == "getAllUncoveredSemanticsNodesToIntObjectMap" }
+        shadowOf(Looper.getMainLooper()).idle() // What Android does between two frames.
+        val before = times()
+        compose.mainClock.advanceTimeByFrame()
+        return times() - before
+    }
+
+    /** How often Compose makes [what], new or again, during [moving]. */
+    @OptIn(InternalComposeTracingApi::class)
+    fun composed(what: String, moving: () -> Unit): Int {
+        var made = 0
+        Composer.setTracer(object : CompositionTracer {
+            override fun traceEventStart(key: Int, dirty1: Int, dirty2: Int, info: String) {
+                if (".$what (" in info) made++
+            }
+
+            override fun traceEventEnd() = Unit
+
+            override fun isTraceInProgress() = true
+        })
+        try {
+            moving()
+        } finally {
+            Composer.setTracer(null)
+        }
+        return made
+    }
 
     /** Writes the screen as `build/pictures/<name>.png`, to set beside the drawing of that name. */
     fun savePicture(name: String) {

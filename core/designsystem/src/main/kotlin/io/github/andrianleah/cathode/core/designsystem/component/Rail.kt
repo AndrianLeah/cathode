@@ -18,6 +18,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,8 +35,9 @@ import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
 import io.github.andrianleah.cathode.core.designsystem.token.Size
@@ -69,6 +71,7 @@ fun Rail(items: List<RailItem>, selected: Int, open: Boolean, onSelect: (Int) ->
     val opening = animateFloatAsState(target, Springs.defaultSpatial(), FINE, "rail")
     val showing = animateFloatAsState(target, Springs.defaultEffects(), FINE, "rail's scrim and labels")
     val requesters = remember(items.size) { List(items.size) { FocusRequester() } }
+    val canFocus by rememberUpdatedState(open) // Read by the focus alone: no item is made again as the rail opens.
     LaunchedEffect(open) { if (open) requesters[selected].requestFocus() }
     Column(
         modifier = modifier
@@ -87,7 +90,7 @@ fun Rail(items: List<RailItem>, selected: Int, open: Boolean, onSelect: (Int) ->
                 modifier = Modifier
                     .testTag("rail item $index")
                     .focusRequester(requesters[index])
-                    .focusProperties { canFocus = open },
+                    .focusProperties { this.canFocus = canFocus },
                 onSelect = { onSelect(index) },
             )
         }
@@ -130,7 +133,9 @@ private fun Item(
             Avatar(item.label, item.person.pictureUrl, Size.avatarRail, shape = if (chosen) AvatarShape.Square else AvatarShape.Circle)
         } else {
             Icon(
-                painter = painterResource(if (chosen) item.iconFilled else item.icon),
+                // Kept for as long as the rail is there: a painterResource goes as Android takes memory back, and that of
+                // the item with the focus would be read from the app's file again in the first frame of the rail's opening.
+                imageVector = ImageVector.vectorResource(if (chosen) item.iconFilled else item.icon),
                 contentDescription = null,
                 modifier = Modifier.size(Size.iconRail).testTag("icon"),
                 tint = content,

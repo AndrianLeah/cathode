@@ -185,7 +185,8 @@ def report(moves, answer):
     if len(parts) != len(moves):
         print(f"FAIL smoothness: {len(parts)} of {len(moves)} ways of moving were measured")
         return 1
-    print(f"{'':14}{'frames':>6}{'missed':>8}{'slow':>8}{'longest':>9}   main thread, drawing: the longest")
+    print(f"{'':14}{'frames':>6}{'missed':>8}{'slow':>8}{'longest':>9}   main thread, drawing: the longest"
+          "   the longest frame: main thread + drawing + waiting for its turn")
     all_frames, all_missed = [], 0
     for name, part in zip(moves, parts):
         took = list(frames(part))
@@ -194,8 +195,9 @@ def report(moves, answer):
             return 1
         missed = int(re.search(r"Number Missed Vsync: (\d+)", part)[1])
         total, main, drawing = zip(*took)
-        print(f"{name:14}{len(took):6}{missed:8}{sum(ms > FRAME for ms in total):8}{max(total):9.0f}"
-              f"   {max(main):.0f}, {max(drawing):.0f}")
+        longest, its_main, its_drawing = max(took)
+        print(f"{name:14}{len(took):6}{missed:8}{sum(ms > FRAME for ms in total):8}{longest:9.0f}"
+              f"   {max(main):.0f}, {max(drawing):.0f}   {its_main:.0f} + {its_drawing:.0f} + {longest - its_main - its_drawing:.0f}")
         all_frames += total
         all_missed += missed
     slow = sum(ms > FRAME for ms in all_frames)

@@ -26,7 +26,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -136,12 +136,16 @@ fun Shell(
             }
         }
         AnimatedVisibility(!fullScreen.taken, enter = fadeIn(Springs.defaultEffects()), exit = fadeOut(Springs.defaultEffects())) {
-            Rail(
-                items = rail.sections.map { entry ->
+            val resources = LocalResources.current
+            val items = remember(rail, account, resources) {
+                rail.sections.map { entry ->
                     val person = account?.takeIf { entry.route == AccountsRoute }
                     val picture = person?.let { RailPerson(it.pictureUrl) }
-                    RailItem(person?.name ?: stringResource(entry.label), entry.icon, entry.iconFilled, picture)
-                },
+                    RailItem(person?.name ?: resources.getString(entry.label), entry.icon, entry.iconFilled, picture)
+                }
+            }
+            Rail(
+                items = items,
                 selected = rail.sections.indexOf(rail.section),
                 open = rail.open,
                 onSelect = { index ->
@@ -154,9 +158,17 @@ fun Shell(
                 },
             )
         }
-        // Only there while the rail is open, so that it comes before any of the pages'.
-        if (rail.open) BackHandler(onBack = close)
+        BackCloses(rail, close)
     }
+}
+
+/**
+ * Only there while the [rail] is open, so that it comes before any of the pages'. On its own: what reads whether the rail
+ * is open is made again as it opens, and that frame has enough to do.
+ */
+@Composable
+private fun BackCloses(rail: RailState, close: () -> Unit) {
+    if (rail.open) BackHandler(onBack = close)
 }
 
 private fun NavController.signIn() = navigate(SignInRoute) { launchSingleTop = true }

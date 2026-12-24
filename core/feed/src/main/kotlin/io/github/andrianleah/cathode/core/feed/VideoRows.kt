@@ -21,6 +21,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
@@ -103,7 +105,7 @@ fun <T : Card> VideoRows(
             state = state.list,
             modifier = modifier
                 .fillMaxSize()
-                .readAloud(!state.key.runs)
+                .readAloudAtRest(state.key) { state.moves }
                 .onFocusChanged { state.hasFocus = it.hasFocus }
                 .focusProperties { onEnter = { if (resting) cancelFocusChange() else state.requestFocus() } }
                 .focusGroup()
@@ -129,32 +131,45 @@ fun <T : Card> VideoRows(
     }
 }
 
+/**
+ * A row, which a step of the focus does not make again, nor a key held down or let go: with it Compose would make every
+ * card in it again. What changes with these is read further in, by the title, by the list, or as the row is laid out.
+ */
 @Composable
 private fun Row(row: CardRow<*>, own: RowState, index: Int, state: RowsState, start: Dp, onOpen: () -> Unit, above: Above?) {
     val density = LocalDensity.current
-    val active by remember(state, index) { derivedStateOf { state.activeRow == index && !state.isAbove } }
-    // A row that a held key runs past needs no card beyond the screen's edge: they come once the key is up.
-    val ready by produceState(!state.key.runs, state) { snapshotFlow { state.key.runs }.first { !it }.also { value = true } }
-    val turns = rememberTurns(first = own.active, atOnce = 1, onScreen = own.size.onScreen)
-    val shows by remember(state, index) { derivedStateOf { index - state.activeRow in 0 until ROWS_ON_SCREEN } }
-    Column(Modifier.height(with(density) { state.height(index).toDp() }).then(turns).readAloud(shows)) {
+    // A row that a held key runs past needs no card beyond the screen's edge: they come once the key is up, for one row
+    // with each frame, from the one you stop on.
+    val ready = produceState(Snapshot.withoutReadObservation { !state.key.runs }, state) {
+        if (value) return@produceState
+        snapshotFlow { state.key.runs }.first { !it }
+        val below = index - state.activeRow
+        repeat(if (below < 0) -2 * below else 2 * below + 1) { withFrameNanos {} }
+        value = true
+    }
+    val turns = rememberTurns(first = Snapshot.withoutReadObservation { own.active }, atOnce = 1, onScreen = own.size.onScreen, state.oneByOne)
+    val shows = remember(state, index) { derivedStateOf { index - state.activeRow in 0 until ROWS_ON_SCREEN } }
+    Column(Modifier.height(with(density) { state.height(index).toDp() }).then(turns).readAloud { shows.value }) {
         if (above != null) {
             Box(Modifier.height(above.height)) { if (!above.always) above.content(Modifier.aboveFocus(state)) }
         }
         if (own.hasTitle) {
-            RowTitle(
-                row.title, active,
-                Modifier.faded(state::titles).padding(start = start, end = Space.playerSide),
-            )
+            Title(row.title, index, state, Modifier.faded(state::titles).padding(start = start, end = Space.playerSide))
             Spacer(Modifier.height(Space.rowTitle))
         }
         val height = own.size.height(own.hasWave)
-        StripRow(own, row.cards.size, height, ready = ready) { card ->
+        StripRow(own, row.cards.size, height, ready = { ready.value }) { card ->
             turns.Item(card, room = Modifier.size(own.sizes.card, height)) {
                 CardInRow(row.cards[card], own, index, card, state, onOpen)
             }
         }
     }
+}
+
+@Composable
+private fun Title(text: String, row: Int, state: RowsState, modifier: Modifier) {
+    val active by remember(state, row) { derivedStateOf { state.activeRow == row && !state.isAbove } }
+    RowTitle(text, active, modifier)
 }
 
 @Composable
