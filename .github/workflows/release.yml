@@ -39,19 +39,24 @@ jobs:
             echo "::error::$GITHUB_REF_NAME says nothing new: its message needs lines that start with '- '"
             exit 1
           fi
-      - name: Release key
+      # Said now, not after the build; the key itself is written out only once the engine, built by another project's
+      # scripts, is there.
+      - name: The release key is set
         env:
-          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          HAS_KEY: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.RELEASE_STORE_PASSWORD != '' }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ]; then
+          if [ "$HAS_KEY" != true ]; then
             echo "::error::Secrets RELEASE_KEYSTORE_BASE64 and RELEASE_STORE_PASSWORD are needed to sign a release"
             exit 1
           fi
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.p12"
       # Before the engine's build, so that both builds share Gradle's cache.
       - uses: gradle/actions/setup-gradle@v6
       - uses: ./.github/actions/engine
+      - name: Release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        # A secret set from Windows may end in a carriage return, which --ignore-garbage passes over.
+        run: echo "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/release.p12"
       - name: Checks and build
         env:
           CATHODE_KEYSTORE: ${{ runner.temp }}/release.p12
