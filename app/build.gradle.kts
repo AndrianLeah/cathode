@@ -10,12 +10,15 @@ val releaseAbis = (findProperty("cathode.abis") as String? ?: "arm64-v8a,armeabi
 // Splits apply to every variant, so they are on only when a release is built: the debug APK stays one file for
 // every ABI, app-debug.apk, which the emulator and scripts/smoke.sh install.
 val buildingRelease = gradle.startParameter.taskNames.any { it.contains("Release") }
+// A release's tag gives the version (-Pcathode.version=1.0.0 from the tag v1.0.0); other builds are 0.1.0.
+val cathodeVersion = providers.gradleProperty("cathode.version").getOrElse("0.1.0")
+val releaseKey = releaseKey(providers, rootProject.layout.projectDirectory.file("signing.properties"))
 
 android {
     defaultConfig {
         applicationId = "io.github.andrianleah.cathode"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = versionCodeOf(cathodeVersion)
+        versionName = cathodeVersion
     }
     splits {
         abi {
@@ -29,15 +32,41 @@ android {
     packaging {
         jniLibs { useLegacyPackaging = true }
     }
+    signingConfigs {
+        if (releaseKey != null) {
+            create("release") {
+                storeType = "pkcs12"
+                storeFile = releaseKey.store
+                storePassword = releaseKey.password
+                keyAlias = releaseKey.alias
+                keyPassword = releaseKey.password
+            }
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Local builds only: the release key comes with the releases plan.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (releaseKey != null) {
+                signingConfigs.getByName("release")
+            } else {
+                if (buildingRelease) {
+                    logger.warn(
+                        "Cathode's release is signed with the debug key: not for publishing " +
+                            "(no CATHODE_KEYSTORE or signing.properties, see RELEASING.md)",
+                    )
+                }
+                signingConfigs.getByName("debug")
+            }
         }
     }
+}
+
+// :core:engine's manifest takes the permission to install from the engine's libraries, and with that from every library:
+// only a manifest of the app's own can still ask for it (UpdatePermissionTest).
+androidComponents {
+    onVariants { it.sources.manifests.addStaticManifestFile("src/updates/AndroidManifest.xml") }
 }
 
 dependencies {

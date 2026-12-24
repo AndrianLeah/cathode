@@ -7,6 +7,9 @@
   writes `engine/repo/`; Cathode's Gradle build (JDK 21) fails without it.
 - **Only the bridge sees the engine:** `:core:engine` is the one module that compiles against engine types; its public
   API names none of them.
+- **A permission `:core:engine`'s manifest removes** (`tools:node="remove"`) is removed from every library's manifest,
+  ours too: only the app's own manifests can still ask for it (`app/src/updates/AndroidManifest.xml`, and
+  `UpdatePermissionTest`).
 - **Tests first;** a Kotlin warning fails the build. The scripts' tests: `scripts/tests/run.sh`.
 - **Every call links:** the engine was compiled against older libraries than some it gets, so
   `:app:checkReleaseLinkage` (in `scripts/check.sh`) fails when code on the release classpath calls a class, method or

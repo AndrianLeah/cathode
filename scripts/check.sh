@@ -5,6 +5,8 @@
 # Usage: scripts/check.sh [--quick]
 # Ends with "Checks: PASS", or stops at the first failure with a FAIL line. --quick, for the commits in between, leaves
 # out the release build and what looks into its APKs, most of the time it takes, and ends with "Quick checks: PASS".
+# For a release, CATHODE_VERSION (X.Y.Z) gives the version that is built; the key that signs it comes from the
+# environment too (RELEASING.md).
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 fail_on_error check
@@ -38,6 +40,7 @@ if [ -z "$quick" ]; then
   # fails when code on the release classpath calls what its resolved libraries lack (build-logic's Linkage.kt).
   rm -rf app/build/outputs/apk/release
   tasks+=(:app:checkReleaseLinkage :app:assembleRelease)
+  [ -z "${CATHODE_VERSION:-}" ] || tasks+=("-Pcathode.version=$CATHODE_VERSION")
 fi
 "$(gradle_wrapper)" --console=plain "${tasks[@]}"
 

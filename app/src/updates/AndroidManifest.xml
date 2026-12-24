@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        :core:update asks for this too, and its request is rejected: :core:engine's manifest removes it, for the engine's
+        libraries' sake, from all libraries. See app/build.gradle.kts.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>
