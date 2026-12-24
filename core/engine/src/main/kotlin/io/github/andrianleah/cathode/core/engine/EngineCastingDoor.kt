@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode.core.engine
 
 import android.app.Application
+import android.os.PowerManager
 import com.liskovsoft.mediaserviceinterfaces.RemoteControlService
 import com.liskovsoft.mediaserviceinterfaces.data.Command
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.RemoteController
@@ -21,6 +22,7 @@ import kotlinx.coroutines.rx2.awaitFirstOrNull
  */
 internal class EngineCastingDoor(
     private val app: Application,
+    private val wake: () -> Unit = app::wakeTv,
     line: (() -> Observable<Command>)? = null,
 ) : CastingDoor {
     private val line by lazy { line ?: PhoneLine()::commands }
@@ -60,13 +62,30 @@ internal class EngineCastingDoor(
 
     private fun before(command: Command) {
         val gate = EnginePlayback.gate
-        // The engine still has the screen of a player that was left, and would ask Play of that one.
-        if (!gate.hasVideo) EnginePlayback.presenter(app).setView(null)
+        // The engine still has the screen of a player that was left, and would ask Play of that one. While one is closing
+        // it must have it: it writes down the place in the video only when the screen has gone.
+        if (!gate.hasVideo && !EnginePlayback.hasScreen) EnginePlayback.presenter(app).setView(null)
+        if (command.type in SHOWING || command.type in MOVING && gate.hasVideo) wake()
         gate.onCommand()
         if (command.type == Command.TYPE_CONNECTED) _connections.tryEmit(Unit)
     }
 
     private companion object {
+        /** What a phone says to have a video on the TV, and to go on to another one. */
+        val SHOWING = setOf(Command.TYPE_OPEN_VIDEO, Command.TYPE_PLAY)
+        val MOVING = setOf(Command.TYPE_NEXT, Command.TYPE_PREVIOUS)
+
         val SERVICE = RemoteController::class.java.getDeclaredField("mRemoteControlService").apply { isAccessible = true }
     }
 }
+
+/**
+ * Ends the TV's screen saver: on Android 11, a player that is opened under it stays there, and does not even begin.
+ * Android 15 and 16 pass over this, and end it by themselves.
+ */
+@Suppress("DEPRECATION") // What came in its place needs an activity that is already in front.
+internal fun Application.wakeTv() = getSystemService(PowerManager::class.java)
+    .newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "cathode:cast")
+    .acquire(WAKE_MS)
+
+private const val WAKE_MS = 1_000L

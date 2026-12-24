@@ -99,7 +99,10 @@ class CastingServiceTest {
 
         notification.contentIntent.send()
         settle()
-        assertEquals(MainActivity::class.java.name, shadowOf(app).nextStartedActivity.component!!.className)
+        val opened = shadowOf(app).nextStartedActivity
+        assertEquals(MainActivity::class.java.name, opened.component!!.className)
+        // As the TV's launcher opens it: Android would otherwise put second pages over those that are there.
+        assertEquals(setOf(Intent.CATEGORY_LEANBACK_LAUNCHER), opened.categories)
         assertTrue(shadowOf(notification.contentIntent).isImmutable)
     }
 

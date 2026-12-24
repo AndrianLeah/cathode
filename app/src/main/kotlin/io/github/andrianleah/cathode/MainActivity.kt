@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -41,6 +42,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_Cathode)
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && beginAgain()) return
         if (savedInstanceState == null) handle(intent)
         val showOpening = savedInstanceState == null && !intent.hasExtra(EXTRA_VIDEO_ID) &&
             !intent.getBooleanExtra(EXTRA_SMOKE, false) && intent.channel == null
@@ -84,4 +86,16 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_SMOKE = "smoke"
         const val EXTRA_DATA_SOURCE = "dataSource"
     }
+}
+
+/**
+ * A cast may have opened the player with no pages under it. Pages over that player would open no other video: for Android
+ * the player is what their task is for, and is there already. So they begin the task again, and the player goes: it has
+ * written down its place. True when they do, and these are closing.
+ */
+internal fun Activity.beginAgain(): Boolean {
+    if (isTaskRoot || intent.channel != null) return false
+    startActivity(Intent(intent).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+    finish()
+    return true
 }

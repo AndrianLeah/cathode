@@ -3,6 +3,7 @@ package io.github.andrianleah.cathode.core.engine
 import android.app.Activity
 import android.app.Application
 import android.os.Looper
+import androidx.activity.ComponentActivity
 import androidx.test.core.app.ApplicationProvider
 import com.liskovsoft.mediaserviceinterfaces.data.Command
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences
@@ -22,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowPowerManager
 import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -39,12 +41,16 @@ import kotlin.test.assertTrue
 class EngineCastingDoorTest {
     private class Root : Activity()
     private class Screen : Activity()
+    private class Player : ComponentActivity() {
+        val playback = EnginePlayback(this)
+    }
 
     private val app = ApplicationProvider.getApplicationContext<Application>()
 
     /** A line for each time that the engine begins to listen. */
     private val lines = mutableListOf<PublishSubject<Command>>()
-    private val door = EngineCastingDoor(app) { PublishSubject.create<Command>().also(lines::add) }
+    private var wakes = 0
+    private val door = EngineCastingDoor(app, wake = { wakes++ }) { PublishSubject.create<Command>().also(lines::add) }
     private val gate get() = EnginePlayback.gate
     private val scope = CoroutineScope(Dispatchers.Unconfined)
 
@@ -231,6 +237,48 @@ class EngineCastingDoorTest {
         say(Command.TYPE_PLAY)
         assertEquals(1, opened())
         assertTrue(gate.hasVideo)
+    }
+
+    @Test
+    fun `a player that is closing keeps its place, whatever the line says meanwhile`() {
+        listen()
+        EnginePlayback.open(app, "a")
+        val playback = Robolectric.buildActivity(Player::class.java).get().playback
+        playback.onCreate()
+        gate.onLeft(forGood = true) // Back: the engine writes down the place only when the screen has gone.
+        say(Command.TYPE_IDLE)
+        assertNotNull(EnginePlayback.presenter(app).player)
+
+        playback.onDestroy()
+        say(Command.TYPE_IDLE)
+        assertNull(EnginePlayback.presenter(app).player)
+    }
+
+    @Test
+    fun `what brings the player to the front ends the TV's screen saver`() {
+        listen()
+        for (type in listOf(Command.TYPE_CONNECTED, Command.TYPE_IDLE, Command.TYPE_GET_STATE, Command.TYPE_NEXT, Command.TYPE_DISCONNECTED)) say(type)
+        assertEquals(0, wakes)
+
+        say(Command.TYPE_OPEN_VIDEO, "a")
+        assertEquals(1, wakes)
+        gate.onShown()
+        gate.onLeft(forGood = false) // The screen saver has come over a video that was paused.
+        say(Command.TYPE_PLAY)
+        assertEquals(2, wakes)
+        say(Command.TYPE_NEXT)
+        assertEquals(3, wakes)
+        say(Command.TYPE_PAUSE)
+        assertEquals(3, wakes)
+    }
+
+    @Test
+    fun `it is Android that wakes the TV, for a moment`() {
+        app.wakeTv()
+        val lock = ShadowPowerManager.getLatestWakeLock()
+        assertTrue(lock.isHeld)
+        idle(2)
+        assertFalse(lock.isHeld)
     }
 
     @Test

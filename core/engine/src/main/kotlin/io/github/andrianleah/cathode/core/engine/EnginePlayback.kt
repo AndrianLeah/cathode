@@ -394,6 +394,9 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
 
         internal val gate = PlayerGate()
 
+        /** Whether a player's screen is there, if only to close. */
+        internal val hasScreen: Boolean get() = turn.holder != null
+
         /** The engine's presenter, heard from its first video on. */
         internal fun presenter(context: Context) = PlaybackPresenter.instance(context).also(ear::joinTo)
 
