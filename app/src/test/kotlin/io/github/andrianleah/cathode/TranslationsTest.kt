@@ -84,4 +84,28 @@ class TranslationsTest {
             }
         },
     )
+
+    private fun quotes(folder: String) = when (folder) {
+        "values-es", "values-fr", "values-ru", "values-uk" -> "«»"
+        "values-de" -> "„“"
+        "values-pl" -> "„”"
+        "values-ja", "values-b+zh+Hant" -> "「」"
+        "values-ko" -> "‘’"
+        else -> "“”"
+    }
+
+    @Test
+    fun `a language quotes in one way`() = fail(
+        (folders + "values").flatMap { folder ->
+            val others = "“”„«»「」『』‘".filter { it !in quotes(folder) } // A ’ is an apostrophe too.
+            modules.flatMap { texts(it, folder).entries }.filter { (_, text) -> text.any { it in others } }
+                .map { (name, text) -> "$folder $name: $text" }
+        },
+    )
+
+    @Test
+    fun `in French a mark keeps to its word, and a semicolon by a narrow space`() {
+        val loose = Regex("""(?<!\\u202F)[;!?]|(?<!\\u00A0)[:»]|«(?!\\u00A0)""")
+        fail(modules.flatMap { texts(it, "values-fr").entries }.filter { (_, text) -> loose in text }.map { (name, text) -> "$name: $text" })
+    }
 }

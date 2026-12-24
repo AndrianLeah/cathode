@@ -10,7 +10,7 @@
     <string name="update_allow_body">O Android pede que você permita isso uma vez: nas configurações da TV, ative o Cathode em “Instalar\u00A0apps\u00A0desconhecidos” e pressione Voltar.</string>
     <string name="update_settings">Abrir configurações da TV</string>
     <string name="update_not_now">Agora não</string>
-    <string name="update_failed">A atualização não funcionou</string>
+    <string name="update_failed">Não foi possível atualizar</string>
     <string name="update_failed_body">O Cathode %1$s continua aqui, como estava.</string>
     <string name="update_again">Tentar de novo</string>
 </resources>

@@ -33,7 +33,7 @@
     <string name="settings_row_link">スマートフォンをリンク</string>
     <string name="settings_link_body">スマートフォンからこのテレビにキャストできます。スマートフォンでのコードの入力は1回だけで、その後はどのネットワークからでもCathodeが見つかります。</string>
     <string name="settings_linked">リンク済み</string>
-    <string name="settings_linked_body">スマートフォンからこのテレビにキャストできます。OKを押すと、ほかのスマートフォンのリンクや、すべてのリンクの解除ができます。</string>
+    <string name="settings_linked_body">スマートフォンからこのテレビにキャストできます。決定ボタンを押すと、ほかのスマートフォンのリンクや、すべてのリンクの解除ができます。</string>
     <string name="settings_link_title">どこからでもキャスト</string>
     <string name="settings_link_open">スマートフォンで動画アプリを開く</string>
     <string name="settings_link_choose">アプリの設定で「テレビで見る」、次に「テレビコードを入力」を選ぶ</string>
@@ -41,8 +41,8 @@
     <string name="settings_link_waiting">スマートフォンでの操作を待っています</string>
     <string name="settings_link_done">完了</string>
     <string name="settings_link_unlink">すべてのリンクを解除</string>
-    <string name="settings_no_code">コードを取得できません</string>
-    <string name="settings_no_code_body">テレビの接続を確認してください。</string>
+    <string name="settings_no_code">コードを取得できませんでした</string>
+    <string name="settings_no_code_body">テレビのネットワーク接続を確認してください。</string>
     <string name="settings_no_code_again">もう一度試す</string>
     <string name="settings_link_came">リンクしました</string>
     <string name="settings_link_came_body">スマートフォンでキャストアイコンをタップして、このテレビを選んでください。</string>
@@ -57,12 +57,12 @@
     <string name="settings_wake_without">許可しなくても、Cathodeを開いている間はキャストできます。</string>
     <string name="settings_wake_open">テレビの設定を開く</string>
     <string name="settings_wake_not_now">今はしない</string>
-    <string name="settings_row_updates">アップデート</string>
+    <string name="settings_row_updates">Cathodeの更新</string>
     <string name="settings_updates_version">バージョン %1$s</string>
-    <string name="settings_updates_body">Cathodeは1日に1回、新しいバージョンを確認します。今すぐ確認するには、OKを押してください。</string>
+    <string name="settings_updates_body">Cathodeは1日に1回、新しいバージョンを確認します。今すぐ確認するには、決定ボタンを押してください。</string>
     <string name="settings_updates_looking">新しいバージョンを確認しています</string>
     <string name="settings_updates_none">Cathodeは最新の状態です。</string>
-    <string name="settings_updates_no_answer">応答がありません。テレビの接続を確認してから、OKを押してもう一度試してください。</string>
+    <string name="settings_updates_no_answer">応答がありません。テレビのネットワーク接続を確認してから、決定ボタンを押してもう一度試してください。</string>
     <string name="settings_row_about">このアプリについて</string>
     <string name="settings_about_version">Cathode %1$s</string>
     <string name="settings_about_licence">GNU General Public License バージョン3以降に基づくフリーソフトウェアです。</string>

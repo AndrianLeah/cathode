@@ -7,7 +7,7 @@
     <string name="update_progress">%1$d / %2$d MB</string>
     <string name="update_cancel">취소</string>
     <string name="update_allow">Cathode가 업데이트를 설치하도록 허용</string>
-    <string name="update_allow_body">Android에서 한 번 허용해야 합니다. TV 설정의 ‘알\u00A0수\u00A0없는\u00A0앱\u00A0설치’에서 Cathode를 켜고 뒤로 버튼을 누르세요.</string>
+    <string name="update_allow_body">Android에서 한 번 허용해야 합니다. TV 설정의 ‘알\u00A0수\u00A0없는\u00A0앱\u00A0설치’에서 Cathode를 허용한 다음 뒤로 버튼을 누르세요.</string>
     <string name="update_settings">TV 설정 열기</string>
     <string name="update_not_now">나중에</string>
     <string name="update_failed">업데이트하지 못했습니다</string>

@@ -31,10 +31,10 @@
     <string name="settings_skip_not_music_body">Nei video musicali, le scene e i dialoghi attorno alla canzone.</string>
     <string name="settings_skip_button">Quando l’opzione è disattivata, puoi saltare queste parti con un pulsante.</string>
     <string name="settings_row_link">Collega un telefono</string>
-    <string name="settings_link_body">Trasmetti dal telefono a questa TV. Inserisci un codice sul telefono una volta sola: da lì in poi trova Cathode da qualsiasi rete.</string>
+    <string name="settings_link_body">Trasmetti dal telefono a questa TV. Inserisci un codice sul telefono una volta sola: da lì in poi il telefono trova Cathode da qualsiasi rete.</string>
     <string name="settings_linked">Collegato</string>
     <string name="settings_linked_body">Un telefono può trasmettere a questa TV. Premi OK per collegarne un altro o per scollegarli tutti.</string>
-    <string name="settings_link_title">Trasmetti da ogni rete</string>
+    <string name="settings_link_title">Trasmetti da qualsiasi rete</string>
     <string name="settings_link_open">Apri l’app dei video sul telefono</string>
     <string name="settings_link_choose">Nelle sue impostazioni scegli “Guarda sulla TV”, poi “Inserisci il codice TV”</string>
     <string name="settings_link_enter">Inserisci questo codice</string>
@@ -60,7 +60,7 @@
     <string name="settings_row_updates">Aggiornamenti</string>
     <string name="settings_updates_version">Versione %1$s</string>
     <string name="settings_updates_body">Cathode cerca una nuova versione una volta al giorno. Premi OK per cercarla ora.</string>
-    <string name="settings_updates_looking">Ricerca di una nuova versione</string>
+    <string name="settings_updates_looking">Cerco una nuova versione</string>
     <string name="settings_updates_none">Cathode è aggiornata.</string>
     <string name="settings_updates_no_answer">Nessuna risposta. Controlla la connessione della TV, poi premi OK per riprovare.</string>
     <string name="settings_row_about">Info su Cathode</string>
