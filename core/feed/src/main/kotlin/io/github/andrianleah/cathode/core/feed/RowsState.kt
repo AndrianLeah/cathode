@@ -63,10 +63,6 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
 
     internal val key = HeldKey(scope)
 
-    /** Whether a held key goes through the rows, and not along one. */
-    internal val runsThroughRows: Boolean get() = key.runs && lastDown
-    private var lastDown by mutableStateOf(false)
-
     /** Whether Android's focus is in the rows. */
     internal var hasFocus = false
 
@@ -176,7 +172,6 @@ class RowsState internal constructor(private val scope: CoroutineScope, saved: L
         val card = rows[row].active + cardsRight
         if (card !in 0 until rows[row].count) return false
         key.moved(held)
-        lastDown = rowsDown != 0
         moveTo(row, card)
         return true
     }

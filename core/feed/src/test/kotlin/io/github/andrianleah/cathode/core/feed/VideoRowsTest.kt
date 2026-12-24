@@ -23,9 +23,6 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyAncestor
@@ -566,55 +563,31 @@ class VideoRowsTest {
         tv.compose.runOnIdle { assertEquals(listOf(0), nearEnds.toList()) }
     }
 
-    /** How wide the words at rest are laid out in the cards that are there, of all [rows] or of those said. */
-    private fun wordsWidths(vararg rows: Int): Set<Int> = tv.placed(hasTestTag("title") and hasAnyAncestor(hasTestTag("at rest")))
-        .filter { title -> rows.isEmpty() || rows.any { row -> (0..40).any { title.isIn(card(row, it)) } } }.map { it.size.width }.toSet()
-
-    private fun SemanticsNode.isIn(tag: String): Boolean =
-        generateSequence(this) { it.parent }.any { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+    /** How wide the words at rest are laid out in the cards that are there. */
+    private fun wordsWidths(): Set<Int> =
+        tv.placed(hasTestTag("title") and hasAnyAncestor(hasTestTag("at rest"))).map { it.size.width }.toSet()
 
     @Test
-    fun `the words of the row with the focus are all as narrow as beside it, whatever goes along it`() {
+    fun `the words of Compact cards are all as narrow as beside the one with the focus, whatever moves`() {
         show(List(40) { row("r$it", 40) }, CardSize.Compact)
-        assertEquals(setOf(340) to setOf(380), wordsWidths(0) to wordsWidths(1))
+        assertEquals(setOf(340), wordsWidths())
 
         tv.compose.mainClock.autoAdvance = false
-        for (key in listOf(Key.DirectionRight, Key.DirectionLeft)) {
+        for (key in listOf(Key.DirectionRight, Key.DirectionLeft, Key.DirectionDown, Key.DirectionUp)) {
             tv.compose.onRoot().performKeyInput {
                 keyDown(key)
                 advanceEventTime(900)
             }
             assertTrue(state.key.runs)
             repeat(6) {
-                assertEquals(setOf(340), wordsWidths(0))
+                assertEquals(setOf(340), wordsWidths())
                 tv.compose.mainClock.advanceTimeByFrame()
             }
             tv.compose.onRoot().performKeyInput { keyUp(key) }
             repeat(20) {
-                assertEquals(setOf(340), wordsWidths(0))
+                assertEquals(setOf(340), wordsWidths())
                 tv.compose.mainClock.advanceTimeByFrame()
             }
-        }
-    }
-
-    @Test
-    fun `while Down or Up is held the words stay as they are at rest, and get narrow where it stops`() {
-        show(List(40) { row("r$it", 5) }, CardSize.Compact)
-        for (key in listOf(Key.DirectionDown, Key.DirectionUp)) {
-            tv.compose.mainClock.autoAdvance = false
-            tv.compose.onRoot().performKeyInput {
-                keyDown(key)
-                advanceEventTime(900)
-            }
-            repeat(6) {
-                tv.compose.mainClock.advanceTimeByFrame()
-                assertEquals(setOf(380), wordsWidths())
-            }
-            tv.compose.onRoot().performKeyInput { keyUp(key) }
-            tv.compose.mainClock.autoAdvance = true
-            tv.compose.waitForIdle()
-            assertEquals(setOf(340), wordsWidths(state.activeRow))
-            assertEquals(setOf(380), wordsWidths(state.activeRow + 1))
         }
     }
 
@@ -676,6 +649,16 @@ class VideoRowsTest {
         show(listOf(row("a", 9)), CardSize.Compact)
         assertEquals(3, textsMeasured { tv.press(Key.DirectionRight) })
         assertEquals(3, textsMeasured { tv.press(Key.DirectionLeft) })
+    }
+
+    @Test
+    fun `nor from one Compact row to the next`() {
+        show(List(3) { row("r$it", 9) }, CardSize.Compact)
+        tv.press(Key.DirectionDown) // The first time the next row is made, a card with each frame.
+        tv.press(Key.DirectionUp)
+
+        assertEquals(3, textsMeasured { tv.press(Key.DirectionDown) })
+        assertEquals(3, textsMeasured { tv.press(Key.DirectionUp) })
     }
 
     @Test

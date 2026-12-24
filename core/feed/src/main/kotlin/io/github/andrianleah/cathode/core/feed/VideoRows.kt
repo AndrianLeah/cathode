@@ -133,8 +133,6 @@ fun <T : Card> VideoRows(
 private fun Row(row: CardRow<*>, own: RowState, index: Int, state: RowsState, start: Dp, onOpen: () -> Unit, above: Above?) {
     val density = LocalDensity.current
     val active by remember(state, index) { derivedStateOf { state.activeRow == index && !state.isAbove } }
-    // Their words are laid out anew as the focus comes to the row, and not as it goes along it.
-    val narrow by remember(state, own) { derivedStateOf { own.sizes.narrows && active && !state.runsThroughRows } }
     // A row that a held key runs past needs no card beyond the screen's edge: they come once the key is up.
     val ready by produceState(!state.key.runs, state) { snapshotFlow { state.key.runs }.first { !it }.also { value = true } }
     val turns = rememberTurns(first = own.active, atOnce = 1, onScreen = own.size.onScreen)
@@ -153,14 +151,14 @@ private fun Row(row: CardRow<*>, own: RowState, index: Int, state: RowsState, st
         val height = own.size.height(own.hasWave)
         StripRow(own, row.cards.size, height, ready = ready) { card ->
             turns.Item(card, room = Modifier.size(own.sizes.card, height)) {
-                CardInRow(row.cards[card], own, index, card, state, narrow, onOpen)
+                CardInRow(row.cards[card], own, index, card, state, onOpen)
             }
         }
     }
 }
 
 @Composable
-private fun CardInRow(shown: Card, own: RowState, row: Int, card: Int, state: RowsState, narrowWords: Boolean, onOpen: () -> Unit) {
+private fun CardInRow(shown: Card, own: RowState, row: Int, card: Int, state: RowsState, onOpen: () -> Unit) {
     val requester = remember(own, card) { own.requester(card) }
     val look = remember(own, card) { state.look(row, card) }
     // A held key takes Android's focus along only where it stops, as in a grid.
@@ -175,7 +173,9 @@ private fun CardInRow(shown: Card, own: RowState, row: Int, card: Int, state: Ro
             .cardFocus(requester, awaited) { state.onFocused(row, card) },
         size = own.size,
         squeeze = { look.squeeze },
-        narrowWords = narrowWords,
+        // Always: words that waited for the focus to come to their row would be laid out anew at each step up or down, those
+        // of two rows in one frame.
+        narrowWords = own.sizes.narrows,
         passedBy = remember(state) { { state.key.runs } },
     )
 }
