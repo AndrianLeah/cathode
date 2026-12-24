@@ -12,11 +12,13 @@ import io.github.andrianleah.cathode.core.model.Channels
 import io.github.andrianleah.cathode.core.model.Feeds
 import io.github.andrianleah.cathode.core.model.Lists
 import io.github.andrianleah.cathode.core.model.Search
+import io.github.andrianleah.cathode.core.model.Settings
 import javax.inject.Inject
 
 @HiltAndroidApp
 class CathodeApp : Application(), WorkConfiguration.Provider {
     @Inject lateinit var language: AppLanguage
+    @Inject lateinit var settings: Settings
 
     // Made only when asked for: they need the engine, which onCreate installs after Hilt has given these.
     @Inject internal lateinit var accounts: Lazy<Accounts>

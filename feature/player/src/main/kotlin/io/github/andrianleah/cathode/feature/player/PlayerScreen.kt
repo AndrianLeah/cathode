@@ -51,7 +51,7 @@ fun PlayerScreen(
     player: Player,
     onLeave: () -> Unit,
     onChannel: (Channel) -> Unit,
-    skips: () -> Set<SegmentKind> = { emptySet() },
+    skips: () -> Set<SegmentKind>,
     video: @Composable (Modifier) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
