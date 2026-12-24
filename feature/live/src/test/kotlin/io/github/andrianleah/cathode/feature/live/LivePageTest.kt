@@ -38,6 +38,12 @@ class LivePageTest {
     }
 
     @Test
+    fun `its cards are as large as ever, whatever Home's are`() {
+        show()
+        assertEquals(496f, tv.bounds("picture", inside = "card 0 1").width, 1f)
+    }
+
+    @Test
     fun `Back is not its business`() {
         show()
         tv.press(Key.DirectionRight)

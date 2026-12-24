@@ -9,6 +9,7 @@ import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
 import io.github.andrianleah.cathode.core.testing.FakeConnection
+import io.github.andrianleah.cathode.core.testing.FakeSettings
 import io.github.andrianleah.cathode.core.testing.Samples
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +43,7 @@ class HomeViewModelTest {
             override fun home() = home
             override fun live() = flow { liveAsked++; live.collect(::emit) }
         }
-        return HomeViewModel(feeds, accounts, FakeConnection())
+        return HomeViewModel(feeds, accounts, FakeConnection(), FakeSettings())
     }
 
     private fun page(home: Flow<List<VideoRow>>, live: Flow<List<VideoRow>> = flowOf(Samples.live)): () -> FeedState<Video> =
