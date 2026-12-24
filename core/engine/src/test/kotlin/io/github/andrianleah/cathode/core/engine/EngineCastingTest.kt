@@ -3,10 +3,12 @@ package io.github.andrianleah.cathode.core.engine
 import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData
 import io.github.andrianleah.cathode.core.model.Linking
 import io.github.andrianleah.cathode.core.model.WakePermission
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
@@ -82,7 +84,7 @@ class EngineCastingTest {
     /** As at each start of Cathode: it has only what was kept. */
     private fun TestScope.started() = EngineCasting(kept, door, overlay, inFront, backgroundScope)
 
-    private fun TestScope.linking(casting: EngineCasting): Pair<List<Linking>, kotlinx.coroutines.Job> {
+    private fun TestScope.linking(casting: EngineCasting): Pair<List<Linking>, Job> {
         val told = mutableListOf<Linking>()
         return told to launch { casting.link().toList(told) }
     }
@@ -281,6 +283,19 @@ class EngineCastingTest {
             assertFalse(linked.value)
             assertFalse(wakes.value)
         }
+    }
+
+    @Test
+    fun `as the app makes it, over the engine itself, it is quiet with no phone linked`() = runTest(UnconfinedTestDispatcher()) {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        RemoteControlData.instance(app).enableDeviceLink(true) // The app was ended while it listened.
+        val casting = EngineCasting(app, backgroundScope)
+        assertFalse(casting.linked.value)
+        assertFalse(casting.waking.value)
+
+        advanceTimeBy(4.seconds)
+        assertFalse(RemoteControlData.instance(app).isDeviceLinkEnabled)
+        forgetEngine()
     }
 
     @Test
