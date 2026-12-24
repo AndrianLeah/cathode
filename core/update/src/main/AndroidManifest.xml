@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Updates install through Android's own installer, which asks; Cathode is allowed to once, in the settings. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <receiver
+            android:name="io.github.andrianleah.cathode.core.update.UpdateInstallReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

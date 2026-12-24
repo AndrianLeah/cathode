@@ -62,3 +62,7 @@ assert_eq 17.5 "$(apk_size_limit app/build/outputs/apk/release/app-arm64-v8a-rel
 assert_eq 16 "$(apk_size_limit app-armeabi-v7a-release.apk)" "armeabi-v7a's size limit"
 assert_eq 17.5 "$(apk_size_limit app-x86-release.apk)" "x86's size limit"
 assert_eq "" "$(apk_size_limit app-debug.apk)" "a debug APK has no size limit"
+
+assert_eq "" "$(problems_with "      E: uses-permission (line=1)" \
+  "$(attr name android.permission.REQUEST_INSTALL_PACKAGES)")" \
+  "asking to install is what updates need"

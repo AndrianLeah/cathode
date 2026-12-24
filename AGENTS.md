@@ -34,6 +34,7 @@
   - `:core:model`: the types and interfaces all of them speak, without Android. What stands in a row is a `Card`: a
     `Video`, a `Channel` or a `Playlist`; `NavController.open(card)` of `:core:navigation` leads to each.
   - `:core:engine`: the bridge.
+  - `:core:update`: newer versions of Cathode from its own GitHub releases; it sees neither the engine nor a page.
   - `:core:testing`: the remote, the screen and the sample videos of the tests.
 - **A new page** is a new `:feature:` module (plugin `cathode.android.feature`) with a Hilt module that gives its
   `FeatureEntry` `@IntoSet`; the rail and the navigation take it from there. `:app` only names it in its dependencies.

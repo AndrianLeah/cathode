@@ -13,8 +13,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 # The one list of size limits, in MB: the two release ABIs, and the emulator's.
 APK_LIMITS=("arm64-v8a 17.5" "armeabi-v7a 16" "x86 17.5")
 
-# Permissions only SmartTube's extras want (overlay, boot start, updates, storage, TV channels).
-FORBIDDEN_PERMISSIONS="SYSTEM_ALERT_WINDOW RECEIVE_BOOT_COMPLETED REQUEST_INSTALL_PACKAGES REQUEST_DELETE_PACKAGES"
+# Permissions only SmartTube's extras want (overlay, boot start, removing apps, storage, TV channels).
+# Installing is not one: Cathode's own updates ask for it.
+FORBIDDEN_PERMISSIONS="SYSTEM_ALERT_WINDOW RECEIVE_BOOT_COMPLETED REQUEST_DELETE_PACKAGES"
 FORBIDDEN_PERMISSIONS+=" EXTERNAL_STORAGE EPG_DATA"
 
 # The size limit for an APK named app-<abi>-release.apk; nothing for other names.
