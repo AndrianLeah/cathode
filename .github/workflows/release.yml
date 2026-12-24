@@ -99,5 +99,17 @@ jobs:
             echo "::error::$GITHUB_REF_NAME already has a release: a release is never replaced, tag the next version"
             exit 1
           fi
+          # A lower tag, mistyped or built more slowly than the next, would take the latest release's place.
+          if ! latest=$(gh release view --json tagName --jq .tagName 2> error.txt); then
+            if ! grep -q "release not found" error.txt; then
+              echo "::error::The last release could not be read: $(cat error.txt)"
+              exit 1
+            fi
+            latest=
+          fi
+          if [ -n "$latest" ] && [ "$(printf '%s\n' "$latest" "$GITHUB_REF_NAME" | sort -V | tail -1)" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::$GITHUB_REF_NAME is lower than $latest, the last release"
+            exit 1
+          fi
           gh release create "$GITHUB_REF_NAME" cathode-arm64-v8a.apk cathode-armeabi-v7a.apk --verify-tag \
             --title "Cathode ${GITHUB_REF_NAME#v}" --notes-file notes.md

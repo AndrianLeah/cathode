@@ -48,16 +48,20 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = if (releaseKey != null) {
-                signingConfigs.getByName("release")
-            } else {
-                if (buildingRelease) {
-                    logger.warn(
-                        "Cathode's release is signed with the debug key: not for publishing " +
-                            "(no CATHODE_KEYSTORE or signing.properties, see RELEASING.md)",
-                    )
-                }
-                signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseKey != null) "release" else "debug")
+        }
+    }
+}
+
+// Said by the build's task, not as this script is read: a reused configuration cache does not read it again.
+if (releaseKey == null) {
+    tasks.configureEach {
+        if (name == "assembleRelease") {
+            doLast {
+                logger.warn(
+                    "Cathode's release is signed with the debug key: not for publishing " +
+                        "(no CATHODE_KEYSTORE or signing.properties, see RELEASING.md)",
+                )
             }
         }
     }
