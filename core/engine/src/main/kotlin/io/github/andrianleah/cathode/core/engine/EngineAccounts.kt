@@ -65,7 +65,7 @@ internal interface Session {
 
 /**
  * The engine's accounts. Create it once the engine is installed ([EngineSetup]) and before the first activity shows: the
- * engine's sign-in needs one, and this is how it is known.
+ * engine's sign-in needs one, and this is how it is known. [before] hears of each new state before anybody else does.
  */
 class EngineAccounts internal constructor(
     app: Application,
@@ -74,14 +74,16 @@ class EngineAccounts internal constructor(
     private val presenter: (Context) -> Presenter<SignInView>,
     private val renew: () -> Unit,
     scope: CoroutineScope,
+    private val before: (AccountsState.Known) -> Unit,
 ) : Accounts {
-    constructor(app: Application) : this(
+    constructor(app: Application, before: (AccountsState.Known) -> Unit) : this(
         app,
         { YouTubeServiceManager.instance().signInService },
         { GlobalPreferences.instance(app).mediaServiceAccountData },
         YTSignInPresenter::instance,
         { EngineSignIn.instance().checkAuth() },
         CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        before,
     )
 
     private val known = MutableStateFlow<AccountsState>(AccountsState.Reading)
@@ -117,7 +119,9 @@ class EngineAccounts internal constructor(
         val used = engine.selectedAccount?.toAccount()
         if (used != null && refused != null) refused = null
         val current = all.find { it.id == (used?.id ?: refused) }
-        known.value = AccountsState.Known(all, current, expired = current != null && used == null)
+        val now = AccountsState.Known(all, current, expired = current != null && used == null)
+        before(now)
+        known.value = now
     }
 
     override fun signIn(): Flow<SignInCode> = callbackFlow {

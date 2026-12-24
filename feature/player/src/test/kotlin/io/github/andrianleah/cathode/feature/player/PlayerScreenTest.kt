@@ -5,6 +5,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.testing.FakePlayer
@@ -26,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.test.assertEquals
 
@@ -35,12 +40,20 @@ abstract class PlayerScreenTest {
     @get:Rule val tv = TvRule()
 
     protected val player = FakePlayer()
+    /** What Cathode speaks. */
+    protected var speaks by mutableStateOf(Locale.ENGLISH)
     protected var leaves = 0
     protected val channels = mutableListOf<Channel>()
 
     /** The video has played [forMs], by default for so long that what may come over it is ready. */
     protected fun show(forMs: Long = 2_200, video: @Composable (Modifier) -> Unit = { Box(it.background(Color.DarkGray)) }) {
-        tv.show { CathodeTheme { PlayerScreen(player, onLeave = { leaves++ }, onChannel = { channels += it }) { video(it.testTag("video")) } } }
+        tv.show {
+            CathodeTheme {
+                WithLanguage(speaks) {
+                    PlayerScreen(player, onLeave = { leaves++ }, onChannel = { channels += it }) { video(it.testTag("video")) }
+                }
+            }
+        }
         later(forMs)
     }
 

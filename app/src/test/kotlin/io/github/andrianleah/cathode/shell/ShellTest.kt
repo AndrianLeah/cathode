@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +43,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.toRoute
 import io.github.andrianleah.cathode.core.designsystem.R
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.feed.FeedLoader
 import io.github.andrianleah.cathode.core.feed.FeedPage
 import io.github.andrianleah.cathode.core.model.Account
@@ -56,6 +58,7 @@ import io.github.andrianleah.cathode.core.navigation.HomeRoute
 import io.github.andrianleah.cathode.core.navigation.RailEntry
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.core.navigation.SearchRoute
+import io.github.andrianleah.cathode.core.navigation.SettingsRoute
 import io.github.andrianleah.cathode.core.navigation.SignInRoute
 import io.github.andrianleah.cathode.core.navigation.TakeFullScreen
 import io.github.andrianleah.cathode.core.navigation.page
@@ -70,6 +73,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 import org.junit.Rule
@@ -77,6 +81,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 class ShellTest {
@@ -107,7 +112,9 @@ class ShellTest {
         }
     }
 
-    private val requesters = listOf("home", "other", "whole", "accounts", "search", "found", "one", "two").associateWith { List(6) { FocusRequester() } }
+    private val requesters = listOf("home", "other", "whole", "accounts", "settings", "search", "found", "one", "two")
+        .associateWith { List(6) { FocusRequester() } }
+
     /** What a page has loaded, for as long as it is kept. */
     private inner class Load(private val page: String) : ViewModel() {
         init {
@@ -123,6 +130,7 @@ class ShellTest {
     private val ended = mutableListOf<String>()
 
     private val accounts = FakeAccounts()
+    private val language = MutableStateFlow(Locale.ENGLISH)
     private val searchKey = SearchKey()
     private val channelCall = ChannelCall()
     private var homeUsesBack by mutableStateOf(false)
@@ -170,6 +178,15 @@ class ShellTest {
         }
     }
 
+    private val settings = object : FeatureEntry {
+        override val railEntry =
+            RailEntry(SettingsRoute, android.R.string.cut, R.drawable.symbol_settings, R.drawable.symbol_settings_filled, 5)
+
+        override fun NavGraphBuilder.register(navController: NavController) {
+            page<SettingsRoute> { Page("settings") }
+        }
+    }
+
     private val search = object : FeatureEntry {
         override val railEntry = RailEntry(SearchRoute, android.R.string.paste, R.drawable.symbol_search, R.drawable.symbol_search, 1)
 
@@ -187,8 +204,10 @@ class ShellTest {
         }
     }
 
-    private fun show(vararg features: FeatureEntry = arrayOf(other, home, whole)) =
-        tv.show { CathodeTheme { Shell(features.toSet(), accounts, searchKey, channelCall) } }
+    private fun show(vararg features: FeatureEntry = arrayOf(other, home, whole)) = tv.show {
+        val speaks by language.collectAsState()
+        CathodeTheme { WithLanguage(speaks) { Shell(features.toSet(), accounts, language, searchKey, channelCall) } }
+    }
 
     /** Home at its fourth box, then the other page at its second, each as it was left. */
     private fun showBothMoved() {
@@ -614,6 +633,109 @@ class ShellTest {
         assertEquals(listOf("home", "other", "other"), loaded)
     }
 
+    private fun speak(tag: String) {
+        tv.compose.runOnIdle { language.value = Locale.forLanguageTag(tag) }
+        tv.compose.waitForIdle()
+    }
+
+    /** On Settings at its second box, after Home. */
+    private fun showSettings() {
+        show(home, account, settings)
+        choose(2)
+        assertFocused("settings 0")
+        tv.press(Key.DirectionRight)
+    }
+
+    @Test
+    fun `another language leaves Settings as it is, and Home is asked for again when it next shows`() {
+        showSettings()
+        val clock = tv.compose.mainClock
+        clock.autoAdvance = false
+        tv.compose.runOnUiThread { language.value = Locale.ITALIAN }
+        val middle = Offset(300f, 100f)
+        val seen = List(30) { clock.advanceTimeByFrame().run { tv.placed(hasTestTag("settings 1")).size to tv.colorAt(middle) } }
+        assertEquals(1, seen.distinct().size, "$seen")
+        clock.autoAdvance = true
+
+        assertFocused("settings 1")
+        assertEquals(listOf("home", "settings"), loaded)
+        tv.back()
+        assertFocused("home 0")
+        assertEquals(listOf("home", "settings", "home"), loaded)
+        assertEquals(listOf("home"), ended)
+    }
+
+    @Test
+    fun `the rail speaks it at once`() {
+        showSettings()
+        tv.press(Key.DirectionLeft, times = 2)
+        tv.compose.onNodeWithTag("rail item 2").assertContentDescriptionEquals("Cut")
+
+        speak("it")
+
+        tv.compose.onNodeWithTag("rail item 2").assertContentDescriptionEquals("Taglia").assertIsFocused()
+    }
+
+    @Test
+    fun `another language with Home there has it asked for again at once`() {
+        show(home, account, settings)
+        tv.press(Key.DirectionDown)
+
+        speak("it")
+        assertFocused("home 0")
+        assertEquals(listOf("home", "home"), loaded)
+
+        speak("it")
+        assertEquals(2, loaded.size)
+    }
+
+    @Test
+    fun `one that came while Android had stopped the app starts the pages again, and no other coming back does`() {
+        show(other, home)
+        toOther()
+        tv.press(Key.DirectionRight)
+        tv.restore()
+        assertFocused("other 1")
+        val times = loaded.count { it == "other" }
+
+        language.value = Locale.ITALIAN
+        tv.restore()
+
+        assertFocused("other 0")
+        assertEquals(times + 1, loaded.count { it == "other" })
+    }
+
+    @Test
+    fun `another account with another language has its Home asked for once`() {
+        signedIn(maya, livingRoom)
+        show(home, account, settings)
+        choose(0)
+        assertFocused("accounts 0")
+
+        tv.compose.runOnIdle {
+            language.value = Locale.ITALIAN
+            accounts.state.value = AccountsState.Known(listOf(maya, livingRoom), livingRoom)
+        }
+
+        assertFocused("home 0")
+        assertEquals(listOf("home", "accounts", "home"), loaded)
+    }
+
+    @Test
+    fun `whoever signs in with another language is back where they were, on a page asked for once`() {
+        showBothMoved()
+        choose(0)
+        assertFocused("whole 0")
+
+        tv.compose.runOnIdle {
+            language.value = Locale.ITALIAN
+            accounts.finish(maya)
+        }
+
+        assertFocused("other 0")
+        assertEquals(2, loaded.count { it == "other" })
+    }
+
     @Test
     fun `the search key shows Search from any page, which is told once`() {
         show(other, home, search)
@@ -662,7 +784,7 @@ class ShellTest {
         }
         val clock = tv.compose.mainClock
         clock.autoAdvance = false // While it waits the page turns for ever.
-        tv.show { CathodeTheme { Shell(setOf(feature), accounts, searchKey, channelCall) } }
+        tv.show { CathodeTheme { Shell(setOf(feature), accounts, language, searchKey, channelCall) } }
         clock.advanceTimeBy(1_000)
         assertFocused("feed")
         tv.press(Key.DirectionLeft)

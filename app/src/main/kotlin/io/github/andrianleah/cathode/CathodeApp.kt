@@ -1,8 +1,9 @@
 package io.github.andrianleah.cathode
 
 import android.app.Application
+import android.content.res.Configuration
 import android.content.res.Resources
-import androidx.work.Configuration
+import androidx.work.Configuration as WorkConfiguration
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import io.github.andrianleah.cathode.core.engine.EngineSetup
@@ -11,13 +12,11 @@ import io.github.andrianleah.cathode.core.model.Channels
 import io.github.andrianleah.cathode.core.model.Feeds
 import io.github.andrianleah.cathode.core.model.Lists
 import io.github.andrianleah.cathode.core.model.Search
-import io.github.andrianleah.cathode.core.model.Settings
-import io.github.andrianleah.cathode.core.model.on
 import javax.inject.Inject
 
 @HiltAndroidApp
-class CathodeApp : Application(), Configuration.Provider {
-    @Inject internal lateinit var settings: Settings
+class CathodeApp : Application(), WorkConfiguration.Provider {
+    @Inject lateinit var language: AppLanguage
 
     // Made only when asked for: they need the engine, which onCreate installs after Hilt has given these.
     @Inject internal lateinit var accounts: Lazy<Accounts>
@@ -29,14 +28,19 @@ class CathodeApp : Application(), Configuration.Provider {
 
     // WorkManager starts when the engine first asks for it, as in SmartTube; its startup initializer is removed from
     // the manifest.
-    override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder().build()
+    override val workManagerConfiguration: WorkConfiguration
+        get() = WorkConfiguration.Builder().build()
 
     override fun onCreate() {
         super.onCreate()
-        val language = settings.language.value.on(Resources.getSystem().configuration.locales[0])
-        EngineSetup.install(this, MainActivity::class.java, PlaybackActivity::class.java, checkNotNull(language.tag))
+        EngineSetup.install(this, MainActivity::class.java, PlaybackActivity::class.java, language.tag)
         // Before any activity shows: they must see it come.
         accounts.get()
+    }
+
+    /** Before the activities hear of it, and those that Android makes again for it are made. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        language.deviceIs(Resources.getSystem().configuration.locales[0])
     }
 }

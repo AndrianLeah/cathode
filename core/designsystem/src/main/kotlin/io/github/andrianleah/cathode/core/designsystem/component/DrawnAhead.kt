@@ -162,10 +162,10 @@ private fun NewToAndroid() {
 
 /**
  * A little of each alphabet, and of the signs, that Android keeps in a font of its own: a smile, a sign with a picture and
- * a flag, Chinese, Japanese, Korean, Arabic, Hebrew, Hindi, Thai, Tamil, letters for mathematics, and signs.
+ * a flag, Russian, Chinese, Japanese, Korean, Arabic, Hebrew, Hindi, Thai, Tamil, letters for mathematics, and signs.
  */
-private const val LETTERS = "\uD83D\uDE42 \u2744\uFE0F \uD83C\uDDEE\uD83C\uDDF9 \u4E2D \u3042 \uD55C \u0645 \u05E9 \u0928 \u0E17 \u0BA4 " +
-    "\uD835\uDC00 \uFF5C \u2605"
+private const val LETTERS = "\uD83D\uDE42 \u2744\uFE0F \uD83C\uDDEE\uD83C\uDDF9 \u044F \u4E2D \u3042 \uD55C \u0645 " +
+    "\u05E9 \u0928 \u0E17 \u0BA4 \uD835\uDC00 \uFF5C \u2605"
 
 /**
  * Has [measure] open the fonts of all [LETTERS]: the first title with a letter of one waits for that, for up to 0.07 s on

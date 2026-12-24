@@ -88,7 +88,10 @@ class DrawnAheadTest {
     fun `the fonts of other alphabets are opened as the app starts, and not by the thread that draws`() {
         val openedBy = mutableMapOf<UnicodeScript, Thread>()
         runBlocking { openFonts { text -> text.codePoints().forEach { openedBy[UnicodeScript.of(it)] = Thread.currentThread() } } }
-        val alphabets = listOf(UnicodeScript.HAN, UnicodeScript.HANGUL, UnicodeScript.THAI, UnicodeScript.DEVANAGARI, UnicodeScript.ARABIC)
+        val alphabets = listOf(
+            UnicodeScript.HAN, UnicodeScript.HANGUL, UnicodeScript.THAI, UnicodeScript.DEVANAGARI, UnicodeScript.ARABIC,
+            UnicodeScript.CYRILLIC,
+        )
         assertEquals(emptyList(), alphabets - openedBy.keys)
         assertTrue(Thread.currentThread() !in openedBy.values)
     }
