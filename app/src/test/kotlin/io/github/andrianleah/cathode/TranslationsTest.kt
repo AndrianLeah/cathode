@@ -44,7 +44,7 @@ class TranslationsTest {
 
     @Test
     fun `every language has every text, with its arguments`() {
-        assertEquals(12, modules.size, "$modules")
+        assertEquals(13, modules.size, "$modules")
         fail(modules.flatMap { module ->
             val english = texts(module, "values")
             folders.flatMap { folder ->

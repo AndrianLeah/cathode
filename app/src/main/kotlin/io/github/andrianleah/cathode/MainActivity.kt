@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.andrianleah.cathode.casting.CastingService
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
@@ -15,19 +16,21 @@ import io.github.andrianleah.cathode.core.engine.DataSourceGuard
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.Language
+import io.github.andrianleah.cathode.core.model.Updates
 import io.github.andrianleah.cathode.core.navigation.AccountsCall
 import io.github.andrianleah.cathode.core.navigation.ChannelCall
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.di.KeptSettings
 import io.github.andrianleah.cathode.shell.Shell
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
  * The app's screen: every page, and the opening over them. Intent extras of the scripts: [EXTRA_COMPACT] has Cathode in
- * English, and Home compact or not, until it stops, whatever is set; [EXTRA_VIDEO_ID] plays a video at once,
- * [EXTRA_SMOKE] starts the smoke run, [EXTRA_DATA_SOURCE] stores a player data source without the guard first, as if
- * SmartTube had stored it.
+ * English, and Home compact or not, until it stops, whatever is set, and keeps it from looking for a newer version by
+ * itself, whose question would get the script's keys; [EXTRA_VIDEO_ID] plays a video at once, [EXTRA_SMOKE] starts the
+ * smoke run, [EXTRA_DATA_SOURCE] stores a player data source without the guard first, as if SmartTube had stored it.
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -36,6 +39,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var searchKey: SearchKey
     @Inject lateinit var channelCall: ChannelCall
     @Inject lateinit var accountsCall: AccountsCall
+    @Inject lateinit var updates: Updates
     @Inject lateinit var language: AppLanguage
     @Inject internal lateinit var settings: KeptSettings
 
@@ -46,6 +50,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handle(intent)
         val showOpening = savedInstanceState == null && !intent.hasExtra(EXTRA_VIDEO_ID) &&
             !intent.getBooleanExtra(EXTRA_SMOKE, false) && intent.channel == null
+        if (!intent.hasExtra(EXTRA_COMPACT)) lifecycleScope.launch { updates.lookAsShown(lifecycle) }
         setContent {
             val locale by language.locale.collectAsState()
             CathodeTheme {

@@ -10,7 +10,9 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.AppVersion
+import io.github.andrianleah.cathode.core.model.Casting
 import io.github.andrianleah.cathode.core.model.Settings
+import io.github.andrianleah.cathode.core.model.Updates
 import io.github.andrianleah.cathode.core.navigation.AccountsCall
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.RailEntry
@@ -28,7 +30,9 @@ internal data object SkippingRoute
 internal object SettingsFeature {
     @Provides
     @IntoSet
-    fun entry(settings: Settings, accounts: Accounts, version: AppVersion, accountsCall: AccountsCall): FeatureEntry =
+    fun entry(
+        settings: Settings, accounts: Accounts, casting: Casting, updates: Updates, version: AppVersion, accountsCall: AccountsCall,
+    ): FeatureEntry =
         object : FeatureEntry {
             override val railEntry = RailEntry(
                 SettingsRoute, R.string.settings_name, Icons.drawable.symbol_settings, Icons.drawable.symbol_settings_filled, order = 6,
@@ -37,7 +41,7 @@ internal object SettingsFeature {
             override fun NavGraphBuilder.register(navController: NavController) {
                 page<SettingsRoute> {
                     SettingsPage(
-                        settings, accounts, version,
+                        settings, accounts, casting, updates, version,
                         onAccounts = dropUnlessResumed { accountsCall.call() },
                         onSkipping = dropUnlessResumed { navController.navigate(SkippingRoute) },
                     )

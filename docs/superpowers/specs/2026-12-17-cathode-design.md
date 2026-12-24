@@ -306,11 +306,11 @@ player (watch, like, subscribe) shows in the lists when you come back to them.
 
 ### Settings
 
-One page of eight rows, with what the one you are on does beside it (Compact home shows a small Home). Five come with
-the page; Link a phone, Wake up for a cast and Updates join them in their places with casting and the releases.
+One page of eight rows, with what the one you are on does beside it (Compact home shows a small Home).
 
 What is set belongs to the account in use (Andrian: "settings belong to an account"), or to the TV with nobody signed
-in. An account that has set nothing yet starts from what was in use as it came. In order:
+in. An account that has set nothing yet starts from what was in use as it came. Link a phone, Wake up for a cast and
+Updates are always the TV's, whoever is signed in. In order:
 
 - **Accounts** opens the page above.
 - **Language** (see Languages).
@@ -322,11 +322,19 @@ in. An account that has set nothing yet starts from what was in use as it came. 
   middle of it, and it plays with its button. A part under 5 s is skipped too, but has no button and no colour. Parts that overlap, or follow within 3 s, are one jump. One that runs
   to the end ends the video. Nothing is skipped while you aim on the seek bar or the video is paused. "Skipped" and the
   kind stand for 3 s where the button would be.
-- **Link a phone:** the code a phone enters once to cast from any network (see Casting). Proposed in the mockups and
-  approved with them.
-- **Wake up for a cast:** says what permission it needs before it opens the TV's own settings (see Casting).
-- **Updates:** the version installed; OK looks for a new one, and the pane says so when there is none. When one is
-  ready, a question over the page says what changes and offers "Update now" and "Later".
+- **Link a phone:** the code a phone enters once to cast from any network (see Casting). OK asks for one: three steps
+  say where to enter it, and the row keeps the focus until the code is there. Then "Done" has it, for whoever has
+  entered the code; the pane says so by itself when the phone comes. When no code comes it says so, with "Try again".
+  Once a phone is linked the row says "Linked", and OK gives a code for another, with "Unlink all phones" beside "Done".
+- **Wake up for a cast:** a switch, off at first (see Casting). With no phone linked the pane says to link one first,
+  and OK goes to that row. Without Android's permission it says what to allow before it opens the TV's own settings, and
+  "Not now" leaves it off. While it is on it says that a small notification stays. A TV that has no such setting is
+  told so, and OK does nothing there.
+- **Updates:** the version installed. Cathode looks for a newer one once a day, and OK looks at once; the pane says that
+  it is looking, that Cathode is up to date, or that there was no answer. When one is ready, a question over the page
+  says what changes and offers "Update now" and "Later". After "Update now" it shows how much has been downloaded, with
+  "Cancel"; leads to the TV's settings when Android has to allow Cathode to install; and, when the update did not work,
+  says that Cathode is as it was, with "Try again".
 - **About:** the pane says the version, the licence and the projects Cathode is built on, with the credit that
   SponsorBlock's data asks for; `README.md` lists every project with its licence.
 
@@ -335,7 +343,8 @@ Anything else needs Andrian's approval in the mockups.
 ### Questions, waiting and errors
 
 - A question stands on black at the page's left; the page fades into the scrim at its right. It is not a dialog box.
-- While a page loads, only the loading indicator's shape moves: no grey boxes.
+- While a page loads, only the loading indicator's shape moves: no grey boxes. Where only a line of text is on its way,
+  a small one stands before words that say so.
 - Offline and after an error, the page says so in a line, with one thing to do.
 - An empty list says what goes there.
 
@@ -360,7 +369,10 @@ As in Xtra TV (Andrian: "Many, like Xtra TV"; Xtra TV's `2026-12-15-languages-de
   finds Cathode in its cast list.
 - Upstream's DIAL server (Cathode appearing in any phone's cast list on the same network without a code; off by default
   upstream, `RemoteControlData`) is not in the first version: it adds a network server to the always-running service.
-- The casting service runs only once a phone has been linked.
+- **A phone is linked** when it connects, or when "Done" is pressed under its code: some phones only keep the TV, and
+  connect with the first cast. "Unlink all phones" forgets them all, and each needs a new code.
+- **This TV listens** while a code shows and, once a phone is linked, while Cathode is open. While the TV shows
+  something else it listens only with "Wake up for a cast" on and allowed: the casting service runs only then.
 - A cast wakes Cathode up when it is closed (Andrian: "Wake it up"). As SmartTube does it: a foreground service started
   at boot (`RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, a permanent notification) and, on Android 10
   and later, the "Display over other apps" permission (`SYSTEM_ALERT_WINDOW`, asked through
@@ -400,12 +412,11 @@ SmartTube's update addresses.
 What the screens show (the rail's items, Subscriptions' order, the player's controls and side panels, Search's keyboard,
 the channel page, Library's contents) was approved with the mockups. Still to confirm:
 
-- What OK does on Updates when there is no new version: the drawings show only its row.
 - Two APKs per release, GitHub Releases and an in-app updater.
 - Cathode copies Xtra TV's design system as its starting point; the two apps do not share a library.
 - Shorts hidden in every feed; SmartTube's default SponsorBlock categories; SmartTube's defaults for unmentioned player
   behaviour; signing in optional.
-- No DIAL in the first version; the casting service runs only after a phone has been linked.
+- No DIAL in the first version.
 
 ## Left to the builder
 

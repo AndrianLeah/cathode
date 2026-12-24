@@ -70,7 +70,7 @@ private fun Modifier.exact(style: TextStyle, laidOut: LaidOut?, hugsLines: Boole
 }
 
 /** What a line of this style takes in [ExactText]. */
-internal val TextStyle.line: Dp get() = lineHeight.value.dp
+val TextStyle.line: Dp get() = lineHeight.value.dp
 
 /** How many lines the text took, and how wide: written while it is measured and read right after, so no state is needed. */
 private class LaidOut {
