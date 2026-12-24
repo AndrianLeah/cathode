@@ -7,7 +7,7 @@
     <string name="update_progress">%1$d з %2$d МБ</string>
     <string name="update_cancel">Скасувати</string>
     <string name="update_allow">Дозвольте Cathode встановлювати оновлення</string>
-    <string name="update_allow_body">Android просить дозволити це один раз: у налаштуваннях телевізора ввімкніть Cathode в розділі «Встановлювати\u00A0невідомі\u00A0додатки», потім натисніть «Назад».</string>
+    <string name="update_allow_body">Android просить дозволити це один раз: у налаштуваннях телевізора ввімкніть Cathode в розділі «Встановлювати\u00A0невідомі\u00A0додатки», потім знову відкрийте Cathode.</string>
     <string name="update_settings">Налаштування телевізора</string>
     <string name="update_not_now">Не зараз</string>
     <string name="update_failed">Не вдалося оновити</string>

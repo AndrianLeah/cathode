@@ -7,7 +7,7 @@
     <string name="update_progress">%1$d / %2$d MB</string>
     <string name="update_cancel">キャンセル</string>
     <string name="update_allow">Cathodeに更新のインストールを許可</string>
-    <string name="update_allow_body">Androidの許可が1回だけ必要です。テレビの設定の「不明なアプリのインストール」でCathodeをオンにしてから、戻るボタンを押してください。</string>
+    <string name="update_allow_body">Androidの許可が1回だけ必要です。テレビの設定の「不明なアプリのインストール」でCathodeをオンにしてから、もう一度Cathodeを開いてください。</string>
     <string name="update_settings">テレビの設定を開く</string>
     <string name="update_not_now">今はしない</string>
     <string name="update_failed">更新できませんでした</string>

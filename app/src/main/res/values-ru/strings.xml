@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="casting_name">Трансляция</string>
-    <string name="casting_waiting">Готово воспроизводить то, что вы транслируете с телефона</string>
+    <string name="casting_name">Трансляция с телефона</string>
+    <string name="casting_waiting">Можно транслировать видео с телефона</string>
 </resources>

@@ -7,7 +7,7 @@
     <string name="update_progress">%1$d sur %2$d Mo</string>
     <string name="update_cancel">Annuler</string>
     <string name="update_allow">Autorisez Cathode à installer ses mises à jour</string>
-    <string name="update_allow_body">Android vous demande de l’autoriser une fois\u00A0: dans les paramètres de la TV, activez Cathode sous «\u00A0Installation\u00A0d’applis\u00A0inconnues\u00A0», puis appuyez sur Retour.</string>
+    <string name="update_allow_body">Android vous demande de l’autoriser une fois\u00A0: dans les paramètres de la TV, activez Cathode sous «\u00A0Installation\u00A0d’applis\u00A0inconnues\u00A0», puis rouvrez Cathode.</string>
     <string name="update_settings">Paramètres de la TV</string>
     <string name="update_not_now">Pas maintenant</string>
     <string name="update_failed">La mise à jour a échoué</string>

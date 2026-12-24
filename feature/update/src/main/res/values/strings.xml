@@ -12,7 +12,7 @@
 
     <!-- Between the quotes: the page of the TV's settings, as Android calls it in this language. -->
     <string name="update_allow">Let Cathode install its updates</string>
-    <string name="update_allow_body">Android asks you to allow it once: in the TV\'s settings, turn on Cathode under “Install\u00A0unknown\u00A0apps”, then press Back.</string>
+    <string name="update_allow_body">Android asks you to allow it once: in the TV\'s settings, turn on Cathode under “Install\u00A0unknown\u00A0apps”, then open Cathode again.</string>
     <string name="update_settings">Open the TV\'s settings</string>
     <string name="update_not_now">Not now</string>
 

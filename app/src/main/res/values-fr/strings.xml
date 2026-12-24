@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="casting_name">Diffusion</string>
-    <string name="casting_waiting">Prêt à lire ce que vous diffusez depuis votre téléphone</string>
+    <string name="casting_name">Caster</string>
+    <string name="casting_waiting">Prêt à lire ce que vous castez depuis votre téléphone</string>
 </resources>

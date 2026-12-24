@@ -7,7 +7,7 @@
     <string name="update_progress">%1$d von %2$d MB</string>
     <string name="update_cancel">Abbrechen</string>
     <string name="update_allow">Erlaube Cathode, Updates zu installieren</string>
-    <string name="update_allow_body">Android bittet dich einmal um Erlaubnis: Schalte in den TV-Einstellungen Cathode unter „Installieren\u00A0unbekannter\u00A0Apps“ ein und drücke dann\u00A0„Zurück“.</string>
+    <string name="update_allow_body">Android bittet dich einmal um Erlaubnis: Schalte in den TV-Einstellungen Cathode unter „Installieren\u00A0unbekannter\u00A0Apps“ ein und öffne Cathode dann\u00A0erneut.</string>
     <string name="update_settings">TV-Einstellungen öffnen</string>
     <string name="update_not_now">Nicht jetzt</string>
     <string name="update_failed">Das Update hat nicht geklappt</string>

@@ -7,7 +7,7 @@
     <string name="update_progress">%1$d / %2$d MB</string>
     <string name="update_cancel">İptal</string>
     <string name="update_allow">Cathode’un güncellemelerini yüklemesine izin ver</string>
-    <string name="update_allow_body">Android bir kez izin vermeni ister: TV’nin ayarlarında, “Bilinmeyen\u00A0uygulamaları\u00A0yükle” altında Cathode’a izin ver, ardından Geri tuşuna bas.</string>
+    <string name="update_allow_body">Android bir kez izin vermeni ister: TV’nin ayarlarında, “Bilinmeyen\u00A0uygulamaları\u00A0yükle” altında Cathode’a izin ver, ardından Cathode’u yeniden aç.</string>
     <string name="update_settings">TV ayarlarını aç</string>
     <string name="update_not_now">Şimdi değil</string>
     <string name="update_failed">Güncelleme yapılamadı</string>

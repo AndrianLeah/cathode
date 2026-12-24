@@ -7,7 +7,7 @@
     <string name="update_progress">%1$d van %2$d MB</string>
     <string name="update_cancel">Annuleren</string>
     <string name="update_allow">Laat Cathode updates installeren</string>
-    <string name="update_allow_body">Android vraagt je dit één keer toe te staan: zet Cathode in de instellingen van de tv aan onder “Onbekende\u00A0apps\u00A0installeren” en druk dan op Terug.</string>
+    <string name="update_allow_body">Android vraagt je dit één keer toe te staan: zet Cathode in de instellingen van de tv aan onder “Onbekende\u00A0apps\u00A0installeren” en open Cathode daarna opnieuw.</string>
     <string name="update_settings">Tv-instellingen openen</string>
     <string name="update_not_now">Niet nu</string>
     <string name="update_failed">De update is niet gelukt</string>
