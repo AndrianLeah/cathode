@@ -1,0 +1,82 @@
+# The landing page (site/), at https://andrianleah.github.io/cathode/: checked, built and used in a browser on every
+# pull request that changes it, and put online from main. The app's checks (ci.yml) read the page's files too, but have
+# no browser.
+# GitHub Pages must be on for the repository, with "GitHub Actions" as its source (Settings, Pages); until then the
+# deploy job fails and nothing goes online.
+name: Site
+
+on:
+  pull_request:
+    paths:
+      - "site/**"
+      - "scripts/build-site.py"
+      - "scripts/check-site.py"
+      - ".github/workflows/pages.yml"
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "scripts/build-site.py"
+      - "scripts/check-site.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A push to a pull request ends the run of the one before. On main each waits for the one before to be online.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check
+        run: python3 scripts/check-site.py
+      - name: Build
+        run: python3 scripts/build-site.py
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/tests/package-lock.json
+      # They use the Google Chrome that GitHub's machine has, so no browser is downloaded.
+      - name: Tests
+        working-directory: site/tests
+        run: |
+          npm ci
+          npx playwright test
+      - name: What a failed test left
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            site/tests/playwright-report/
+            site/tests/test-results/
+          if-no-files-found: ignore
+      - name: The page to put online
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  deploy:
+    # A pull request's ref is never main's.
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write # says to Pages which workflow it is
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

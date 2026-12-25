@@ -134,4 +134,8 @@
 - **No service names:** the code, the docs, the labels, the app's name and its icon name no video service; SmartTube
   appears only as the engine's source. Only the engine's own package and class names, inside `:core:engine`, carry
   one; its modules are published under neutral names (`scripts/check-names.sh` checks).
+- **The landing page is `site/`,** plain files with nothing to compile: `scripts/build-site.py` copies it for GitHub Pages,
+  `scripts/check-site.py` checks it, `npm test` in `site/tests/` uses it in Chrome, and a push to `main` that changes it
+  puts it online. All its words are in `index.html`, its pictures come from `design/landing/`, and a value the app has
+  too carries `token <name>` beside it, which the check compares with `design/tokens.json`.
 - **See also:** the design, `docs/superpowers/specs/2026-12-17-cathode-design.md`.

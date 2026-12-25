@@ -1,0 +1,14 @@
+{
+  "name": "cathode-page-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "python3 ../../scripts/build-site.py && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
