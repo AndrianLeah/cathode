@@ -2,6 +2,8 @@
 
 An open-source video client designed for Android TV.
 
+See it, and play with its player: [andrianleah.github.io/cathode](https://andrianleah.github.io/cathode/)
+
 ## Installing
 
 For Android TV 8 or later. Each [release](https://github.com/AndrianLeah/cathode/releases/latest) has two APKs:

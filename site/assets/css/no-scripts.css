@@ -1,0 +1,47 @@
+/* Without scripts there is no room: the page is black, the TV and the player are pictures with the TV's black border,
+   and what only a script can move is not there. */
+.remote p,
+.remote button,
+.player,
+.tv-button {
+  display: none !important;
+}
+#play {
+  height: auto;
+}
+.tour {
+  pointer-events: none;
+}
+.tour button {
+  color: var(--lit);
+}
+.tour p {
+  display: block;
+}
+
+.photo {
+  position: absolute;
+  left: 42vw;
+  top: 33svh;
+  width: 44.4vw;
+  height: auto;
+  box-sizing: content-box;
+  border: 0.55vw solid var(--tv-border);
+  outline: 1px solid #1c1c1c;
+}
+#play .photo {
+  position: static;
+  margin: 0 auto;
+  width: min(80vw, 150svh);
+}
+@media (max-aspect-ratio: 13/10) {
+  .photo {
+    left: 0;
+    top: max(400px, 48svh);
+    width: calc(100vw - 1.1vw);
+  }
+  #play .photo {
+    width: calc(100vw - 1.1vw);
+    margin-bottom: 56px;
+  }
+}

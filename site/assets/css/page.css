@@ -1,0 +1,692 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url(../fonts/bricolage-grotesque.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url(../fonts/google-sans-flex.woff2) format("woff2");
+  font-weight: 1 1000;
+  font-display: swap;
+}
+
+:root {
+  /* the app's own: scripts/check-site.py compares each with design/tokens.json */
+  --black: #000000; /* token md.sys.color.surface */
+  --text: #f1f1f1; /* token md.sys.color.on-surface */
+  --focus: #f1f1f1; /* token md.sys.color.inverse-surface */
+  --on-focus: #0f0f0f; /* token md.sys.color.inverse-on-surface */
+  --red: #e11937; /* token md.sys.color.primary */
+  --red-deep: #93001f; /* token md.sys.color.primary-container */
+  --ivory: #fff5da; /* token cathode.light.core */
+
+  /* the room's: what stands in the TV's light */
+  --ink: #14100c;
+  --soot: #2a241f;
+  --tv-border: #050505;
+  --lit: #fff5da; /* the words on the wall: main.js gives them the TV's light */
+
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --sans: "Google Sans Flex", system-ui, sans-serif;
+
+  --side: clamp(20px, 3.9vw, 88px);
+  --size-hero: min(6.75vw, 12.6svh);
+  --size-title: min(5.6vw, 10.4svh);
+  --size-line: min(3.5vw, 6.4svh);
+  --size-lead: clamp(17px, 1.42vw, 26px);
+  --size-body: clamp(16px, 1.18vw, 21px);
+
+  /* the app's spring, stiffness 380 and damping 0.8, as a curve */
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: dark;
+  background: var(--black);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--black);
+  color: var(--text);
+  font: var(--size-body) / 1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+ul {
+  list-style: none;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+svg {
+  fill: currentColor;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+.signs {
+  display: none;
+}
+.for-readers {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- the room, which stands still behind everything ---- */
+
+.room {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100lvh;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.live .room {
+  opacity: 1;
+}
+.plain .room,
+.stills,
+.plain-tv {
+  display: none;
+}
+
+.plain .stills {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 1000px; /* stills.js scales it from this */
+  height: 804px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.stills img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lit {
+  position: absolute;
+  inset: 0;
+  padding: 3px; /* the colour stops short of the picture that shapes it, so no edge of it shows */
+  background-clip: content-box;
+}
+.lit img,
+.moonlit {
+  will-change: transform;
+}
+.moonlit {
+  opacity: 0;
+}
+.plain .plain-tv {
+  display: block;
+  position: fixed;
+  z-index: 0;
+  background: var(--black);
+  box-shadow: 0 0 0 0.55vw var(--tv-border);
+}
+.plain-tv img {
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.3s;
+}
+.plain-tv.off img {
+  opacity: 0;
+}
+
+/* ---- the parts of the page ---- */
+
+main {
+  position: relative;
+  z-index: 1;
+}
+section {
+  position: relative;
+  color: var(--lit);
+}
+.view {
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+}
+.lead {
+  font-size: var(--size-lead);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.get {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(56px, 4.3vw, 76px);
+  padding: 0 clamp(28px, 2.1vw, 40px);
+  border-radius: 3vw;
+  background: var(--ivory);
+  color: var(--ink);
+  font-size: clamp(17px, 1.25vw, 23px);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: border-radius 0.5s var(--spring);
+}
+.get:hover,
+.get:focus-visible {
+  border-radius: 16px;
+}
+/* the TV itself can be pressed: main.js lays this over it */
+.tv-button {
+  position: absolute;
+  border-radius: 4px;
+}
+.tv-button:focus-visible {
+  outline-offset: 6px;
+}
+nav {
+  display: flex;
+  gap: clamp(4px, 1.2vw, 24px);
+}
+nav a {
+  padding: 10px;
+  border-radius: 12px;
+}
+nav a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* ---- at the door ---- */
+
+header {
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+  top: min(4.4vw, 6.6svh);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: max(16px, 1.14vw);
+  font-weight: 600;
+}
+header nav {
+  position: absolute;
+  left: calc(42vw - var(--side) - 10px);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: 700 max(22px, 1.6vw) / 1 var(--display);
+  letter-spacing: -0.02em;
+}
+.brand img {
+  width: max(36px, 2.6vw);
+  height: max(36px, 2.6vw);
+  border-radius: 24%;
+}
+.words {
+  position: absolute;
+  left: var(--side);
+  top: min(12.7vw, 20.6svh);
+  width: 39vw;
+}
+h1 {
+  font-size: var(--size-hero);
+  line-height: 0.92;
+}
+.words .lead {
+  max-width: 32vw;
+  margin-top: min(2vw, 3.4svh);
+}
+.words .get {
+  margin-top: min(2.8vw, 4.6svh);
+}
+
+.remote {
+  position: absolute;
+  right: var(--side);
+  bottom: max(20px, 1.9vw);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ivory);
+}
+.remote p {
+  margin-right: 14px;
+  font-size: max(15px, 1.18vw);
+}
+.remote b {
+  font-weight: 600;
+}
+.remote .round,
+.remote .sit {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--soot);
+  font-size: max(16px, 1.1vw);
+  font-weight: 600;
+  transition: background-color 0.15s, color 0.15s, border-radius 0.5s var(--spring);
+}
+.remote .sit {
+  padding: 0 24px;
+}
+.remote .round {
+  width: 52px;
+}
+.remote .round svg {
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+}
+.remote .round:hover,
+.remote .round:focus-visible,
+.remote .sit:hover,
+.remote .sit:focus-visible {
+  background: var(--ivory);
+  color: var(--ink);
+}
+.remote .round:active,
+.remote .sit:active {
+  border-radius: 14px;
+}
+.power {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+}
+.power svg {
+  grid-area: 1 / 1;
+}
+.power .shape {
+  width: 58px;
+  height: 58px;
+  color: var(--soot);
+  transition: color 0.15s, transform 0.6s var(--spring);
+}
+.power[aria-pressed="true"] .shape {
+  color: var(--red-deep);
+  transform: rotate(40deg);
+}
+.power .sign {
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.power:hover,
+.power:focus-visible {
+  outline: 0;
+  color: var(--ink);
+}
+.power:hover .shape,
+.power:focus-visible .shape {
+  color: var(--ivory);
+}
+.power:focus-visible .shape {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+/* ---- what it does: the chosen line is large, the others step back ---- */
+
+.tour {
+  position: absolute;
+  left: var(--side);
+  top: 50%;
+  display: grid;
+  gap: min(1.5vw, 2.6svh);
+  width: 31vw;
+  transform: translateY(-50%);
+}
+.tour button {
+  display: block;
+  padding: 6px 0;
+  color: color-mix(in srgb, var(--lit) 62%, var(--black));
+  font: 800 clamp(20px, 1.75vw, 34px) / 1.12 var(--display);
+  letter-spacing: -0.025em;
+  text-align: left;
+  text-wrap: balance;
+  transition: font-size 0.5s var(--spring), color 0.2s;
+}
+.tour button:hover {
+  color: var(--lit);
+}
+.tour .current button {
+  color: var(--lit);
+  font-size: var(--size-line);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.tour p {
+  display: none;
+  max-width: 27vw;
+  padding-top: 8px;
+  font-size: var(--size-lead);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.tour .current p {
+  display: block;
+}
+/* a wave of red, as the app's progress bar, fills until the next line */
+.tour .current p::after {
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 12'%3E%3Cpath d='M-14 6Q-7 13 0 6T14 6T28 6T42 6' fill='none' stroke='%23000' stroke-width='4.5'/%3E%3C/svg%3E");
+  content: "";
+  display: block;
+  width: calc(var(--line-time, 0) * 100%);
+  height: 12px;
+  margin-top: 16px;
+  background: var(--red);
+  -webkit-mask: var(--wave) 0 50% / 28px 12px repeat-x;
+  mask: var(--wave) 0 50% / 28px 12px repeat-x;
+}
+.line-chosen .tour .current p::after {
+  display: none;
+}
+
+/* ---- on the sofa: the player stays while the page passes; its styles are in player.css ---- */
+
+#play {
+  height: 170svh;
+}
+
+/* ---- the lights are out ---- */
+
+#rest .view {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: max(80px, 10svh) var(--side);
+}
+#rest h2,
+#install h2 {
+  font-size: var(--size-title);
+  line-height: 0.95;
+}
+.also {
+  display: grid;
+  gap: 0.42em;
+  margin-top: min(3vw, 5svh);
+  font: 600 min(2.35vw, 4.4svh) / 1.22 var(--sans);
+  letter-spacing: -0.015em;
+}
+.also li {
+  text-wrap: pretty;
+}
+.also a,
+.or a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+.also a:hover,
+.or a:hover {
+  text-decoration-thickness: 4px;
+}
+
+/* ---- put it on your TV ---- */
+
+#install .view {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px var(--side) 110px;
+}
+.steps {
+  width: 33vw;
+}
+.steps .lead {
+  margin: 1em 0 1.4em;
+}
+.steps ol {
+  display: grid;
+  gap: 0.5em;
+  margin-top: 1.4em;
+  padding-left: 1.25em;
+}
+.steps ol b {
+  font-weight: 600;
+}
+.or {
+  margin-top: 1.2em;
+  text-wrap: pretty;
+}
+.or a {
+  white-space: nowrap;
+}
+footer {
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: max(15px, 1.05vw);
+}
+
+/* ---- a tall window: the TV hangs over the words ---- */
+
+@media (max-aspect-ratio: 13/10) {
+  :root {
+    --size-hero: min(13.4vw, 11svh);
+    --size-title: min(12.4vw, 8svh);
+    --size-line: min(9vw, 5.4svh);
+    --size-lead: clamp(17px, 2.6vw, 24px);
+  }
+
+  header {
+    top: max(14px, 1.6svh);
+  }
+  header nav {
+    position: static;
+    margin-right: -10px;
+  }
+  header nav a:not([href="#install"]) {
+    display: none;
+  }
+  .words {
+    top: max(72px, 9.4svh);
+    right: var(--side);
+    width: auto;
+  }
+  .words .lead {
+    max-width: 34em;
+    margin-top: 14px;
+  }
+  .words .get {
+    display: none; /* nobody installs a TV's app on a phone: Sit down is the large button here */
+  }
+  .remote {
+    left: var(--side);
+    justify-content: space-between;
+  }
+  .remote p {
+    display: none;
+  }
+  .remote .sit {
+    flex: 1;
+    background: var(--ivory);
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .tour {
+    right: var(--side);
+    top: calc(var(--tv-foot) + 34px);
+    gap: 12px;
+    width: auto;
+    transform: none;
+  }
+  .tour button {
+    padding: 4px 0;
+    font-size: clamp(19px, 5vw, 30px);
+  }
+  .tour p {
+    max-width: none;
+  }
+
+  #rest .view {
+    justify-content: flex-start;
+    padding-top: calc(var(--tv-foot) + 90px);
+  }
+  .also {
+    gap: 0.6em;
+    margin-top: 24px;
+    font-size: clamp(20px, 5.4vw, 32px);
+  }
+
+  #install .view {
+    justify-content: flex-start;
+    padding-top: calc(var(--tv-foot) + 30px);
+    padding-bottom: 104px;
+  }
+  .steps {
+    width: auto;
+  }
+  .steps .lead {
+    margin: 0.5em 0 0.9em;
+  }
+  .steps ol {
+    margin-top: 1.1em;
+  }
+  .or {
+    margin-top: 1em;
+  }
+  footer {
+    flex-wrap: wrap;
+    bottom: 8px;
+  }
+  footer nav {
+    margin-left: -10px;
+  }
+}
+
+/* ---- a TV's own browser, 960 by 540 ---- */
+
+@media (max-height: 640px) and (min-aspect-ratio: 13/10) {
+  #install .view {
+    padding-top: 56px;
+    padding-bottom: 72px;
+  }
+  .steps {
+    width: 39vw;
+  }
+  .steps .lead {
+    margin: 0.7em 0 1em;
+  }
+  .steps ol {
+    margin-top: 0.9em;
+  }
+  .or {
+    margin-top: 0.8em;
+  }
+}
+
+/* ---- a phone held sideways ---- */
+
+@media (max-height: 520px) and (min-aspect-ratio: 13/10) {
+  :root {
+    --size-lead: 16px;
+  }
+  header {
+    top: 6px;
+  }
+  .words {
+    top: 58px;
+  }
+  .words .lead {
+    max-width: none;
+    margin-top: 10px;
+  }
+  .get {
+    height: 48px;
+  }
+  .words .get {
+    margin-top: 12px;
+  }
+  .remote {
+    bottom: 14px;
+  }
+  .remote p {
+    display: none;
+  }
+  #install .view {
+    padding-top: 28px;
+    padding-bottom: 64px;
+  }
+  .steps {
+    width: 36vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-delay: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
