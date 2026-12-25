@@ -6,6 +6,8 @@ export { expect };
 export const REPOSITORY = 'https://github.com/AndrianLeah/cathode';
 export const TOUCH = { isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
 export const PHONE = { ...TOUCH, viewport: { width: 390, height: 844 } };
+// For the live room on a machine without a graphics card, as GitHub's: there every pixel of every frame takes time.
+export const SMALL = { viewport: { width: 320, height: 180 } };
 
 // the film's length and how far the seek bar stands in from its box, as site/assets/js/player has them
 const LENGTH = 35.5;

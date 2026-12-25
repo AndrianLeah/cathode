@@ -2,10 +2,10 @@
 import { expect, test } from './landing.mjs';
 import { coloursOf } from './pixels.mjs';
 
-// small, for a machine that has to draw the live room by itself
-test.use({ viewport: { width: 800, height: 450 } });
+// small, for a machine that has to draw the live room by itself, and with a piece of wall that no word covers
+test.use({ viewport: { width: 480, height: 270 } });
 
-const WALL = { x: 340, y: 60, width: 300, height: 50 }; // over the TV, clear of any word
+const WALL = { x: 250, y: 38, width: 130, height: 26 }; // over the TV, clear of any word
 const LIVE = /(^| )live( |$)/;
 const STILL = /(^| )plain( |$)/;
 
@@ -99,7 +99,7 @@ test.describe('drawn live', () => {
   });
 
   test.describe('by a slow device', () => {
-    test.use({ viewport: { width: 480, height: 270 }, deviceScaleFactor: 2 });
+    test.use({ viewport: { width: 160, height: 90 }, deviceScaleFactor: 2 });
 
     test('is drawn coarser in three steps, and then from stills', async ({ page, landing }) => {
       await page.addInitScript(withCard, 'A graphics card');

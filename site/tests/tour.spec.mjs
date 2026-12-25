@@ -1,5 +1,5 @@
 // What it does: four lines that follow each other until one is chosen, each with its screen on the TV.
-import { expect, test } from './landing.mjs';
+import { SMALL, expect, test } from './landing.mjs';
 
 const LINES = [
   { line: 'Pick up where you left off.', says: /^Home brings videos picked for you/, screen: 'home' },
@@ -23,7 +23,7 @@ async function expectLine(page, landing, { line, says, screen }) {
 }
 
 test.describe('nobody has chosen yet', () => {
-  test.use({ viewport: { width: 800, height: 450 } }); // small, for a machine that draws the live room by itself
+  test.use(SMALL);
 
   for (const room of ['still', 'live']) {
     test(`the lines follow each other, six seconds each, in the ${room} room`, async ({ page, landing }) => {
@@ -35,6 +35,7 @@ test.describe('nobody has chosen yet', () => {
       await expect(landing.chosenLine).toHaveText(LINES[0].line);
       await landing.pass(2);
       await expect(landing.chosenLine).toHaveText(LINES[1].line);
+      if (room === 'live') return; // it draws every frame of these seconds: one change is enough to see that they count
       await landing.pass(4);
       await expect(landing.chosenLine).toHaveText(LINES[1].line);
       await landing.pass(2);

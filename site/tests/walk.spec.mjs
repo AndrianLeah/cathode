@@ -1,5 +1,5 @@
 // The walk through the page, from the door to the sofa and back.
-import { PHONE, expect, test } from './landing.mjs';
+import { PHONE, SMALL, expect, test } from './landing.mjs';
 
 const PARTS = [['top', 'on'], ['what', 'on'], ['play', 'on'], ['rest', 'off'], ['install', 'off']];
 
@@ -43,27 +43,31 @@ for (const [part, tv] of PARTS) {
   });
 }
 
-test('a visit weighs less than 2 MB, with everything seen and played', async ({ page, landing }) => {
-  await landing.visit({ room: 'live' }); // the heavier of the two rooms
-  for (let video = 0; video < 6; video++) await landing.next.click();
-  await landing.goTo('what');
-  for (const line of await landing.lines.all()) await line.press('Enter');
-  await landing.goTo('play');
-  await expect(landing.playing).toBeVisible();
-  await landing.press('End');
-  await landing.goTo('rest');
-  await landing.goTo('install');
-  await landing.download.focus();
-  await page.waitForLoadState('networkidle');
+test.describe('in a small window', () => {
+  test.use(SMALL); // every window gets the same files
 
-  // what came over the network: nothing for a file the browser still had
-  const sizes = await page.evaluate(() => performance.getEntries()
-    .filter(({ entryType }) => entryType === 'navigation' || entryType === 'resource')
-    .map(({ transferSize }) => transferSize));
-  expect(sizes.length, 'files').toBeGreaterThan(40);
-  const weight = sizes.reduce((sum, size) => sum + size, 0);
-  expect(weight).toBeGreaterThan(1_000_000);
-  expect(weight).toBeLessThan(2_000_000);
+  test('a visit weighs less than 2 MB, with everything seen and played', async ({ page, landing }) => {
+    await landing.visit({ room: 'live' }); // the heavier of the two rooms
+    for (let video = 0; video < 6; video++) await landing.next.click();
+    await landing.goTo('what');
+    for (const line of await landing.lines.all()) await line.press('Enter');
+    await landing.goTo('play');
+    await expect(landing.playing).toBeVisible();
+    await landing.press('End');
+    await landing.goTo('rest');
+    await landing.goTo('install');
+    await landing.download.focus();
+    await page.waitForLoadState('networkidle');
+
+    // what came over the network: nothing for a file the browser still had
+    const sizes = await page.evaluate(() => performance.getEntries()
+      .filter(({ entryType }) => entryType === 'navigation' || entryType === 'resource')
+      .map(({ transferSize }) => transferSize));
+    expect(sizes.length, 'files').toBeGreaterThan(40);
+    const weight = sizes.reduce((sum, size) => sum + size, 0);
+    expect(weight).toBeGreaterThan(1_000_000);
+    expect(weight).toBeLessThan(2_000_000);
+  });
 });
 
 test.describe('on a phone', () => {
