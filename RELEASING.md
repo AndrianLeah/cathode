@@ -6,8 +6,8 @@ and publishes them as a GitHub release; Cathode finds it and offers to install i
 ## Cut a release
 
 1. `main` is green on CI. CI builds the minified release but does not run it.
-2. Try that build on a device: what R8 breaks at run time shows only there. With the engine built (README), the release
-   key at hand (below) and the new version:
+2. Try that build on a device: what R8 breaks at run time shows only there. With the engine built
+   ([docs/technical.md](docs/technical.md#building)), the release key at hand (below) and the new version:
 
    ```powershell
    .\gradlew :app:assembleRelease "-Pcathode.version=1.0.0"

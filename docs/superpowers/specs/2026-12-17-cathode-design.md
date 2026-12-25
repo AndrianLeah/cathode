@@ -336,7 +336,7 @@ Updates are always the TV's, whoever is signed in. In order:
   "Cancel"; leads to the TV's settings when Android has to allow Cathode to install; and, when the update did not work,
   says that Cathode is as it was, with "Try again".
 - **About:** the pane says the version, the licence and the projects Cathode is built on, with the credit that
-  SponsorBlock's data asks for; `README.md` lists every project with its licence.
+  SponsorBlock's data asks for; `docs/technical.md` lists every project with its licence.
 
 Anything else needs Andrian's approval in the mockups.
 

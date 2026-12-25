@@ -11,7 +11,7 @@ for (const [size, device] of [['on a desktop', {}], ['on a phone', PHONE]]) {
 
     test('every word can be read', async ({ page }) => {
       const sentences = [
-        'The rest of the room can wait.',
+        'Sit down. Press play.',
         'Cathode is a free, open-source app for watching videos on your Android TV, with nothing but the remote.',
         'Pick up where you left off.',
         'Home brings videos picked for you, and a red line on those you started says how far you got.',

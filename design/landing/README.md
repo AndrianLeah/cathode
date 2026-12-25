@@ -7,7 +7,7 @@ The drawing of Cathode's page, and what its pictures are made from. The page is 
 |---|---|
 | `landing.figcraft` | FigCraft: the page's five parts at 1440 and at 390 pixels wide, its components, and every state |
 | `room/` | The room, modelled in Blender, and the scripts that compute its light |
-| `capture.mjs` | Takes the pictures that the page itself makes: the still room, and the picture that links to it show |
+| `capture.mjs` | Takes the pictures that the page itself makes: the still room, and the pictures that links to it and to the repository show |
 | `pictures.py` | Makes every other picture and the two fonts from what the repository already holds |
 
 ## Making them again
@@ -22,5 +22,8 @@ the same that `scripts/compare-pictures.py` takes. The page shows the app only a
 
 `mark.svg` in `site/assets` is the launcher icon of `design/icon` on its black tile, `mark-no-tile.svg` the same beams
 without the tile.
+
+The repository's picture is `docs/images/social-preview.webp`. GitHub takes it only by hand, as a PNG, in the
+repository's Settings, Social preview: `capture.mjs` leaves that one in `build/landing/social-preview.png`.
 
 The whole of `site/` stays under 2 MB (`scripts/check-site.py`).

@@ -284,7 +284,7 @@ header nav {
 .words {
   position: absolute;
   left: var(--side);
-  top: min(12.7vw, 20.6 * var(--svh));
+  top: min(15.8vw, 26.4 * var(--svh));
   width: 39vw;
 }
 h1 {
@@ -571,6 +571,8 @@ footer {
   }
   .remote .sit {
     flex: 1;
+    padding: 0 8px; /* on one line at 320 pixels too */
+    white-space: nowrap;
     background: var(--ivory);
     color: var(--ink);
     font-size: 17px;

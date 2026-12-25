@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Takes the pictures that the page itself makes, into build/landing/: the room lit by the TV (day.png) and by the moon
- * (night.png), which pictures.py turns into the still room, and the page as links to it show it (share.png).
+ * (night.png), which pictures.py turns into the still room, and the page's door as links show it: links to the page
+ * (share.png) and to the repository (social-preview.png).
  *
  * Usage: node design/landing/capture.mjs, then python3 design/landing/pictures.py --captured
  * Needs Chrome, a graphics card, and the packages of site/tests.
@@ -63,13 +64,18 @@ mkdirSync(OUT, { recursive: true });
 const empty = await open('empty', { width: 800, height: 600 });
 for (const light of ['day', 'night']) writeFileSync(`${OUT}${light}.png`, await drawRoom(light)(empty));
 
-// The size every service crops links' pictures to. The links and the remote mean nothing in a picture.
-const page = await open('?room=live', { width: 1200, height: 630 });
-await page.addStyleTag({ content: 'nav, .remote, .get { visibility: hidden }' });
-await page.locator('html.live').waitFor();
-await page.waitForLoadState('networkidle');
-await page.waitForTimeout(1500); // the last pictures reach the canvas
-await page.screenshot({ path: `${OUT}share.png` });
+// The size every service crops links' pictures to, and the one GitHub asks for.
+const LINKS = { share: { width: 1200, height: 630 }, 'social-preview': { width: 1280, height: 640 } };
+for (const [name, size] of Object.entries(LINKS)) {
+  const page = await open('?room=live', size);
+  // the links and the remote mean nothing in a picture
+  await page.addStyleTag({ content: 'nav, .remote, .get { visibility: hidden }' });
+  await page.locator('html.live').waitFor();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1500); // the last pictures reach the canvas
+  await page.screenshot({ path: `${OUT}${name}.png` });
+  await page.close();
+}
 
 await browser.close();
-console.log(`Captured in ${OUT}: day.png, night.png, share.png`);
+console.log(`Captured in ${OUT}: day.png, night.png, ${Object.keys(LINKS).map((name) => `${name}.png`).join(', ')}`);

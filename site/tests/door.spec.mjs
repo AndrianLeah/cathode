@@ -4,7 +4,7 @@ import { REPOSITORY, expect, test } from './landing.mjs';
 test('says what Cathode is, with its Home on the TV', async ({ page, landing }) => {
   await landing.visit();
   await expect(page).toHaveTitle('Cathode: videos on your Android TV');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The rest of the room can wait.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sit down. Press play.');
   await expect(page.locator('#top .lead')).toContainText('app for watching videos on your Android TV');
   await expect(landing.root).toHaveAttribute('data-tv', 'on');
   await expect(landing.nowOn).toHaveText('Home');

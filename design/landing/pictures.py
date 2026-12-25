@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Makes the landing page's pictures and fonts, in site/, from what Cathode's repository already holds.
+"""Makes the landing page's pictures and fonts, in site/, and the repository's own picture, in docs/images/, from what
+Cathode's repository already holds.
 
 Usage: python3 design/landing/pictures.py [--photos] [--screens <folder>] [--fonts] [--captured]
   --photos    what plays on the TV, from design/video-pictures
   --screens   the app's screens, from the drawings' exports (1920 x 1080 PNG, as scripts/compare-pictures.py takes them)
   --fonts     the app's two fonts, with only the letters the page can need
-  --captured  the still room and the links' picture, from what capture.mjs has taken in build/landing
+  --captured  the still room and the links' pictures, from what capture.mjs has taken in build/landing
 Needs Pillow; the fonts need fontTools and brotli.
 """
 import argparse
@@ -60,7 +61,11 @@ LETTERS = "U+0020-007E,U+00A0-017F,U+2013,U+2014,U+2018-201D,U+2022,U+2026,U+20A
 FEATURES = "kern,liga,tnum,mark,mkmk,ccmp,locl"
 
 STILL_ROOM = (1400, 1126)
-SHARED = (1200, 630)
+# What links show: the page, and the repository on GitHub, whose README begins with it too.
+SHARED = {
+    "share": ((1200, 630), ROOT / "site" / "share.webp"),
+    "social-preview": ((1280, 640), ROOT / "docs" / "images" / "social-preview.webp"),
+}
 
 
 def said(path: Path) -> None:
@@ -126,13 +131,14 @@ def make_still_room() -> None:
     said(target)
 
 
-def make_shared_picture() -> None:
-    picture = Image.open(CAPTURED / "share.png").convert("RGB")
-    if picture.size != SHARED:
-        sys.exit(f"share.png is {picture.size}, not {SHARED}")
-    target = ROOT / "site" / "share.webp"
-    picture.save(target, quality=82, method=6)
-    said(target)
+def make_shared_pictures() -> None:
+    for name, (size, target) in SHARED.items():
+        picture = Image.open(CAPTURED / f"{name}.png").convert("RGB")
+        if picture.size != size:
+            sys.exit(f"{name}.png is {picture.size}, not {size}")
+        target.parent.mkdir(exist_ok=True)
+        picture.save(target, quality=82, method=6)
+        said(target)
 
 
 def main() -> None:
@@ -152,7 +158,7 @@ def main() -> None:
         make_fonts()
     if asked.captured:
         make_still_room()
-        make_shared_picture()
+        make_shared_pictures()
 
 
 if __name__ == "__main__":
