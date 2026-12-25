@@ -4,7 +4,7 @@
 import { asset, clamp, toScreen } from '../kit.js';
 import { TV, WALL } from './space.js';
 
-const WIDTH = 1000; // of the pictures, as style.css lays them
+const WIDTH = 1000; // of the pictures, as page.css lays them
 const WARMTH = [1.06, 0.87, 0.7]; // the walls' own colour
 
 /** Sets a style only when it changes, since every change makes the browser draw again. */

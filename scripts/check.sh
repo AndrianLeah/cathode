@@ -28,6 +28,9 @@ python3 scripts/check-tokens.py
 # Its card tones against the colours measured from the mockups' pictures (design/video-pictures/tones.json).
 python3 scripts/check-tones.py
 
+# The landing page: nothing from another site, nothing missing or unused, under 2 MB, its values the design's.
+python3 scripts/check-site.py
+
 # No size or colour written by hand outside the design system.
 scripts/check-values.sh
 
