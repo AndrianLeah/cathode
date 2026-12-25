@@ -144,7 +144,7 @@ lines.forEach((button, i) => {
 });
 
 function moveTour(dt) {
-  if (!tour || !live) return;
+  if (!tour) return;
   lineTime += dt;
   root.style.setProperty('--line-time', clamp(lineTime / LINE_SECONDS));
   if (lineTime > LINE_SECONDS) showLine((line + 1) % lines.length);

@@ -20,6 +20,8 @@ export function createStills({ room, lit, moonlit, screen }) {
   const move = setter(room, 'transform');
   const dye = setter(lit, 'backgroundColor');
   const dim = setter(moonlit, 'opacity');
+  lit.style.visibility = 'hidden';
+  lit.querySelector('img').addEventListener('load', () => { lit.style.visibility = ''; });
   room.querySelectorAll('[data-src]').forEach((picture) => { picture.src = picture.dataset.src; });
 
   /** `box` is where the TV hangs in the window, `colour` the light it gives, `night` how dark the room is, 0 to 1. */
@@ -27,7 +29,7 @@ export function createStills({ room, lit, moonlit, screen }) {
     for (const side of ['left', 'top', 'width', 'height']) screen.style[side] = `${box[side]}px`;
     screen.classList.toggle('off', !tv.on);
     const picture = asset(tv.to.picture.path);
-    if (image.src !== picture) image.src = picture;
+    if (tv.to.picture.bitmap && image.src !== picture) image.src = picture;
 
     const scale = box.width / TV.width;
     const left = box.left - (TV.left - WALL.left) * scale;

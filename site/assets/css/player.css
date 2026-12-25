@@ -105,7 +105,7 @@
 .over {
   pointer-events: none;
 }
-.over :is(button, a, .rail) {
+.here .over :is(button, a, .rail) {
   pointer-events: auto;
 }
 

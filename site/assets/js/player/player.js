@@ -199,7 +199,7 @@ export function createPlayer(root, { isTall, weak }) {
       time: clamp(reach(played, time, dt), 0, LENGTH),
       wave: reach(wave, moving ? 1 + Math.min(1.3, pull * 0.09) : 0, dt),
       phase,
-      handle: reach(handle, dragging ? 1.12 : seeking ? 1 : 0.62, dt),
+      handle: reach(handle, dragging ? 1.12 : seeking || rail.matches(':focus-visible') ? 1 : 0.62, dt),
       scale: clamp(size.width / 1920, 0.5, 1.4),
     });
     pill.textContent = clock(time);
@@ -380,6 +380,8 @@ export function createPlayer(root, { isTall, weak }) {
   }
   for (const event of ['focusin', 'keydown']) strip.addEventListener(event, () => { peek = 4; });
 
+  for (const event of ['focus', 'blur']) rail.addEventListener(event, rest);
+
   let peekTimer = 0;
   rail.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -418,7 +420,7 @@ export function createPlayer(root, { isTall, weak }) {
   skipButton.addEventListener('click', skip);
   part('.comments-button').addEventListener('click', () => {
     if (time >= BESIDE.last) seek(CHAPTERS[2] + 0.4); // too late to stand aside: back to where there is room
-    else commentsByHand = !standsAside();
+    commentsByHand = !standsAside();
     if (isStill()) paint(0);
   });
   part('.captions-button').addEventListener('click', (event) => {
