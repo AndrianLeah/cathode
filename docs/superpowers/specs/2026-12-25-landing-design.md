@@ -170,8 +170,10 @@ Back at the door. The TV is off, on standby; pointing at a download, or focusing
 | A screen reader | Headings for every part, the controls named, the film described in one sentence, no text that is only a picture |
 | A TV's browser (960 × 540) | The whole page fits, and Install is two presses away from the top |
 
-Measured on the draft, on a desktop with an RX 7800 XT: 168 frames a second with the card. Without it, 170 at the door and
-23 while the film plays at 1440, 62 at a phone's size. A real phone and a real TV have not been tried yet.
+Measured on the finished page, on a desktop with an RX 7800 XT: 167 to 170 frames a second in every part, at 1440 × 900
+with two pixels to a point and at 1920 × 950. The first walk down had two frames over 16.7 ms in a thousand, 69 ms at
+worst. Without the card the draft gave 170 at the door and 23 while the film plays at 1440, 62 at a phone's size. A real
+phone and a real TV have not been tried yet.
 
 ## How it is built
 
