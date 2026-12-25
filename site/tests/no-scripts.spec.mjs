@@ -23,7 +23,7 @@ for (const [size, device] of [['on a desktop', {}], ['on a phone', PHONE]]) {
         'Each one keeps its own settings.',
         'And the rest.',
         'It works without signing in.',
-        'Once linked, your phone can cast to it and wake the TV.',
+        'Once linked, your phone can cast and wake the TV.',
         'Captions, quality and speed change while it plays.',
         'Updates install when you say so.',
         'All of it is open source, for anyone to read or change.',

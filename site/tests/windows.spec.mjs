@@ -97,6 +97,22 @@ for (const { width, height, ...device } of WINDOWS) {
   });
 }
 
+for (const [width, height] of [[1920, 950], [1440, 900], [1024, 768], [960, 540], [844, 390]]) {
+  test(`the list ends before the TV begins, ${width} by ${height}`, async ({ page, landing }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await landing.visit();
+    await landing.goTo('rest');
+    const tv = await landing.stillTV.boundingBox();
+    const ends = await page.locator('.also li').evaluateAll((lines) => lines.map((line) => {
+      const words = document.createRange();
+      words.selectNodeContents(line);
+      return [line.textContent, Math.max(...[...words.getClientRects()].map(({ right }) => right))];
+    }));
+    for (const [line, end] of ends) expect.soft(tv.x - end, line).toBeGreaterThan(20);
+  });
+}
+
 test('a phone held sideways keeps the words clear of its camera', async ({ page, landing }) => {
   await page.setViewportSize({ width: 852, height: 393 });
   const device = await page.context().newCDPSession(page);
