@@ -28,10 +28,11 @@ class VersionTest {
         assertEquals("1.0.1", Version.parse("1.0.1")!!.shown)
     }
 
-    /** Only plain vX.Y.Z tags are versions; anything else is never offered. */
+    /** Only plain vX.Y.Z tags are versions; anything else is never offered, and a build named so is offered nothing. */
     @Test
     fun oddTagsAreNotVersions() {
-        for (text in listOf("v0.4", "v0.4.0-rc1", "v0.100.0", "0.0.100", "latest", "", "999999.0.0", "99999999999.0.0")) {
+        val tooHigh = listOf("v0.100.0", "0.0.100", "999999.0.0", "99999999999.0.0")
+        for (text in listOf("v0.4", "v0.4.0-rc1", "0.1.0-dev", "latest", "") + tooHigh) {
             assertNull(Version.parse(text), text)
         }
     }

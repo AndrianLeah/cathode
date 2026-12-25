@@ -20,18 +20,9 @@ import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 
-/** The version name of the APK that runs: "1.0.0" from a release's tag v1.0.0. */
+/** The version name of the APK that runs: "1.0.0" from a release's tag v1.0.0, "0.1.0-dev" when no tag gave it one. */
 internal fun installedVersionName(context: Context): String =
     context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-
-/** What a build is that no tag gave a version (app/build.gradle.kts). */
-private val OWN_BUILD = Version(0, 1, 0)
-
-/**
- * The release that [name] is; null for a build of one's own. No release installs over that, whose key is another: it
- * would be offered every day, in vain, and over the pages that the scripts look at.
- */
-internal fun releasedVersion(name: String): Version? = Version.parse(name)?.takeIf { it != OWN_BUILD }
 
 /** Newer versions: the project's latest release against the version this APK was built as. */
 @Module
@@ -47,7 +38,10 @@ internal object UpdateModule {
             // In the cache: Android may take it back, and each start deletes what an earlier run left.
             downloader = ApkDownloader(http, File(context.cacheDir, "update")),
             installer = UpdateInstaller(context) { it is MainActivity },
-            installed = releasedVersion(name),
+            // Null for a build of one's own, whose name is no version (app/build.gradle.kts). No release installs
+            // over that, whose key is another: it would be offered every day, in vain, and over the pages that the
+            // scripts look at.
+            installed = Version.parse(name),
             kept = context.getSharedPreferences("updates", Context.MODE_PRIVATE),
             scope = MainScope(),
             clock = System::currentTimeMillis,
