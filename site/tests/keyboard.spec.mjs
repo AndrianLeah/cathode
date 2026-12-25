@@ -57,7 +57,7 @@ test.describe('the focus', () => {
 test('a screen reader finds a heading for each part, and the film told in words', async ({ page, landing }) => {
   await landing.visit();
   await expect(page.getByRole('heading')).toHaveText([
-    'The rest of the room can wait.', 'What it does', 'Play it', 'And the rest.', 'Put it on your TV.',
+    'Sit down. Press play.', 'What it does', 'Play it', 'And the rest.', 'Put it on your TV.',
   ]);
   await expect(page.locator('#play').getByRole('paragraph').first()).toHaveText(/^A short silent film in Cathode's own player\./);
   await expect(page.getByRole('group', { name: 'Player' })).toHaveCount(1);

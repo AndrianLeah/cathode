@@ -86,7 +86,8 @@ The words are in English and final unless Andrian changes them. Sizes, colours a
 ### 1. At the door
 
 - **Header:** the mark and "Cathode"; What it does, Play it, Install, Source. On a phone, only Install.
-- **"The rest of the room can wait."**
+- **"Sit down. Press play."**, on two lines (Andrian, 2026-12-25). It was "The rest of the room can wait.", which had to be
+  explained: it never said that there is something to watch.
 - "Cathode is a free, open-source app for watching videos on your Android TV, with nothing but the remote."
 - **Get Cathode** goes to Install. On a phone the header's Install does that job, and the large button is Sit down.
 - **The TV** switches on as Cathode does, a point, a line, a picture, and shows Home. It then goes by itself through five
