@@ -10,15 +10,16 @@ val releaseAbis = (findProperty("cathode.abis") as String? ?: "arm64-v8a,armeabi
 // Splits apply to every variant, so they are on only when a release is built: the debug APK stays one file for
 // every ABI, app-debug.apk, which the emulator and scripts/smoke.sh install.
 val buildingRelease = gradle.startParameter.taskNames.any { it.contains("Release") }
-// A release's tag gives the version (-Pcathode.version=1.0.0 from the tag v1.0.0); other builds are 0.1.0.
-val cathodeVersion = providers.gradleProperty("cathode.version").getOrElse("0.1.0")
+// A release's tag gives the version (-Pcathode.version=1.0.0 from the tag v1.0.0). A build of one's own has a name that
+// is no version, by which Cathode knows that no release installs over it (di/UpdateModule.kt).
+val releaseVersion = providers.gradleProperty("cathode.version").orNull
 val releaseKey = releaseKey(providers, rootProject.layout.projectDirectory.file("signing.properties"))
 
 android {
     defaultConfig {
         applicationId = "io.github.andrianleah.cathode"
-        versionCode = versionCodeOf(cathodeVersion)
-        versionName = cathodeVersion
+        versionCode = versionCodeOf(releaseVersion ?: "0.1.0")
+        versionName = releaseVersion ?: "0.1.0-dev"
     }
     splits {
         abi {
