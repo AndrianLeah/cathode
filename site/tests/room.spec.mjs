@@ -32,13 +32,14 @@ function savingData() {
   Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
 }
 
-/** The film shows a picture, and plays. */
+/** The film shows a picture, and plays. Its words and controls are bright too, so they are left out. */
 async function expectTheFilm(page, landing) {
   await landing.goTo('play');
   await expect(landing.playing).toBeVisible();
   await expect(landing.clock).not.toHaveText('0:00');
   await landing.play.click();
   await landing.seek(3);
+  await page.locator('.player .over').evaluate((over) => { over.style.opacity = '0'; });
   const [picture] = await coloursOf(page, await page.locator('.glass').boundingBox());
   expect(sum(picture), 'the light of the film').toBeGreaterThan(0.1);
 }
@@ -84,6 +85,17 @@ test.describe('drawn live', () => {
     await landing.visit({ room: 'live' });
     await expect(landing.root).toHaveClass(STILL);
     await expect(landing.stillTV).toBeVisible();
+  });
+
+  test('gives way to stills at once for a visitor who asks for less motion too', async ({ page, landing }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await landing.visit({ room: 'live' });
+    await expect(landing.root).toHaveClass(LIVE);
+    await page.locator('.room').evaluate((canvas) => {
+      canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
+    });
+    await expect(landing.stillTV).toBeVisible();
+    await expect.poll(async () => sum((await coloursOf(page, WALL))[0]), 'the TV lights the wall').toBeGreaterThan(0.1);
   });
 
   test.describe('by a slow device', () => {

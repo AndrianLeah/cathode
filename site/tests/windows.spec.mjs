@@ -8,6 +8,7 @@ const WINDOWS = [
   { width: 844, height: 390, ...TOUCH },
   { width: 768, height: 1024, ...TOUCH },
   { width: 390, height: 844, ...TOUCH },
+  { width: 375, height: 553, ...TOUCH }, // the smallest iPhone, with its browser's bars
   { width: 320, height: 640, ...TOUCH },
 ];
 const PARTS = ['top', 'what', 'play', 'rest', 'install'];
@@ -31,6 +32,22 @@ for (const { width, height, ...device } of WINDOWS) {
           return found;
         }, part);
         expect.soft(outside, part).toEqual([]);
+      }
+    });
+
+    test('no part cuts off its words', async ({ page, landing }) => {
+      const cut = () => page.evaluate(() => [...document.querySelectorAll('.view')].flatMap((view) => {
+        const { top, bottom } = view.getBoundingClientRect();
+        return [...view.querySelectorAll(':is(a, button, h1, h2, p, li):not(.tv-button)')]
+          .filter((element) => element.checkVisibility() && !element.closest('.for-readers'))
+          .map((element) => [element.textContent.trim() || element.className, element.getBoundingClientRect()])
+          .filter(([, box]) => box.top < top - 1 || box.bottom > bottom + 1)
+          .map(([name]) => name);
+      }));
+      expect(await cut()).toEqual([]);
+      for (const line of await landing.lines.all()) {
+        await line.click();
+        expect.soft(await cut(), await line.textContent()).toEqual([]);
       }
     });
 
@@ -79,6 +96,16 @@ for (const { width, height, ...device } of WINDOWS) {
     });
   });
 }
+
+test('a phone held sideways keeps the words clear of its camera', async ({ page, landing }) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  const device = await page.context().newCDPSession(page);
+  await device.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 59, right: 59, bottom: 21 } });
+  await landing.visit();
+  for (const words of ['header', '.words', '.tour', '#rest h2', '.steps', 'footer']) {
+    expect.soft((await page.locator(words).boundingBox()).x, words).toBeGreaterThanOrEqual(59);
+  }
+});
 
 test.describe("a TV's browser", () => {
   test.use({ viewport: { width: 960, height: 540 } });

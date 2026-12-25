@@ -56,6 +56,17 @@ test('the links jump, and the TV shows what each part is about', async ({ page, 
   await expect(landing.root).toHaveAttribute('data-tv', 'on');
 });
 
+test('asking for it while the page is open stops what moves', async ({ page, landing }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await landing.visit();
+  await landing.goTo('play');
+  await expect(landing.playing).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(landing.play).toHaveAccessibleName('Play');
+  await landing.play.click();
+  await expect(landing.playing).toBeVisible();
+});
+
 test('the live room is there too, and still', async ({ page, landing }) => {
   await landing.visit({ room: 'live' });
   await expect(landing.root).toHaveClass(/(^| )live( |$)/);

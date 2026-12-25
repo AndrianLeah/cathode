@@ -69,6 +69,9 @@ function createLanding(page) {
       requestAnimationFrame(() => requestAnimationFrame(then));
     })),
 
+    /** The colour the TV gives the walls. With less motion it is there at once, and nothing changes it but the TV. */
+    wallColour: () => landing.walls.evaluate((walls) => getComputedStyle(walls).backgroundColor),
+
     /** Is at a part of the page at once, as a jump of the scroll bar. */
     async goTo(part) {
       await page.locator(`#${part}`).evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));

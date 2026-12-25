@@ -15,7 +15,7 @@ The drawing of Cathode's page, and what its pictures are made from. The page is 
     python3 design/landing/pictures.py --photos                 # after a change in design/video-pictures
     python3 design/landing/pictures.py --screens <drawings>     # after a change in the app's drawings
     python3 design/landing/pictures.py --fonts                  # after a change of the app's fonts
-    node design/landing/capture.mjs && python3 design/landing/pictures.py --captured    # after a change of the room
+    node design/landing/capture.mjs && python3 design/landing/pictures.py --captured    # after a change of the room, of Home, or of the words at the door
 
 `<drawings>` is a folder with the exports of `design/cathode.figcraft`, 1920 × 1080 PNG files named as their frames are,
 the same that `scripts/compare-pictures.py` takes. The page shows the app only as it is drawn there, never redrawn.

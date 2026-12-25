@@ -14,9 +14,15 @@ export const smooth = (t) => {
 /** Light to the value a screen shows it with, both 0 to 1. */
 export const toScreen = (light) => (light <= 0.0031308 ? light * 12.92 : 1.055 * light ** (1 / 2.4) - 0.055);
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const LESS_MOTION = '(prefers-reduced-motion: reduce)';
+const calm = matchMedia(LESS_MOTION);
 /** True while the visitor asks for no motion: things stand where they end up, and nothing starts by itself. */
 export const isStill = () => calm.matches;
+/**
+ * Calls `then` when the visitor changes that while the page is open. It listens on a query of its own: Chrome says nothing
+ * of a change on one that has been read since, and isStill() is read all the time.
+ */
+export const onStill = (then) => matchMedia(LESS_MOTION).addEventListener('change', then);
 
 /** The names the scripts put on the page. They are in index.html, with all the other words. */
 export const words = JSON.parse(find('#words').textContent);

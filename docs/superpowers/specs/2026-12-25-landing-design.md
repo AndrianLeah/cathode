@@ -75,7 +75,7 @@ from; the draft is not in git.
 **Which file the button gives**
 
 1. **`cathode-armeabi-v7a.apk`, with the 64-bit one beside it (chosen).** It runs on every TV Cathode supports, so the big
-   button is never wrong. The line under it sends a Shield to the better file.
+   button is never wrong. The line under it sends a Shield Pro to the better file.
 2. **Two equal buttons.** Asks a question many people cannot answer.
 3. **Guess from the visitor's device.** Most visitors are not on the TV they will install it on.
 
@@ -89,7 +89,7 @@ The words are in English and final unless Andrian changes them. Sizes, colours a
 - **"The rest of the room can wait."**
 - "Cathode is a free, open-source app for watching videos on your Android TV, with nothing but the remote."
 - **Get Cathode** goes to Install. On a phone the header's Install does that job, and the large button is Sit down.
-- **The TV** switches on as Cathode does, a point, a line, a picture, and shows Home. It then goes by itself through four
+- **The TV** switches on as Cathode does, a point, a line, a picture, and shows Home. It then goes by itself through five
   invented videos, each colouring the room, until the visitor takes over.
 - **Its remote,** bottom right: what is on, **Sit down** (to the player), previous, next, power. With the TV focused, left
   and right change what is on. Power off leaves the room in moonlight.
@@ -100,7 +100,7 @@ The camera steps closer. Four lines; the chosen one is large with its sentence u
 
 | Line | Sentence | Screen |
 |---|---|---|
-| Pick up where you left off. | Home opens on the videos you were watching, then what is new and what is live. | Home |
+| Pick up where you left off. | Home brings videos picked for you, and a red line on those you started says how far you got. | Home |
 | A red dot means something new. | Your channels stand in one column. The ones with new videos have a dot. | Subscriptions |
 | Type it, or say it. | Cathode has its own keyboard, laid out for a remote, and it takes your voice too. | Search |
 | One sofa, many accounts. | Each one keeps its own settings. | Accounts |
@@ -117,7 +117,7 @@ at the top, the captions stand under it, and the controls are at the bottom.
 | The remote | Left. Right. OK. / The remote is all you need. |
 | Beside the video | Comments stand beside it. / So do captions, quality and speed. Then: So does the live chat. / And the video never stops. |
 | The skip button | Here comes the best part. Then, over a marked part with **Skip**: This is not it. / Viewers marked this part, so you can skip it. Then: There it is. / Cathode can also skip by itself. |
-| Lights out | It speaks 15 languages. (going through all of them) Then: And black is black. / Pure black, for OLED screens. |
+| Lights out | It speaks 15 languages. (said in seven of them, one after the other) Then: And black is black. / Pure black, for OLED screens. |
 
 - **Every control works:** play and pause, previous and next chapter, the seek bar with its chapters and their pictures,
   comments, captions, Skip. They look and move as the app's do.
@@ -129,7 +129,7 @@ at the top, the captions stand under it, and the controls are at the bottom.
 The TV is off and the moon draws the window on the wall. **"And the rest."**
 
 - It works without signing in.
-- Your phone can cast to it, and wake the TV first.
+- Once linked, your phone can cast to it and wake the TV.
 - Captions, quality and speed change while it plays.
 - Updates install when you say so.
 - All of it is open source, for anyone to read or change. (a link to the repository)
@@ -140,9 +140,10 @@ Back at the door. The TV is off, on standby; pointing at a download, or focusing
 
 - **"Put it on your TV."** Free, for Android TV 8 or later.
 - **Download APK** gives `releases/latest/download/cathode-armeabi-v7a.apk`.
-- "NVIDIA Shield, or another 64-bit TV? Take the 64-bit APK." gives `cathode-arm64-v8a.apk` from the same place.
-- 1. "Open andrianleah.github.io/cathode in the TV's browser and download it." 2. "Open the file. Android asks once to let
-  the browser install apps: allow it."
+- "NVIDIA Shield Pro, or another 64-bit TV? Take the 64-bit APK. If it doesn't install, take the first one." gives
+  `cathode-arm64-v8a.apk` from the same place. The Shield of 2019 that isn't the Pro has a 32-bit Android.
+- 1. "In a browser from the TV's app store, open andrianleah.github.io/cathode and download it." Android TV often comes
+  without one. 2. "Open the file. Android asks once to let the browser install apps: allow it."
 - "With a computer instead? Install it with adb." goes to the README's Installing.
 - **Footer:** "Unofficial. Built on SmartTube's engine.", GPL-3.0, Source.
 
@@ -161,11 +162,11 @@ Back at the door. The TV is off, on standby; pointing at a download, or focusing
 
 | Visitor | What they get |
 |---|---|
-| A graphics card | The live room. If it falls behind, the room is drawn coarser, in three steps, and then as below |
+| A graphics card | The live room. If it falls behind, the room is drawn coarser, in three steps, and then as below. A screen that shows only 24 or 30 frames a second is not a slow card: it keeps the fine room |
 | No graphics card, or saving data | Two still pictures of the room, tinted with the colour of what is on. The film and every control still work |
 | Reduced motion | The camera jumps from place to place, the film waits for play, nothing moves on by itself |
-| No scripts | Black page, all the words, Home and the player as pictures with the TV's border, the downloads |
-| Keyboard or remote | Everything in reading order, a white focus ring. The arrow keys scroll the page unless a control that uses them has the focus |
+| No scripts, or a browser from before autumn 2022 | Black page, all the words, Home and the player as pictures with the TV's border, the downloads |
+| Keyboard or remote | Everything in reading order, a white focus ring. The arrow keys scroll the page unless a control that uses them has the focus, and past the last line of What it does they scroll it again |
 | A screen reader | Headings for every part, the controls named, the film described in one sentence, no text that is only a picture |
 | A TV's browser (960 × 540) | The whole page fits, and Install is two presses away from the top |
 

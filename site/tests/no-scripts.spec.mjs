@@ -14,7 +14,7 @@ for (const [size, device] of [['on a desktop', {}], ['on a phone', PHONE]]) {
         'The rest of the room can wait.',
         'Cathode is a free, open-source app for watching videos on your Android TV, with nothing but the remote.',
         'Pick up where you left off.',
-        'Home opens on the videos you were watching, then what is new and what is live.',
+        'Home brings videos picked for you, and a red line on those you started says how far you got.',
         'A red dot means something new.',
         'Your channels stand in one column. The ones with new videos have a dot.',
         'Type it, or say it.',
@@ -23,13 +23,13 @@ for (const [size, device] of [['on a desktop', {}], ['on a phone', PHONE]]) {
         'Each one keeps its own settings.',
         'And the rest.',
         'It works without signing in.',
-        'Your phone can cast to it, and wake the TV first.',
+        'Once linked, your phone can cast to it and wake the TV.',
         'Captions, quality and speed change while it plays.',
         'Updates install when you say so.',
         'All of it is open source, for anyone to read or change.',
         'Put it on your TV.',
         'Free, for Android TV 8 or later.',
-        "Open andrianleah.github.io/cathode in the TV's browser and download it.",
+        "In a browser from the TV's app store, open andrianleah.github.io/cathode and download it.",
         'Open the file. Android asks once to let the browser install apps: allow it.',
         "Unofficial. Built on SmartTube's engine.",
       ];
@@ -52,6 +52,12 @@ for (const [size, device] of [['on a desktop', {}], ['on a phone', PHONE]]) {
         const link = page.getByRole('link', { name });
         await expect(link).toBeVisible();
         await expect(link).toHaveAttribute('href', `${REPOSITORY}/releases/latest/download/cathode-${file}.apk`);
+      }
+    });
+
+    test('the words keep clear of the edge of the window', async ({ page }) => {
+      for (const words of ['.words', '.tour', '#rest h2', '.steps', 'footer']) {
+        expect.soft((await page.locator(words).boundingBox()).x, words).toBeGreaterThanOrEqual(20);
       }
     });
 

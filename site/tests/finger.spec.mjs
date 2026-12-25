@@ -52,6 +52,42 @@ test('moves the film with a touch of the bar, and by dragging it', async ({ page
   await expect(landing.clock).toHaveText('0:10');
 });
 
+/** Moves a finger over the page, a step for each frame. */
+async function swipe(page, from, by) {
+  const finger = await page.context().newCDPSession(page);
+  const put = (type, ...touchPoints) => finger.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await put('touchStart', from);
+  for (let step = 1; step <= 10; step++) {
+    await put('touchMove', { x: from.x + (by.x ?? 0) * step / 10, y: from.y + (by.y ?? 0) * step / 10 });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+  }
+  await put('touchEnd');
+}
+
+test('scrolling the page with a finger that lands on the bar leaves the film where it was', async ({ page, landing }) => {
+  await landing.visit();
+  await landing.sitDownAndPause();
+  await landing.press('PageDown');
+  await expect(landing.clock).toHaveText('0:05');
+  const at = await landing.scrolled();
+  await swipe(page, await landing.pointOf(30), { y: -300 });
+  await expect.poll(landing.scrolled).toBeGreaterThan(at + 100);
+  await expect(landing.clock).toHaveText('0:05');
+});
+
+test('a swipe over "Up next" brings its last card in', async ({ page, landing }) => {
+  await landing.visit();
+  await landing.goTo('play');
+  await landing.press('End');
+  await expect(landing.upNext).toBeVisible();
+  await expect(landing.upNext.locator('.card').last()).toHaveCSS('opacity', '1');
+  const last = landing.upNext.getByRole('button', { name: 'Watch this again' });
+  await expect(last).not.toBeInViewport({ ratio: 0.5 });
+  const { x, y, width, height } = await landing.upNext.locator('.card').nth(1).boundingBox();
+  await swipe(page, { x: x + width / 2, y: y + height / 2 }, { x: -260 });
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+});
+
 test('has something large enough to touch everywhere', async ({ page, landing }) => {
   await landing.visit();
   const small = await page.locator('a, button, [role="slider"]').evaluateAll((all) => all

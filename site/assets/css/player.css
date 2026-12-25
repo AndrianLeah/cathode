@@ -105,7 +105,7 @@
 .over {
   pointer-events: none;
 }
-.here .over :is(button, a, .rail) {
+.here .over :is(button, a, .rail, .cards) {
   pointer-events: auto;
 }
 
@@ -706,6 +706,9 @@
   }
   .cards {
     gap: 14px;
+    overflow: auto hidden; /* the third stands outside: a finger brings it in */
+    padding-right: var(--margin);
+    scrollbar-width: none;
   }
   .card {
     width: 38cqw;

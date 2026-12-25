@@ -44,10 +44,11 @@ test('the arrow keys scroll the page', async ({ page, landing }) => {
 });
 
 test.describe('the remote', () => {
-  test('changes what is on, and with it the colour of the room', async ({ landing }) => {
+  test('changes what is on, and with it the colour of the room', async ({ page, landing }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await landing.visit();
     const picture = landing.stillTV.locator('img');
-    const atHome = await landing.walls.evaluate((walls) => getComputedStyle(walls).backgroundColor);
+    const atHome = await landing.wallColour();
 
     await landing.previous.click();
     await expect(landing.nowOn).toHaveText('Rain all night');

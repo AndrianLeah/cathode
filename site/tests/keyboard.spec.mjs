@@ -4,7 +4,7 @@ import { pixelsOfFocus } from './pixels.mjs';
 
 const DOOR = [
   'Cathode', 'What it does', 'Play it', 'Install', 'Source', 'Get Cathode',
-  'The TV, showing Home. The arrow keys change what is on.', 'Sit down', 'Previous video', 'Next video', 'Power',
+  'The TV, showing Home. Press to sit down at the player; the arrow keys change what is on.', 'Sit down', 'Previous video', 'Next video', 'Power',
 ];
 const TOUR = ['Pick up where you left off.', 'A red dot means something new.', 'Type it, or say it.', 'One sofa, many accounts.'];
 const PLAYER = ['Seek', 'Previous chapter', 'Play', 'Next chapter', 'Comments', 'Captions'];
@@ -61,6 +61,9 @@ test('a screen reader finds a heading for each part, and the film told in words'
   ]);
   await expect(page.locator('#play').getByRole('paragraph').first()).toHaveText(/^A short silent film in Cathode's own player\./);
   await expect(page.getByRole('group', { name: 'Player' })).toHaveCount(1);
+  // what the TV puts on by itself is not read aloud, only what the visitor puts on
+  await expect(page.locator('.remote p')).toHaveAttribute('aria-live', 'off');
+  await landing.next.click();
   await expect(page.locator('.remote p')).toHaveAttribute('aria-live', 'polite');
   // every picture is only decoration: what it shows is in the words
   await expect(page.getByRole('img')).toHaveCount(0);

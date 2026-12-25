@@ -22,7 +22,7 @@
 .photo {
   position: absolute;
   left: 42vw;
-  top: 33svh;
+  top: calc(33 * var(--svh));
   width: 44.4vw;
   height: auto;
   box-sizing: content-box;
@@ -32,12 +32,12 @@
 #play .photo {
   position: static;
   margin: 0 auto;
-  width: min(80vw, 150svh);
+  width: min(80vw, 150 * var(--svh));
 }
 @media (max-aspect-ratio: 13/10) {
   .photo {
     left: 0;
-    top: max(400px, 48svh);
+    top: max(400px, 48 * var(--svh));
     width: calc(100vw - 1.1vw);
   }
   #play .photo {

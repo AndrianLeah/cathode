@@ -43,6 +43,19 @@ for (const file of ['download', 'download64']) {
   });
 }
 
+test('the TV wakes with Home also when the focus gets to a download from the part before', async ({ page, landing }) => {
+  await landing.visit();
+  await landing.goTo('play');
+  await expect(landing.playing).toBeVisible();
+  await landing.goTo('rest');
+  await page.getByRole('link', { name: 'read or change' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(landing.download).toBeFocused();
+  await expect(landing.root).toHaveAttribute('data-part', 'install');
+  await expect(landing.root).toHaveAttribute('data-tv', 'on');
+  await expect(landing.stillTV.locator('img')).toHaveAttribute('src', /screens\/home\.webp$/);
+});
+
 test('the TV turns on and off when it is pressed', async ({ landing }) => {
   await landing.visit({ at: 'install' });
   await expect(landing.installTV).toHaveAccessibleName('Turn the TV on');

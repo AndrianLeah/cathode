@@ -30,15 +30,22 @@
   --display: "Bricolage Grotesque", system-ui, sans-serif;
   --sans: "Google Sans Flex", system-ui, sans-serif;
 
-  --side: clamp(20px, 3.9vw, 88px);
-  --size-hero: min(6.75vw, 12.6svh);
-  --size-title: min(5.6vw, 10.4svh);
-  --size-line: min(3.5vw, 6.4svh);
+  --svh: 1vh;
+  --tv-foot: 0px; /* where the TV's border ends in a part of the page: main.js measures it */
+  --side: max(clamp(20px, 3.9vw, 88px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --size-hero: min(6.75vw, 12.6 * var(--svh));
+  --size-title: min(5.6vw, 10.4 * var(--svh));
+  --size-line: min(3.5vw, 6.4 * var(--svh));
   --size-lead: clamp(17px, 1.42vw, 26px);
   --size-body: clamp(16px, 1.18vw, 21px);
 
   /* the app's spring, stiffness 380 and damping 0.8, as a curve */
   --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+}
+@supports (height: 1svh) {
+  :root {
+    --svh: 1svh; /* of the window while a phone's bars show; a browser before 2022 has only vh */
+  }
 }
 
 *,
@@ -123,6 +130,7 @@ button {
   inset: 0;
   z-index: 0;
   width: 100%;
+  height: 100vh;
   height: 100lvh;
   opacity: 0;
   transition: opacity 0.6s;
@@ -194,7 +202,7 @@ section {
 }
 .view {
   position: relative;
-  min-height: 100svh;
+  min-height: calc(100 * var(--svh));
   overflow: clip;
 }
 .lead {
@@ -249,7 +257,7 @@ header {
   position: absolute;
   left: var(--side);
   right: var(--side);
-  top: min(4.4vw, 6.6svh);
+  top: min(4.4vw, 6.6 * var(--svh));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -276,7 +284,7 @@ header nav {
 .words {
   position: absolute;
   left: var(--side);
-  top: min(12.7vw, 20.6svh);
+  top: min(12.7vw, 20.6 * var(--svh));
   width: 39vw;
 }
 h1 {
@@ -285,10 +293,10 @@ h1 {
 }
 .words .lead {
   max-width: 32vw;
-  margin-top: min(2vw, 3.4svh);
+  margin-top: min(2vw, 3.4 * var(--svh));
 }
 .words .get {
-  margin-top: min(2.8vw, 4.6svh);
+  margin-top: min(2.8vw, 4.6 * var(--svh));
 }
 
 .remote {
@@ -390,7 +398,7 @@ h1 {
   left: var(--side);
   top: 50%;
   display: grid;
-  gap: min(1.5vw, 2.6svh);
+  gap: min(1.5vw, 2.6 * var(--svh));
   width: 31vw;
   transform: translateY(-50%);
 }
@@ -444,7 +452,7 @@ h1 {
 /* ---- on the sofa: the player stays while the page passes; its styles are in player.css ---- */
 
 #play {
-  height: 170svh;
+  height: calc(170 * var(--svh));
 }
 
 /* ---- the lights are out ---- */
@@ -453,7 +461,7 @@ h1 {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: max(80px, 10svh) var(--side);
+  padding: max(80px, 10 * var(--svh)) var(--side);
 }
 #rest h2,
 #install h2 {
@@ -463,8 +471,8 @@ h1 {
 .also {
   display: grid;
   gap: 0.42em;
-  margin-top: min(3vw, 5svh);
-  font: 600 min(2.35vw, 4.4svh) / 1.22 var(--sans);
+  margin-top: min(3vw, 5 * var(--svh));
+  font: 600 min(2.35vw, 4.4 * var(--svh)) / 1.22 var(--sans);
   letter-spacing: -0.015em;
 }
 .also li {
@@ -526,14 +534,14 @@ footer {
 
 @media (max-aspect-ratio: 13/10) {
   :root {
-    --size-hero: min(13.4vw, 11svh);
-    --size-title: min(12.4vw, 8svh);
-    --size-line: min(9vw, 5.4svh);
+    --size-hero: min(13.4vw, 11 * var(--svh));
+    --size-title: min(12.4vw, 8 * var(--svh));
+    --size-line: min(9vw, 5.4 * var(--svh));
     --size-lead: clamp(17px, 2.6vw, 24px);
   }
 
   header {
-    top: max(14px, 1.6svh);
+    top: max(14px, 1.6 * var(--svh));
   }
   header nav {
     position: static;
@@ -543,7 +551,7 @@ footer {
     display: none;
   }
   .words {
-    top: max(72px, 9.4svh);
+    top: max(72px, 9.4 * var(--svh));
     right: var(--side);
     width: auto;
   }
@@ -569,9 +577,12 @@ footer {
     font-weight: 700;
   }
 
+  /* in the flow, so that the part grows where a small phone has no room for all of it */
+  #what .view {
+    padding: calc(var(--tv-foot) + 34px) var(--side) 24px;
+  }
   .tour {
-    right: var(--side);
-    top: calc(var(--tv-foot) + 34px);
+    position: static;
     gap: 12px;
     width: auto;
     transform: none;
@@ -674,7 +685,7 @@ footer {
     padding-bottom: 64px;
   }
   .steps {
-    width: 36vw;
+    width: calc(39.9vw - var(--side)); /* clear of the TV also beside the phone's camera */
   }
 }
 

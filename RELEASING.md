@@ -18,7 +18,7 @@ and publishes them as a GitHub release; Cathode finds it and offers to install i
 
    ```sh
    source scripts/lib.sh
-   install_apk <address>:5555 app/build/outputs/apk/release/app-arm64-v8a-release.apk
+   install_apk <address>:5555 app/build/outputs/apk/release/app-armeabi-v7a-release.apk
    ```
 3. Write what is new in a file, say `notes.txt`, as lines that start with `- `. The update question shows the first six.
 

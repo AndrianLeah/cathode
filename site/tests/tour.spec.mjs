@@ -2,7 +2,7 @@
 import { expect, test } from './landing.mjs';
 
 const LINES = [
-  { line: 'Pick up where you left off.', says: /^Home opens on the videos/, screen: 'home' },
+  { line: 'Pick up where you left off.', says: /^Home brings videos picked for you/, screen: 'home' },
   { line: 'A red dot means something new.', says: /^Your channels stand in one column/, screen: 'subscriptions' },
   { line: 'Type it, or say it.', says: /^Cathode has its own keyboard/, screen: 'search' },
   { line: 'One sofa, many accounts.', says: /^Each one keeps its own settings/, screen: 'accounts' },
@@ -75,10 +75,22 @@ test('the up and down keys go from line to line, and the page stays where it is'
   await landing.goTo('what');
   const at = await landing.scrolled();
   await landing.lines.first().focus();
-  for (const [key, index] of [['ArrowDown', 1], ['ArrowDown', 2], ['ArrowUp', 1], ['ArrowUp', 0], ['ArrowUp', 0]]) {
+  for (const [key, index] of [['ArrowDown', 1], ['ArrowDown', 2], ['ArrowUp', 1], ['ArrowUp', 0]]) {
     await page.keyboard.press(key);
     await expect(landing.lines.nth(index)).toBeFocused();
     await expectLine(page, landing, LINES[index]);
   }
   expect(await landing.scrolled()).toBe(at);
 });
+
+for (const [key, end] of [['ArrowUp', 'first'], ['ArrowDown', 'last']]) {
+  test(`${key} on the ${end} line scrolls the page, as anywhere else`, async ({ page, landing }) => {
+    await landing.visit();
+    await landing.goTo('what');
+    await settled(page);
+    const at = await landing.scrolled();
+    await landing.lines[end]().click();
+    await page.keyboard.press(key);
+    await expect.poll(async () => Math.sign(await landing.scrolled() - at)).toBe(key === 'ArrowUp' ? -1 : 1);
+  });
+}

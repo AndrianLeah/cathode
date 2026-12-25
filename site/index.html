@@ -38,7 +38,7 @@
     "Rain all night"
   ],
   "chapters": ["The remote", "Beside the video", "The skip button", "Lights out"],
-  "tvOn": "The TV, showing {name}. The arrow keys change what is on.",
+  "tvOn": "The TV, showing {name}. Press to sit down at the player; the arrow keys change what is on.",
   "tvOff": "The TV, off. Press to turn it on.",
   "turnOn": "Turn the TV on",
   "turnOff": "Turn the TV off",
@@ -89,7 +89,7 @@
     <noscript><img class="photo" src="assets/screens/home.webp" width="1600" height="900" alt="Cathode's Home on a TV: the videos you were watching, then what is new."></noscript>
     <button class="tv-button" type="button" aria-label="TV"></button>
     <div class="remote" role="group" aria-label="The TV">
-      <p aria-live="polite"><b>Home</b></p>
+      <p aria-live="off"><b>Home</b></p>
       <a class="sit" href="#play">Sit down</a>
       <button class="round previous-video" type="button" aria-label="Previous video"><svg aria-hidden="true"><use href="#sign-prev"/></svg></button>
       <button class="round next-video" type="button" aria-label="Next video"><svg aria-hidden="true"><use href="#sign-next"/></svg></button>
@@ -104,7 +104,7 @@
     <ul class="tour">
       <li>
         <button type="button" aria-pressed="true">Pick up where you left off.</button>
-        <p>Home opens on the videos you were watching, then what is new and what is live.</p>
+        <p>Home brings videos picked for you, and a red line on those you started says how far you got.</p>
       </li>
       <li>
         <button type="button" aria-pressed="false">A red dot means something new.</button>
@@ -220,7 +220,7 @@
     <h2>And the rest.</h2>
     <ul class="also">
       <li>It works without signing in.</li>
-      <li>Your phone can cast to it, and wake the TV first.</li>
+      <li>Once linked, your phone can cast to it and wake the TV.</li>
       <li>Captions, quality and speed change while it plays.</li>
       <li>Updates install when you say so.</li>
       <li>All of it is open source, for anyone to <a href="https://github.com/AndrianLeah/cathode">read or change</a>.</li>
@@ -234,9 +234,9 @@
       <h2>Put it on your TV.</h2>
       <p class="lead">Free, for Android TV 8 or later.</p>
       <a class="get" href="https://github.com/AndrianLeah/cathode/releases/latest/download/cathode-armeabi-v7a.apk">Download APK</a>
-      <p class="or">NVIDIA Shield, or another 64-bit TV? Take the <a href="https://github.com/AndrianLeah/cathode/releases/latest/download/cathode-arm64-v8a.apk">64-bit APK</a>.</p>
+      <p class="or">NVIDIA Shield Pro, or another 64-bit TV? Take the <a href="https://github.com/AndrianLeah/cathode/releases/latest/download/cathode-arm64-v8a.apk">64-bit APK</a>. If it doesn't install, take the first one.</p>
       <ol>
-        <li>Open <b>andrianleah.github.io/cathode</b> in the TV's browser and download it.</li>
+        <li>In a browser from the TV's app store, open <b>andrianleah.github.io/cathode</b> and download it.</li>
         <li>Open the file. Android asks once to let the browser install apps: allow it.</li>
       </ol>
       <p class="or">With a computer instead? <a href="https://github.com/AndrianLeah/cathode#installing">Install it with adb</a>.</p>

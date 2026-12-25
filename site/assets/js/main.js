@@ -1,10 +1,12 @@
 // The page is one room. Scrolling walks the camera from the door to the sofa and back, and the TV shows what each part
 // of the page is about.
-import { clamp, find, findAll, isStill, mix, spring, toScreen, words } from './kit.js';
+import './too-old.js';
+import { clamp, find, findAll, isStill, mix, onStill, spring, toScreen, words } from './kit.js';
 import { INSTALL, PARTS, PLAY, REST, TOP, WHAT, isTall, measure } from './layout.js';
 import { onPicture, picture } from './pictures.js';
 import { createPlayer } from './player/player.js';
 import { SCREENS, VIDEOS } from './programmes.js';
+import { createPace } from './room/pace.js';
 import { createRoom } from './room/room.js';
 import { createStills } from './room/stills.js';
 import { createTV } from './tv.js';
@@ -49,11 +51,16 @@ function power(on) {
   root.dataset.tv = on ? 'on' : 'off';
 }
 
+/** At the door the videos follow each other until the visitor takes the remote. */
+function setAuto() {
+  tv.auto = part === TOP && !chosen && !isStill();
+}
+
 function enter(next) {
   const before = part;
   part = next;
   root.dataset.part = PARTS[part];
-  tv.auto = part === TOP && !chosen && !isStill();
+  setAuto();
   if (part === TOP) {
     power(onAtTheDoor);
     tv.go(video);
@@ -66,6 +73,7 @@ function enter(next) {
     player.arrive();
   } else {
     power(part === INSTALL && awake);
+    if (tv.on) tv.go(0); // the focus can get to a download before the page has
   }
   if (before === PLAY) player.leave();
 }
@@ -90,6 +98,7 @@ function setPower(on) {
 function change(by) {
   chosen = true;
   tv.auto = false;
+  find('.remote p').setAttribute('aria-live', 'polite'); // read aloud what the visitor puts on, not what comes by itself
   if (!onAtTheDoor) setPower(true);
   tv.go((video + by + VIDEOS.length) % VIDEOS.length);
   redraw();
@@ -135,11 +144,10 @@ lines.forEach((button, i) => {
   button.addEventListener('click', () => chooseLine(i));
   button.addEventListener('keydown', (event) => {
     const by = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (!by) return;
+    if (!lines[i + by]) return; // past the ends the key does what it always does
     event.preventDefault();
-    const next = clamp(i + by, 0, lines.length - 1);
-    lines[next].focus();
-    chooseLine(next);
+    lines[i + by].focus();
+    chooseLine(i + by);
   });
 });
 
@@ -172,7 +180,6 @@ installTV.addEventListener('click', () => wake(!awake));
 
 // ---- the room ----
 
-const RUNGS = [2, 1.5, 1, 0.75]; // pixels for each of the window's, finer to coarser
 const MOON = [0.042, 0.062, 0.11];
 const TEXT = '#fff5da'; // token cathode.light.core
 const TEXT_COLOUR = [1, 3, 5].map((at) => parseInt(TEXT.slice(at, at + 2), 16));
@@ -180,11 +187,12 @@ const TEXT_COLOUR = [1, 3, 5].map((at) => parseInt(TEXT.slice(at, at + 2), 16));
 let layout = null;
 let live = null; // the live room, or null
 let drawStills = null;
-let rung = 0;
 let walk = 0; // where the camera is, on its way to where the page is scrolled
 let night = 0; // how far the moon has taken over from the TV
 let frames = 0;
 let drawn = false;
+let ready = false;
+const pace = createPace([2, 1.5, 1, 0.75]);
 const lean = { x: spring(0, { stiffness: 40, damping: 1 }), y: spring(0, { stiffness: 40, damping: 1 }) };
 
 /** True where the processor would have to draw the room, and for a visitor who asks to save data. */
@@ -208,12 +216,15 @@ function useStills() {
     screen: find('.plain-tv'),
   });
   root.classList.add('plain');
+  redraw();
 }
 
 function sizeCanvas() {
-  const density = Math.min(RUNGS[rung], devicePixelRatio || 1);
-  canvas.width = Math.round(layout.width * density);
-  canvas.height = Math.round(layout.height * density);
+  const density = Math.min(pace.density, devicePixelRatio || 1);
+  const width = Math.round(layout.width * density);
+  const height = Math.round(layout.height * density);
+  if (canvas.width === width && canvas.height === height) return; // setting either empties the canvas
+  Object.assign(canvas, { width, height });
 }
 
 const inPixels = (box) => Object.fromEntries(Object.entries(box).map(([side, value]) => [side, `${value}px`]));
@@ -269,8 +280,8 @@ function frame(dt) {
   // with the TV off the eye slowly finds the moon; the TV hides it at once
   const film = part === PLAY ? player.now() : null;
   const lit = tv.on && !film?.dark;
-  const pace = lit ? 0.15 : 1.6;
-  night += ((lit ? 0 : 1) - night) * (isStill() || !dt ? 1 : 1 - Math.exp(-dt / pace));
+  const seconds = lit ? 0.15 : 1.6;
+  night += ((lit ? 0 : 1) - night) * (isStill() || !dt ? 1 : 1 - Math.exp(-dt / seconds));
 
   const colour = [0, 0, 0];
   tv.light.forEach((value, i) => { colour[i % 3] += value; });
@@ -303,28 +314,16 @@ function frame(dt) {
   }
 }
 
-let ready = false;
-
 /** With reduced motion nothing runs: a change draws the page once. */
 function redraw() {
   if (isStill() && ready) requestAnimationFrame(() => frame(0));
 }
 
 /** A device that falls behind gets a coarser room, and then the still one. */
-const pace = { frames: 0, spent: 0 };
 function keepUp(milliseconds) {
-  if (!live || !drawn || asked) return;
-  pace.spent += milliseconds;
-  if (++pace.frames < 40) return;
-  const mean = pace.spent / pace.frames;
-  pace.frames = pace.spent = 0;
-  if (mean <= 27) return;
-  if (rung < RUNGS.length - 1) {
-    rung++;
-    sizeCanvas();
-  } else if (mean > 45) {
-    useStills();
-  }
+  if (!live || !drawn || asked || !pace.count(milliseconds)) return;
+  if (pace.tooSlow) useStills();
+  else sizeCanvas();
 }
 
 let before = 0;
@@ -370,6 +369,11 @@ async function start() {
   addEventListener('resize', measureAgain);
   addEventListener('scroll', redraw, { passive: true });
   onPicture(redraw);
+  onStill(() => {
+    if (isStill()) player.leave();
+    setAuto();
+    redraw();
+  });
 }
 
 addEventListener('pointermove', (event) => {
@@ -378,9 +382,15 @@ addEventListener('pointermove', (event) => {
   lean.y.to = (event.clientY / innerHeight) * 2 - 1;
 });
 
-// the focus can get to the player before the page has: bring the page along
-playerElement.addEventListener('focusin', () => {
-  if (part !== PLAY) parts[PLAY].scrollIntoView({ behavior: 'instant' });
+// The focus can get to the player before the page has: bring the page along. A window that comes back to the front gives
+// the focus again to what had it, which is nobody going anywhere.
+let kept = null;
+playerElement.addEventListener('focusout', ({ target }) => {
+  kept = document.activeElement === target ? target : null;
+});
+playerElement.addEventListener('focusin', ({ target }) => {
+  if (part !== PLAY && target !== kept) parts[PLAY].scrollIntoView({ behavior: 'instant' });
+  kept = null;
 });
 
 start();

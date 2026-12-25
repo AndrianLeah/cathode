@@ -28,6 +28,35 @@ test('a film that was paused stays paused after going away and back', async ({ l
   await expect(landing.play).toHaveAccessibleName('Play');
 });
 
+test('a film that was paused and started again from a chapter plays on after going away and back', async ({ page, landing }) => {
+  await landing.visit();
+  await landing.sitDownAndPause();
+  const { x, y } = await landing.pointOf(10);
+  await page.mouse.move(x, y);
+  await page.locator('.chapters button').nth(1).click();
+  await expect(landing.playing).toBeVisible();
+  await landing.goTo('rest');
+  await landing.goTo('play');
+  await expect(landing.playing).toBeVisible();
+});
+
+test('the page stays where it is when its window comes back to the front', async ({ landing }) => {
+  await landing.visit();
+  await landing.sitDownAndPause();
+  await landing.goTo('install');
+  const at = await landing.scrolled();
+  await expect(landing.play).toBeFocused();
+  // what a browser does: the focus stays on its element while the window is away, and comes to it again
+  await landing.play.evaluate((button) => {
+    for (const event of ['focusout', 'focusin']) button.dispatchEvent(new FocusEvent(event, { bubbles: true }));
+  });
+  await landing.drawn();
+  expect(await landing.scrolled()).toBe(at);
+  // but the player's next button does bring it along
+  await landing.nextChapter.focus();
+  await expect(landing.root).toHaveAttribute('data-part', 'play');
+});
+
 test('the play button, the picture and the keys all play and pause', async ({ page, landing }) => {
   await landing.visit();
   await landing.goTo('play');
@@ -188,6 +217,7 @@ test.describe('at the end', () => {
     await landing.visit();
     await landing.goTo('play');
     await landing.press('End');
+    await expect(landing.upNext).toBeVisible();
     const cards = landing.upNext.locator('.card');
     await cards.first().focus();
     for (const [key, index] of [['ArrowRight', 1], ['ArrowRight', 2], ['ArrowRight', 2], ['ArrowLeft', 1]]) {

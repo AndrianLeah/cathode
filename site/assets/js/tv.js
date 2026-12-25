@@ -61,9 +61,9 @@ export function createTV({ programmes, round, onChange }) {
 
   function cut(seconds) {
     const next = shots()[shot];
-    tv.from = tv.to;
+    if (tv.to?.picture.bitmap) tv.from = tv.to; // one that never came was never seen
     tv.to = { picture: picture(next.picture), part: { ...next.from } };
-    fade = isStill() ? 0 : seconds;
+    fade = isStill() || !tv.opening ? 0 : seconds; // a TV that is off has nothing to fade from
     fadeTime = 0;
   }
 

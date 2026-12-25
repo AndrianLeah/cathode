@@ -117,7 +117,11 @@ export function createPlayer(root, { isTall, weak }) {
       width: `${width * 0.3745}px`,
       height: `${foot - top}px`,
     });
+    // while the video stands aside the words are small, and they are measured as large as they get
+    const aside = root.classList.contains('beside');
+    root.classList.remove('beside');
     captions.measure(tall);
+    root.classList.toggle('beside', aside);
   }
 
   /** Puts the player on the TV: the picture on `screen`, the words and the controls on `over`. */
@@ -290,12 +294,13 @@ export function createPlayer(root, { isTall, weak }) {
   function seek(to) {
     time = clamp(to, 0, LENGTH);
     ended = false;
-    if (time >= LENGTH) end();
+    if (time >= LENGTH && !dragging) end(); // a hand on the bar can still come back
     if (isStill()) paint(0);
   }
 
   function play(on) {
     if (on && ended) seek(0);
+    if (on) pausedByHand = false;
     playing = on;
     if (!isStill()) return;
     paint(0);
@@ -336,6 +341,7 @@ export function createPlayer(root, { isTall, weak }) {
 
   // ---- the seek bar, under a hand ----
 
+  let grabbed = 0; // where the film was when the hand came
   let lastX = 0;
   let lastAt = 0;
   const timeUnder = (event) => {
@@ -346,6 +352,7 @@ export function createPlayer(root, { isTall, weak }) {
   rail.addEventListener('pointerdown', (event) => {
     if (event.button) return;
     dragging = true;
+    grabbed = time;
     pull = 6;
     [lastX, lastAt] = [event.clientX, event.timeStamp];
     rail.setPointerCapture(event.pointerId);
@@ -358,12 +365,13 @@ export function createPlayer(root, { isTall, weak }) {
     [lastX, lastAt] = [event.clientX, event.timeStamp];
     seek(timeUnder(event));
   });
-  for (const event of ['pointerup', 'pointercancel']) {
-    rail.addEventListener(event, () => {
-      dragging = false;
-      if (isStill()) paint(0);
-    });
+  function drop(to) {
+    if (!dragging) return;
+    dragging = false;
+    seek(to);
   }
+  rail.addEventListener('pointerup', () => drop(time));
+  rail.addEventListener('pointercancel', () => drop(grabbed)); // the finger was scrolling the page
 
   // the chapters come up under a mouse that stays, not under one that passes
   let hoverTimer = 0;

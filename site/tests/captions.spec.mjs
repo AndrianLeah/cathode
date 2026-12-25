@@ -40,6 +40,27 @@ test('say it in seven languages', async ({ page, landing }) => {
   }
 });
 
+test('keep their black shape on the words after the window changes while the comments stand beside', async ({ page, landing }) => {
+  await landing.seek(8);
+  await expect(landing.player).toHaveClass(/beside/);
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await landing.drawn();
+  await landing.seek(17.5);
+  await expect.poll(landing.caption).toBe('Here comes the best part.');
+  const { box, words } = await page.locator('.cue.now').evaluate((cue) => {
+    const all = [...cue.querySelectorAll('.word')].map((word) => word.getBoundingClientRect());
+    const { left, right, top, bottom } = cue.querySelector('.box path').getBoundingClientRect();
+    return {
+      box: [left, top, right, bottom],
+      words: [
+        Math.min(...all.map((word) => word.left)), Math.min(...all.map((word) => word.top)),
+        Math.max(...all.map((word) => word.right)), Math.max(...all.map((word) => word.bottom)),
+      ],
+    };
+  });
+  box.forEach((side, i) => expect(Math.abs(side - words[i]), 'from the words to the edge of the shape').toBeLessThan(12));
+});
+
 test('go away and come back with their button', async ({ page, landing }) => {
   const captions = page.locator('.captions');
   await landing.seek(4);

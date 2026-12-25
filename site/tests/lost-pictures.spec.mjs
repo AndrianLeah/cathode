@@ -13,12 +13,36 @@ test.use({ broken: /503/ });
 
 test('a picture that fails is asked for again, and the one before stays until it comes', async ({ page, landing }) => {
   const asked = await lose(page, 'rain-window-live.webp', 1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await landing.visit();
-  const wall = await landing.walls.evaluate((walls) => walls.style.backgroundColor);
+  const atHome = await landing.wallColour();
   await landing.previous.click();
   await expect(landing.nowOn).toHaveText('Rain all night');
-  await expect.poll(asked).toBeGreaterThan(1);
-  await expect(landing.walls).not.toHaveCSS('background-color', wall);
+  await landing.drawn();
+  await expect(landing.stillTV.locator('img')).toHaveAttribute('src', /screens\/home\.webp$/);
+  await expect(landing.walls).toHaveCSS('background-color', atHome);
+
+  await expect(landing.stillTV.locator('img')).toHaveAttribute('src', /rain-window-live\.webp$/);
+  expect(asked()).toBeGreaterThan(1);
+  await expect(landing.walls).not.toHaveCSS('background-color', atHome);
+});
+
+test('the picture stays also when two changes come before any other one has', async ({ page, landing }) => {
+  let bring;
+  const wait = new Promise((then) => { bring = then; });
+  for (const file of ['rain-window-live.webp', 'synth-studio-live.webp']) {
+    await page.route(`**/${file}`, (route) => wait.then(() => route.continue()));
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await landing.visit();
+  const atHome = await landing.wallColour();
+  await landing.previous.click();
+  await landing.previous.click();
+  await expect(landing.nowOn).toHaveText('Studio session: a whole track from one loop');
+  await landing.drawn();
+  await expect(landing.walls).toHaveCSS('background-color', atHome);
+  bring();
+  await expect(landing.stillTV.locator('img')).toHaveAttribute('src', /synth-studio-live\.webp$/);
 });
 
 test.describe('while the connection is gone', () => {
