@@ -38,7 +38,7 @@ class PlaybackActivity : ComponentActivity() {
             val locale by app.language.locale.collectAsState()
             CathodeTheme {
                 WithLanguage(locale) {
-                    PlayerScreen(playback, onLeave = ::finish, onChannel = ::leaveFor, skips = app.settings.skipped::value) { modifier ->
+                    PlayerScreen(playback, app.connection, onLeave = ::finish, onChannel = ::leaveFor, skips = app.settings.skipped::value) { modifier ->
                         AndroidView({ SurfaceView(it).also(playback::attachSurface) }, modifier)
                     }
                 }

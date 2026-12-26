@@ -103,7 +103,7 @@
 - **Installing takes the profile along** (`install_apk` in `scripts/lib.sh`): `app/src/main/baseline-prof.txt` says what
   Android compiles as it installs the app. After a plain `adb install` all of it is interpreted, and stutters.
 - **Our resources' names are ours alone:** `scripts/check-resources.py` fails on one the engine has too, since the
-  engine's could show in its place.
+  engine's could show in its place; one that is there to replace the engine's says so (`tools:override`).
 - **Pictures:** a page's test draws it with the drawing's own videos (`HomePictureTest`) into the module's
   `build/pictures/`; `scripts/compare-pictures.py` sets those beside the drawings, exported from
   `design/cathode.figcraft`, for you to look at.
@@ -128,6 +128,9 @@
   library may bring its own.
 - **What the engine knows of a video beyond its card comes by `EngineEar`,** which joins the engine's own listeners, kept
   in a private field: when `EngineEarTest` fails after an alignment, look there first.
+- **What the engine says never shows:** its Android toasts are stopped by one value of ours in the place of its own
+  (`engine_messages.xml` in `:core:engine`, `EngineMessagesTest`). What whoever watches needs to know, such as that the
+  TV is offline, Cathode finds out and says itself (`Notices` in the player).
 - **What is searched for goes in no log,** typed or said, nor what is found. While typing it is asked without the account
   (`Search.results(quiet = true)`); a search that is not quiet joins the account's history, so tests on a device are made
   signed out.

@@ -1,6 +1,8 @@
 package io.github.andrianleah.cathode.feature.player
 
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithTag
 import io.github.andrianleah.cathode.core.model.Opinion
 import io.github.andrianleah.cathode.core.model.Page
 import io.github.andrianleah.cathode.core.model.Pages
@@ -119,5 +121,13 @@ class LanguagesTest : PlayerScreenTest() {
             assertThere("message title")
             assertFits()
         }
+        speaks = Locale.ENGLISH
+        change { it.copy(phase = Phase.Playing) }
+        connection.online.value = false
+        change { it.copy(phase = Phase.Loading) }
+        later(11_000)
+        tv.compose.onNodeWithTag("message title").assertTextEquals("You're offline")
+        assertFits()
+        save("offline")
     }
 }

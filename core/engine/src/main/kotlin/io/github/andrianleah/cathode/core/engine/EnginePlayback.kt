@@ -18,6 +18,7 @@ import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.video.VideoListener
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController
@@ -202,6 +203,14 @@ class EnginePlayback(private val activity: ComponentActivity) : Player {
         if (!hasTurn) return
         presenter.onPauseClicked()
         controller.playWhenReady = false
+    }
+
+    /**
+     * The engine does so by itself, but where it would have SmartTube start again, which nothing here does: for a video
+     * that stalls as it begins, and then the first time that the TV is offline.
+     */
+    override fun tryAgain() {
+        if (hasTurn) presenter.getController(VideoLoaderController::class.java)?.reloadVideo()
     }
 
     override fun seekTo(positionMs: Long) {

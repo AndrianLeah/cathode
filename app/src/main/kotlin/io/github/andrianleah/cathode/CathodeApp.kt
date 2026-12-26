@@ -12,6 +12,7 @@ import io.github.andrianleah.cathode.core.engine.EngineCasting
 import io.github.andrianleah.cathode.core.engine.EngineSetup
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.Channels
+import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.Feeds
 import io.github.andrianleah.cathode.core.model.Lists
 import io.github.andrianleah.cathode.core.model.Search
@@ -24,6 +25,7 @@ import javax.inject.Inject
 class CathodeApp : Application(), WorkConfiguration.Provider, CastingHost {
     @Inject lateinit var language: AppLanguage
     @Inject lateinit var settings: Settings
+    @Inject internal lateinit var connection: Connection
 
     // Made only when asked for: they need the engine, which onCreate installs after Hilt has given these.
     @Inject internal lateinit var accounts: Lazy<Accounts>
