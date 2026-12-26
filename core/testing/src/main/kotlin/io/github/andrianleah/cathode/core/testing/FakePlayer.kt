@@ -29,6 +29,7 @@ class FakePlayer(state: PlayerState = PlayerSamples.video, progress: Progress = 
 
     override fun play() = called("play")
     override fun pause() = called("pause")
+    override fun tryAgain() = called("tryAgain")
     override fun seekTo(positionMs: Long) = called("seekTo $positionMs")
     override fun previous() = called("previous")
     override fun next() = called("next")

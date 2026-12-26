@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+        Keeps the engine's own messages off the screen. It says what goes wrong, and much else, in Android toasts, over
+        whatever shows, in technical words. All go through its MessageHelpers, which reads this size before it shows one
+        and gives the message up if it cannot. An app's value takes the place of a library's: this one is no size, so
+        none ever shows. What whoever watches needs to know, the player says itself (Notices). EngineMessagesTest fails
+        if an engine of another version shows them some other way.
+    -->
+    <item name="dialog_text_size" type="dimen" format="float" tools:override="true">0</item>
+</resources>

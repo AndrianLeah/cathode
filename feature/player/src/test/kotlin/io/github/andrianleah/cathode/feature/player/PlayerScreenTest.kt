@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,11 +20,16 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.model.Channel
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.SegmentKind
+import io.github.andrianleah.cathode.core.testing.FakeConnection
 import io.github.andrianleah.cathode.core.testing.FakePlayer
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
@@ -41,6 +47,13 @@ abstract class PlayerScreenTest {
     @get:Rule val tv = TvRule()
 
     protected val player = FakePlayer()
+    protected val connection = FakeConnection()
+
+    /** In front, until a test says otherwise. */
+    private val activity = object : LifecycleOwner {
+        override val lifecycle = LifecycleRegistry(this)
+    }
+
     /** What Cathode speaks. */
     protected var speaks by mutableStateOf(Locale.ENGLISH)
     protected var leaves = 0
@@ -51,16 +64,24 @@ abstract class PlayerScreenTest {
 
     /** The video has played [forMs], by default for so long that what may come over it is ready. */
     protected fun show(forMs: Long = 2_200, video: @Composable (Modifier) -> Unit = { Box(it.background(Color.DarkGray)) }) {
+        inFront(true)
         tv.show {
             CathodeTheme {
                 WithLanguage(speaks) {
-                    PlayerScreen(player, onLeave = { leaves++ }, onChannel = { channels += it }, skips = { skips }) {
-                        video(it.testTag("video"))
+                    CompositionLocalProvider(LocalLifecycleOwner provides activity) {
+                        PlayerScreen(player, connection, onLeave = { leaves++ }, onChannel = { channels += it }, skips = { skips }) {
+                            video(it.testTag("video"))
+                        }
                     }
                 }
             }
         }
         later(forMs)
+    }
+
+    /** Whether the player is what the TV shows, or it was left with Home. */
+    protected fun inFront(front: Boolean) = tv.compose.runOnUiThread {
+        activity.lifecycle.currentState = if (front) Lifecycle.State.RESUMED else Lifecycle.State.CREATED
     }
 
     /** With a sample video's picture in the video's place, as the drawings have it. */

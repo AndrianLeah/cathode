@@ -33,5 +33,16 @@ assert_contains "$out" \
 assert_contains "$out" "FAIL resources: style/Theme_Ours (app/src/main/res/values/all.xml)" "so does a value"
 assert_contains "$out" "FAIL resources: array/days (feature/home/src/main/res/values-it/days.xml)" "in any language"
 
+mkdir -p "$dir/core/look/src/main/res/values"
+echo '<resources xmlns:tools="http://schemas.android.com/tools">
+  <item name="text_size" type="dimen" tools:override="true">0</item>
+</resources>' > "$dir/core/look/src/main/res/values/engine.xml"
+engine "int dimen text_size 0x0"
+assert_eq "Resources: OK (5 names)" "$(check)" "one that takes the place of the engine's on purpose says so, and passes"
+engine "int dimen other_size 0x0"
+assert_contains "$(check)" \
+  "FAIL resources: dimen/text_size (core/look/src/main/res/values/engine.xml) takes the place of nothing in the engine" \
+  "and fails once the engine has no such name"
+
 rm "$dir/engine/repo/common/1/common-1.aar"
 assert_contains "$(check)" "nothing to compare" "without the engine it fails"

@@ -11,6 +11,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import io.github.andrianleah.cathode.core.designsystem.component.OK
 import io.github.andrianleah.cathode.core.designsystem.component.isRepeated
+import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.Segment
@@ -49,6 +50,7 @@ private val FORWARD = setOf(Key.DirectionRight, Key.MediaFastForward)
 @Stable
 internal class PlayerScreenState(
     private val player: Player,
+    connection: Connection,
     private val scope: CoroutineScope,
     skips: () -> Set<SegmentKind>,
 ) {
@@ -62,7 +64,7 @@ internal class PlayerScreenState(
     /** Where Back from the channel's card leads: it can be opened from a description, too. */
     private var beforeChannel = Showing.Controls
 
-    val notices = Notices(player, scope, onMessage = { show(Showing.Video) })
+    val notices = Notices(player, connection, reading = { reading }, onMessage = { show(Showing.Video) })
     val seek = SeekState(
         player, scope,
         onSent = { if (showing == Showing.Seeking && before != Showing.Controls) show(before) },

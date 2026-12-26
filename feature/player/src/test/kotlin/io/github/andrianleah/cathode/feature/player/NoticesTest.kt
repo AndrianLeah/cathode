@@ -8,11 +8,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import io.github.andrianleah.cathode.core.model.Phase
+import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.testing.PlayerSamples
+import kotlinx.coroutines.flow.update
+import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class NoticesTest : PlayerScreenTest() {
     private fun phase(phase: Phase) = change { it.copy(phase = phase) }
@@ -154,11 +156,151 @@ class NoticesTest : PlayerScreenTest() {
         tv.compose.onNodeWithTag("message body").assertTextEquals("Cathode starts it as soon as it can.")
     }
 
+    /** While the indicator turns: see [still]. */
+    private fun now(how: (PlayerState) -> PlayerState) = tv.compose.runOnUiThread { player.state.update(how) }
+
+    private fun now(phase: Phase) = now { it.copy(phase = phase) }
+
+    private fun online(online: Boolean) = tv.compose.runOnUiThread { connection.online.value = online }
+
+    private fun assertSays(title: String, body: String) {
+        tv.compose.onNodeWithTag("message title").assertTextEquals(title)
+        tv.compose.onNodeWithTag("message body").assertTextEquals(body)
+    }
+
+    private fun assertOffline() = assertSays("You're offline", "Cathode picks up where you left off when the connection is back.")
+
+    @Test
+    fun `a video that waits without a connection says so, and goes on once it is back`() {
+        show()
+        still()
+        online(false)
+        pass(60_000)
+        assertVideo() // What was loaded still plays.
+
+        now(Phase.Loading)
+        pass(9_500)
+        assertThere("loading")
+        assertGone("message title")
+        pass(1_000)
+        assertGone("loading")
+        assertOffline()
+        tv.compose.onNodeWithText("Go back").assertIsFocused()
+
+        online(true)
+        pass(500)
+        assertGone("message title")
+        assertThere("loading")
+        now(Phase.Playing)
+        pass(500)
+        assertVideo()
+        assertHasFocus()
+    }
+
+    @Test
+    fun `a video opened without a connection says so too, whatever the engine tries, and its button leaves`() {
+        player.state.value = PlayerState()
+        connection.online.value = false
+        show(forMs = 0)
+        still()
+        pass(1_000)
+        now { it.copy(video = PlayerSamples.video.video) }
+        pass(10_500)
+        assertOffline()
+        repeat(3) { time ->
+            now { it.copy(video = it.video?.copy(title = "Again $time")) }
+            pass(1_000)
+            assertOffline()
+        }
+        pressOk()
+        tv.compose.runOnIdle { assertEquals(1, leaves) }
+    }
+
+    @Test
+    fun `a video that never gets to play is asked for again, and says that it cannot until it does`() {
+        show()
+        still()
+        now(Phase.Loading)
+        pass(39_000)
+        assertThere("loading")
+        assertGone("message title")
+        assertEquals(emptyList(), player.calls)
+        pass(1_500)
+        assertGone("loading")
+        assertSays("This video can't play", "Try another one, or come back later.")
+        pass(60_000)
+        assertEquals(listOf("tryAgain"), player.calls) // The engine may have stopped trying.
+
+        online(false)
+        pass(10_500)
+        assertOffline()
+        online(true)
+        now(Phase.Playing)
+        pass(500)
+        assertVideo()
+    }
+
+    @Test
+    fun `it waits only while it is seen, and anew once you are back`() {
+        show()
+        still()
+        inFront(false)
+        now(Phase.Loading) // The engine lets the video go.
+        pass(120_000)
+        inFront(true)
+        pass(35_000)
+        assertThere("loading")
+        assertGone("message title")
+        pass(6_000)
+        assertThere("message title")
+
+        inFront(false)
+        pass(10_000)
+        inFront(true)
+        pass(1_000)
+        assertThere("loading")
+        assertGone("message title")
+    }
+
+    @Test
+    fun `what is read beside a video that waits stays, and what there is to say of the video comes after`() {
+        show()
+        open("description")
+        still()
+        online(false)
+        now(Phase.Loading)
+        pass(60_000)
+        assertThere("description pane")
+        assertGone("message title")
+
+        online(true)
+        pass(60_000)
+        assertThere("description pane")
+        online(false)
+        pass(11_000)
+        tv.back() // To the controls, which it was opened from.
+        pass(500)
+        assertOffline()
+    }
+
+    @Test
+    fun `each video has its own time to begin`() {
+        show()
+        still()
+        now(Phase.Loading)
+        pass(35_000)
+        now { it.copy(video = PlayerSamples.upNext.cards[0]) }
+        pass(35_000)
+        assertThere("loading")
+        assertGone("message title")
+    }
+
+    private fun staysOn() = tv.compose.runOnIdle {
+        (tv.compose.onRoot().fetchSemanticsNode().root as ViewRootForTest).view.keepScreenOn
+    }
+
     @Test
     fun `the TV stays on while the video plays or loads, and may sleep once it does neither`() {
-        fun staysOn() = tv.compose.runOnIdle {
-            (tv.compose.onRoot().fetchSemanticsNode().root as ViewRootForTest).view.keepScreenOn
-        }
         show()
         assertTrue(staysOn())
         change { it.copy(phase = Phase.Loading) }
@@ -168,6 +310,21 @@ class NoticesTest : PlayerScreenTest() {
             assertFalse(staysOn(), "$still")
         }
         change { it.copy(phase = Phase.Playing) }
+        assertTrue(staysOn())
+    }
+
+    @Test
+    fun `nor does it stay on for a video that waits for a connection`() {
+        show()
+        still()
+        online(false)
+        now(Phase.Loading)
+        pass(9_500)
+        assertTrue(staysOn())
+        pass(1_000)
+        assertFalse(staysOn())
+        online(true)
+        pass(500)
         assertTrue(staysOn())
     }
 }

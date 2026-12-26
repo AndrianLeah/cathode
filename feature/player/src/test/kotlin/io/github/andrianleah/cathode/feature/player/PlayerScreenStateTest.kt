@@ -7,10 +7,12 @@ import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Progress
 import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.model.YourSide
+import io.github.andrianleah.cathode.core.testing.FakeConnection
 import io.github.andrianleah.cathode.core.testing.FakePlayer
 import io.github.andrianleah.cathode.core.testing.PlayerSamples
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -27,7 +29,8 @@ class PlayerScreenStateTest {
     private lateinit var screen: PlayerScreenState
 
     private fun test(body: TestScope.() -> Unit) = runTest {
-        screen = PlayerScreenState(player, backgroundScope, skips = { SegmentKind.entries.toSet() })
+        screen = PlayerScreenState(player, FakeConnection(), backgroundScope, skips = { SegmentKind.entries.toSet() })
+        backgroundScope.launch { screen.notices.follow() }
         runCurrent()
         body()
     }

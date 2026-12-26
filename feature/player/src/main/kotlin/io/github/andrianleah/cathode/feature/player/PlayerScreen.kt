@@ -25,7 +25,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.keepScreenOn
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.andrianleah.cathode.core.designsystem.component.Fading
 import io.github.andrianleah.cathode.core.designsystem.component.ScrimPlace
 import io.github.andrianleah.cathode.core.designsystem.component.VideoScrim
@@ -33,6 +36,7 @@ import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 import io.github.andrianleah.cathode.core.model.Channel
+import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.Player
 import io.github.andrianleah.cathode.core.model.SegmentKind
@@ -49,6 +53,7 @@ private const val AHEAD_MS = 1_000L
 @Composable
 fun PlayerScreen(
     player: Player,
+    connection: Connection,
     onLeave: () -> Unit,
     onChannel: (Channel) -> Unit,
     skips: () -> Set<SegmentKind>,
@@ -56,7 +61,9 @@ fun PlayerScreen(
 ) {
     val scope = rememberCoroutineScope()
     val kinds by rememberUpdatedState(skips)
-    val screen = remember(player) { PlayerScreenState(player, scope, skips = { kinds() }) }
+    val screen = remember(player) { PlayerScreenState(player, connection, scope, skips = { kinds() }) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(screen, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { screen.notices.follow() } }
     val state by player.state.collectAsStateWithLifecycle()
     val progress = player.progress.collectAsStateWithLifecycle()
     val aim = remember(screen) { { progress.value.run { copy(positionMs = screen.seek.targetMs ?: positionMs) } } }
@@ -90,7 +97,7 @@ fun PlayerScreen(
         }
     }
     // Nobody touches the remote during a video: without this the TV would think nobody is there.
-    val awake = state.phase == Phase.Playing || state.phase == Phase.Loading
+    val awake = state.phase == Phase.Playing || state.phase == Phase.Loading && screen.notices.message == null
     Box(
         Modifier
             .fillMaxSize()

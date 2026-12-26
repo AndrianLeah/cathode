@@ -15,6 +15,9 @@ interface Player {
 
     fun play()
     fun pause()
+
+    /** Loads the video once more, from where it was: by itself it may have stopped trying. */
+    fun tryAgain()
     fun seekTo(positionMs: Long)
 
     /** The start of this video, or the video before it when this one has just begun. */
