@@ -30,11 +30,13 @@ class VideoScrimTest {
             }
         }
 
-        assertEquals(Rect(0f, 0f, 1920f, 400f), tv.bounds("top"))
-        assertEquals(Rect(0f, 440f, 1920f, 1080f), tv.bounds("controls"))
+        assertEquals(Rect(0f, 0f, 1920f, 280f), tv.bounds("top"))
+        assertEquals(Rect(0f, 640f, 1920f, 1080f), tv.bounds("controls"))
         // How light it is at a height, from the stops in docs/design-system.md.
         val screen = tv.screen()
-        listOf(0f to 0f, 180f to 0.22f, 300f to 0.70f, 1079f to 0f, 760f to 0.08f, 568f to 0.58f).forEach { (y, expected) ->
+        val top = listOf(0f to 0.09f, 126f to 0.27f, 157f to 0.39f, 210f to 0.71f, 279f to 1f)
+        val bottom = listOf(641f to 1f, 728f to 0.69f, 776f to 0.5f, 842f to 0.22f, 904f to 0.13f, 1079f to 0.05f)
+        (top + bottom).forEach { (y, expected) ->
             assertEquals(expected, screen[Offset(10f, y)].red, 0.03f, "at $y")
         }
     }
@@ -43,6 +45,6 @@ class VideoScrimTest {
     fun `a scrim is as tall as its place asks`() {
         tv.show { Box { ScrimPlace.entries.forEach { VideoScrim(it, Modifier.testTag(it.name)) } } }
 
-        assertEquals(listOf(400f, 640f, 800f, 960f), ScrimPlace.entries.map { tv.bounds(it.name).height })
+        assertEquals(listOf(280f, 440f, 600f, 930f, 800f), ScrimPlace.entries.map { tv.bounds(it.name).height })
     }
 }

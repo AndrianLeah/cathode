@@ -46,7 +46,7 @@ private const val WORDS = 0.72f
 /** How much larger the card with the focus is. */
 private const val GROWN = 1.08f
 
-/** What a setting makes of Home, small: [cards] in a row, four of Compact home's or three, and one more cut by the edge. */
+/** What a setting makes of Home, small: [cards] in a row, four compact ones or three, and one more cut by the edge. */
 @Composable
 fun HomePreview(cards: Int, modifier: Modifier = Modifier) {
     val size = if (cards < 4) SmallCards.Default else SmallCards.Compact

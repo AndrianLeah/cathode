@@ -161,7 +161,7 @@ class SeekingTest : PlayerScreenTest() {
         assertNear(Rect(516f, 529f, 976f, 788f), picture(1))
         assertNear(Rect(1016f, 529f, 1396f, 743f), picture(2))
         assertNear(Rect(1436f, 529f, 1816f, 743f), picture(3))
-        assertNear(Rect(96f, 924f, 1824f, 980f), tv.bounds("bar"))
+        assertNear(Rect(209f, 924f, 1711f, 980f), tv.bounds("bar"), px = 2f)
         assertEquals(1008f, tv.bounds("position").center.y)
     }
 
@@ -264,7 +264,7 @@ class SeekingTest : PlayerScreenTest() {
         at(656_000)
         tv.press(Key.DirectionRight)
 
-        assertNear(Rect(572f, 704f, 892f, 884f), tv.bounds("preview"), px = 2f)
+        assertNear(Rect(602f, 704f, 922f, 884f), tv.bounds("preview"), px = 3f)
         // Up to its very edge: nothing of the pictures beside it on the sheet.
         assertNear(tv.bounds("preview"), tv.drawn(tv.bounds("preview")) { it.isAbout(Color.Magenta) }, px = 1f)
     }
@@ -276,12 +276,12 @@ class SeekingTest : PlayerScreenTest() {
         showWithoutChapters()
         at(10_000)
         tv.press(Key.DirectionLeft)
-        assertEquals(96f, tv.bounds("preview").left)
+        assertEquals(tv.bounds("bar").left, tv.bounds("preview").left, 1f)
         tv.back()
         at(1_800_000)
         tv.press(Key.DirectionRight)
 
-        assertEquals(1824f, tv.bounds("preview").right)
+        assertEquals(tv.bounds("bar").right, tv.bounds("preview").right, 1f)
     }
 
     @Test

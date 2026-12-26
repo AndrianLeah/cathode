@@ -32,6 +32,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.andrianleah.cathode.core.designsystem.component.Fading
 import io.github.andrianleah.cathode.core.designsystem.component.ScrimPlace
 import io.github.andrianleah.cathode.core.designsystem.component.VideoScrim
+import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
@@ -130,11 +131,13 @@ fun PlayerScreen(
         Fading(titled, ahead = ready) { VideoScrim(ScrimPlace.Top) }
         Fading(showing == Showing.Controls, Modifier.align(Alignment.BottomStart), ready) { VideoScrim(ScrimPlace.Controls) }
         Fading(showing == Showing.Seeking, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.Seeking) }
-        Fading(showing == Showing.UpNext, Modifier.align(Alignment.BottomStart)) { VideoScrim(ScrimPlace.UpNext) }
+        Fading(showing == Showing.UpNext, Modifier.align(Alignment.BottomStart)) {
+            state.upNext?.let { UpNextScrim(it) }
+        }
 
         Fading(titled, ahead = ready) {
             Title(
-                state.video, Type.headlineLargeEmphasized, SysColor.onSurface,
+                state.video, Type.headlineSmallEmphasized, SysColor.onSurface,
                 Modifier.padding(start = Space.playerSide, top = Space.pageTop, end = Space.playerSide),
             )
         }
@@ -149,12 +152,12 @@ fun PlayerScreen(
         Fading(showing.takeIf { it == Showing.Controls || it == Showing.Seeking }, Modifier.fillMaxSize(), ahead = alone) {
             Bar(state, aim, it)
         }
-        Fading(showing == Showing.Seeking, Modifier.fillMaxSize()) { Aim(player, state.chapters, aim) }
+        Fading(showing == Showing.Seeking, Modifier.fillMaxSize()) { Aim(player, state, aim) }
         Fading(showing == Showing.Controls, Modifier.fillMaxSize(), ready) { Buttons(state, player, screen, places) }
         // Seeking and Up next need the room, and are there for a moment.
         Fading(showing == Showing.Video || showing == Showing.Controls, Modifier.fillMaxSize()) {
             val clear = when {
-                showing == Showing.Controls -> UNDER_BAR + BAR_HEIGHT + Space.step6
+                showing == Showing.Controls -> UNDER_BAR + Size.seekHandleHeight + Space.step6
                 screen.offered != null || screen.skipped != null -> OVER_SKIP + Space.step6
                 else -> Space.playerSide
             }

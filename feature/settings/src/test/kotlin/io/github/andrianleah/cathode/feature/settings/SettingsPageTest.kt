@@ -100,8 +100,8 @@ class SettingsPageTest {
         assertEquals(16, beside().size)
 
         tv.press(Key.DirectionDown)
-        assertEquals("Compact home", tv.focused())
-        assertEquals(listOf("Smaller cards, four in a row instead of three, so more of Home fits on the screen."), beside())
+        assertEquals("Compact cards", tv.focused())
+        assertEquals(listOf("Smaller cards, four in a row instead of three, wherever videos stand in rows."), beside())
 
         tv.press(Key.DirectionDown)
         assertEquals("Skip automatically, 2 of 7", tv.focused())
@@ -174,19 +174,19 @@ class SettingsPageTest {
     }
 
     @Test
-    fun `Compact home is on or off at once, and the small Home with it`() {
+    fun `Compact cards are on or off at once, and the small Home with them`() {
         show()
         tv.press(Key.DirectionDown, times = 2)
         tv.compose.onNodeWithTag("row Compact").assertIsOff()
         val off = tv.screen().run { List(20) { this[1136 + it * 36, 300] } }
         tv.press(Key.DirectionCenter)
         tv.compose.onNodeWithTag("row Compact").assertIsOn()
-        assertTrue(settings.compactHome.value)
+        assertTrue(settings.compactCards.value)
         assertTrue(off != tv.screen().run { List(20) { this[1136 + it * 36, 300] } })
         tv.press(Key.DirectionRight)
-        assertEquals("Compact home", tv.focused())
+        assertEquals("Compact cards", tv.focused())
         tv.press(Key.DirectionCenter)
-        assertEquals(false, settings.compactHome.value)
+        assertEquals(false, settings.compactCards.value)
     }
 
     @Test
@@ -261,7 +261,7 @@ class SettingsPageTest {
         tv.compose.mainClock.autoAdvance = false
         press(listOf(Key.DirectionDown, Key.DirectionRight))
         tv.compose.mainClock.autoAdvance = true
-        assertEquals("Compact home", tv.focused())
+        assertEquals("Compact cards", tv.focused())
     }
 
     @Test
@@ -269,7 +269,7 @@ class SettingsPageTest {
         show()
         tv.press(Key.DirectionDown, times = 2)
         tv.restore()
-        assertEquals("Compact home", tv.focused())
+        assertEquals("Compact cards", tv.focused())
         press(listOf(Key.DirectionUp, Key.DirectionRight))
         tv.restore()
         assertEquals("Language, English", tv.focused())

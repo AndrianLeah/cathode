@@ -17,16 +17,20 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
+import io.github.andrianleah.cathode.core.designsystem.component.LocalCardSize
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.model.VideoRow
 import io.github.andrianleah.cathode.core.testing.FakeConnection
 import io.github.andrianleah.cathode.core.testing.FakeScreen
 import io.github.andrianleah.cathode.core.testing.TvRule
+import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -35,7 +39,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 class FeedPageTest {
@@ -53,6 +56,9 @@ class FeedPageTest {
 
     private val screen = FakeScreen()
 
+    /** How large what is around the page has its cards. */
+    private var cards by mutableStateOf(CardSize.Default)
+
     private fun load() = FeedLoader(
         source = { loads++; parts.transformWhile { if (it != null) emit(it); it != null } },
         connection = connection,
@@ -63,7 +69,7 @@ class FeedPageTest {
     private fun show(state: @Composable () -> RowsState) {
         loader = load()
         tv.show {
-            CompositionLocalProvider(LocalLifecycleOwner provides screen) {
+            CompositionLocalProvider(LocalLifecycleOwner provides screen, LocalCardSize provides cards) {
                 CathodeTheme {
                     FeedPage(loader, onOpen = { opened += it }, state = state())
                     Box(Modifier.size(10.dp).focusRequester(aside).focusable().testTag("aside"))
@@ -97,6 +103,29 @@ class FeedPageTest {
         tv.press(Key.DirectionCenter)
         tv.compose.mainClock.advanceTimeBy(100)
         assertEquals(listOf("0 0"), opened.map { it.id })
+    }
+
+    /** How wide the cards are that are there and at rest. */
+    private fun widths() = (0..1).flatMap { row -> (0..3).flatMap { tv.placed(hasTestTag("card $row $it")) } }.map { it.size.width }.toSet()
+
+    @Test
+    fun `its cards are as large as what is around it has them, and follow it, the focus on its own`() = waiting {
+        cards = CardSize.Compact
+        send(rows)
+        assertEquals(setOf(380), widths())
+        tv.press(Key.DirectionDown)
+        tv.press(Key.DirectionRight, times = 2)
+        tv.compose.mainClock.advanceTimeBy(1_000)
+
+        for ((size, width) in listOf(CardSize.Default to 496, CardSize.Compact to 380)) {
+            tv.compose.runOnIdle {
+                cards = size
+                Snapshot.sendApplyNotifications()
+            }
+            tv.compose.mainClock.advanceTimeBy(1_000)
+            assertEquals(setOf(width), widths())
+            tv.compose.onNodeWithTag("card 1 2").assertIsFocused()
+        }
     }
 
     @Test

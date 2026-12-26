@@ -8,7 +8,7 @@ import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.model.Connection
 import io.github.andrianleah.cathode.core.model.Feeds
-import io.github.andrianleah.cathode.core.model.Settings
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,18 +18,13 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onEmpty
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
 
 @HiltViewModel
 internal class HomeViewModel @Inject constructor(
     feeds: Feeds,
     accounts: Accounts,
     connection: Connection,
-    settings: Settings,
 ) : ViewModel() {
-    /** Whether the cards are the smaller ones of Compact home, as is known from the first frame on. */
-    val compact: StateFlow<Boolean> = settings.compactHome
-
     /** Whether Home is what is live. */
     private val live = MutableStateFlow(false)
 

@@ -6,14 +6,14 @@ import kotlinx.coroutines.flow.StateFlow
 interface Settings {
     val language: StateFlow<Language>
 
-    /** Four smaller cards in a row of Home, in place of three. */
-    val compactHome: StateFlow<Boolean>
+    /** Four smaller cards in each row of videos, in place of three. */
+    val compactCards: StateFlow<Boolean>
 
     /** The kinds of part that a video goes past by itself. */
     val skipped: StateFlow<Set<SegmentKind>>
 
     fun setLanguage(language: Language)
-    fun setCompactHome(on: Boolean)
+    fun setCompactCards(on: Boolean)
     fun setSkipped(kind: SegmentKind, on: Boolean)
 }
 

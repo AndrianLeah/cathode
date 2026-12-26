@@ -9,19 +9,19 @@ import kotlinx.coroutines.flow.update
 /** Settings that last as long as a test. */
 class FakeSettings(
     language: Language = Language.Device,
-    compactHome: Boolean = false,
+    compactCards: Boolean = false,
     skipped: Set<SegmentKind> = emptySet(),
 ) : Settings {
     override val language = MutableStateFlow(language)
-    override val compactHome = MutableStateFlow(compactHome)
+    override val compactCards = MutableStateFlow(compactCards)
     override val skipped = MutableStateFlow(skipped)
 
     override fun setLanguage(language: Language) {
         this.language.value = language
     }
 
-    override fun setCompactHome(on: Boolean) {
-        compactHome.value = on
+    override fun setCompactCards(on: Boolean) {
+        compactCards.value = on
     }
 
     override fun setSkipped(kind: SegmentKind, on: Boolean) = skipped.update { if (on) it + kind else it - kind }

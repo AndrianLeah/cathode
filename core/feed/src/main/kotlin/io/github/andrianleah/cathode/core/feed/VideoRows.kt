@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.designsystem.component.FeedCard
+import io.github.andrianleah.cathode.core.designsystem.component.LocalCardSize
 import io.github.andrianleah.cathode.core.designsystem.component.RowTitle
 import io.github.andrianleah.cathode.core.designsystem.component.WordsAhead
 import io.github.andrianleah.cathode.core.designsystem.component.faded
@@ -74,7 +75,7 @@ fun <T : Card> VideoRows(
     start: Dp = Space.pageStart,
     resting: Boolean = false,
     above: Above? = null,
-    size: CardSize = CardSize.Default,
+    size: CardSize = LocalCardSize.current,
 ) {
     state.fit(rows, LocalDensity.current, size, start, resting, above)
     val shows = remember(state) { Shows() }

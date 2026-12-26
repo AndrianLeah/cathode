@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">Войдите, чтобы видеть свои подписки, плейлисты, историю и видео для вас на главной.</string>
     <string name="settings_row_language">Язык</string>
     <string name="settings_language_device">Как в системе</string>
-    <string name="settings_row_compact">Компактная главная</string>
-    <string name="settings_compact_body">Карточки меньше, по четыре в ряд вместо трёх: на экране помещается больше видео.</string>
+    <string name="settings_row_compact">Компактные карточки</string>
+    <string name="settings_compact_body">Карточки меньше, по четыре в ряд вместо трёх, везде, где видео стоят рядами.</string>
     <string name="settings_row_skip">Пропускать автоматически</string>
     <string name="settings_skip_body">Пропускает фрагменты видео, которые отметили зрители. Какие именно, выбираете вы.</string>
     <string name="settings_skip_off">Выкл.</string>

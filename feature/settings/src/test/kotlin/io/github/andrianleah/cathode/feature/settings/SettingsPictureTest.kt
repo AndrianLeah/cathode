@@ -63,7 +63,7 @@ class SettingsPictureTest {
         showSettings()
         save("02-Accounts", down = 0)
         save("04-the-devices-language", down = 1)
-        save("01-Compact-home-off", down = 1)
+        save("01-Compact-cards-off", down = 1)
         save("07-About", down = 5)
     }
 

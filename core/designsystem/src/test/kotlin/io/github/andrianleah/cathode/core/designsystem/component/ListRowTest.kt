@@ -55,7 +55,7 @@ class ListRowTest {
             Column(Modifier.offset(88.dp, 76.dp)) {
                 Row("accounts", "Accounts", Trailing.Value(who))
                 Row("language", "Language", Trailing.Value("English"))
-                Row("compact", "Compact home", Trailing.Switch(compact)) { compact = !compact }
+                Row("compact", "Compact cards", Trailing.Switch(compact)) { compact = !compact }
                 Row("skip", skip, Trailing.Switch(false))
                 Row("phone", "Link a phone", Trailing.Value(""))
                 Row("about", "About", Trailing.None)
@@ -171,7 +171,7 @@ class ListRowTest {
         says("language", "Language, English", Role.Button)
         says("phone", "Link a phone", Role.Button)
         says("about", "About", Role.Button)
-        says("compact", "Compact home", Role.Switch).assertIsOn()
+        says("compact", "Compact cards", Role.Switch).assertIsOn()
         says("skip", "Skip sponsors automatically", Role.Switch).assertIsOff()
         listOf("accounts", "language", "compact", "skip", "phone", "about").forEach { tag ->
             assertTrue(tv.isOneToRead(tag), tag)

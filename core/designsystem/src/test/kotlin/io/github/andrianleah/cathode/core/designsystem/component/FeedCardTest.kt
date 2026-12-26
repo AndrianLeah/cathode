@@ -63,11 +63,11 @@ class FeedCardTest {
     }
 
     /** A Compact one where drawing 09 has the first at rest; [measured] counts how often it was. */
-    private fun showCompact(measured: () -> Unit = {}) = tv.show {
+    private fun showCompact(card: () -> Card = { video }, measured: () -> Unit = {}) = tv.show {
         CathodeTheme {
             Box(Modifier.offset(300.dp, 24.dp)) {
                 FeedCard(
-                    video, { focus }, {},
+                    card(), { focus }, {},
                     Modifier.testTag("card").layout { card, room -> measured(); card.measure(room).run { layout(width, height) { place(0, 0) } } },
                     CardSize.Compact, { squeeze }, narrow, { passedBy },
                 )
@@ -343,6 +343,23 @@ class FeedCardTest {
         move(1f)
         assertNear(Rect(316f, 220.5f, 620f, 524.5f), tv.bounds("picture"), 0.5f)
         assertNear(Rect(164f, 196f, 772f, 709f), tv.drawn(Rect(100f, 100f, 900f, 900f)) { it == SysColor.surfaceContainer }, 1f)
+    }
+
+    @Test
+    fun `in a Compact card it is as much smaller as a video's, and clear of its name`() {
+        showCompact({ channel })
+        fun assertClear(picture: Rect, look: String) {
+            assertNear(picture, tv.bounds("picture"), 1f)
+            assertTrue(tv.bounds("title", inside = look).top > picture.bottom + 16f, look)
+        }
+        assertClear(Rect(691.8f, 56.8f, 888.2f, 253.2f), "at rest")
+
+        squeeze = 1f
+        assertClear(Rect(682.4f, 55.9f, 857.6f, 231.1f), "at rest")
+
+        squeeze = 0f
+        move(1f)
+        assertClear(Rect(710.3f, 57.9f, 949.7f, 297.1f), "with the focus")
     }
 
     @Test

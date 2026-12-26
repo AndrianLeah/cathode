@@ -31,6 +31,7 @@ import io.github.andrianleah.cathode.core.feed.CardStrip
 import io.github.andrianleah.cathode.core.feed.StripSizes
 import io.github.andrianleah.cathode.core.model.Chapter
 import io.github.andrianleah.cathode.core.model.Player
+import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Preview
 import io.github.andrianleah.cathode.core.model.Progress
 import io.github.andrianleah.cathode.core.model.Segment
@@ -38,15 +39,15 @@ import io.github.andrianleah.cathode.core.model.SegmentKind
 import kotlinx.coroutines.flow.collectLatest
 
 /** From the screen's bottom to what stands over the seek bar while you seek. */
-private val OVER_BAR = UNDER_SEEKING + BAR_HEIGHT + Space.step10
+private val OVER_BAR = UNDER_SEEKING + Size.seekHandleHeight + Space.step10
 
 private val CHAPTERS = StripSizes(chapterWidth, chapterGrowth, Space.cardGap, Space.playerSide)
 
 /** Where in the video you aim: at its chapters, or, when it has none, at the moment's own picture. */
 @Composable
-internal fun BoxScope.Aim(player: Player, chapters: List<Chapter>, aim: () -> Progress) =
-    if (chapters.isEmpty()) MomentPicture(player, aim, Modifier.align(Alignment.BottomStart).padding(bottom = OVER_BAR))
-    else ChapterStrip(chapters, aim, Modifier.align(Alignment.BottomStart).padding(bottom = OVER_BAR))
+internal fun BoxScope.Aim(player: Player, state: PlayerState, aim: () -> Progress) =
+    if (state.chapters.isEmpty()) MomentPicture(player, state, aim, Modifier.align(Alignment.BottomStart).padding(bottom = OVER_BAR))
+    else ChapterStrip(state.chapters, aim, Modifier.align(Alignment.BottomStart).padding(bottom = OVER_BAR))
 
 /** The chapters side by side, the one you aim at larger. */
 @Composable
@@ -63,16 +64,17 @@ private fun ChapterStrip(chapters: List<Chapter>, aim: () -> Progress, modifier:
 
 /** The picture of the moment you aim at, over the seek bar's handle but never past the bar's ends. */
 @Composable
-private fun MomentPicture(player: Player, aim: () -> Progress, modifier: Modifier) {
+private fun MomentPicture(player: Player, state: PlayerState, aim: () -> Progress, modifier: Modifier) {
     val aimed by rememberUpdatedState(aim)
     var preview by remember { mutableStateOf<Preview?>(null) }
     LaunchedEffect(player) { snapshotFlow { aimed().positionMs }.collectLatest { preview = player.preview(it) } }
-    Box(modifier.padding(horizontal = Space.playerSide)) {
+    val inset = rememberBarInset(state, aim)
+    Box(modifier.padding(horizontal = Space.playerSide + inset)) {
         PreviewPicture(
             preview,
             Modifier
                 .graphicsLayer {
-                    val bar = Size.player.toPx()
+                    val bar = (Size.player - inset * 2).toPx()
                     translationX = (handleMiddle(aimed().part, bar) - size.width / 2).coerceIn(0f, bar - size.width)
                 }
                 .testTag("preview")

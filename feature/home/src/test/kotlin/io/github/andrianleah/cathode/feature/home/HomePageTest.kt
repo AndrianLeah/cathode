@@ -1,5 +1,7 @@
 package io.github.andrianleah.cathode.feature.home
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -10,6 +12,8 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
+import io.github.andrianleah.cathode.core.designsystem.component.LocalCardSize
 import io.github.andrianleah.cathode.core.designsystem.component.Rail
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.model.AccountsState
@@ -18,10 +22,10 @@ import io.github.andrianleah.cathode.core.model.Video
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
 import io.github.andrianleah.cathode.core.testing.FakeConnection
-import io.github.andrianleah.cathode.core.testing.FakeSettings
 import io.github.andrianleah.cathode.core.testing.RailSamples
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
+import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
@@ -31,7 +35,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 class HomePageTest {
@@ -42,19 +45,24 @@ class HomePageTest {
     private val there = MutableStateFlow(true) // Whether the service has answered.
     private var suggested = Samples.home
     private val accounts = FakeAccounts()
-    private val settings = FakeSettings()
+    private var cards by mutableStateOf(CardSize.Default)
     private var signIns = 0
     private val model by lazy {
         val feeds = object : Feeds {
             override fun home() = there.filter { it }.map { suggested }.take(1)
             override fun live() = flowOf(Samples.live)
         }
-        HomeViewModel(feeds, accounts, FakeConnection(), settings)
+        HomeViewModel(feeds, accounts, FakeConnection())
+    }
+
+    @Composable
+    private fun Page() = CompositionLocalProvider(LocalCardSize provides cards) {
+        HomePage(model, onOpen = { opened += it }, onSignIn = { signIns++ })
     }
 
     private fun show() = tv.show {
         CathodeTheme {
-            HomePage(model, onOpen = { opened += it }, onSignIn = { signIns++ })
+            Page()
             Rail(RailSamples.english, selected = 2, open = false, onSelect = {})
         }
     }
@@ -108,8 +116,8 @@ class HomePageTest {
         (0..1).flatMap { row -> (0..3).flatMap { tv.placed(hasTestTag("card $row $it")) } }.map { it.size.width }.toSet()
 
     @Test
-    fun `Compact home has its own cards from the first frame, and never the others`() {
-        settings.setCompactHome(true)
+    fun `Compact cards are there from the first frame, and never the others`() {
+        cards = CardSize.Compact
         tv.compose.mainClock.autoAdvance = false
         show()
         val widths = List(20) { cardWidths().also { tv.compose.mainClock.advanceTimeByFrame() } }
@@ -120,21 +128,21 @@ class HomePageTest {
     @Test
     fun `what is live, shown in place of Home, has them too`() {
         suggested = emptyList()
-        settings.setCompactHome(true)
+        cards = CardSize.Compact
         show()
         assertEquals(setOf(380), cardWidths())
         tv.compose.onNodeWithTag("action").assertExists()
     }
 
     @Test
-    fun `as Compact home goes on or off, the focus stays on its card`() {
+    fun `as Compact cards go on or off, the focus stays on its card`() {
         show()
         assertEquals(setOf(496), cardWidths())
         tv.press(Key.DirectionDown)
         tv.press(Key.DirectionRight, times = 2)
 
-        for ((on, width) in listOf(true to 380, false to 496)) {
-            tv.compose.runOnIdle { settings.setCompactHome(on) }
+        for ((size, width) in listOf(CardSize.Compact to 380, CardSize.Default to 496)) {
+            tv.compose.runOnIdle { cards = size }
             assertEquals(setOf(width), cardWidths())
             tv.compose.onNodeWithTag("card 1 2").assertIsFocused()
             assertEquals(152f, tv.bounds("picture", inside = "card 1 2").top, 1f)
@@ -142,19 +150,19 @@ class HomePageTest {
     }
 
     @Test
-    fun `turned on in Settings, Compact home comes back to the card that was left`() {
+    fun `turned on in Settings, Compact cards come back to the card that was left`() {
         var home by mutableStateOf(true)
         tv.show {
             CathodeTheme {
                 val pages = rememberSaveableStateHolder() // As the navigation keeps what a page has saved.
-                if (home) pages.SaveableStateProvider("home") { HomePage(model, onOpen = { opened += it }, onSignIn = { signIns++ }) }
+                if (home) pages.SaveableStateProvider("home") { Page() }
             }
         }
         tv.press(Key.DirectionDown)
         tv.press(Key.DirectionRight, times = 2)
 
         tv.compose.runOnIdle { home = false }
-        tv.compose.runOnIdle { settings.setCompactHome(true) }
+        tv.compose.runOnIdle { cards = CardSize.Compact }
         tv.compose.runOnIdle { home = true }
 
         assertCompactOnItsCard()
@@ -162,7 +170,7 @@ class HomePageTest {
 
     @Test
     fun `so it does in an app that had to stop`() {
-        settings.setCompactHome(true)
+        cards = CardSize.Compact
         show()
         tv.press(Key.DirectionDown)
         tv.press(Key.DirectionRight, times = 2)

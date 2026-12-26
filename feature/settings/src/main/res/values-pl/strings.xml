@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">Zaloguj się, aby zobaczyć swoje subskrypcje, playlisty i historię oraz własną stronę główną.</string>
     <string name="settings_row_language">Język</string>
     <string name="settings_language_device">Język telewizora</string>
-    <string name="settings_row_compact">Kompaktowa strona główna</string>
-    <string name="settings_compact_body">Mniejsze karty, cztery w rzędzie zamiast trzech, więc na ekranie mieści się więcej strony głównej.</string>
+    <string name="settings_row_compact">Kompaktowe karty</string>
+    <string name="settings_compact_body">Mniejsze karty, cztery w rzędzie zamiast trzech, wszędzie tam, gdzie filmy są w rzędach.</string>
     <string name="settings_row_skip">Automatyczne pomijanie</string>
     <string name="settings_skip_body">Pomija fragmenty filmu oznaczone przez widzów. Ty wybierasz które.</string>
     <string name="settings_skip_off">Wyłączone</string>

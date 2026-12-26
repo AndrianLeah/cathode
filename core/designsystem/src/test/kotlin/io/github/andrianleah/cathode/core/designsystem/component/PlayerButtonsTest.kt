@@ -59,8 +59,8 @@ class PlayerButtonsTest {
     }
 
     @Composable
-    private fun Captions(modifier: Modifier = Modifier, size: IconButtonSize = IconButtonSize.Small, enabled: Boolean = true) =
-        IconButton(R.drawable.symbol_closed_caption, "Captions", { clicks++ }, modifier.testTag("captions"), size, enabled)
+    private fun Captions(modifier: Modifier = Modifier, enabled: Boolean = true) =
+        IconButton(R.drawable.symbol_closed_caption, "Captions", { clicks++ }, modifier.testTag("captions"), enabled)
 
     private fun focus(tag: String) {
         tv.compose.onNodeWithTag(tag).requestFocus()
@@ -90,15 +90,6 @@ class PlayerButtonsTest {
     }
 
     @Test
-    fun `the medium one is larger, and so is its icon`() {
-        show { IconButton(R.drawable.symbol_skip_next_filled, "Next", {}, Modifier.testTag("next"), IconButtonSize.Medium) }
-
-        assertEquals(Rect(200f, 200f, 312f, 312f), tv.bounds("next"))
-        focus("next")
-        assertEquals(32f, tv.drawn(tv.bounds("next"), dark).height, 2f) // Half the icon's 64, as Material draws it.
-    }
-
-    @Test
     fun `disabled, it is dimmed and the focus passes over it`() {
         show {
             PlayButton(playing = false, "Play", {}, Modifier.testTag("play"))
@@ -125,12 +116,13 @@ class PlayerButtonsTest {
         }
         focus("captions")
         val play = tv.bounds("play")
-        assertEquals(Rect(200f, 200f, 360f, 360f), play)
+        assertEquals(Rect(200f, 200f, 312f, 312f), play)
         val glass = CathodeColor.videoButton.over(video)
         assertNear(play, tv.drawn(play) { it.near(glass) })
 
         focus("play")
         assertNear(play, tv.drawn(play, white))
+        assertEquals(24f, tv.drawn(play.deflate(24f), dark).height, 2f) // Half the icon's 48, as Material draws it.
         // Twelve lobes: one every 30°, with 93 % of its reach between two.
         repeat(12) { lobe ->
             assertEquals(SysColor.inverseSurface, tv.colorAt(play.along(30f * lobe, 0.96f)), "lobe $lobe")

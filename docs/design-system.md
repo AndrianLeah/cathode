@@ -132,7 +132,7 @@ One scheme, dark: a TV in a dark room, an OLED.
 | `cathode.color.mark-promotion` | #FFC93C | a marked part of a video that promotes: a sponsor, the channel's own things, a reminder to subscribe |
 | `cathode.color.mark-bookend` | #3E8BFF | a marked part around what the video is about: its intro, its outro, a recap |
 | `cathode.color.mark-not-music` | #4CD37B | a marked part of a music video that is not music. Three colours, not one for each kind: seven do not stay apart for colour-blind eyes, and the time's pill says the kind |
-| `cathode.color.video-scrim` | #000000 | black that fades into the video behind the player's text. From the top edge down: 100 %, 78 % at 45 % of its height, 30 % at 75 %, then none. From the bottom edge up: 100 %, 92 % at 50 %, 42 % at 80 %, then none |
+| `cathode.color.video-scrim` | #000000 | black that fades into the video behind the player's text. From the top edge down: 91 %, 73 % at 45 % of its height, 61 % at 56 %, 29 % at 75 %, then none. From the bottom edge up: 95 %, 87 % at 40 %, 78 % at 54 %, 50 % at 69 %, 31 % at 80 %, then none |
 | `cathode.color.video-button` | #FFFFFF33 | the play button at rest: the one control with a container over a video |
 | `cathode.color.avatar/1` | #35608F | an avatar's initial sits on one of these six, a channel always on the same one; `md.sys.color.on-surface` is 5.3:1 or more on each |
 | `cathode.color.avatar/2` | #2B6E5D | |
@@ -178,12 +178,12 @@ change while you look use tabular figures in the app.
 | `md.sys.typescale.display-large` | Bricolage Grotesque | 600 | 800 | 114 | 128 | -0.5 | emphasized: what you search for; the sign-in code |
 | `md.sys.typescale.display-medium` | Bricolage Grotesque | 600 | 800 | 90 | 104 | 0 | emphasized: a channel page's name; a long search, on one line |
 | `md.sys.typescale.display-small` | Bricolage Grotesque | 600 | 800 | 72 | 88 | 0 | emphasized: a message's title, Listening, the code that links a phone; a longer search still |
-| `md.sys.typescale.headline-large` | Bricolage Grotesque | 600 | 800 | 64 | 80 | 0 | emphasized: the title of the row you are on, the player's title, a pane's title, a question |
+| `md.sys.typescale.headline-large` | Bricolage Grotesque | 600 | 800 | 64 | 80 | 0 | emphasized: the title of the row you are on, a pane's title, a question |
 | `md.sys.typescale.headline-medium` | Bricolage Grotesque | 600 | 800 | 56 | 72 | 0 | not used yet |
-| `md.sys.typescale.headline-small` | Bricolage Grotesque | 600 | 800 | 48 | 64 | 0 | emphasized: the video's title under the stage, a description's numbers, a step's number, what a setting asks |
+| `md.sys.typescale.headline-small` | Bricolage Grotesque | 600 | 800 | 48 | 64 | 0 | emphasized: the player's title, over the video and under the stage, a description's numbers, a step's number, what a setting asks |
 | `md.sys.typescale.title-large` | Bricolage Grotesque | 600 | 800 | 44 | 56 | 0 | the titles of the other rows, in `md.sys.color.on-surface-variant`; Subscriptions' last visit |
 | `md.sys.typescale.title-medium` | Google Sans Flex | 500 | 700 | 30 | 44 | 0.3 | a card's title, an option, the rail's labels, a row's text, a step, an account's name, a medium button |
-| `md.sys.typescale.title-small` | Google Sans Flex | 500 | 700 | 28 | 40 | 0.2 | a card's title in Compact home |
+| `md.sys.typescale.title-small` | Google Sans Flex | 500 | 700 | 28 | 40 | 0.2 | a Compact card's title |
 | `md.sys.typescale.body-large` | Google Sans Flex | 400 | 500 | 32 | 48 | 1 | emphasized: captions on the stage |
 | `md.sys.typescale.body-medium` | Google Sans Flex | 400 | 500 | 28 | 40 | 0.5 | the player's channel, views and age; the focused card's; the other comments, a description, the live chat, a question's text |
 | `md.sys.typescale.body-small` | Google Sans Flex | 400 | 500 | 24 | 32 | 0.8 | a card's channel, views and age; the names in the live chat, a comment's age |
@@ -199,7 +199,7 @@ a card grows with the focus, and its title with it; and one for captions, which 
 | Token | /font | /weight | /weight-emphasized | /size | /line-height | /tracking | Used for |
 |---|---|---|---|---|---|---|---|
 | `cathode.typescale.title-medium-increased` | Google Sans Flex | 500 | 700 | 36 | 44 | 0 | emphasized: the focused card's title; the keyboard's letters; the comment you are on |
-| `cathode.typescale.title-small-increased` | Google Sans Flex | 500 | 700 | 32 | 40 | 0 | emphasized: the focused card's title in Compact home and in a grid; a suggestion, emphasized where it adds to what you typed |
+| `cathode.typescale.title-small-increased` | Google Sans Flex | 500 | 700 | 32 | 40 | 0 | emphasized: a focused Compact card's title; a suggestion, emphasized where it adds to what you typed |
 | `cathode.typescale.caption` | Google Sans Flex | 500 | 700 | 52 | 68 | 0 | captions on the whole screen; emphasized: not used |
 
 ## Fonts
@@ -328,9 +328,9 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.card/thumbnail` | 279 | its thumbnail's height, 16:9 |
 | `cathode.size.card/width-focused` | 584 | the card with the focus: its neighbours move aside |
 | `cathode.size.card/thumbnail-focused` | 329 | its thumbnail's height |
-| `cathode.size.card/width-compact` | 380 | Compact home: four per row and an edge |
+| `cathode.size.card/width-compact` | 380 | with Compact cards on, and in a grid: four per row and an edge |
 | `cathode.size.card/thumbnail-compact` | 214 | its thumbnail's height |
-| `cathode.size.card/width-compact-focused` | 460 | the card with the focus in Compact home and in a grid |
+| `cathode.size.card/width-compact-focused` | 460 | the Compact card with the focus |
 | `cathode.size.card/thumbnail-compact-focused` | 259 | its thumbnail's height |
 | `cathode.size.card/width-compact-squeezed` | 340 | the two cards nearest the one with the focus, which give it their width: the row keeps its own |
 | `cathode.size.card/thumbnail-compact-squeezed` | 191 | their thumbnails' height |
@@ -342,8 +342,7 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.rail/fade` | 320 | how far the black behind the open rail, or behind a question, fades into the scrim |
 | `cathode.size.icon/rail` | 48 | rail icons (24 dp) |
 | `cathode.size.icon/button-small` | 40 | the icon in a small button with a label (M3E, 20 dp) |
-| `cathode.size.icon/button-medium` | 48 | the icon in a medium button and in a small icon button (M3E, 24 dp) |
-| `cathode.size.icon/transport` | 64 | the player's previous, play and next (M3E's large button, 32 dp) |
+| `cathode.size.icon/button-medium` | 48 | the icon in a medium button, in an icon button and in the play button (M3E, 24 dp) |
 | `cathode.size.icon/row` | 48 | a row's chevron (24 dp) |
 | `cathode.size.avatar/rail` | 64 | the account's avatar on the rail; a channel's in Subscriptions' column; a comment's |
 | `cathode.size.avatar/message` | 48 | a person's avatar in the live chat (24 dp) |
@@ -351,15 +350,15 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.avatar/row` | 80 | the channel's avatar in the player's controls and in a description (40 dp) |
 | `cathode.size.avatar/row-focused` | 104 | the white around the channel's avatar in the player's controls, with the focus: `focus-inset` on each side |
 | `cathode.size.avatar/page` | 192 | a channel's picture on its card beside the video and on its own page (96 dp) |
-| `cathode.size.avatar/card` | 256 | a channel among videos: its picture, in the middle of where a video has its own (128 dp) |
+| `cathode.size.avatar/card` | 256 | a channel among videos: its picture, in the middle of where a video has its own (128 dp); in a Compact card, as much of the thumbnail's height |
 | `cathode.size.avatar/card-focused` | 304 | the same, with the focus (152 dp) |
 | `cathode.size.avatar/focused` | 240 | the avatar of the account you are on, Cookie9Sided (120 dp) |
 | `cathode.size.avatar/chosen` | 88 | your avatar on the rail while Accounts is open, with its frame: `avatar/rail` and `focus-inset` on each side |
 | `cathode.size.avatar/frame` | 6 | that frame, as thick as M3E's focus ring (3 dp) |
 | `cathode.size.account` | 384 | an account on the Accounts page: its avatar, name and address, which end in an ellipsis when they are longer |
 | `cathode.size.button/small` | 80 | M3E's small button (40 dp): every button, option and icon button |
-| `cathode.size.button/medium` | 112 | M3E's medium button (56 dp): the player's previous and next, skipping a segment; a description's channel |
-| `cathode.size.button/play` | 160 | play and pause, the player's hero (80 dp): between M3E's medium and large, whose 192 would push the seek bar into the picture |
+| `cathode.size.button/medium` | 112 | M3E's medium button (56 dp): skipping a segment; a description's channel |
+| `cathode.size.button/play` | 112 | play and pause, the player's hero, as large as M3E's medium button (56 dp): the largest of the row, and no more of the picture than it has to be |
 | `cathode.size.list-row` | 96 | a list row's height (Compose for TV's one-line list item, 48 dp) |
 | `cathode.size.key` | 80 | a keyboard key, square (40 dp) |
 | `cathode.size.switch/track-width` | 104 | M3's switch track (52 dp) |
@@ -398,11 +397,12 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.list` | 896 | the rows of Settings: up to where the stage would end, so its pane stands where the player's does |
 | `cathode.size.new-dot` | 16 | the dot of a channel with new videos (M3's small badge is 6 dp; 8 carries across a room) |
 | `cathode.size.listening` | 224 | the shape behind the microphone while Cathode listens |
-| `cathode.size.player` | 1728 | the player's bar and buttons: the screen less `player-side` on both sides |
-| `cathode.size.scrim/top` | 400 | how far the black from the top edge reaches, behind the title |
-| `cathode.size.scrim/controls` | 640 | how far the black from the bottom edge reaches, behind the controls |
-| `cathode.size.scrim/seeking` | 800 | the same behind the chapters, while seeking |
-| `cathode.size.scrim/up-next` | 960 | the same behind Up next |
+| `cathode.size.player` | 1728 | the player's buttons, and its bar between its times: the screen less `player-side` on both sides |
+| `cathode.size.scrim/top` | 280 | how far the black from the top edge reaches, behind the title |
+| `cathode.size.scrim/controls` | 440 | how far the black from the bottom edge reaches, behind the controls |
+| `cathode.size.scrim/seeking` | 600 | the same behind the chapters, while seeking |
+| `cathode.size.scrim/up-next` | 930 | the same behind Up next; with room for a wave its heading stands higher, and the black reaches as much further |
+| `cathode.size.scrim/up-next-compact` | 800 | the same behind Up next with Compact cards, which stand lower |
 | `cathode.size.peek` | 48 | how much of Up next's cards shows under the controls |
 | `cathode.size.caption` | 1344 | a caption's widest box on the whole screen |
 | `cathode.size.stage/width` | 1008 | the video that has stepped aside |
@@ -480,8 +480,8 @@ never copies. Text that changes from copy to copy is a text property. In code ea
 |---|---|---|---|
 | `Icon/<name>` | `Fill=Off, On` | | a 48 × 48 Material Symbols Rounded glyph (`## Icons`) |
 | `Button` | `Size=Small` × `Kind=Text, Filled` × `State=Rest, Focused, Pressed, Disabled`; `Kind=Selected` × `State=Rest, Focused, Pressed`; `Size=Medium, Kind=Filled` × `State=Rest, Focused, Pressed` | Label (and Icon, on or off) | `button/small` or `button/medium` tall; label-large, or title-medium when medium. Subscribe is Filled, and Selected ("Subscribed") once you follow the channel |
-| `Icon button` | `Size=Small` × `On=False, True` × `State=Rest, Focused, Pressed, Disabled`; `Size=Medium, On=False` × the same | | `button/small` or `button/medium`, round; an icon of `icon/button-medium`, or `icon/transport` when medium |
-| `Play button` | `State=Rest, Focused, Pressed` | | M3E's Cookie12Sided at `button/play`, `pause` or `play_arrow` filled, at `icon/transport` |
+| `Icon button` | `Size=Small` × `On=False, True` × `State=Rest, Focused, Pressed, Disabled` | | `button/small`, round; an icon of `icon/button-medium` |
+| `Play button` | `State=Rest, Focused, Pressed` | | M3E's Cookie12Sided at `button/play`, `pause` or `play_arrow` filled, at `icon/button-medium` |
 | `Transport` | | | M3E's button group: an `Icon button` for previous, the `Play button`, an `Icon button` for next, `step/6` between them |
 | `Option` | `State=Rest, Focused, Pressed, Selected, Selected focused` | Label (and Check, on or off) | M3E's small toggle button: `button/small` tall, title-medium; in a row or a column, `step/1` or `step/2` apart; a row or a column that goes on fades there, over 60 dp or `pane-fade`, and the focus stays clear of it |
 | `Option row` | `Active=False, True` | Label | a setting's name over its `Option`s; the name emphasized while the focus is in it |
@@ -499,12 +499,12 @@ never copies. Text that changes from copy to copy is a text property. In code ea
 | `Rail account` | `State=Rest, Focused, Selected, Selected focused` | Name | `rail/item` tall: a `Rail` avatar where the others have an icon, and the account's name in title-medium |
 | `Rail` | `Expanded=False, True` | | your account and six `Rail item`s. Collapsed: an `Avatar` (`Size=Chosen` while Accounts is open), or `person_add` when nobody is signed in, `rail/collapsed` wide at `rail-start`. Open: a `Rail account`, or a `Rail item` "Sign in" with `person_add`; on `surface`, `rail/expanded` wide, fading into the `scrim` over the page |
 | `Row title` | `Active=False, True` | Label | title-large in `on-surface-variant`, or headline-large emphasized |
-| `Video card` | `Density=Default, Compact` × `State=Rest, Focused`; `Density=Compact, State=Squeezed` | Title, Channel, Details (and Watched, on or off) | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; the title on two lines at most, then the channel, then views and age; focused: `card-tone.container` at `focus-inset`, a `Wave` for what you have watched, the title in `title-*-increased` emphasized. A channel's is its picture alone, round, `avatar/card` or `avatar/card-focused` wide in the middle of where the thumbnail is, and under it, in the middle too, its name and its subscribers. A playlist's has the number of its videos in the `Badge`, then whose it is and "Playlist" |
+| `Video card` | `Density=Default, Compact` × `State=Rest, Focused`; `Density=Compact, State=Squeezed` | Title, Channel, Details (and Watched, on or off) | the thumbnail (`card/*`, `medium`), a `Badge` at `badge-inset`, a `Watched bar`; the title on two lines at most, then the channel, then views and age; focused: `card-tone.container` at `focus-inset`, a `Wave` for what you have watched, the title in `title-*-increased` emphasized. A channel's is its picture alone, round, `avatar/card` or `avatar/card-focused` wide (in a Compact card as much smaller as the thumbnail) in the middle of where the thumbnail is, and under it, in the middle too, its name and its subscribers. A playlist's has the number of its videos in the `Badge`, then whose it is and "Playlist" |
 | `Column row` | `State=Rest, Focused, Selected` × `New=False, True` | Name (and Avatar or Icon) | `list-row` tall in the `column`: an `Avatar`, or an icon (Subscriptions' All, the Library's lists: `history`, `schedule`, `thumb_up`, `playlist_play`); `new-dot` in `primary` at the column's end |
-| `Seek bar` | `Size=Player` × `State=Rest, Focused` × `Chapters=False, True, Marked` (with chapters and marked parts); `Size=Stage`; `Size=Player, Stage` × `State=Live` | Position, Duration | `player` or `stage/width` wide: the wave and the track at `seek/*`, `loaded` over the track, chapters as `progress/gap` gaps, marked parts in `mark-*`, cut straight; label-large times; live: the wave runs the whole bar, with the `Badge` LIVE in place of the length |
+| `Seek bar` | `Size=Player` × `State=Rest, Focused` × `Chapters=False, True, Marked` (with chapters and marked parts); `Size=Stage`; `Size=Player, Stage` × `State=Live` | Position, Duration | `player` or `stage/width` wide: the wave and the track at `seek/*`, `loaded` over the track, chapters as `progress/gap` gaps, marked parts in `mark-*`, cut straight; label-large times. The player's stands between its two, on one line: each has as much room as the longest time of the video takes, and `step/8` to the bar, so the bar never moves by itself; with the handle, where you are stands under it in a white pill, and its room on the left stays empty. The stage's times stand under it. Live: the wave runs the whole bar, with the `Badge` LIVE in place of the length |
 | `Chapter` | `State=Rest, Current` | Title, Start | a picture at the Compact card's sizes, `medium` or `card-picture` corners; title-small, or title-small-increased emphasized |
 | `Player controls` | | | `player` wide: the channel's `Avatar`, Description and Subscribe; the `Transport` in the middle; like, dislike, comments, save, captions, settings; no containers at rest but the play button's. On a live stream `forum` opens the live chat in place of `comment`. Until it is known who the video is of, the avatar is its channel's initial. Comments are off, at 38 %, for a video without; the bookmark is filled, on `primary-container`, while the video is in one of your playlists. With nobody signed in there is no Subscribe, like, dislike or save. Under them show the tops of the cards of Up next |
-| `Video scrim` | `Place=Top, Bottom` | | `cathode.color.video-scrim` fading out: from the top over `scrim/top`, from the bottom over `scrim/controls`, `scrim/seeking` or `scrim/up-next`, by what stands on it |
+| `Video scrim` | `Place=Top, Bottom` | | `cathode.color.video-scrim` fading out: from the top over `scrim/top`, from the bottom over `scrim/controls`, `scrim/seeking`, `scrim/up-next` or `scrim/up-next-compact`, by what stands on it |
 | `Caption` | `Size=Screen, Stage` | Text | what is said, in a box of `badge-scrim` with `small` corners, as wide as its longest line: `caption` on the whole screen, `caption` wide at most, its bottom `player-side` from the screen's; body-large emphasized on the stage. It stands above the seek bar and the button that skips when they show |
 | `Skipped note` | | Label | what the player has skipped by itself: `fast_forward` and "Skipped" with the kind of part, title-medium in `on-surface` on `badge-scrim`, `full`, where the button that skips would stand and as tall; it never takes the focus, and goes after 3 s |
 | `Stage` | | Title, Details | the video at `stage/*` with `extra-large` corners, its title in headline-small emphasized, its details, a `Seek bar` (`Size=Stage`): what a menu, the comments, a description or the live chat leaves of the player |

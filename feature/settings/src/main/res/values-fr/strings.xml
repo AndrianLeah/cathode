@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">Connectez-vous pour retrouver vos abonnements, vos playlists et votre historique, et un accueil rien qu’à vous.</string>
     <string name="settings_row_language">Langue</string>
     <string name="settings_language_device">Langue de la TV</string>
-    <string name="settings_row_compact">Accueil compact</string>
-    <string name="settings_compact_body">Des vignettes plus petites, quatre par rangée au lieu de trois, pour en voir plus à l’écran.</string>
+    <string name="settings_row_compact">Vignettes compactes</string>
+    <string name="settings_compact_body">Des vignettes plus petites, quatre par rangée au lieu de trois, partout où les vidéos sont en rangées.</string>
     <string name="settings_row_skip">Ignorer automatiquement</string>
     <string name="settings_skip_body">Ignore les passages d’une vidéo marqués par ses spectateurs. Vous choisissez lesquels.</string>
     <string name="settings_skip_off">Non</string>

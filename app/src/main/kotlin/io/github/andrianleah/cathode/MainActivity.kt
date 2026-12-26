@@ -6,13 +6,9 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.andrianleah.cathode.casting.CastingService
-import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
-import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.engine.DataSourceGuard
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
 import io.github.andrianleah.cathode.core.model.Accounts
@@ -24,12 +20,12 @@ import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.di.KeptSettings
 import io.github.andrianleah.cathode.shell.Shell
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * The app's screen: every page, and the opening over them. Intent extras of the scripts: [EXTRA_COMPACT] has Cathode in
- * English, and Home compact or not, until it stops, whatever is set, and keeps it from looking for a newer version by
+ * English, its cards compact or not, until it stops, whatever is set, and keeps it from looking for a newer version by
  * itself, whose question would get the script's keys; [EXTRA_VIDEO_ID] plays a video at once, [EXTRA_SMOKE] starts the
  * smoke run, [EXTRA_DATA_SOURCE] stores a player data source without the guard first, as if SmartTube had stored it.
  */
@@ -53,12 +49,9 @@ class MainActivity : ComponentActivity() {
             !intent.getBooleanExtra(EXTRA_SMOKE, false) && intent.channel == null
         if (!intent.hasExtra(EXTRA_COMPACT)) lifecycleScope.launch { updates.lookAsShown(lifecycle) }
         setContent {
-            val locale by language.locale.collectAsState()
-            CathodeTheme {
-                WithLanguage(locale) {
-                    Shell(features, accounts, language.locale, searchKey, channelCall, accountsCall)
-                    if (showOpening) Opening()
-                }
+            AsSet(language, settings) {
+                Shell(features, accounts, language.locale, searchKey, channelCall, accountsCall)
+                if (showOpening) Opening()
             }
         }
     }
@@ -77,7 +70,7 @@ class MainActivity : ComponentActivity() {
 
     private fun handle(intent: Intent) {
         if (intent.hasExtra(EXTRA_COMPACT)) {
-            settings.tryOut(Language.English, compactHome = intent.getBooleanExtra(EXTRA_COMPACT, false))
+            settings.tryOut(Language.English, compactCards = intent.getBooleanExtra(EXTRA_COMPACT, false))
             language.settle()
         }
         intent.channel?.let(channelCall::call)

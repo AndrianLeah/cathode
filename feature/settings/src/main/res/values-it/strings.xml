@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">Accedi per ritrovare iscrizioni, playlist e cronologia, e una Home tutta tua.</string>
     <string name="settings_row_language">Lingua</string>
     <string name="settings_language_device">Lingua della TV</string>
-    <string name="settings_row_compact">Home compatta</string>
-    <string name="settings_compact_body">Schede più piccole, quattro per riga invece di tre, così sullo schermo ce ne stanno di più.</string>
+    <string name="settings_row_compact">Schede compatte</string>
+    <string name="settings_compact_body">Schede più piccole, quattro per riga invece di tre, ovunque i video stanno in righe.</string>
     <string name="settings_row_skip">Salta automaticamente</string>
     <string name="settings_skip_body">Salta le parti di un video segnate da chi l’ha guardato. Scegli tu quali.</string>
     <string name="settings_skip_off">No</string>

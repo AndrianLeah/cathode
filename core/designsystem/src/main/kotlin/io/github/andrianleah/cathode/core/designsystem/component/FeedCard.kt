@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,7 +50,7 @@ import io.github.andrianleah.cathode.core.model.Playlist
 import io.github.andrianleah.cathode.core.model.Video
 import androidx.compose.ui.geometry.Size as Area
 
-/** How large a video's card is: in a row, or smaller, in a grid beside a column and in the rows of Compact home. */
+/** How large a video's card is: in a row, or smaller, in a grid beside a column and in every row once Compact cards is on. */
 enum class CardSize(internal val picture: PictureSizes, internal val atRest: Look, internal val withFocus: Look) {
     Default(
         PictureSizes(Size.cardWidth, Size.cardThumbnail, Size.cardWidthFocused, Size.cardThumbnailFocused),
@@ -86,13 +87,17 @@ enum class CardSize(internal val picture: PictureSizes, internal val atRest: Loo
     /** How much lower what is under a card stands once that has the focus, the wave with it if [hasWave]. */
     fun lower(hasWave: Boolean): Dp = picture.grownHeight - picture.height + wave(hasWave)
 
+    /** How much higher a row stands for the wave of what was watched, if it [hasWave]. */
+    fun wave(hasWave: Boolean): Dp = if (hasWave) waveHeight + Space.cardLines else 0.dp
+
     /** What a card keeps free below its top: itself with the focus, its title on two lines, and the wave if [hasWave]. */
     fun height(hasWave: Boolean): Dp =
         picture.grownHeight + Space.cardText + wave(hasWave) +
             withFocus.title.line * 2 + Space.cardLines + withFocus.lines.line * 2 + Space.focusInsetBottom
-
-    private fun wave(there: Boolean): Dp = if (there) waveHeight + Space.cardLines else 0.dp
 }
+
+/** How large the cards are that stand in rows, as it is set: who shows Cathode gives it, around all there is. */
+val LocalCardSize = compositionLocalOf { CardSize.Default }
 
 /** How a card's words look, [inset] from the picture's sides. */
 internal data class Look(
@@ -227,10 +232,13 @@ private fun Picture(face: Face, growth: Growth) {
     }
 }
 
-/** A channel's picture, in the middle of where the others are, with its initial until it is there. As it grows its [shape] turns. */
+/**
+ * A channel's picture, in the middle of where the others are and as much of their height in every size of card, with its
+ * initial until it is there. As it grows its [shape] turns.
+ */
 @Composable
 private fun ShapedPicture(face: Face, shape: ChannelShape, growth: Growth) {
-    fun Density.scale() = lerp(Size.avatarCard.toPx(), Size.avatarCardFocused.toPx(), growth.grown()) / Size.avatarCardFocused.toPx()
+    fun Density.scale() = growth.height(this) * lerp(OF_HEIGHT, OF_HEIGHT_FOCUSED, growth.grown()) / Size.avatarCardFocused.toPx()
     Portrait(
         face.title,
         face.pictureUrl,
@@ -253,6 +261,10 @@ private fun ShapedPicture(face: Face, shape: ChannelShape, growth: Growth) {
         },
     )
 }
+
+/** How much of a thumbnail's height a channel's picture takes, at rest and with the focus. */
+private val OF_HEIGHT = Size.avatarCard / Size.cardThumbnail
+private val OF_HEIGHT_FOCUSED = Size.avatarCardFocused / Size.cardThumbnailFocused
 
 /** The card's words in one of their two looks; they stay under the picture while it grows. */
 @Composable

@@ -3,6 +3,7 @@ package io.github.andrianleah.cathode.feature.player
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.onNodeWithText
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
 import io.github.andrianleah.cathode.core.model.NextPage
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.model.Video
@@ -61,6 +62,39 @@ class UpNextTest : PlayerScreenTest() {
         assertCalls("browsing true")
         later(10_000)
         assertUpNext()
+    }
+
+    @Test
+    fun `Compact cards show their tops as far, and stand lower once open`() {
+        cards = CardSize.Compact
+        show()
+        pressOk()
+        listOf(96f, 516f, 936f, 1356f).forEachIndexed { card, x ->
+            assertEquals(1032f, picture(card).top, 1f)
+            assertEquals(x, picture(card).left, 1f)
+        }
+        tv.press(Key.DirectionDown)
+
+        assertUpNext()
+        assertFocused("card 0 0")
+        assertNear(Rect(96f, 601f, 556f, 860f), picture(0))
+        assertEquals(497f, tv.compose.onNodeWithText("Up next").fetchSemanticsNode().boundsInRoot.top)
+    }
+
+    @Test
+    fun `the black behind them reaches as high as their heading asks`() {
+        fun assertReaches(height: Float) = assertEquals(height, tv.bounds("up next scrim").height, 1f)
+        val watched = upNext.copy(cards = upNext.cards.map { it.copy(id = "watched ${it.id}", watched = 0.3f) })
+        show()
+        open()
+        assertReaches(930f)
+        change(follow(watched))
+        assertReaches(958f) // The room for a wave.
+
+        cards = CardSize.Compact
+        assertReaches(828f)
+        change(follow(upNext))
+        assertReaches(800f)
     }
 
     @Test
@@ -225,5 +259,13 @@ class UpNextTest : PlayerScreenTest() {
         showPicture("aurora-lake")
         open()
         tv.savePicture("up-next")
+    }
+
+    @Test
+    fun `with Compact cards it is its drawing too`() {
+        cards = CardSize.Compact
+        showPicture("aurora-lake")
+        open()
+        tv.savePicture("up-next-compact")
     }
 }

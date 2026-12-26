@@ -45,7 +45,7 @@ internal fun SettingsPage(
     onAccounts: () -> Unit, onSkipping: () -> Unit,
 ) {
     val language by settings.language.collectAsStateWithLifecycle()
-    val compact by settings.compactHome.collectAsStateWithLifecycle()
+    val compact by settings.compactCards.collectAsStateWithLifecycle()
     val skipped by settings.skipped.collectAsStateWithLifecycle()
     val signedIn by accounts.state.collectAsStateWithLifecycle()
     val known = signedIn as? AccountsState.Known
@@ -99,7 +99,7 @@ internal fun SettingsPage(
                 )
                 Setting.Compact -> ListRow(
                     stringResource(R.string.settings_row_compact), Trailing.Switch(compact),
-                    onPress = { settings.setCompactHome(!compact) }, modifier,
+                    onPress = { settings.setCompactCards(!compact) }, modifier,
                 )
                 Setting.Skipping -> ListRow(
                     stringResource(R.string.settings_row_skip), Trailing.Value(howMany(skipped.size)), onSkipping, modifier,
