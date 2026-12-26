@@ -48,7 +48,7 @@ fun PlayButton(playing: Boolean, description: String, onClick: () -> Unit, modif
         Icon(
             painter = painterResource(if (playing) R.drawable.symbol_pause_filled else R.drawable.symbol_play_arrow_filled),
             contentDescription = null,
-            modifier = Modifier.size(Size.iconTransport),
+            modifier = Modifier.size(Size.iconButtonMedium),
             tint = remote.content(CathodeColor.onVideo),
         )
     }

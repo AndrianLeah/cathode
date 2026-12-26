@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">Aboneliklerini, oynatma listelerini, geçmişini ve sana özel ana sayfanı görmek için oturum aç.</string>
     <string name="settings_row_language">Dil</string>
     <string name="settings_language_device">TV’nin dili</string>
-    <string name="settings_row_compact">Kompakt ana sayfa</string>
-    <string name="settings_compact_body">Daha küçük kartlar: Bir sırada üç yerine dört kart olur, ana sayfanın daha fazlası ekrana sığar.</string>
+    <string name="settings_row_compact">Kompakt kartlar</string>
+    <string name="settings_compact_body">Daha küçük kartlar: Videoların sıralandığı her yerde bir sırada üç yerine dört kart olur.</string>
     <string name="settings_row_skip">Otomatik atla</string>
     <string name="settings_skip_body">Bir videoda izleyicilerin işaretlediği kısımları atlar. Hangilerinin atlanacağını sen seçersin.</string>
     <string name="settings_skip_off">Kapalı</string>

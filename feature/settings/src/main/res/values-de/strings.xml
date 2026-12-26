@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">Melde dich an, um deine Abonnements, deine Playlists, deinen Verlauf und deine eigene Startseite zu sehen.</string>
     <string name="settings_row_language">Sprache</string>
     <string name="settings_language_device">Gerätesprache</string>
-    <string name="settings_row_compact">Kompakte Startseite</string>
-    <string name="settings_compact_body">Kleinere Kacheln, vier statt drei pro Reihe: So passt mehr von der Startseite auf den Bildschirm.</string>
+    <string name="settings_row_compact">Kompakte Kacheln</string>
+    <string name="settings_compact_body">Kleinere Kacheln, vier statt drei pro Reihe, überall, wo Videos in Reihen stehen.</string>
     <string name="settings_row_skip">Automatisch überspringen</string>
     <string name="settings_skip_body">Überspringt Teile eines Videos, die Zuschauer markiert haben. Du wählst, welche.</string>
     <string name="settings_skip_off">Aus</string>

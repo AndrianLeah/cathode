@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">Entre para ver suas inscrições, playlists e histórico, e um Início só seu.</string>
     <string name="settings_row_language">Idioma</string>
     <string name="settings_language_device">Idioma da TV</string>
-    <string name="settings_row_compact">Início compacto</string>
-    <string name="settings_compact_body">Cartões menores, quatro por fileira em vez de três, para caber mais na tela.</string>
+    <string name="settings_row_compact">Cartões compactos</string>
+    <string name="settings_compact_body">Cartões menores, quatro por fileira em vez de três, em todas as fileiras de vídeos.</string>
     <string name="settings_row_skip">Pular automaticamente</string>
     <string name="settings_skip_body">Pula as partes de um vídeo marcadas por quem assistiu. Você escolhe quais.</string>
     <string name="settings_skip_off">Não</string>

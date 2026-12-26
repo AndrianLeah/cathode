@@ -39,7 +39,7 @@ press() { "$adb" -s "$device" shell input keyevent "$@"; }
 press KEYCODE_DPAD_LEFT
 await_focus "$device" 10 Home && press KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN &&
   await_focus "$device" 10 Settings && press KEYCODE_DPAD_CENTER && sleep 1 && press KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN &&
-  await_focus "$device" 10 "Compact home" &&
+  await_focus "$device" 10 "Compact cards" &&
   press KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN &&
   await_focus "$device" 10 About || { echo "FAIL settings: the rail does not lead there, or its rows are not as they should"; exit 1; }
 echo "PASS settings"

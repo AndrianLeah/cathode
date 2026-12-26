@@ -24,6 +24,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.andrianleah.cathode.core.designsystem.component.CardSize
+import io.github.andrianleah.cathode.core.designsystem.component.LocalCardSize
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
 import io.github.andrianleah.cathode.core.designsystem.theme.WithLanguage
 import io.github.andrianleah.cathode.core.model.Channel
@@ -33,13 +35,13 @@ import io.github.andrianleah.cathode.core.testing.FakeConnection
 import io.github.andrianleah.cathode.core.testing.FakePlayer
 import io.github.andrianleah.cathode.core.testing.Samples
 import io.github.andrianleah.cathode.core.testing.TvRule
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.update
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.util.Locale
-import kotlin.math.abs
-import kotlin.test.assertEquals
 
 /** What every test of the player's screen starts from: the drawings' video, which plays, and nothing over it. */
 @RunWith(RobolectricTestRunner::class)
@@ -56,6 +58,8 @@ abstract class PlayerScreenTest {
 
     /** What Cathode speaks. */
     protected var speaks by mutableStateOf(Locale.ENGLISH)
+    /** How large its cards are. */
+    protected var cards by mutableStateOf(CardSize.Default)
     protected var leaves = 0
     protected val channels = mutableListOf<Channel>()
 
@@ -68,7 +72,7 @@ abstract class PlayerScreenTest {
         tv.show {
             CathodeTheme {
                 WithLanguage(speaks) {
-                    CompositionLocalProvider(LocalLifecycleOwner provides activity) {
+                    CompositionLocalProvider(LocalLifecycleOwner provides activity, LocalCardSize provides cards) {
                         PlayerScreen(player, connection, onLeave = { leaves++ }, onChannel = { channels += it }, skips = { skips }) {
                             video(it.testTag("video"))
                         }

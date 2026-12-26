@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">Log in om je abonnementen, playlists en geschiedenis te zien, en een startpagina die bij jou past.</string>
     <string name="settings_row_language">Taal</string>
     <string name="settings_language_device">Taal van de tv</string>
-    <string name="settings_row_compact">Compacte startpagina</string>
-    <string name="settings_compact_body">Kleinere kaarten, vier op een rij in plaats van drie, zodat er meer van je startpagina op het scherm past.</string>
+    <string name="settings_row_compact">Compacte kaarten</string>
+    <string name="settings_compact_body">Kleinere kaarten, vier op een rij in plaats van drie, overal waar video’s in rijen staan.</string>
     <string name="settings_row_skip">Automatisch overslaan</string>
     <string name="settings_skip_body">Slaat stukken van een video over die kijkers hebben gemarkeerd. Jij kiest welke.</string>
     <string name="settings_skip_off">Uit</string>

@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">登入後可查看你的訂閱、播放清單和觀看紀錄，還有專屬於你的首頁。</string>
     <string name="settings_row_language">語言</string>
     <string name="settings_language_device">電視語言</string>
-    <string name="settings_row_compact">緊湊首頁</string>
-    <string name="settings_compact_body">卡片更小，每列顯示四個而不是三個，一個畫面能看到更多首頁內容。</string>
+    <string name="settings_row_compact">緊湊卡片</string>
+    <string name="settings_compact_body">卡片更小，每列顯示四個而不是三個，所有成列顯示影片的頁面都適用。</string>
     <string name="settings_row_skip">自動略過</string>
     <string name="settings_skip_body">略過影片中由觀眾標記的片段。要略過哪些，由你選擇。</string>
     <string name="settings_skip_off">關閉</string>

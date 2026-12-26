@@ -3,6 +3,7 @@ package io.github.andrianleah.cathode.core.designsystem.component
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -17,12 +18,13 @@ import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 private const val MINUTE = 60_000L
 
@@ -54,11 +56,22 @@ class SeekBarTest {
     private fun showTimes(
         position: () -> Long,
         duration: Long = DURATION,
-        handle: Boolean = false,
+        live: Boolean = false,
+    ) = tv.show { CathodeTheme { SeekTimes(position, duration, live, Modifier.width(Size.player).testTag("times")) } }
+
+    private fun showBetween(
+        position: () -> Long,
+        duration: () -> Long,
+        handle: () -> Boolean = { false },
         live: Boolean = false,
         part: String? = null,
     ) = tv.show {
-        CathodeTheme { SeekTimes(position, duration, handle, live, Modifier.width(Size.player).testTag("times"), part) }
+        CathodeTheme {
+            val inset = rememberBarInset({ duration() }, live)
+            BarBetweenTimes(inset, position, duration(), handle(), live, Modifier.width(Size.player).testTag("row"), part) {
+                SeekBar({ position().toFloat() / duration() }, { 0f }, EDGES, emptyList(), handle(), Modifier.testTag("bar"))
+            }
+        }
     }
 
     /** Where [colour] is, from [left] to [right] along the bar. */
@@ -259,7 +272,7 @@ class SeekBarTest {
     }
 
     @Test
-    fun `times stand under its ends`() {
+    fun `under a bar the times stand at its ends`() {
         showTimes({ POSITION })
 
         assertEquals(48f, tv.bounds("times").height)
@@ -271,48 +284,7 @@ class SeekBarTest {
     }
 
     @Test
-    fun `under the handle the time is a white pill, which stays inside the bar`() {
-        val position = mutableLongStateOf(POSITION)
-        showTimes({ position.longValue }, handle = true)
-        fun pill() = tv.bounds("position")
-
-        assertEquals(48f, pill().height)
-        assertEquals(636f, pill().center.x, 1f)
-        assertEquals(100f, pill().width, 4f)
-        val white = tv.drawn(tv.bounds("times").copy(right = 1000f)) { it == SysColor.inverseSurface }
-        assertEquals(pill().width, white.width, 2f)
-
-        position.longValue = 0
-        tv.compose.waitForIdle()
-        assertEquals(0f, pill().left)
-
-        position.longValue = DURATION
-        tv.compose.waitForIdle()
-        assertEquals(1728f, pill().right)
-        // The length would look out from behind it.
-        assertFailsWith<IllegalStateException> { tv.drawn(tv.bounds("times").copy(right = pill().left - 1)) { it != Color.Black } }
-    }
-
-    @Test
-    fun `the pill names the marked part, and keeps clear of the length`() {
-        val position = mutableLongStateOf(POSITION)
-        showTimes({ position.longValue }, handle = true, part = "Sponsor")
-
-        tv.compose.onNodeWithText("11:06 · Sponsor").assertExists()
-        assertEquals(636f, tv.bounds("position").center.x, 1f)
-        assertEquals(236f, tv.bounds("position").width, 6f)
-
-        // 100 px before the end, the pill lies on part of the length.
-        position.longValue = DURATION * 1628 / 1728
-        tv.compose.waitForIdle()
-        assertEquals(1728f, tv.bounds("position").right)
-        assertFailsWith<IllegalStateException> {
-            tv.drawn(tv.bounds("times").copy(right = tv.bounds("position").left - 1)) { it != Color.Black }
-        }
-    }
-
-    @Test
-    fun `a stream says LIVE and not how long it is`() {
+    fun `under a bar a stream says LIVE and not how long it is`() {
         showTimes({ DURATION }, live = true)
 
         tv.compose.onNodeWithText("LIVE").assertExists()
@@ -325,6 +297,81 @@ class SeekBarTest {
         showTimes({ 0 }, duration = 0)
 
         tv.compose.onAllNodesWithText("0:00").assertCountEquals(1)
+    }
+
+    /** The drawings "Player — controls" and "Player — live controls", whose bars go from 253 and 235 with a margin of 96. */
+    @Test
+    fun `between its times the bar has their middle, and as much room at both ends as the longest needs`() {
+        val duration = mutableLongStateOf(DURATION)
+        showBetween({ POSITION }, { duration.longValue })
+
+        assertEquals(56f, tv.bounds("row").height)
+        assertNear(Rect(113f, 0f, 1615f, 56f), tv.bounds("bar"), px = 2f)
+        assertEquals(0f to 8f, tv.bounds("position").run { left to top })
+        assertEquals(1728f to 8f, tv.bounds("length").run { right to top })
+
+        duration.longValue = 600 * MINUTE
+        assertNear(Rect(157f, 0f, 1571f, 56f), tv.bounds("bar"), px = 2f)
+    }
+
+    @Test
+    fun `it stands still as the times go by, and with the handle`() {
+        val position = mutableLongStateOf(0)
+        val handle = mutableStateOf(false)
+        showBetween({ position.longValue }, { DURATION }, handle = { handle.value })
+        val bar = tv.bounds("bar")
+
+        for (ms in listOf(7_000L, 11 * MINUTE + 11_000, 20 * MINUTE + 48_000, DURATION)) {
+            position.longValue = ms
+            assertEquals(bar, tv.bounds("bar"), formatTime(ms))
+            assertTrue(tv.bounds("position").right <= bar.left - 32f, formatTime(ms))
+        }
+        handle.value = true
+        assertEquals(bar, tv.bounds("bar"))
+    }
+
+    @Test
+    fun `LIVE has its room too, however short the stream is`() {
+        val duration = mutableLongStateOf(9 * MINUTE)
+        showBetween({ duration.longValue }, { duration.longValue }, live = true)
+
+        assertEquals(1728f, tv.bounds("length").right, 1f)
+        assertEquals(32f, tv.bounds("length").left - tv.bounds("bar").right, 1f)
+
+        duration.longValue = 20_467_000
+        assertNear(Rect(139f, 0f, 1589f, 56f), tv.bounds("bar"), px = 2f)
+    }
+
+    /** The drawing "Player — seeking". */
+    @Test
+    fun `with the handle the time is a white pill under it, which stays on the row`() {
+        val position = mutableLongStateOf(POSITION)
+        showBetween({ position.longValue }, { DURATION }, handle = { true })
+        fun pill() = tv.bounds("position")
+
+        assertEquals(60f to 108f, pill().run { top to bottom })
+        assertEquals(113f + 1502 * 666f / 1810, pill().center.x, 2f)
+        assertEquals(100f, pill().width, 4f)
+        val white = tv.drawn(pill()) { it == SysColor.inverseSurface }
+        assertEquals(pill().width, white.width, 2f)
+        tv.compose.onNodeWithText("30:10").assertExists()
+
+        position.longValue = 0
+        assertEquals(113f + 4, pill().center.x, 2f)
+        position.longValue = DURATION
+        assertEquals(1615f - 4, pill().center.x, 2f)
+    }
+
+    @Test
+    fun `the pill names the marked part, whole at both ends`() {
+        val position = mutableLongStateOf(POSITION)
+        showBetween({ position.longValue }, { DURATION }, handle = { true }, part = "Self-promotion in a long language")
+
+        tv.compose.onNodeWithText("11:06 · Self-promotion in a long language").assertExists()
+        position.longValue = 0
+        assertEquals(0f, tv.bounds("position").left)
+        position.longValue = DURATION
+        assertEquals(1728f, tv.bounds("position").right)
     }
 
     @Test

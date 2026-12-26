@@ -22,10 +22,10 @@ internal class KeptSettings(context: Context) : Settings {
     private var tryingOut = false
 
     private val languages = MutableStateFlow(readLanguage())
-    private val compact = MutableStateFlow(readCompactHome())
+    private val compact = MutableStateFlow(readCompactCards())
     private val kinds = MutableStateFlow(readSkipped())
     override val language: StateFlow<Language> = languages.asStateFlow()
-    override val compactHome: StateFlow<Boolean> = compact.asStateFlow()
+    override val compactCards: StateFlow<Boolean> = compact.asStateFlow()
     override val skipped: StateFlow<Set<SegmentKind>> = kinds.asStateFlow()
 
     /**
@@ -40,22 +40,22 @@ internal class KeptSettings(context: Context) : Settings {
         kept.edit { putString(LAST, next) }
         if (next != NOBODY && !kept.contains(key(LANGUAGE))) keep()
         languages.value = readLanguage()
-        compact.value = readCompactHome()
+        compact.value = readCompactCards()
         kinds.value = readSkipped()
     }
 
     override fun setLanguage(language: Language) = set { languages.value = language }
 
-    override fun setCompactHome(on: Boolean) = set { compact.value = on }
+    override fun setCompactCards(on: Boolean) = set { compact.value = on }
 
     override fun setSkipped(kind: SegmentKind, on: Boolean) = set { kinds.value = if (on) kinds.value + kind else kinds.value - kind }
 
     /** For a script: these are in use until the app stops, whoever is signed in, and nothing that is set is kept. */
     @Synchronized
-    fun tryOut(language: Language, compactHome: Boolean) {
+    fun tryOut(language: Language, compactCards: Boolean) {
         tryingOut = true
         languages.value = language
-        compact.value = compactHome
+        compact.value = compactCards
         kinds.value = emptySet()
     }
 
@@ -67,7 +67,7 @@ internal class KeptSettings(context: Context) : Settings {
 
     private fun keep() = kept.edit {
         putString(key(LANGUAGE), languages.value.tag.orEmpty())
-        putBoolean(key(COMPACT_HOME), compact.value)
+        putBoolean(key(COMPACT_CARDS), compact.value)
         putStringSet(key(SKIPPED), kinds.value.mapTo(mutableSetOf()) { it.name })
     }
 
@@ -78,7 +78,7 @@ internal class KeptSettings(context: Context) : Settings {
         return Language.entries.find { it.tag == tag } ?: Language.Device
     }
 
-    private fun readCompactHome(): Boolean = kept.getBoolean(key(COMPACT_HOME), false)
+    private fun readCompactCards(): Boolean = kept.getBoolean(key(COMPACT_CARDS), false)
 
     private fun readSkipped(): Set<SegmentKind> {
         val names = kept.getStringSet(key(SKIPPED), null).orEmpty()
@@ -89,7 +89,7 @@ internal class KeptSettings(context: Context) : Settings {
         const val LAST = "last"
         const val NOBODY = "nobody"
         const val LANGUAGE = "language"
-        const val COMPACT_HOME = "compact home"
+        const val COMPACT_CARDS = "compact home" // Its first name: what was set then stays set.
         const val SKIPPED = "skipped"
     }
 }

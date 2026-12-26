@@ -33,18 +33,18 @@ class YourSideTest : PlayerScreenTest() {
     @Test
     fun `everything stands where it is drawn`() {
         showControls(stranger)
-        assertNear(Rect(409f, 888f, 613f, 968f), tv.bounds("subscribe"), px = 2f)
+        assertNear(Rect(409f, 912f, 613f, 992f), tv.bounds("subscribe"), px = 2f)
         assertNear(tv.bounds("subscribe"), tv.drawn(tv.bounds("subscribe")) { it.isAbout(SysColor.primary) })
-        assertNear(Rect(1224f, 888f, 1304f, 968f), tv.bounds("like"))
-        assertNear(Rect(1328f, 888f, 1408f, 968f), tv.bounds("dislike"))
-        assertNear(Rect(1432f, 888f, 1512f, 968f), tv.bounds("comments"))
-        assertNear(Rect(1536f, 888f, 1616f, 968f), tv.bounds("save"))
-        assertNear(Rect(1640f, 888f, 1720f, 968f), tv.bounds("captions"))
-        assertNear(Rect(1744f, 888f, 1824f, 968f), tv.bounds("settings"))
-        assertNear(Rect(880f, 848f, 1040f, 1008f), tv.bounds("play"))
+        assertNear(Rect(1224f, 912f, 1304f, 992f), tv.bounds("like"))
+        assertNear(Rect(1328f, 912f, 1408f, 992f), tv.bounds("dislike"))
+        assertNear(Rect(1432f, 912f, 1512f, 992f), tv.bounds("comments"))
+        assertNear(Rect(1536f, 912f, 1616f, 992f), tv.bounds("save"))
+        assertNear(Rect(1640f, 912f, 1720f, 992f), tv.bounds("captions"))
+        assertNear(Rect(1744f, 912f, 1824f, 992f), tv.bounds("settings"))
+        assertNear(Rect(904f, 896f, 1016f, 1008f), tv.bounds("play"))
 
         stand(fan)
-        assertNear(Rect(409f, 888f, 631f, 968f), tv.bounds("subscribe"), px = 2f)
+        assertNear(Rect(409f, 912f, 631f, 992f), tv.bounds("subscribe"), px = 2f)
         listOf("subscribe", "like").forEach { tag ->
             assertNear(tv.bounds(tag), tv.drawn(tv.bounds(tag)) { it.isAbout(SysColor.primaryContainer) })
         }
@@ -96,7 +96,7 @@ class YourSideTest : PlayerScreenTest() {
     fun `with nobody signed in they are not there`() {
         showControls(null)
         assertGone("subscribe", "like", "dislike", "save")
-        assertNear(Rect(1536f, 888f, 1616f, 968f), tv.bounds("comments"))
+        assertNear(Rect(1536f, 912f, 1616f, 992f), tv.bounds("comments"))
         tv.press(Key.DirectionLeft, times = 2)
         assertFocused("description")
         tv.press(Key.DirectionRight, times = 4)

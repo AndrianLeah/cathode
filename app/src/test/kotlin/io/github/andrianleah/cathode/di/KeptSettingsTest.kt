@@ -23,10 +23,10 @@ class KeptSettingsTest {
         settings = KeptSettings(app)
     }
 
-    private fun assertSet(language: Language, compactHome: Boolean, vararg skipped: SegmentKind) =
+    private fun assertSet(language: Language, compactCards: Boolean, vararg skipped: SegmentKind) =
         assertEquals(
-            Triple(language, compactHome, skipped.toSet()),
-            Triple(settings.language.value, settings.compactHome.value, settings.skipped.value),
+            Triple(language, compactCards, skipped.toSet()),
+            Triple(settings.language.value, settings.compactCards.value, settings.skipped.value),
         )
 
     @Test
@@ -35,7 +35,7 @@ class KeptSettingsTest {
     @Test
     fun `what is set is there at once, and at the next start`() {
         settings.setLanguage(Language.Korean)
-        settings.setCompactHome(true)
+        settings.setCompactCards(true)
         settings.setSkipped(SegmentKind.Sponsor, true)
         settings.setSkipped(SegmentKind.NotMusic, true)
         settings.setSkipped(SegmentKind.Intro, true)
@@ -55,7 +55,7 @@ class KeptSettingsTest {
         assertSet(Language.Italian, false, SegmentKind.Sponsor)
 
         settings.setLanguage(Language.German)
-        settings.setCompactHome(true)
+        settings.setCompactCards(true)
         settings.of(null)
         assertSet(Language.Italian, false, SegmentKind.Sponsor)
 
@@ -68,7 +68,7 @@ class KeptSettingsTest {
     fun `an account that comes back finds what it had, also when that is how all begins`() {
         settings.of(maya)
         settings.of(livingRoom)
-        settings.setCompactHome(true)
+        settings.setCompactCards(true)
 
         settings.of(maya)
 
@@ -86,6 +86,15 @@ class KeptSettingsTest {
         settings.of(null)
         startAgain()
         assertSet(Language.Device, false)
+    }
+
+    @Test
+    fun `Compact cards stay on for who turned them on when they were Home's alone`() {
+        app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit { putBoolean("nobody compact home", true) }
+
+        startAgain()
+
+        assertSet(Language.Device, true)
     }
 
     @Test
@@ -110,7 +119,7 @@ class KeptSettingsTest {
         settings.of(maya)
         settings.setLanguage(Language.Italian)
 
-        settings.tryOut(Language.English, compactHome = true)
+        settings.tryOut(Language.English, compactCards = true)
         assertSet(Language.English, true)
         settings.of(maya)
         settings.of(livingRoom)

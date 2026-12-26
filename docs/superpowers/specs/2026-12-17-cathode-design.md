@@ -182,10 +182,11 @@ as its TV app has it (Andrian's choice).
 - **Default density:** three cards per row plus the edge of a fourth; cards 496 px wide (about 70% of the TV app's),
   titles 15sp on up to two lines, then the channel, then views and age. The card with the focus is larger (584 px)
   and the ones after it move aside. On screen: the row you are on and the pictures of the next.
-- **"Compact home" setting:** four cards per row plus an edge; cards 380 px, titles 14sp. About two rows, since a card's
+- **"Compact cards" setting:** four cards per row plus an edge; cards 380 px, titles 14sp. About two rows, since a card's
   text is three lines. The card with the focus is 460 px and its two nearest neighbours narrow, so the row keeps its
-  width. The setting changes Home only: the grids beside a column (Subscriptions, Library) always have these cards, and
-  Search, Live and the channel page always the default ones.
+  width. It holds wherever videos stand in rows: Home, Live, Search, a channel's page, a playlist's, and Up next (since
+  2026-12-26: Andrian first had it change Home only). The grids beside a column (Subscriptions, Library) always have
+  these cards.
 - No search bar at the top: search is the first item of the rail.
 - Card badges as the engine gives them (duration, live, 4K, new).
 - Shorts are hidden in every feed, not only on Home.
@@ -306,7 +307,7 @@ player (watch, like, subscribe) shows in the lists when you come back to them.
 
 ### Settings
 
-One page of eight rows, with what the one you are on does beside it (Compact home shows a small Home).
+One page of eight rows, with what the one you are on does beside it (Compact cards shows a small Home).
 
 What is set belongs to the account in use (Andrian: "settings belong to an account"), or to the TV with nobody signed
 in. An account that has set nothing yet starts from what was in use as it came. Link a phone, Wake up for a cast and
@@ -314,7 +315,7 @@ Updates are always the TV's, whoever is signed in. In order:
 
 - **Accounts** opens the page above.
 - **Language** (see Languages).
-- **Compact home.**
+- **Compact cards.**
 - **Skip automatically** opens a page with a switch for each of the seven kinds of part that viewers mark: sponsors,
   self-promotion, reminders to subscribe, intros, outros, recaps, parts without music (Andrian: "automatic skipping
   should allow to set each kind", in "un sottomenu"). All are off at first; one that is off keeps its button. A part is

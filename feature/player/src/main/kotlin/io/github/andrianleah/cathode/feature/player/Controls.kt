@@ -29,15 +29,17 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.component.AvatarButton
+import io.github.andrianleah.cathode.core.designsystem.component.BarBetweenTimes
 import io.github.andrianleah.cathode.core.designsystem.component.ExactText
 import io.github.andrianleah.cathode.core.designsystem.component.IconButton
-import io.github.andrianleah.cathode.core.designsystem.component.IconButtonSize
 import io.github.andrianleah.cathode.core.designsystem.component.Mark
 import io.github.andrianleah.cathode.core.designsystem.component.PlayButton
 import io.github.andrianleah.cathode.core.designsystem.component.SeekBar
 import io.github.andrianleah.cathode.core.designsystem.component.SeekTimes
 import io.github.andrianleah.cathode.core.designsystem.component.TextButton
+import io.github.andrianleah.cathode.core.designsystem.component.rememberBarInset
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.Springs
@@ -57,12 +59,9 @@ private const val LIVE_EDGE_MS = 30_000L
 /** From the screen's bottom to the controls: Up next's cards show under them. */
 private val UNDER_CONTROLS = Size.peek + Space.step6
 
-/** From the screen's bottom to the seek bar's times, under the controls' and while seeking. */
-internal val UNDER_BAR = UNDER_CONTROLS + Size.buttonPlay
-internal val UNDER_SEEKING = Space.step12
-
-/** The seek bar with its times under it. */
-internal val BAR_HEIGHT = Size.seekHandleHeight + Space.step1 + Space.step12
+/** From the screen's bottom to the seek bar: over the controls, and while seeking, over the pill under its handle. */
+internal val UNDER_BAR = UNDER_CONTROLS + Size.buttonPlay + Space.step3
+internal val UNDER_SEEKING = Space.step12 + Space.step12 + Space.step1
 
 /** Where the focus goes on the screen. */
 internal class Places {
@@ -100,8 +99,13 @@ internal fun Title(video: Video?, style: TextStyle, detailsColor: Color, modifie
     ExactText(details, Type.bodyMedium, detailsColor, Modifier.testTag("video details"))
 }
 
+/** Where the seek bar over the video begins and ends, from the screen's margins: its times stand there, on its line. */
+@Composable
+internal fun rememberBarInset(state: PlayerState, progress: () -> Progress): Dp =
+    rememberBarInset({ progress().run { maxOf(durationMs, positionMs) } }, state.live)
+
 /**
- * The seek bar with its times, over the controls or, while you seek, where they were: it goes from one to the other, and
+ * The seek bar between its times, over the controls or, while you seek, where they were: it goes from one to the other, and
  * comes [over] the video alone, where it is only ready, in its place. There it does not follow the video either.
  */
 @Composable
@@ -115,21 +119,29 @@ internal fun BoxScope.Bar(state: PlayerState, progress: () -> Progress, over: Sh
         if (moves) low.animateTo(place, Springs.defaultSpatial()) else low.snapTo(place)
     }
     val still = remember(progress) { { Snapshot.withoutReadObservation(progress) } }
+    val at = if (over == Showing.Video) still else progress
     Timeline(
-        state, if (over == Showing.Video) still else progress, seeking = over == Showing.Seeking,
+        state, at, seeking = over == Showing.Seeking,
         Modifier
             .align(Alignment.BottomStart)
             .padding(start = Space.playerSide, end = Space.playerSide, bottom = UNDER_BAR)
             .graphicsLayer { translationY = low.value * (UNDER_BAR - UNDER_SEEKING).toPx() },
+        rememberBarInset(state, at),
     )
 }
 
 /**
- * The seek bar with its times. Only what draws it reads [progress], which changes twice a second and with every step you
- * aim: nothing else hears of it.
+ * The seek bar with its times under it or, with an [inset], beside it. Only what draws it reads [progress], which changes
+ * twice a second and with every step you aim: nothing else hears of it.
  */
 @Composable
-internal fun Timeline(state: PlayerState, progress: () -> Progress, seeking: Boolean, modifier: Modifier = Modifier) {
+internal fun Timeline(
+    state: PlayerState,
+    progress: () -> Progress,
+    seeking: Boolean,
+    modifier: Modifier = Modifier,
+    inset: Dp? = null,
+) {
     val at by rememberUpdatedState(progress)
     // The length of a live stream grows all the time, and is shown by nothing but the handle.
     val known by remember { derivedStateOf { at().durationMs } }
@@ -139,7 +151,7 @@ internal fun Timeline(state: PlayerState, progress: () -> Progress, seeking: Boo
     val marks = remember(parts, length) {
         if (length <= 0) emptyList() else parts.map { Mark(it.startMs.partOf(length), it.endMs.partOf(length), it.kind) }
     }
-    Column(modifier, Arrangement.spacedBy(Space.step1)) {
+    val bar = @Composable {
         SeekBar(
             position = { at().run { if (state.live && !seeking && isNow) 1f else part } },
             loaded = { at().run { bufferedMs.partOf(durationMs) } },
@@ -148,12 +160,19 @@ internal fun Timeline(state: PlayerState, progress: () -> Progress, seeking: Boo
             handle = seeking,
             modifier = Modifier.fillMaxWidth().testTag("bar"),
         )
-        val part = if (seeking && parts.isNotEmpty()) {
-            val here by remember(parts) { derivedStateOf { parts.at(at().positionMs) } }
-            here?.let { stringResource(it.kind.partName) }
-        } else null
-        SeekTimes({ at().positionMs }, length, handle = seeking, live = state.live, part = part)
     }
+    if (inset == null) {
+        Column(modifier, Arrangement.spacedBy(Space.step1)) {
+            bar()
+            SeekTimes({ at().positionMs }, length, state.live)
+        }
+        return
+    }
+    val part = if (seeking && parts.isNotEmpty()) {
+        val here by remember(parts) { derivedStateOf { parts.at(at().positionMs) } }
+        here?.let { stringResource(it.kind.partName) }
+    } else null
+    BarBetweenTimes(inset, { at().positionMs }, length, handle = seeking, state.live, modifier, part, bar)
 }
 
 /** Where the video is along its length, 0 to 1. */
@@ -192,7 +211,7 @@ internal fun BoxScope.Buttons(state: PlayerState, player: Player, screen: Player
     Row(Modifier.align(Alignment.Center), row, Alignment.CenterVertically) {
         IconButton(
             Look.drawable.symbol_skip_previous_filled, stringResource(R.string.player_previous), player::previous,
-            Modifier.testTag("previous"), IconButtonSize.Medium,
+            Modifier.testTag("previous"),
         )
         val playing = state.phase != Phase.Paused
         PlayButton(
@@ -201,7 +220,7 @@ internal fun BoxScope.Buttons(state: PlayerState, player: Player, screen: Player
         )
         IconButton(
             Look.drawable.symbol_skip_next_filled, stringResource(R.string.player_next), player::next,
-            Modifier.testTag("next"), IconButtonSize.Medium,
+            Modifier.testTag("next"),
         )
     }
     Row(Modifier.align(Alignment.CenterEnd), row) {

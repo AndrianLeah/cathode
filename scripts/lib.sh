@@ -127,7 +127,7 @@ close_cathode() {
   "$(sdk_tool platform-tools/adb)" -s "$1" shell am force-stop "$cathode_package" || true
 }
 
-# Starts Cathode again, in English and with Home's usual cards, whatever is set on the device, which stays as it is: the
+# Starts Cathode again, in English and with the usual cards, whatever is set on the device, which stays as it is: the
 # scripts find things by their English names. Usage: launch_cathode <device> [am start's options, e.g. --ez compact true]
 launch_cathode() {
   local device=$1

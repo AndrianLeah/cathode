@@ -368,17 +368,49 @@ class ControlsTest : PlayerScreenTest() {
         pressOk()
 
         assertEquals(96f to 48f, tv.bounds("video title").run { left to top })
-        assertEquals(80f, tv.bounds("video title").height)
-        assertEquals(96f to 132f, tv.bounds("video details").run { left to top })
-        assertNear(Rect(96f, 740f, 1824f, 796f), tv.bounds("bar"))
-        assertEquals(800f to 848f, tv.bounds("position").center.y.let { it - 24f to it + 24f })
-        assertNear(Rect(96f, 888f, 176f, 968f), tv.bounds("channel button"))
-        assertNear(Rect(184f, 888f, 401f, 968f), tv.bounds("description"), px = 2f)
-        assertNear(Rect(744f, 872f, 856f, 984f), tv.bounds("previous"))
-        assertNear(Rect(880f, 848f, 1040f, 1008f), tv.bounds("play"))
-        assertNear(Rect(1064f, 872f, 1176f, 984f), tv.bounds("next"))
-        assertNear(Rect(1640f, 888f, 1720f, 968f), tv.bounds("captions"))
-        assertNear(Rect(1744f, 888f, 1824f, 968f), tv.bounds("settings"))
+        assertEquals(64f, tv.bounds("video title").height)
+        assertEquals(96f to 116f, tv.bounds("video details").run { left to top })
+        assertNear(Rect(209f, 828f, 1711f, 884f), tv.bounds("bar"), px = 2f)
+        assertEquals(96f to 856f, tv.bounds("position").run { left to center.y })
+        assertEquals(1824f to 856f, tv.bounds("length").run { right to center.y })
+        assertNear(Rect(96f, 912f, 176f, 992f), tv.bounds("channel button"))
+        assertNear(Rect(184f, 912f, 401f, 992f), tv.bounds("description"), px = 2f)
+        assertNear(Rect(800f, 912f, 880f, 992f), tv.bounds("previous"))
+        assertNear(Rect(904f, 896f, 1016f, 1008f), tv.bounds("play"))
+        assertNear(Rect(1040f, 912f, 1120f, 992f), tv.bounds("next"))
+        assertNear(Rect(1640f, 912f, 1720f, 992f), tv.bounds("captions"))
+        assertNear(Rect(1744f, 912f, 1824f, 992f), tv.bounds("settings"))
+    }
+
+    @Test
+    fun `the bar keeps its ends as it goes from the controls to where you seek and back`() {
+        show()
+        pressOk()
+        val bar = tv.bounds("bar")
+
+        tv.press(Key.DirectionUp)
+        assertSeeking()
+        assertEquals(bar.translate(0f, 96f), tv.bounds("bar"))
+
+        tv.back()
+        pressOk()
+        assertEquals(bar, tv.bounds("bar"))
+    }
+
+    @Test
+    fun `as the video goes on only the time is composed again, not the bar`() {
+        show()
+        pressOk()
+        fun goOn(what: String) = tv.composed(what) {
+            repeat(4) {
+                player.progress.value = player.progress.value.run { copy(positionMs = positionMs + 1_000) }
+                tv.compose.waitForIdle()
+            }
+        }
+
+        assertTrue(goOn("Position") >= 4)
+        assertEquals(0, goOn("Bar"))
+        assertEquals(0, goOn("Timeline"))
     }
 
     @Test
@@ -429,7 +461,8 @@ class ControlsTest : PlayerScreenTest() {
 
         val bar = tv.bounds("bar")
         assertEquals(bar.right, tv.drawn(bar) { it.isAbout(SysColor.primary) }.right, 1f)
-        assertNear(Rect(1740f, 804f, 1824f, 844f), tv.bounds("length"), px = 2f)
+        assertNear(Rect(1740f, 836f, 1824f, 876f), tv.bounds("length"), px = 2f)
+        assertNear(Rect(235f, 828f, 1685f, 884f), bar, px = 2f)
     }
 
     @Test

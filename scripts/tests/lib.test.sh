@@ -61,8 +61,8 @@ printf '#!/usr/bin/env bash\necho "$*" >> "$(dirname "$0")/asked"\n' > "$sdk/pla
 chmod +x "$sdk/platform-tools/adb"
 cp "$sdk/platform-tools/adb" "$sdk/platform-tools/adb.exe"
 started() { ANDROID_HOME=$sdk launch_cathode emulator-5999 "$@"; tail -1 "$sdk/platform-tools/asked"; }
-assert_contains "$(started)" "cathode/.MainActivity --ez compact false" "Cathode starts in English, whatever is set, and with the usual Home"
-assert_contains "$(started --ez compact true)" "--ez compact false --ez compact true" "or with the compact one, if asked: the last word counts"
+assert_contains "$(started)" "cathode/.MainActivity --ez compact false" "Cathode starts in English, whatever is set, and with the usual cards"
+assert_contains "$(started --ez compact true)" "--ez compact false --ez compact true" "or with the compact ones, if asked: the last word counts"
 rm -r "$sdk"
 assert_eq "scripts/lib.sh" "$(cd "$(cathode_root)" && grep -l '\.MainActivity' scripts/*.sh)" "no script starts it any other way"
 

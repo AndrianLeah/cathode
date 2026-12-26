@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">ログインすると、登録チャンネル、再生リスト、履歴を見られるようになり、ホームにおすすめの動画が表示されます。</string>
     <string name="settings_row_language">言語</string>
     <string name="settings_language_device">テレビの言語</string>
-    <string name="settings_row_compact">コンパクトなホーム</string>
-    <string name="settings_compact_body">カードが小さくなり、横に並ぶ数が3枚から4枚に増えます。1画面により多くの動画が表示されます。</string>
+    <string name="settings_row_compact">コンパクトなカード</string>
+    <string name="settings_compact_body">動画が横に並ぶすべての画面で、カードが小さくなり、並ぶ数が3枚から4枚に増えます。</string>
     <string name="settings_row_skip">自動でスキップ</string>
     <string name="settings_skip_body">視聴者が印を付けた部分をスキップします。スキップする種類は選べます。</string>
     <string name="settings_skip_off">オフ</string>

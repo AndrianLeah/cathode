@@ -16,8 +16,8 @@
     <string name="settings_language_device">Device language</string>
 
     <!-- Turns on smaller cards; beside it a small Home shows them. -->
-    <string name="settings_row_compact">Compact home</string>
-    <string name="settings_compact_body">Smaller cards, four in a row instead of three, so more of Home fits on the screen.</string>
+    <string name="settings_row_compact">Compact cards</string>
+    <string name="settings_compact_body">Smaller cards, four in a row instead of three, wherever videos stand in rows.</string>
 
     <!-- Opens the kinds of part that a video goes past by itself; how many are on stands at its end: "2 of 7". -->
     <string name="settings_row_skip">Skip automatically</string>

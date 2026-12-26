@@ -58,9 +58,9 @@ class HomePictureTest {
     }
 
     @Test
-    fun `Compact home is drawing 04`() {
+    fun `Home with Compact cards is drawing 04`() {
         show(Samples.compactHome, section = 2, size = CardSize.Compact, tone = Rect(545f, 340f, 554f, 360f))
-        tv.savePicture("04-home-compact-home")
+        tv.savePicture("04-home-compact-cards")
     }
 
     @Test

@@ -10,18 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import io.github.andrianleah.cathode.core.designsystem.token.CathodeColor
 import io.github.andrianleah.cathode.core.designsystem.token.Corner
 import io.github.andrianleah.cathode.core.designsystem.token.Opacity
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
-
-/** How large an [IconButton] is, and its icon in it. */
-enum class IconButtonSize(internal val button: Dp, internal val icon: Dp, internal val pressed: Dp) {
-    Small(Size.buttonSmall, Size.iconButtonMedium, Corner.small),
-    Medium(Size.buttonMedium, Size.iconTransport, Corner.medium),
-}
 
 /**
  * A button over a video: its icon alone, in a white circle with the focus. [description] says what OK does. One that
@@ -33,7 +26,6 @@ fun IconButton(
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: IconButtonSize = IconButtonSize.Small,
     enabled: Boolean = true,
     on: Boolean = false,
 ) {
@@ -42,12 +34,12 @@ fun IconButton(
         modifier = modifier
             .semantics { contentDescription = description }
             .button(remote, enabled, onClick)
-            .size(size.button)
+            .size(Size.buttonSmall)
             .container(
                 remote,
                 rest = if (on) SysColor.primaryContainer else null,
-                corner = if (on) Corner.medium else size.button / 2,
-                pressed = size.pressed,
+                corner = if (on) Corner.medium else Size.buttonSmall / 2,
+                pressed = Corner.small,
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -56,6 +48,6 @@ fun IconButton(
             enabled -> CathodeColor.onVideo
             else -> CathodeColor.onVideo.copy(alpha = Opacity.disabled)
         }
-        Icon(painterResource(icon), contentDescription = null, Modifier.size(size.icon), remote.content(rest))
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(Size.iconButtonMedium), remote.content(rest))
     }
 }

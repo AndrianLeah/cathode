@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">登录后可查看你的订阅、播放列表和观看记录，还有专属于你的首页。</string>
     <string name="settings_row_language">语言</string>
     <string name="settings_language_device">电视语言</string>
-    <string name="settings_row_compact">紧凑首页</string>
-    <string name="settings_compact_body">卡片更小，每行显示四个而不是三个，一屏能看到更多首页内容。</string>
+    <string name="settings_row_compact">紧凑卡片</string>
+    <string name="settings_compact_body">卡片更小，每行显示四个而不是三个，所有成行显示视频的页面都适用。</string>
     <string name="settings_row_skip">自动跳过</string>
     <string name="settings_skip_body">跳过视频中由观众标记的片段。跳过哪些，由你选择。</string>
     <string name="settings_skip_off">关</string>

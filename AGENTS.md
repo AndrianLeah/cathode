@@ -59,17 +59,17 @@
   the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.
 - **Of two that use Back, the one that came last has it,** also when it is on a page under the other: what stands over the
   pages takes it before all of them with `BackBeforeAll`, as a `Question` and the open rail do, not with a `BackHandler`.
-- **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--compact` through the same one
-  with its smaller cards, with `--settings` through the settings, with `--player` over a video that plays and what is
-  beside it, with `--lists` through an account's channels, with `--search` through Search and a channel's page or with
-  `--chat <video id>` before the live chat of a stream, and says how long each frame took; run it for every change to
-  what these draw. A page keeps to it by drawing again only what a step changes (each card has its own `CardLook`), by
+- **No stutter on the Shield:** `scripts/smoothness.sh <apk>` moves through a page, with `--settings` through the
+  settings, with `--player` over a video that plays and what is beside it, with `--lists` through an account's channels,
+  with `--search` through Search and a channel's page or with `--chat <video id>` before the live chat of a stream, any of
+  them with compact cards after `--compact`, and says how long each frame took; run it for every change to what these
+  draw. A page keeps to it by drawing again only what a step changes (each card has its own `CardLook`), by
   composing nothing that does not show yet, and by being few nodes to an accessibility service: the Shield has one on for
   the remote's keys, and Android goes through every node many times a second. Over a video, where nothing moves until a
   key is pressed, what the first key brings is made ahead, out of sight (`Fading`'s `ahead`), and drawn once, too faint
   to be seen.
 - **The scripts change nothing that is set:** they find things by their English words, so they start Cathode with
-  `launch_cathode` (`scripts/lib.sh`), which has it speak English until it closes, and Home compact or not
+  `launch_cathode` (`scripts/lib.sh`), which has it speak English until it closes, its cards compact or not
   (`KeptSettings.tryOut`). So started it never looks for a newer version by itself: its question would get their keys.
 - **Each kind of drawing once as the app starts:** the first time an app draws a kind of shape, picture or word Android
   gets a program for it ready, for up to 0.16 s, and what it keeps from one start to the next is little. So `DrawnAhead`

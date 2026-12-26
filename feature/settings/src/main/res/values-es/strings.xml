@@ -8,8 +8,8 @@
     <string name="settings_sign_in_body">Inicia sesión para ver tus suscripciones, tus listas y tu historial, y un Inicio a tu gusto.</string>
     <string name="settings_row_language">Idioma</string>
     <string name="settings_language_device">Idioma de la TV</string>
-    <string name="settings_row_compact">Inicio compacto</string>
-    <string name="settings_compact_body">Tarjetas más pequeñas, cuatro por fila en vez de tres, para que quepa más en la pantalla.</string>
+    <string name="settings_row_compact">Tarjetas compactas</string>
+    <string name="settings_compact_body">Tarjetas más pequeñas, cuatro por fila en vez de tres, en todas las filas de vídeos.</string>
     <string name="settings_row_skip">Saltar automáticamente</string>
     <string name="settings_skip_body">Salta las partes de un vídeo que han marcado sus espectadores. Tú eliges cuáles.</string>
     <string name="settings_skip_off">No</string>
