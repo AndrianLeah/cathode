@@ -38,11 +38,14 @@ import io.github.andrianleah.cathode.core.designsystem.component.HomePreview
 import io.github.andrianleah.cathode.core.designsystem.component.LoadingLine
 import io.github.andrianleah.cathode.core.designsystem.component.Option
 import io.github.andrianleah.cathode.core.designsystem.component.TextButton
+import io.github.andrianleah.cathode.core.designsystem.component.dayOf
+import io.github.andrianleah.cathode.core.designsystem.component.timeOf
 import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.Space
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.designsystem.token.Type
 import io.github.andrianleah.cathode.core.model.Language
+import io.github.andrianleah.cathode.core.model.Reports
 import io.github.andrianleah.cathode.core.model.UpdateState
 import io.github.andrianleah.cathode.core.model.Updates
 
@@ -204,3 +207,11 @@ internal fun LanguagesPane(chosen: Language, open: () -> Boolean, entry: FocusRe
 
 /** Where the second column stands, whichever is chosen: a little before the middle, past the longest name in bold. */
 private val SECOND = Size.pane / 2 - Space.step4
+
+/** What the report is for, and when the last crash was. */
+@Composable
+internal fun ReportPane(reports: Reports) {
+    val last by reports.last.collectAsStateWithLifecycle()
+    val crashed = last?.crashedAt?.let { stringResource(R.string.settings_report_last, dayOf(it), timeOf(it)) }
+    Lines(*listOfNotNull(stringResource(R.string.settings_report_body), crashed).toTypedArray())
+}

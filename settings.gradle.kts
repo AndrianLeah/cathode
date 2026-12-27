@@ -41,6 +41,7 @@ include(
     ":feature:library",
     ":feature:live",
     ":feature:player",
+    ":feature:report",
     ":feature:search",
     ":feature:settings",
     ":feature:subscriptions",

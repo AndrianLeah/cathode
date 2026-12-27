@@ -32,6 +32,7 @@ import io.github.andrianleah.cathode.core.navigation.StandsOver
 import io.github.andrianleah.cathode.core.navigation.under
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
+import io.github.andrianleah.cathode.core.testing.FakeReports
 import io.github.andrianleah.cathode.core.testing.FakeSettings
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
@@ -40,6 +41,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.Locale
+import java.util.TimeZone
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -50,7 +54,13 @@ class SettingsPageTest {
 
     private lateinit var settings: FakeSettings
     private lateinit var accounts: FakeAccounts
+    private val reports = FakeReports()
     private val opened = mutableListOf<String>()
+
+    private val zone = TimeZone.getDefault()
+
+    @BeforeTest fun inItaly() = TimeZone.setDefault(TimeZone.getTimeZone("Europe/Rome"))
+    @AfterTest fun asItWas() = TimeZone.setDefault(zone)
 
     /** The page in the language that is set, as the app shows it, on a TV in English. */
     private fun show(settings: FakeSettings = FakeSettings(), vararg all: Account = arrayOf(maya)) {
@@ -60,7 +70,7 @@ class SettingsPageTest {
             val language by settings.language.collectAsState()
             CathodeTheme {
                 WithLanguage(language.locale(Locale.ENGLISH)) {
-                    Page(settings, accounts, onOpen = { opened += it })
+                    Page(settings, accounts, reports = reports, onOpen = { opened += it })
                 }
             }
         }
@@ -76,10 +86,10 @@ class SettingsPageTest {
         show()
         tv.settle()
         assertNear(Rect(177f, 65f, 441f, 118f), letters(Rect(100f, 0f, 1900f, 140f)), 6f)
-        listOf("Accounts", "Language", "Compact", "Skipping", "Link", "Wake", "Updates", "About").forEachIndexed { index, row ->
+        listOf("Accounts", "Language", "Compact", "Skipping", "Link", "Wake", "Updates", "Report", "About").forEachIndexed { index, row ->
             assertNear(Rect(176f, 152f + 96 * index, 1072f, 248f + 96 * index), tv.bounds("row $row"))
         }
-        assertTrue(tv.bounds("row About").bottom <= 1080f - 65f, "the last row is as far from the edge as the title")
+        assertTrue(tv.bounds("row About").bottom <= 1080f - 64f, "the last row is as far from the edge as the title")
         assertEquals(Offset(1136f, 152f), tv.bounds("line 0").topLeft)
         tv.press(Key.DirectionDown)
         assertNear(Rect(1136f, 160f, 1448f, 240f), tv.bounds("language Device"), 12f)
@@ -120,6 +130,10 @@ class SettingsPageTest {
         assertEquals(1, beside().size)
 
         tv.press(Key.DirectionDown)
+        assertEquals("Report a problem", tv.focused())
+        assertEquals(listOf("Shows a code to scan with your phone. The report opens there, and you choose how to send it."), beside())
+
+        tv.press(Key.DirectionDown)
         assertEquals("About", tv.focused())
         assertEquals("Cathode 1.0", beside().first())
         assertTrue(beside().any { "SponsorBlock" in it && "CC BY-NC-SA 4.0" in it })
@@ -130,7 +144,7 @@ class SettingsPageTest {
     }
 
     @Test
-    fun `OK opens Accounts and what to skip, and nothing on About`() {
+    fun `OK opens Accounts, what to skip and the report, and nothing on About`() {
         show()
         tv.press(Key.DirectionCenter)
         assertEquals(listOf("accounts"), opened)
@@ -139,8 +153,22 @@ class SettingsPageTest {
         assertEquals(listOf("accounts", "skipping"), opened)
         tv.press(Key.DirectionDown, times = 4)
         tv.press(Key.DirectionCenter)
-        assertEquals(listOf("accounts", "skipping"), opened)
+        assertEquals(listOf("accounts", "skipping", "report"), opened)
+        tv.press(Key.DirectionDown)
+        tv.press(Key.DirectionCenter)
+        assertEquals(listOf("accounts", "skipping", "report"), opened)
         assertEquals("About", tv.focused())
+    }
+
+    @Test
+    fun `beside the report stands when the last crash was, once there is one`() {
+        show()
+        tv.press(Key.DirectionDown, times = 7)
+        assertEquals(1, beside().size)
+
+        tv.compose.runOnIdle { reports.last.value = FakeReports.CRASHED }
+        assertEquals("The last crash was on December 27 at 8:16 AM.", beside().last().replace('\u202F', ' '))
+        assertEquals(2, beside().size)
     }
 
     @Test

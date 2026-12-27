@@ -12,6 +12,7 @@ import io.github.andrianleah.cathode.core.model.WakePermission
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
 import io.github.andrianleah.cathode.core.testing.FakeCasting
+import io.github.andrianleah.cathode.core.testing.FakeReports
 import io.github.andrianleah.cathode.core.testing.FakeSettings
 import io.github.andrianleah.cathode.core.testing.FakeUpdates
 import io.github.andrianleah.cathode.core.testing.RailSamples
@@ -64,7 +65,7 @@ class SettingsPictureTest {
         save("02-Accounts", down = 0)
         save("04-the-devices-language", down = 1)
         save("01-Compact-cards-off", down = 1)
-        save("07-About", down = 5)
+        save("07-About", down = 6)
     }
 
     @Test
@@ -137,6 +138,12 @@ class SettingsPictureTest {
         saveTurning("12-updates-looking") { updates.state.value = UpdateState.Looking }
         saveTurning("13-updates-none") { updates.state.value = UpdateState.UpToDate }
         saveTurning("14-updates-no-answer") { updates.state.value = UpdateState.NoAnswer }
+    }
+
+    @Test
+    fun `reporting a problem, with a crash to report`() {
+        show { Page(reports = FakeReports(last = FakeReports.CRASHED)) }
+        save("settings-report-a-problem", down = 7)
     }
 
     @Test

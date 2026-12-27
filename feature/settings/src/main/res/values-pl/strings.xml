@@ -63,6 +63,9 @@
     <string name="settings_updates_looking">Szukanie nowej wersji</string>
     <string name="settings_updates_none">Masz najnowszą wersję Cathode.</string>
     <string name="settings_updates_no_answer">Brak odpowiedzi. Sprawdź połączenie telewizora, a potem naciśnij OK, aby spróbować ponownie.</string>
+    <string name="settings_row_report">Zgłoś problem</string>
+    <string name="settings_report_body">Pokazuje kod do zeskanowania telefonem. Raport otwiera się tam, a Ty wybierasz, jak go wysłać.</string>
+    <string name="settings_report_last">Ostatnia awaria: %1$s, %2$s.</string>
     <string name="settings_row_about">O aplikacji</string>
     <string name="settings_about_version">Cathode %1$s</string>
     <string name="settings_about_licence">Wolne oprogramowanie na licencji GNU General Public License, wersja 3 lub nowsza.</string>

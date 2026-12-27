@@ -26,6 +26,10 @@ data object AccountsRoute
 @Serializable
 data object SettingsRoute
 
+/** The last crash, or any other problem, as a code for a phone. */
+@Serializable
+data object ReportRoute
+
 /** A channel's own page. What the card that opens it knows comes along, so that it is there at once. */
 @Serializable
 data class ChannelRoute(

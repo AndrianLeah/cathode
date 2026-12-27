@@ -22,6 +22,7 @@ import io.github.andrianleah.cathode.core.model.WakePermission
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
 import io.github.andrianleah.cathode.core.testing.FakeCasting
+import io.github.andrianleah.cathode.core.testing.FakeReports
 import io.github.andrianleah.cathode.core.testing.FakeSettings
 import io.github.andrianleah.cathode.core.testing.FakeUpdates
 import io.github.andrianleah.cathode.core.testing.RailSamples
@@ -44,6 +45,7 @@ class LanguagesTest {
     private val settings = FakeSettings(skipped = setOf(SegmentKind.Sponsor, SegmentKind.SelfPromotion))
     private var casting = FakeCasting()
     private val updates = FakeUpdates()
+    private val reports = FakeReports(last = FakeReports.CRASHED)
 
     private fun show(page: @Composable () -> Unit) = tv.show {
         CathodeTheme {
@@ -53,7 +55,7 @@ class LanguagesTest {
     }
 
     private fun showSettings(vararg accounts: Account) =
-        show { Page(settings, FakeAccounts(*accounts), casting, updates) }
+        show { Page(settings, FakeAccounts(*accounts), casting, updates, reports) }
 
     private fun assertRowsFit(rows: Int) = repeat(rows) { row ->
         if (row > 0) tv.press(Key.DirectionDown)
@@ -64,7 +66,7 @@ class LanguagesTest {
     @Test
     fun `every row fits, and what stands beside it`() {
         showSettings(maya)
-        assertRowsFit(8)
+        assertRowsFit(9)
     }
 
     /** What turns while it waits never ends, so from here on the clock goes only as far as it is told. */

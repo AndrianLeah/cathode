@@ -11,11 +11,13 @@ import dagger.multibindings.IntoSet
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.AppVersion
 import io.github.andrianleah.cathode.core.model.Casting
+import io.github.andrianleah.cathode.core.model.Reports
 import io.github.andrianleah.cathode.core.model.Settings
 import io.github.andrianleah.cathode.core.model.Updates
 import io.github.andrianleah.cathode.core.navigation.AccountsCall
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.RailEntry
+import io.github.andrianleah.cathode.core.navigation.ReportRoute
 import io.github.andrianleah.cathode.core.navigation.SettingsRoute
 import io.github.andrianleah.cathode.core.navigation.page
 import kotlinx.serialization.Serializable
@@ -31,7 +33,8 @@ internal object SettingsFeature {
     @Provides
     @IntoSet
     fun entry(
-        settings: Settings, accounts: Accounts, casting: Casting, updates: Updates, version: AppVersion, accountsCall: AccountsCall,
+        settings: Settings, accounts: Accounts, casting: Casting, updates: Updates, reports: Reports, version: AppVersion,
+        accountsCall: AccountsCall,
     ): FeatureEntry =
         object : FeatureEntry {
             override val railEntry = RailEntry(
@@ -41,9 +44,10 @@ internal object SettingsFeature {
             override fun NavGraphBuilder.register(navController: NavController) {
                 page<SettingsRoute> {
                     SettingsPage(
-                        settings, accounts, casting, updates, version,
+                        settings, accounts, casting, updates, reports, version,
                         onAccounts = dropUnlessResumed { accountsCall.call() },
                         onSkipping = dropUnlessResumed { navController.navigate(SkippingRoute) },
+                        onReport = dropUnlessResumed { navController.navigate(ReportRoute) },
                     )
                 }
                 page<SkippingRoute> { SkippingPage(settings) }

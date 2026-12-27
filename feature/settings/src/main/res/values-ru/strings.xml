@@ -63,6 +63,9 @@
     <string name="settings_updates_looking">Ищем новую версию</string>
     <string name="settings_updates_none">У вас последняя версия Cathode.</string>
     <string name="settings_updates_no_answer">Нет ответа. Проверьте подключение телевизора к интернету и нажмите OK, чтобы повторить.</string>
+    <string name="settings_row_report">Сообщить о проблеме</string>
+    <string name="settings_report_body">Показывает код, который нужно отсканировать телефоном. Отчёт откроется там, и вы выберете, как его отправить.</string>
+    <string name="settings_report_last">Последний сбой: %1$s, %2$s.</string>
     <string name="settings_row_about">О приложении</string>
     <string name="settings_about_version">Cathode %1$s</string>
     <string name="settings_about_licence">Свободная программа под лицензией GNU General Public License версии 3 или более поздней.</string>

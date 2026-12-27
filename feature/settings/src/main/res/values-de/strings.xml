@@ -63,6 +63,9 @@
     <string name="settings_updates_looking">Suche nach einer neuen Version</string>
     <string name="settings_updates_none">Cathode ist auf dem neuesten Stand.</string>
     <string name="settings_updates_no_answer">Keine Antwort. Prüfe die Verbindung des Fernsehers und drücke dann OK, um es erneut zu versuchen.</string>
+    <string name="settings_row_report">Problem melden</string>
+    <string name="settings_report_body">Zeigt einen Code, den du mit dem Handy scannst. Dort öffnet sich der Bericht, und du wählst, wie du ihn sendest.</string>
+    <string name="settings_report_last">Der letzte Absturz war am %1$s um %2$s.</string>
     <string name="settings_row_about">Über Cathode</string>
     <string name="settings_about_version">Cathode %1$s</string>
     <string name="settings_about_licence">Freie Software unter der GNU General Public License, Version 3 oder später.</string>

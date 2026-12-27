@@ -81,6 +81,7 @@ dependencies {
     implementation(project(":feature:library"))
     implementation(project(":feature:live"))
     implementation(project(":feature:player"))
+    implementation(project(":feature:report"))
     implementation(project(":feature:search"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:subscriptions"))

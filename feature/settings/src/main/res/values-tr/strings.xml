@@ -63,6 +63,9 @@
     <string name="settings_updates_looking">Yeni sürüm aranıyor</string>
     <string name="settings_updates_none">Cathode güncel.</string>
     <string name="settings_updates_no_answer">Yanıt yok. TV’nin bağlantısını kontrol et, sonra tekrar denemek için OK tuşuna bas.</string>
+    <string name="settings_row_report">Sorun bildir</string>
+    <string name="settings_report_body">Telefonunla tarayacağın bir kod gösterir. Rapor orada açılır ve nasıl göndereceğini sen seçersin.</string>
+    <string name="settings_report_last">Son çökme: %1$s, %2$s.</string>
     <string name="settings_row_about">Cathode hakkında</string>
     <string name="settings_about_version">Cathode %1$s</string>
     <string name="settings_about_licence">GNU General Public License, sürüm 3 veya sonrası ile lisanslanmış özgür yazılım.</string>

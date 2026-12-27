@@ -46,6 +46,11 @@ class CathodeApp : Application(), WorkConfiguration.Provider, CastingHost {
     internal lateinit var run: RunWatch
         private set
 
+    private var hadPages = false
+
+    /** Whether the pages that ask are the first since Cathode began to run. */
+    internal fun takeFirstPages(): Boolean = !hadPages.also { hadPages = true }
+
     override val waking get() = casting.get().waking
     override val spoken get() = language.locale
 

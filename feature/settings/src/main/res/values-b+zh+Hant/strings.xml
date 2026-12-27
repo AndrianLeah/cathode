@@ -63,6 +63,9 @@
     <string name="settings_updates_looking">正在檢查新版本</string>
     <string name="settings_updates_none">Cathode 已是最新版本。</string>
     <string name="settings_updates_no_answer">沒有回應。請檢查電視的網路連線，然後按 OK 重試。</string>
+    <string name="settings_row_report">回報問題</string>
+    <string name="settings_report_body">顯示一個用手機掃描的 QR 碼。報告會在手機上開啟，由你選擇傳送方式。</string>
+    <string name="settings_report_last">上次當機：%1$s %2$s</string>
     <string name="settings_row_about">關於 Cathode</string>
     <string name="settings_about_version">Cathode %1$s</string>
     <string name="settings_about_licence">自由軟體，採用 GNU General Public License 第 3 版或更新版本授權。</string>

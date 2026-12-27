@@ -52,6 +52,23 @@ class QrCodeTest {
         assertNear(place.deflate(4 * 8f), tv.drawn(place.deflate(24f)) { it == SysColor.surface })
     }
 
+    @Test
+    fun `it says once that the code is on the screen, and not before`() {
+        var times = 0
+        tv.compose.mainClock.autoAdvance = false
+        tv.show {
+            CathodeTheme { Box(Modifier.offset(600.dp, 122.dp)) { QrCode(text, onShown = { times++ }) } }
+        }
+        assertEquals(0, times)
+        tv.compose.waitUntil(5_000) {
+            tv.compose.mainClock.advanceTimeByFrame()
+            times > 0
+        }
+        assertEquals(text, tv.scan(square))
+        tv.compose.mainClock.advanceTimeBy(1_000)
+        assertEquals(1, times)
+    }
+
     private fun drawnModules() = tv.compose.waitUntil(5_000) { runCatching { modules() }.isSuccess }
     private fun modules() = tv.drawn(square.deflate(40f)) { it == SysColor.surface }
 

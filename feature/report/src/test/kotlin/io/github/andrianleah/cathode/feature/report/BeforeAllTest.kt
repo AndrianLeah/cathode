@@ -1,0 +1,109 @@
+package io.github.andrianleah.cathode.feature.report
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
+import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.testing.FakeReports
+import io.github.andrianleah.cathode.core.testing.TvRule
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** The report of a crash comes before the app, or doesn't come at all. */
+@RunWith(RobolectricTestRunner::class)
+class BeforeAllTest {
+    @get:Rule val tv = TvRule()
+
+    /** How often the app was made: a Home that crashes must not have begun. */
+    private var made = 0
+
+    private fun show(reports: FakeReports, wanted: Boolean = true) = tv.show {
+        CathodeTheme {
+            BeforeAll(reports, wanted) {
+                SideEffect { made++ }
+                Box(Modifier.size(50.dp).testTag("app"))
+            }
+        }
+    }
+
+    private fun assertApp() = tv.compose.onNodeWithTag("app").assertExists().let { }
+    private fun assertNoPage() = tv.compose.onNodeWithText(TITLE).assertDoesNotExist()
+
+    @Test
+    fun `without a crash the app is there in the first frame`() {
+        tv.compose.mainClock.autoAdvance = false
+        show(FakeReports(waiting = false))
+        assertApp()
+    }
+
+    @Test
+    fun `with one the app hasn't begun until Continue`() {
+        val reports = FakeReports(waiting = true)
+        show(reports)
+        tv.compose.waitForIdle()
+        assertEquals(0, made)
+        assertNoPage()
+
+        reports.found.complete(FakeReports.CRASHED)
+        tv.compose.waitForIdle()
+        tv.compose.onNodeWithText(TITLE).assertExists()
+        tv.compose.waitUntil(5_000) { reports.shown.isNotEmpty() }
+        assertEquals(listOf(FakeReports.CRASHED), reports.shown)
+        assertEquals(0, made)
+
+        tv.press(Key.DirectionCenter)
+        tv.compose.waitForIdle()
+        assertApp()
+        assertNoPage()
+        assertEquals(1, reports.shown.size)
+    }
+
+    @Test
+    fun `Back goes on to the app too`() {
+        val reports = FakeReports(waiting = true)
+        reports.found.complete(FakeReports.CRASHED)
+        show(reports)
+        tv.compose.waitForIdle()
+        tv.back()
+        tv.compose.waitForIdle()
+        assertApp()
+    }
+
+    @Test
+    fun `with nothing to show after all it goes on`() {
+        val reports = FakeReports(waiting = true)
+        show(reports)
+        reports.found.complete(null)
+        tv.compose.waitForIdle()
+        assertApp()
+        assertNoPage()
+        assertTrue(reports.shown.isEmpty())
+    }
+
+    @Test
+    fun `where it isn't wanted the app is there at once, and the crash waits`() {
+        val reports = FakeReports(waiting = true)
+        reports.found.complete(FakeReports.CRASHED)
+        tv.compose.mainClock.autoAdvance = false
+        show(reports, wanted = false)
+        assertApp()
+        tv.compose.mainClock.advanceTimeBy(1_000)
+        assertNoPage()
+        assertTrue(reports.shown.isEmpty())
+        assertTrue(reports.waiting)
+    }
+
+    private companion object {
+        const val TITLE = "Cathode closed unexpectedly"
+    }
+}
