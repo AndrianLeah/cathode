@@ -36,7 +36,7 @@ function createReport(page) {
     lead: page.locator('.lead'),
     brand: page.getByRole('link', { name: 'Cathode', exact: true }),
     about: page.getByRole('link', { name: 'About Cathode' }),
-    field: page.getByRole('textbox'),
+    field: page.locator('#written'),
     issue: page.getByRole('link', { name: 'Open a GitHub issue' }),
     note: page.getByText('GitHub is public, and you need an account there.'),
     share: button('Share'),
@@ -82,7 +82,11 @@ function createReport(page) {
       document.execCommand = () => false;
     }),
     /** What is chosen on the page, to be copied by hand. */
-    chosen: () => page.evaluate(() => getSelection().toString()),
+    chosen: () => page.evaluate(() => {
+      const { value, selectionStart, selectionEnd } = document.activeElement;
+      return value.slice(selectionStart, selectionEnd);
+    }),
+    byHand: page.locator('.by-hand'),
 
     /** What the page has copied and shared so far. See `test`: nothing gets to the computer's own clipboard. */
     given: () => page.evaluate(() => window.given),

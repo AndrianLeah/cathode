@@ -142,6 +142,10 @@ textarea::placeholder {
 .said {
   color: var(--cream);
 }
+.by-hand {
+  order: 1;
+  max-height: 160px;
+}
 .others .get {
   flex: 1 1 0;
 }

@@ -12,10 +12,10 @@ const field = find('textarea');
 const issue = find('.issue');
 const share = find('.share');
 const copy = find('.copy');
-const facts = find('.says dl');
 const lines = find('.lines');
 const more = find('.more');
 const status = find('[role="status"]');
+const byHand = find('.by-hand'); // shows only where this browser keeps the clipboard from the page
 
 const FORM = issue.href;
 // GitHub writes the address of its form once more into that of its sign-in page. Tried in a browser on 2026-12-27, 5,800
@@ -33,7 +33,6 @@ const NAMES = {
 
 let report = null;
 let copied = 0; // the timer that takes "Copied" back
-let refused = false; // whether this browser keeps the clipboard from the page
 
 // ---- what is sent, always in English but for what was written ----
 
@@ -79,12 +78,12 @@ async function toClipboard(text) {
     await navigator.clipboard.writeText(text);
     return true;
   } catch (error) {
-    return byHand(text);
+    return asChosen(text);
   }
 }
 
 /** The browser inside another app often keeps the clipboard from a page, but not from who copies what is chosen. */
-function byHand(text) {
+function asChosen(text) {
   const { activeElement } = document;
   const holder = document.createElement('textarea');
   holder.className = 'for-readers';
@@ -106,26 +105,29 @@ function sayCopied(is) {
   if (is) copied = setTimeout(sayCopied, SAYS_COPIED, false);
 }
 
-/** Copies what is sent; where the browser doesn't let it, the report is all there and chosen, to be copied by hand. */
+/** Copies what is sent; where the browser doesn't let it, all of it is there and chosen, to be copied by hand. */
 async function copyAll() {
-  if (await toClipboard(whole())) return true;
-  refused = true;
-  sayCopied(false);
+  const text = whole();
+  putAway();
+  if (await toClipboard(text)) return true;
   status.classList.remove('for-readers');
   status.textContent = words.refused;
-  showLines(true);
-  const chosen = document.createRange();
-  chosen.setStartBefore(facts);
-  chosen.setEndAfter(lines);
-  getSelection().removeAllRanges();
-  getSelection().addRange(chosen);
+  byHand.value = text;
+  byHand.hidden = false;
+  byHand.select();
   return false;
+}
+
+/** What was to be copied by hand is no longer what is sent, or needn't be. */
+function putAway() {
+  byHand.hidden = true;
+  sayCopied(false);
 }
 
 issue.addEventListener('click', async (event) => {
   if (asksFirst()) {
     event.preventDefault();
-  } else if (!addressIssue() && !refused) { // once it was, the report is there to be copied, and the form opens
+  } else if (!addressIssue() && byHand.hidden) { // once it shows, it has been copied by hand, and the form opens
     event.preventDefault();
     if (await copyAll()) location.assign(issue.href);
   }
@@ -140,7 +142,10 @@ share.addEventListener('click', () => {
   if (!asksFirst()) navigator.share({ text: whole() }).catch(() => {}); // it can be left without choosing an app
 });
 
-field.addEventListener('input', addressIssue);
+field.addEventListener('input', () => {
+  putAway();
+  addressIssue();
+});
 
 more.addEventListener('click', () => showLines(!lines.classList.contains('all')));
 
@@ -171,7 +176,7 @@ function showReport() {
   showLead(crash ? words.crashLead : words.problemLead);
   label.textContent = crash ? words.doing : words.wrong;
   field.placeholder = crash ? words.doingHint : words.wrongHint;
-  facts.replaceChildren(...report.facts.flatMap(([name, said]) => {
+  find('.says dl').replaceChildren(...report.facts.flatMap(([name, said]) => {
     const [term, fact] = [document.createElement('dt'), document.createElement('dd')];
     term.textContent = NAMES[name];
     fact.textContent = said;
@@ -182,7 +187,7 @@ function showReport() {
   find('.first').textContent = report.lines.slice(0, FIRST_LINES).join('\n');
   find('.rest').textContent = report.lines.slice(FIRST_LINES).map((line) => `\n${line}`).join('');
   showLines(false);
-  sayCopied(false);
+  putAway();
   addressIssue();
   main.dataset.shows = crash ? 'crash' : 'problem';
 }
@@ -222,6 +227,7 @@ find('.copy .after').textContent = words.copied;
 find('.note').textContent = words.note;
 find('h2').textContent = words.says;
 lines.setAttribute('aria-label', words.lines);
+byHand.setAttribute('aria-label', words.says);
 
 addEventListener('hashchange', show);
 show();

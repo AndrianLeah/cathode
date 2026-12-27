@@ -1,6 +1,6 @@
 // How a report leaves the page: in GitHub's form, in another app of the phone, or copied. Nothing goes by itself.
 import { REPOSITORY } from './landing.mjs';
-import { CRASH, NO_CRASH, expect, factOf, named, pack, test } from './report.mjs';
+import { CRASH, NO_CRASH, expect, named, pack, test } from './report.mjs';
 
 const DOING = 'I was going down through the rows of Home.';
 const sent = ({ facts, lines }, written = '') => [
@@ -92,10 +92,11 @@ test.describe('a report longer than an address may be', () => {
   test('is there to be copied by hand when it cannot be, and then the form opens', async ({ page, report }) => {
     await page.route('https://github.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>The form</title>' }));
     await report.open(longLink);
+    await report.field.fill(DOING);
     await report.keepsClipboard();
     await report.issue.click();
     await expect(report.refused).toBeVisible();
-    expect(await report.chosen()).toContain(LONG.lines.at(-1));
+    expect(await report.chosen()).toBe(sent(LONG, DOING));
     await expect(page).toHaveURL(/\/report\/#/);
 
     await report.issue.click();
@@ -139,20 +140,37 @@ test.describe('Copy', () => {
     await report.copy.click();
     await expect(report.copied).toBeVisible();
     expect((await report.given()).copied).toEqual([`copy: ${sent(CRASH)}`]);
-    await expect(page.locator('textarea')).toHaveCount(1);
+    await expect(page.locator('textarea.for-readers')).toHaveCount(0);
   });
 
-  test('says when it could not, and has the whole report chosen', async ({ page, report }) => {
+  test('says when it could not, and has all that is sent chosen', async ({ page, report }) => {
     await report.open(CRASH.digits);
+    await report.field.fill(DOING);
     await expect(report.refused).toHaveCount(0);
     await report.keepsClipboard();
     await report.copy.click();
     await expect(report.copied).toHaveCount(0);
     await expect(report.refused).toBeVisible();
-    const chosen = await report.chosen();
-    for (const line of CRASH.lines) expect(chosen).toContain(line);
-    for (const [, said] of CRASH.facts.map(factOf)) expect(chosen).toContain(said);
+    expect(await report.chosen()).toBe(sent(CRASH, DOING));
     await expect(page).toHaveURL(/\/report\/#/);
+  });
+
+  test('takes that away once it is no longer what is sent, or could be copied after all', async ({ page, report }) => {
+    await report.open(CRASH.digits);
+    await expect(report.byHand).toBeHidden();
+    await report.keepsClipboard();
+    await report.copy.click();
+    await expect(report.byHand).toBeVisible();
+    await report.field.fill(DOING);
+    await expect(report.byHand).toBeHidden();
+    await expect(report.refused).toHaveCount(0);
+
+    await report.copy.click();
+    await expect(report.byHand).toBeVisible();
+    await page.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
+    await report.copy.click();
+    await expect(report.copied).toBeVisible();
+    await expect(report.byHand).toBeHidden();
   });
 });
 
