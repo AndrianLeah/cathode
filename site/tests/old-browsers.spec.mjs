@@ -31,7 +31,7 @@ test.describe("without what the page's scripts need", () => {
 });
 
 test("without the window's newer units each part still fills the window", async ({ page, landing }) => {
-  await page.route('**/page.css', async (route) => {
+  await page.route(/\/(base|page)\.css$/, async (route) => {
     const answer = await route.fetch();
     await route.fulfill({ response: answer, body: (await answer.text()).replace(/(?<=\d)[sl]vh/g, 'unknown') });
   });

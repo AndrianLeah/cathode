@@ -72,6 +72,27 @@ async function loadLayer(name, about) {
 export const createRoom = () => [loadLayer('back', 1), loadLayer('front', 2), load('sky')];
 JS
 echo '<svg xmlns="http://www.w3.org/2000/svg"><g id="a"/><use href="#a"/></svg>' > "$page/assets/mark.svg"
+# A second page, in a folder. No page leads to it: people come from elsewhere.
+mkdir -p "$page/report" "$page/assets/js/report"
+cat > "$page/report/index.html" <<'HTML'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>A report</title>
+<link rel="canonical" href="https://andrianleah.github.io/cathode/report/">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/css/page.css">
+<script type="module" src="../assets/js/report/report.js"></script>
+</head>
+<body><h1>A report</h1> <a href="../">About</a></body>
+</html>
+HTML
+cat > "$page/assets/js/report/report.js" <<'JS'
+import { asset } from '../kit.js';
+fetch(asset('report/words.txt'));
+JS
+mkdir -p "$page/assets/report"
+echo words > "$page/assets/report/words.txt"
 for file in share.webp assets/fonts/a.woff2 assets/photos/{words,one,two,late,home,search,cover,wide}.webp \
   assets/light/{back,back-maps,front,front-maps,sky}.webp; do
   echo "$file" > "$page/$file"
@@ -105,7 +126,7 @@ check() {
 # ---- the check ----
 
 fresh
-assert_eq $'Site: OK (21 files, 0.00 MB, 6 design tokens)\nexit 0' "$(check)" "a whole page passes"
+assert_eq $'Site: OK (24 files, 0.00 MB, 6 design tokens)\nexit 0' "$(check)" "a whole site passes"
 
 fresh
 sed -i -e 's|href="assets/mark.svg"|href="https://cdn.example/mark.svg"|' \
@@ -166,7 +187,34 @@ assert_contains "$out" "FAIL site: assets/photos/old.webp: nothing the page load
   "a file that nothing names fails"
 assert_contains "$out" "FAIL site: assets/js/older.js: nothing the page loads names it" \
   "so does one that only such a file names"
-assert_contains "$out" "FAIL site: the whole site: weighs 2,00" "a page of 2 MB is too heavy"
+assert_contains "$out" "FAIL site: index.html: weighs 2,00" "a page of 2 MB is too heavy"
+assert_eq "" "$(grep 'report/index.html: weighs' <<<"$out")" "a page doesn't weigh what only another one loads"
+
+fresh
+head -c 1500000 /dev/zero > site/assets/photos/cover.webp
+head -c 150000 /dev/zero > site/assets/report/words.txt
+assert_eq "exit 0" "$(check | tail -1)" "each page is weighed by itself"
+head -c 1990000 /dev/zero > site/assets/photos/cover.webp
+assert_eq "exit 0" "$(check | tail -1)" "what the other page loads isn't added"
+head -c 170000 /dev/zero > site/assets/report/words.txt
+assert_contains "$(check)" "FAIL site: report/index.html: weighs 17" "the report's page is to be light on a phone"
+
+fresh
+sed -i -e 's|"../assets/mark.svg"|"assets/mark.svg"|' -e 's|"../"|"../gone/"|' site/report/index.html
+sed -i "s|report/words.txt|report/word.txt|" site/assets/js/report/report.js
+out=$(check)
+assert_contains "$out" "FAIL site: report/index.html:6: names report/assets/mark.svg, which is not there" \
+  "a page nothing leads to is read too, its files named from its folder"
+assert_contains "$out" "FAIL site: report/index.html:10: names gone, which is not there" "and where it leads"
+assert_contains "$out" "FAIL site: assets/js/report/report.js:2: names assets/report/word.txt, which is not there" \
+  "and what its scripts load"
+assert_contains "$out" "FAIL site: assets/report/words.txt: nothing the page loads names it" "a text is a file as any other"
+
+fresh
+sed -i 's|</body>|<a href="report/">Report</a></body>|' site/index.html
+head -c 1990000 /dev/zero > site/assets/photos/cover.webp
+head -c 90000 /dev/zero > site/assets/report/words.txt
+assert_eq "exit 0" "$(check | tail -1)" "a page that is led to isn't loaded with the one that leads there"
 
 fresh
 sed -i -e 's|#000;|#010101;|' -e 's|#FFF5DAFF|#FFF5DA80|' -e 's|app.space/gap|app.space/gone|' site/assets/css/page.css
@@ -214,11 +262,11 @@ fresh
 said=$(build)
 hashed=$(cd build/site && echo assets-*)
 assert_eq "assets-" "$(sed -E 's/[0-9a-f]{10}$//' <<<"$hashed")" "the assets' folder carries ten digits of their hash"
-assert_eq "Site: build/site ($(cd site && find index.html share.webp assets -type f | wc -l | tr -d ' ') files, 0.00 MB)" "$said" \
+assert_eq "Site: build/site ($(cd site && find index.html report share.webp assets -type f | wc -l | tr -d ' ') files, 0.00 MB)" "$said" \
   "the build says where it is and what it weighs"
-assert_eq "assets-,index.html,share.webp," "$(ls build/site | sed 's/-.*/-/' | tr '\n' ',')" \
-  "only the page is built, without its tests"
-assert_eq "Site: OK (21 files, 0.00 MB, 6 design tokens)" "$(check build/site | head -1)" \
+assert_eq "assets-,index.html,report,share.webp," "$(ls build/site | sed 's/-.*/-/' | tr '\n' ',')" \
+  "only the pages are built, without their tests"
+assert_eq "Site: OK (24 files, 0.00 MB, 6 design tokens)" "$(check build/site | head -1)" \
   "the built page is as whole as its source"
 built=$(<build/site/index.html)
 assert_eq "" "$(grep -E '["( ]assets/' <<<"$built")" "every address leads to the hashed folder"
@@ -227,6 +275,11 @@ assert_contains "$built" 'content="https://andrianleah.github.io/cathode/share.w
 assert_eq "<link rel=\"modulepreload\" href=\"$hashed/js/kit.js\">
 <link rel=\"modulepreload\" href=\"$hashed/js/room/room.js\">
 </head>" "$(grep -B 2 '</head>' <<<"$built")" "every module that main.js reaches is asked for ahead"
+built=$(<build/site/report/index.html)
+assert_eq "" "$(grep -E '["( ](\.\./)*assets/' <<<"$built")" "so do those of a page in a folder"
+assert_contains "$built" "href=\"../$hashed/css/page.css\"" "each from where it stands"
+assert_eq "<link rel=\"modulepreload\" href=\"../$hashed/js/kit.js\">
+</head>" "$(grep -B 1 '</head>' <<<"$built")" "and it asks ahead for its own modules only"
 
 build again > /dev/null
 assert_eq "" "$(diff -r build/site again)" "the same page is built the same"
