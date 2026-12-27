@@ -15,11 +15,12 @@ const copy = find('.copy');
 const lines = find('.lines');
 const more = find('.more');
 const status = find('[role="status"]');
+const byHand = find('.by-hand'); // shows only where this browser keeps the clipboard from the page
 
 const FORM = issue.href;
-// GitHub writes the address of its form once more into that of its sign-in page. Tried on 2026-12-27, up to 6,700
-// characters came through; with more the form was empty, or there was only an error.
-const LONGEST_ADDRESS = 6500;
+// GitHub writes the address of its form once more into that of its sign-in page. Tried in a browser on 2026-12-27, 5,800
+// characters came through and 6,000 gave only an error: they count together with what else a browser sends, such as cookies.
+const LONGEST_ADDRESS = 5000;
 const LONGEST_TITLE = 80;
 const FIRST_LINES = 3;
 const SAYS_COPIED = 3000; // milliseconds
@@ -77,12 +78,12 @@ async function toClipboard(text) {
     await navigator.clipboard.writeText(text);
     return true;
   } catch (error) {
-    return byHand(text);
+    return asChosen(text);
   }
 }
 
 /** The browser inside another app often keeps the clipboard from a page, but not from who copies what is chosen. */
-function byHand(text) {
+function asChosen(text) {
   const { activeElement } = document;
   const holder = document.createElement('textarea');
   holder.className = 'for-readers';
@@ -99,22 +100,41 @@ function byHand(text) {
 function sayCopied(is) {
   clearTimeout(copied);
   copy.classList.toggle('done', is);
+  status.classList.add('for-readers');
   status.textContent = is ? words.copied : '';
   if (is) copied = setTimeout(sayCopied, SAYS_COPIED, false);
+}
+
+/** Copies what is sent; where the browser doesn't let it, all of it is there and chosen, to be copied by hand. */
+async function copyAll() {
+  const text = whole();
+  putAway();
+  if (await toClipboard(text)) return true;
+  status.classList.remove('for-readers');
+  status.textContent = words.refused;
+  byHand.value = text;
+  byHand.hidden = false;
+  byHand.select();
+  return false;
+}
+
+/** What was to be copied by hand is no longer what is sent, or needn't be. */
+function putAway() {
+  byHand.hidden = true;
+  sayCopied(false);
 }
 
 issue.addEventListener('click', async (event) => {
   if (asksFirst()) {
     event.preventDefault();
-  } else if (!addressIssue()) {
+  } else if (!addressIssue() && byHand.hidden) { // once it shows, it has been copied by hand, and the form opens
     event.preventDefault();
-    if (await toClipboard(whole())) location.assign(issue.href);
-    else copy.focus();
+    if (await copyAll()) location.assign(issue.href);
   }
 });
 
 copy.addEventListener('click', async () => {
-  if (!asksFirst() && await toClipboard(whole())) sayCopied(true);
+  if (!asksFirst() && await copyAll()) sayCopied(true);
 });
 
 share.hidden = !navigator.share;
@@ -122,7 +142,10 @@ share.addEventListener('click', () => {
   if (!asksFirst()) navigator.share({ text: whole() }).catch(() => {}); // it can be left without choosing an app
 });
 
-field.addEventListener('input', addressIssue);
+field.addEventListener('input', () => {
+  putAway();
+  addressIssue();
+});
 
 more.addEventListener('click', () => showLines(!lines.classList.contains('all')));
 
@@ -134,13 +157,17 @@ function showLines(all) {
   more.textContent = all ? words.less : words.all.replace('{count}', report.lines.length);
 }
 
-/** Each sentence that has a line of its own is one, so that its lines come out about as long as each other. */
+/**
+ * Each sentence that has a line of its own is one, so that its lines come out about as long as each other. A browser that is
+ * too old for a report gets here too.
+ */
 function showLead(text) {
-  lead.replaceChildren(...text.split('\n').flatMap((sentence) => {
+  lead.textContent = '';
+  for (const sentence of text.split('\n')) {
     const line = document.createElement('span');
     line.textContent = sentence;
-    return [line, ' '];
-  }));
+    lead.append(line, ' ');
+  }
 }
 
 function showReport() {
@@ -160,7 +187,7 @@ function showReport() {
   find('.first').textContent = report.lines.slice(0, FIRST_LINES).join('\n');
   find('.rest').textContent = report.lines.slice(FIRST_LINES).map((line) => `\n${line}`).join('');
   showLines(false);
-  sayCopied(false);
+  putAway();
   addressIssue();
   main.dataset.shows = crash ? 'crash' : 'problem';
 }
@@ -200,6 +227,7 @@ find('.copy .after').textContent = words.copied;
 find('.note').textContent = words.note;
 find('h2').textContent = words.says;
 lines.setAttribute('aria-label', words.lines);
+byHand.setAttribute('aria-label', words.says);
 
 addEventListener('hashchange', show);
 show();

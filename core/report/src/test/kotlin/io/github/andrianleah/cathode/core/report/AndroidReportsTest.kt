@@ -4,6 +4,7 @@ import io.github.andrianleah.cathode.core.model.Report
 import java.io.File
 import java.time.Instant
 import java.util.TimeZone
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -13,7 +14,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
@@ -43,6 +50,7 @@ class AndroidReportsTest {
     private fun TestScope.start(
         before: LastRun?,
         version: String = "0.3.0",
+        background: CoroutineScope = backgroundScope,
         ending: suspend (LastRun) -> Ending = { run -> run.trace?.let { Ending.Crash(it, run.at) } ?: Ending.Unknown },
     ) = AndroidReports(
         folder = File(folder.root, "report"),
@@ -55,7 +63,7 @@ class AndroidReportsTest {
         },
         links = { links },
         clock = { Instant.parse("2026-12-27T20:40:00Z").toEpochMilli() },
-        background = backgroundScope,
+        background = background,
     )
 
     private val Report?.text get() = links.textIn(assertNotNull(this).link)!!
@@ -229,6 +237,21 @@ class AndroidReportsTest {
     }
 
     @Test
+    fun `how long it ran goes on to the end that Android tells`() = runTest {
+        suspend fun page(later: Long): String {
+            val reports = start(cut, ending = { Ending.Crash(Trace(listOf("SIGSEGV", "at libc.so abort+$later")), crashedAt + later) })
+            val report = assertNotNull(reports.toShow())
+            reports.shown(report)
+            runCurrent()
+            return report.text.lines()[3]
+        }
+        assertEquals("Page: Home, 34 s after the start", page(later = 21_000))
+        // The TV's clock was set meanwhile, one way or the other.
+        assertEquals("Page: Home, 13 s after the start", page(later = 3_600_000))
+        assertEquals("Page: Home, 13 s after the start", page(later = -21_000))
+    }
+
+    @Test
     fun `after a second the start goes on without it, and the next one has it`() = runTest {
         val reports = start(cut) {
             delay(5_000)
@@ -239,6 +262,75 @@ class AndroidReportsTest {
         delay(5_000)
         assertContains(reports.last.value.text, "SIGSEGV")
         assertContains(start(fine).toShow().text, "SIGSEGV")
+    }
+
+    /** Android makes the screen again when what the TV is plugged into changes, and the phone may be about to read the code. */
+    @Test
+    fun `it stays the one to show until it is left`() = runTest {
+        val reports = start(crash())
+        val report = assertNotNull(reports.toShow())
+        reports.shown(report)
+        runCurrent()
+        assertTrue(reports.waiting)
+        assertEquals(report, reports.toShow())
+        reports.left(report)
+        assertFalse(reports.waiting)
+        assertNull(reports.toShow())
+    }
+
+    /** It wasn't on the screen: nothing says that its page fails. */
+    @Test
+    fun `one that is ready too late is shown by the next start`() = runTest {
+        var slow = false
+        val late = mutableListOf<Runnable>()
+        val disk = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                if (slow) late += block else backgroundScope.launch { block.run() }
+            }
+        }
+        val reports = start(crash(), background = backgroundScope + disk)
+        runCurrent()
+        slow = true
+        assertNull(reports.toShow())
+        slow = false
+        late.forEach(Runnable::run)
+        runCurrent()
+        assertContains(start(fine).toShow().text, "java.lang.Error")
+    }
+
+    /** Cathode was left just as it was about to show: that says nothing against it either. */
+    @Test
+    fun `one that nobody waited for is shown by the next start`() = runTest {
+        val reports = start(crash())
+        runCurrent()
+        val opened = launch(start = CoroutineStart.UNDISPATCHED) { reports.toShow() }
+        opened.cancel()
+        runCurrent()
+        assertContains(start(fine).toShow().text, "java.lang.Error")
+    }
+
+    /** Or every start would show it, and one whose page fails would never get further. */
+    @Test
+    fun `where its kind can't be written down it is shown once all the same`() = runTest {
+        for (pageFails in listOf(false, true)) {
+            val report = start(crash()).run { assertNotNull(toShow()).also { if (!pageFails) shown(it) } }
+            File(folder.root, "report/seen/full").mkdirs()
+            runCurrent()
+            val next = start(fine)
+            assertNull(next.toShow())
+            assertEquals(report.link, next.last.also { runCurrent() }.value?.link)
+            assertFalse(start(fine).waiting)
+            folder.root.resolve("report").deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `one that can't be read isn't waited for again`() = runTest {
+        File(folder.root, "report").mkdirs()
+        File(folder.root, "report/new").writeText("half of")
+        assertNull(start(fine).toShow())
+        runCurrent()
+        assertFalse(start(fine).waiting)
     }
 
     @Test

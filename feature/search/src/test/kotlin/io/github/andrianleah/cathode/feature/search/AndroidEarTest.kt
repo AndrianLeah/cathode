@@ -74,13 +74,14 @@ class AndroidEarTest {
             triggerOnRmsChanged(-5f)
             triggerOnRmsChanged(4f)
             triggerOnRmsChanged(12f)
+            triggerOnRmsChanged(Float.NaN) // What it says is the recogniser's own affair.
             triggerOnPartialResults(said(""))
             triggerOnPartialResults(said("cabin"))
             triggerOnResults(said("cabin in the snow", "cabin in this now"))
         }
         idle()
         assertEquals(
-            listOf(Heard.Level(0f), Heard.Level(0.5f), Heard.Level(1f), Heard.SoFar("cabin"), Heard.All("cabin in the snow")),
+            listOf(Heard.Level(0f), Heard.Level(0.5f), Heard.Level(1f), Heard.Level(0f), Heard.SoFar("cabin"), Heard.All("cabin in the snow")),
             heard.toList(),
         )
         assertTrue(job.isCompleted)

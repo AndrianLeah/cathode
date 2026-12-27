@@ -36,8 +36,11 @@ main:not([data-shows]) {
     visibility: visible;
   }
 }
-main:not([data-shows="crash"], [data-shows="problem"]) :is(.ask, .ways, .says),
-main:is([data-shows="crash"], [data-shows="problem"]) .about,
+main:not([data-shows="crash"]):not([data-shows="problem"]) .ask,
+main:not([data-shows="crash"]):not([data-shows="problem"]) .ways,
+main:not([data-shows="crash"]):not([data-shows="problem"]) .says,
+main[data-shows="crash"] .about,
+main[data-shows="problem"] .about,
 [hidden] {
   display: none !important;
 }
@@ -135,6 +138,13 @@ textarea::placeholder {
   color: var(--faint);
   font-size: var(--size-small);
   text-wrap: balance;
+}
+.said {
+  color: var(--cream);
+}
+.by-hand {
+  order: 1;
+  max-height: 160px;
 }
 .others .get {
   flex: 1 1 0;

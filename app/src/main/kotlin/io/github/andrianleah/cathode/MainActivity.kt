@@ -6,7 +6,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.LaunchedEffect
+import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.andrianleah.cathode.casting.CastingService
 import io.github.andrianleah.cathode.core.engine.DataSourceGuard
@@ -23,7 +24,6 @@ import io.github.andrianleah.cathode.di.KeptSettings
 import io.github.andrianleah.cathode.feature.report.BeforeAll
 import io.github.andrianleah.cathode.shell.Shell
 import javax.inject.Inject
-import kotlinx.coroutines.launch
 
 /**
  * The app's screen: every page, and the opening over them. Intent extras of the scripts: [EXTRA_COMPACT] has Cathode in
@@ -33,15 +33,17 @@ import kotlinx.coroutines.launch
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    @Inject lateinit var features: Set<@JvmSuppressWildcards FeatureEntry>
-    @Inject lateinit var accounts: Accounts
-    @Inject lateinit var searchKey: SearchKey
-    @Inject lateinit var channelCall: ChannelCall
-    @Inject lateinit var accountsCall: AccountsCall
-    @Inject lateinit var updates: Updates
     @Inject lateinit var reports: Reports
     @Inject lateinit var language: AppLanguage
     @Inject internal lateinit var settings: KeptSettings
+
+    // Made once the pages have their turn, after the report of a crash: any of them may be what crashed (MainActivityTest).
+    @Inject lateinit var features: Lazy<Set<@JvmSuppressWildcards FeatureEntry>>
+    @Inject lateinit var accounts: Lazy<Accounts>
+    @Inject lateinit var searchKey: Lazy<SearchKey>
+    @Inject lateinit var channelCall: Lazy<ChannelCall>
+    @Inject lateinit var accountsCall: Lazy<AccountsCall>
+    @Inject lateinit var updates: Lazy<Updates>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_Cathode)
@@ -50,12 +52,16 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handle(intent)
         val showOpening = savedInstanceState == null && intent.opensPages
         val mayReport = intent.mayBeginWithReport(restored = savedInstanceState != null, (application as CathodeApp).takeFirstPages())
-        if (!intent.hasExtra(EXTRA_COMPACT)) lifecycleScope.launch { updates.lookAsShown(lifecycle) }
+        val looksForUpdates = !intent.hasExtra(EXTRA_COMPACT)
         setContent {
             AsSet(language, settings) {
                 BeforeAll(reports, mayReport) {
-                    Shell(features, accounts, language.locale, searchKey, channelCall, accountsCall, (application as CathodeApp).run::page)
+                    Shell(
+                        features.get(), accounts.get(), language.locale, searchKey.get(), channelCall.get(), accountsCall.get(),
+                        (application as CathodeApp).run::page,
+                    )
                     if (showOpening) Opening()
+                    if (looksForUpdates) LaunchedEffect(Unit) { updates.get().lookAsShown(lifecycle) }
                 }
             }
         }
@@ -70,7 +76,7 @@ class MainActivity : ComponentActivity() {
     /** From the player, for the page of a channel: the pages are as they were left under it. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.channel?.let(channelCall::call)
+        intent.channel?.let { channelCall.get().call(it) }
     }
 
     private fun handle(intent: Intent) {
@@ -78,7 +84,7 @@ class MainActivity : ComponentActivity() {
             settings.tryOut(Language.English, compactCards = intent.getBooleanExtra(EXTRA_COMPACT, false))
             language.settle()
         }
-        intent.channel?.let(channelCall::call)
+        intent.channel?.let { channelCall.get().call(it) }
         if (intent.hasExtra(EXTRA_DATA_SOURCE)) DataSourceGuard.storeRaw(this, intent.getIntExtra(EXTRA_DATA_SOURCE, 0))
         intent.getStringExtra(EXTRA_VIDEO_ID)?.let { EnginePlayback.open(this, it) }
         if (intent.getBooleanExtra(EXTRA_SMOKE, false)) (application as CathodeApp).smoke.start(this)

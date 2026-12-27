@@ -7,6 +7,8 @@ import io.github.andrianleah.cathode.core.model.Report
 import io.github.andrianleah.cathode.core.model.Reports
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -51,6 +53,7 @@ class AndroidReports internal constructor(
     private val seen = File(folder, "seen")
 
     private val crash = MutableStateFlow<Report?>(null)
+    private var showing: Report? = null
     private var lastTime: String? = null
 
     override var waiting = before?.endedBadly == true || toCome.exists()
@@ -64,7 +67,7 @@ class AndroidReports internal constructor(
     private suspend fun look() {
         if (trying.exists()) {
             // It was about to show and never did: whatever stopped it, this start isn't stopped too.
-            toCome.takeIf(File::exists)?.let { seenNow(it) }
+            seenNow()
         }
         try {
             before?.takeIf { it.endedBadly }?.let { hearOf(it) }
@@ -73,7 +76,8 @@ class AndroidReports internal constructor(
         } catch (_: Exception) {
             // Android didn't answer. What looks for a crash must not be one.
         }
-        if (crash.value == null) crash.value = (read(toCome) ?: read(kept)?.takeIf { it.version == version })?.report
+        val next = read(toCome) ?: null.also { toCome.delete() } // One that can't be read isn't waited for again.
+        if (crash.value == null) crash.value = (next ?: read(kept)?.takeIf { it.version == version })?.report
         trying.delete()
     }
 
@@ -89,38 +93,57 @@ class AndroidReports internal constructor(
 
     private fun keep(run: LastRun, ending: Ending.Crash) {
         val at = ending.at ?: run.at
+        // The run wrote its seconds down a moment before; much more than a moment is a clock that was set meanwhile.
+        val more = ((at - run.at) / 1000).takeIf { it in 0..MOMENT.inWholeSeconds } ?: 0
         val tv = device()
         val facts = Facts(
-            run.version, tv.tv, tv.android, tv.bits, run.freeMb, tv.totalMb, run.page, run.seconds, localTime(at), lastTime = null,
+            run.version, tv.tv, tv.android, tv.bits, run.freeMb, tv.totalMb, run.page, run.seconds + more.toInt(), localTime(at),
+            lastTime = null,
         )
         val found = Kept(kindOf(run, ending.trace), Report(links().of(facts, ending.trace), Instant.ofEpochMilli(at)))
         crash.value = found.report
         writing {
             if (trying.exists() || found.kind in kindsSeen()) {
                 toCome.delete()
-                kept.writeText(found.text)
+                kept.writeWhole(found.text)
             } else {
-                toCome.writeText(found.text)
+                toCome.writeWhole(found.text)
             }
         }
     }
 
     override suspend fun toShow(): Report? {
         if (!waiting) return null
-        val report = withTimeoutOrNull(MOST) {
-            looked.await()
-            background.async { read(toCome)?.report?.takeIf { writing { trying.writeText("") } } }.await()
+        showing?.let { return it }
+        var report: Report? = null
+        try {
+            report = withTimeoutOrNull(MOST) {
+                looked.await()
+                background.async { read(toCome)?.report?.takeIf { writing { trying.writeText("") } } }.await()
+            }
+        } finally {
+            if (report == null) {
+                background.launch {
+                    looked.await()
+                    trying.delete() // It was ready too late, or nobody waited for it: that says nothing against it.
+                }
+            }
         }
+        showing = report
         waiting = report != null
         return report
     }
 
     override fun shown(report: Report) {
-        waiting = false
         background.launch {
-            seenNow(toCome)
+            seenNow()
             trying.delete()
         }
+    }
+
+    override fun left(report: Report) {
+        waiting = false
+        shown(report)
     }
 
     override suspend fun now(): Report {
@@ -132,18 +155,15 @@ class AndroidReports internal constructor(
         }.await()
     }
 
-    private fun seenNow(file: File) {
-        val one = read(file)
-        writing {
-            if (one != null) {
-                seen.writeText((kindsSeen() + one.kind).takeLast(MOST_KINDS).joinToString("\n"))
-                kept.writeText(one.text)
-            }
-            file.delete()
-        }
+    /** What was to come has been. On a full disk its kind may be forgotten, but it goes all the same, or every start would show it. */
+    private fun seenNow() {
+        val one = read(toCome) ?: return
+        writing { Files.move(toCome.toPath(), kept.toPath(), StandardCopyOption.REPLACE_EXISTING) }
+        toCome.delete()
+        writing { seen.writeWhole((kindsSeen() + one.kind).takeLast(MOST_KINDS).joinToString("\n")) }
     }
 
-    private fun kindsSeen(): List<String> = if (seen.exists()) seen.readLines() else emptyList()
+    private fun kindsSeen(): List<String> = runCatching { seen.readLines() }.getOrDefault(emptyList()) // At first there is no file.
 
     /** Whether it could be: a disk may be full. */
     private inline fun writing(what: () -> Unit): Boolean = try {
@@ -156,6 +176,7 @@ class AndroidReports internal constructor(
 
     private companion object {
         val MOST = 1.seconds
+        val MOMENT = 60.seconds
         const val MOST_KINDS = 50
     }
 }

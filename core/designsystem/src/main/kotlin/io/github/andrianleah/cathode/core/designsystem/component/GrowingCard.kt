@@ -60,8 +60,9 @@ internal fun Modifier.free(width: Dp, height: Dp) = wrapContentSize(Alignment.To
 internal fun Modifier.growing(growth: Growth): Modifier {
     val corners = remember(growth) { GrowingCorners(growth) }
     return free(growth.sizes.grownWidth, growth.sizes.grownHeight).graphicsLayer {
-        scaleX = growth.width(this) / size.width
-        scaleY = growth.height(this) / size.height
+        // By the size it is laid out at, not by the layer's own, which is 0 until the picture is measured: this may be read before.
+        scaleX = growth.width(this) / growth.sizes.grownWidth.roundToPx()
+        scaleY = growth.height(this) / growth.sizes.grownHeight.roundToPx()
         transformOrigin = TransformOrigin(0f, 0f)
         clip = true
         shape = corners

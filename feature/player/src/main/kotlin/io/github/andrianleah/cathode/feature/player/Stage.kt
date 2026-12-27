@@ -67,7 +67,9 @@ internal fun <T : Any> Stage(
     }
 }
 
-private fun Density.stageScale(screen: Float, away: Float) = lerp(1f, Size.stageWidth.toPx() / screen, away)
+/** How large it is drawn on a [screen] that wide: 0 before it is measured, when a layer may be read already. */
+private fun Density.stageScale(screen: Float, away: Float) =
+    if (screen > 0f) lerp(1f, Size.stageWidth.toPx() / screen, away) else 1f
 
 /**
  * Black over the video's corners, rounder the further it is [away]: a surface of its own cannot be clipped. It is a line

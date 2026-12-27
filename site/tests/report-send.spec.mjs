@@ -7,9 +7,9 @@ const sent = ({ facts, lines }, written = '') => [
   ...(written ? [written, ''] : []), '```', ...facts, ...(lines.length ? ['', ...lines] : []), '```',
 ].join('\n');
 
-// What GitHub took on 2026-12-27: its form comes back with nothing, or not at all, when the address, written once more
-// into that of its sign-in page, has more than 6,700 characters or so.
-const LONGEST = 6_500;
+// GitHub writes the address once more into that of its sign-in page. Tried in a browser on 2026-12-27: 5,800 characters
+// came through, 6,000 gave only an error. They count together with what else a browser sends, such as cookies.
+const LONGEST = 5_000;
 const LONG = { facts: CRASH.facts, lines: ['java.lang.Error', ...Array.from({ length: 180 }, (_, i) => `at com.example.Card${i}.draw:${i}`)] };
 const longLink = pack([...LONG.facts, '', ...LONG.lines].join('\n'));
 
@@ -65,7 +65,7 @@ test.describe('a report longer than an address may be', () => {
     await report.field.fill(DOING);
     const form = await report.form();
     expect(form.title).toBe('Crash: java.lang.Error in Cathode 0.3.0');
-    expect(form.body).toBe('Paste the report here: it has been copied.');
+    expect(form.body).toBe('Paste the report here.');
 
     // what was copied is told to the test, since the page is left at once
     const copied = new Promise((then) => { page.exposeFunction('tell', then); });
@@ -86,18 +86,21 @@ test.describe('a report longer than an address may be', () => {
       expect(form.body).toBe(sent(part));
       last = form.length;
     }
-    expect(last, 'the longest that went in the address').toBeGreaterThan(4_500);
+    expect(last, 'the longest that went in the address').toBeGreaterThan(3_800);
   });
 
-  test('stays on the page when it cannot be copied', async ({ page, report }) => {
+  test('is there to be copied by hand when it cannot be, and then the form opens', async ({ page, report }) => {
+    await page.route('https://github.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>The form</title>' }));
     await report.open(longLink);
-    await page.evaluate(() => {
-      navigator.clipboard.writeText = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
-      document.execCommand = () => false;
-    });
+    await report.field.fill(DOING);
+    await report.keepsClipboard();
     await report.issue.click();
-    await expect(report.copy).toBeFocused();
+    await expect(report.refused).toBeVisible();
+    expect(await report.chosen()).toBe(sent(LONG, DOING));
     await expect(page).toHaveURL(/\/report\/#/);
+
+    await report.issue.click();
+    await expect(page).toHaveTitle('The form');
   });
 });
 
@@ -137,17 +140,37 @@ test.describe('Copy', () => {
     await report.copy.click();
     await expect(report.copied).toBeVisible();
     expect((await report.given()).copied).toEqual([`copy: ${sent(CRASH)}`]);
-    await expect(page.locator('textarea')).toHaveCount(1);
+    await expect(page.locator('textarea.for-readers')).toHaveCount(0);
   });
 
-  test('does not say so when it could not', async ({ page, report }) => {
+  test('says when it could not, and has all that is sent chosen', async ({ page, report }) => {
     await report.open(CRASH.digits);
-    await page.evaluate(() => {
-      navigator.clipboard.writeText = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
-      document.execCommand = () => false;
-    });
+    await report.field.fill(DOING);
+    await expect(report.refused).toHaveCount(0);
+    await report.keepsClipboard();
     await report.copy.click();
     await expect(report.copied).toHaveCount(0);
+    await expect(report.refused).toBeVisible();
+    expect(await report.chosen()).toBe(sent(CRASH, DOING));
+    await expect(page).toHaveURL(/\/report\/#/);
+  });
+
+  test('takes that away once it is no longer what is sent, or could be copied after all', async ({ page, report }) => {
+    await report.open(CRASH.digits);
+    await expect(report.byHand).toBeHidden();
+    await report.keepsClipboard();
+    await report.copy.click();
+    await expect(report.byHand).toBeVisible();
+    await report.field.fill(DOING);
+    await expect(report.byHand).toBeHidden();
+    await expect(report.refused).toHaveCount(0);
+
+    await report.copy.click();
+    await expect(report.byHand).toBeVisible();
+    await page.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
+    await report.copy.click();
+    await expect(report.copied).toBeVisible();
+    await expect(report.byHand).toBeHidden();
   });
 });
 

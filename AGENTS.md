@@ -59,6 +59,10 @@
 - **What is set belongs to the account in use** (`KeptSettings` behind `Settings` of `:core:model`): it is known at once,
   and another account's is in place before anybody hears of the account.
 - **A layer never reads a `derivedStateOf`** (a `graphicsLayer` block): why is in `RowsState.look`.
+- **A layer never divides by its own size:** its block may be read before what it draws is measured, when `size` is 0, as for
+  a card a row makes out of another (issue 25), and a TV with Android 9 closes the app for a scale that is no number. Divide
+  by the size it is laid out at (`Modifier.growing`). `scripts/check-layers.sh` looks for it; a test shows it with
+  `TvRule.showMadeOutOf`, on Android 9 alone.
 - **What can take the focus never stands around what can:** Compose would spend Back on moving the focus out to it, and
   the page would not hear of it. A group (`focusGroup`) may. Tests press Back with `TvRule.back()`, the remote's own key.
 - **Of two that use Back, the one that came last has it,** also when it is on a page under the other: what stands over the

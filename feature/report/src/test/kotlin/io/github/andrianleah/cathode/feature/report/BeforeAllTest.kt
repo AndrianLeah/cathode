@@ -60,13 +60,54 @@ class BeforeAllTest {
         tv.compose.onNodeWithText(TITLE).assertExists()
         tv.compose.waitUntil(5_000) { reports.shown.isNotEmpty() }
         assertEquals(setOf(FakeReports.CRASHED), reports.shown)
+        assertTrue(reports.left.isEmpty())
         assertEquals(0, made)
 
         tv.press(Key.DirectionCenter)
         tv.compose.waitForIdle()
         assertApp()
         assertNoPage()
-        assertEquals(1, reports.shown.size)
+        assertEquals(listOf(FakeReports.CRASHED), reports.left)
+    }
+
+    /** As when what the TV is plugged into changes, and the phone is about to read the code. */
+    @Test
+    fun `it stays when Android makes the screen again, and is gone for good once it was left`() {
+        val reports = FakeReports(waiting = true)
+        reports.found.complete(FakeReports.CRASHED)
+        var first = true
+        tv.show {
+            CathodeTheme {
+                BeforeAll(reports, wanted = first) {
+                    SideEffect { made++ }
+                    Box(Modifier.size(50.dp).testTag("app"))
+                }
+            }
+        }
+        tv.compose.waitForIdle()
+        first = false // The same process: the pages are no longer the first.
+        tv.restore()
+        tv.compose.onNodeWithText(TITLE).assertExists()
+        assertEquals(0, made)
+
+        tv.press(Key.DirectionCenter)
+        tv.restore()
+        assertApp()
+        assertNoPage()
+    }
+
+    /** As when the player crashes over the pages: Android brings back those, with what they had saved. */
+    @Test
+    fun `it comes before pages that were there without one and are back in a new process`() {
+        var reports = FakeReports(waiting = false)
+        tv.show { CathodeTheme { BeforeAll(reports, wanted = true) { Box(Modifier.size(50.dp).testTag("app")) } } }
+        assertApp()
+
+        reports = FakeReports(waiting = true)
+        reports.found.complete(FakeReports.CRASHED)
+        tv.restore()
+        tv.compose.onNodeWithText(TITLE).assertExists()
+        tv.compose.onNodeWithTag("app").assertDoesNotExist()
     }
 
     @Test
@@ -82,7 +123,7 @@ class BeforeAllTest {
 
     /** Or the next start would take it for a page that failed, and keep the next crash to itself. */
     @Test
-    fun `left before its code is drawn it counts as shown`() {
+    fun `it can be left before its code is drawn`() {
         val reports = FakeReports(waiting = true)
         reports.found.complete(FakeReports.CRASHED)
         tv.compose.mainClock.autoAdvance = false
@@ -90,7 +131,7 @@ class BeforeAllTest {
         repeat(20) { if (tv.compose.onAllNodesWithText(TITLE).fetchSemanticsNodes().isEmpty()) tv.compose.mainClock.advanceTimeByFrame() }
         assertTrue(reports.shown.isEmpty(), "the code isn't there yet")
         tv.back()
-        assertEquals(setOf(FakeReports.CRASHED), reports.shown)
+        assertEquals(listOf(FakeReports.CRASHED), reports.left)
     }
 
     @Test

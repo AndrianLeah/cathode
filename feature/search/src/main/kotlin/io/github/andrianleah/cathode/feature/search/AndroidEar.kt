@@ -30,7 +30,8 @@ internal class AndroidEar(private val context: Context) : Ear {
         recogniser.setRecognitionListener(
             object : RecognitionListener {
                 override fun onRmsChanged(rmsdB: Float) {
-                    trySend(Heard.Level(((rmsdB - SILENCE_DB) / (VOICE_DB - SILENCE_DB)).coerceIn(0f, 1f)))
+                    val share = (rmsdB - SILENCE_DB) / (VOICE_DB - SILENCE_DB)
+                    trySend(Heard.Level(if (share.isNaN()) 0f else share.coerceIn(0f, 1f))) // A layer goes by it.
                 }
 
                 override fun onPartialResults(partialResults: Bundle?) {

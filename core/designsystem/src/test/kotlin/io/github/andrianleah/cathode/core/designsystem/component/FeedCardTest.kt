@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode.core.designsystem.component
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -38,6 +39,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -76,6 +78,23 @@ class FeedCardTest {
     }
 
     private fun lines(look: String) = listOf("title", "channel", "details").map { line -> tv.bounds(line, inside = look).run { top to bottom } }
+
+    /** It closed the app on a TV with Android 9 (issue 25): a scale worked out from the width of a card not measured yet. */
+    @Test
+    @Config(sdk = [28])
+    fun `cards made out of others that were never measured show on Android 9, too`() {
+        val kinds = listOf(video, Channel("c", "Channel", "1M", null), Playlist("p", "Playlist", "Somebody", "3 videos", null))
+        tv.showMadeOutOf(kinds, then = kinds.toList()) { cards ->
+            CathodeTheme {
+                Row {
+                    for (size in CardSize.entries) for (card in cards) FeedCard(card, { focus }, {}, Modifier.testTag("$size ${card::class.simpleName}"), size)
+                }
+            }
+        }
+
+        assertNear(Rect(0f, 0f, 496f, 279f), tv.bounds("picture", inside = "Default Video"))
+        assertNear(Rect(0f, 0f, 380f, 214f), tv.bounds("picture", inside = "Compact Video").run { translate(-left, -top) })
+    }
 
     @Test
     fun `a Compact one is smaller at rest and with the focus`() {

@@ -303,7 +303,7 @@ private fun WatchedAtRest(watched: Float, growth: Growth) {
         Modifier
             .size(growth.sizes.width, growth.sizes.height)
             .faded({ 1f - growth.grown() }) {
-                scaleX = growth.width(this) / size.width
+                scaleX = growth.width(this) / growth.sizes.width.roundToPx() // As `growing` does.
                 translationY = growth.height(this) - size.height
                 transformOrigin = TransformOrigin(0f, 0f)
                 clip = true
