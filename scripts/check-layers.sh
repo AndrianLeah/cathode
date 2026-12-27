@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Fails when app code divides by a size that Compose measured (`/ size.width`). A layer's block may be read before what
 # it draws is measured, when that size is 0: the scale is then no number, and a TV with Android 9 closes the app for it
-# (issue 25). Divide by the size it is laid out at, as `Modifier.growing` does, or by one that was looked at first.
+# (issue 25). Divide by the size it is laid out at, as `Modifier.growing` does, or by one that was looked at first. A size
+# that is passed on and divided by under another name is not found: there the test of the layer has to show it.
 #
 # Usage: scripts/check-layers.sh
 # Prints "Layers: OK", or "FAIL layers: <file>:<line>" for each hit, and exits 1. Sourced, it only defines layer_hits
