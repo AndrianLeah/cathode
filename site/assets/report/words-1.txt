@@ -1,0 +1,45 @@
+Not answering
+Closed for lack of memory
+Last time: stopped on , no error found
+wrapped in java.lang.
+… more lines
+SIGSEGV SIGABRT
+at libc.so abort+
+at libhwui.so 
+at libart.so art::Runtime::Abort+
+java.lang.IndexOutOfBoundsException: Index: , Size: 
+java.lang.OutOfMemoryError: Failed to allocate a  byte allocation with  free bytes and  until OOM
+java.lang.NullPointerException: Attempt to invoke virtual method '' on a null object reference
+java.lang.IllegalArgumentException
+java.lang.IllegalStateException
+at kotlinx.coroutines.
+at kotlin.
+at java.util.
+at io.github.andrianleah.cathode.
+at com.liskovsoft.
+at com.google.android.exoplayer2.
+at android.app.ActivityThread.main:
+at android.os.Looper.loop:
+at android.os.Handler.dispatchMessage:
+at android.view.Choreographer.doFrame:
+at android.view.ViewRootImpl.performTraversals:
+at android.view.View.draw:
+at androidx.compose.ui.platform.AndroidComposeView.dispatchDraw:
+at androidx.compose.ui.platform.AndroidComposeView.measureAndLayout:
+at androidx.compose.ui.node.MeasureAndLayoutDelegate.measureAndLayout:
+at androidx.compose.ui.node.LayoutNode.remeasure:
+at androidx.compose.ui.node.MeasurePassDelegate.remeasure:
+at androidx.compose.ui.node.MeasurePassDelegate.performMeasure:
+at androidx.compose.ui.graphics.SimpleGraphicsLayerModifier.measure:
+at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure:
+at androidx.compose.foundation.layout.PaddingNode.measure:
+at androidx.compose.ui.node.InnerNodeCoordinator.measure:
+at androidx.compose.ui.layout.LayoutNodeSubcompositionsState$createMeasurePolicy$1.measure:
+at androidx.compose.foundation.lazy.layout.LazyLayoutKt$LazyLayout$2$1.invoke:
+at androidx.compose.foundation.lazy.LazyListKt$rememberLazyListMeasurePolicy$1$1.measure:
+at androidx.compose.foundation.lazy.LazyListMeasureKt.measureLazyList:
+When: Jan 2027, Dec 2026, 
+Page: Player, Search, Settings, Channel, Home,  s after the start
+TV: NVIDIA SHIELD Android TV, Amazon AFT, Android 11, 64-bit, 32-bit
+Memory:  MB free of  GB
+Cathode 0.3.0
