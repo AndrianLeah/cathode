@@ -46,6 +46,7 @@ function createReport(page) {
     card: page.locator('.card'),
     lines: page.locator('.lines'),
     more: page.locator('.more'),
+    refused: page.getByText('This browser doesn’t let the page copy. The report is selected: copy it by hand.'),
 
     /** The facts as they show, each as its name and what it says. */
     facts: () => page.locator('.card dt').evaluateAll((names) => names.map((name) => [
@@ -74,6 +75,14 @@ function createReport(page) {
         length: encodeURIComponent(address.href).length,
       };
     },
+
+    /** From now on the browser lets the page copy nothing, in any way. */
+    keepsClipboard: () => page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+      document.execCommand = () => false;
+    }),
+    /** What is chosen on the page, to be copied by hand. */
+    chosen: () => page.evaluate(() => getSelection().toString()),
 
     /** What the page has copied and shared so far. See `test`: nothing gets to the computer's own clipboard. */
     given: () => page.evaluate(() => window.given),

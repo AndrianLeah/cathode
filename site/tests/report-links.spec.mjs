@@ -206,6 +206,25 @@ test.describe('in a browser that cannot unpack a report', () => {
     await expect(report.lead).toHaveText(/^This browser is too old/);
   });
 
+  test('and one from 2020, which lacks more than that, at once and in its language', async ({ page, report }) => {
+    await page.addInitScript(() => {
+      delete window.DecompressionStream;
+      delete Element.prototype.replaceChildren;
+      Object.defineProperty(Navigator.prototype, 'languages', { value: ['it-IT'] });
+    });
+    // It drops a whole rule for a part it does not know.
+    await page.route(/\/report\.css$/, async (route) => {
+      const answer = await route.fetch();
+      const known = (await answer.text()).replace(/[^{}]*(?::is\(|:not\([^)]*,)[^{}]*\{[^{}]*\}/g, '');
+      await route.fulfill({ response: answer, body: known });
+    });
+    await report.open(CRASH.digits);
+    await expect(report.title).toHaveText('Qui non c’è un rapporto');
+    await expect(report.lead).toHaveText(/^Questo browser è troppo vecchio/);
+    await expect(report.field).toBeHidden();
+    await expect(page.locator('.ways')).toBeHidden();
+  });
+
   test.describe('and in one that runs no scripts', () => {
     test.use({ javaScriptEnabled: false, broken: /^csp: / }); // the scripts it asks for ahead aren't let in
     test('it is there after a moment', async ({ page }) => {

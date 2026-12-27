@@ -12,14 +12,15 @@ const field = find('textarea');
 const issue = find('.issue');
 const share = find('.share');
 const copy = find('.copy');
+const facts = find('.says dl');
 const lines = find('.lines');
 const more = find('.more');
 const status = find('[role="status"]');
 
 const FORM = issue.href;
-// GitHub writes the address of its form once more into that of its sign-in page. Tried on 2026-12-27, up to 6,700
-// characters came through; with more the form was empty, or there was only an error.
-const LONGEST_ADDRESS = 6500;
+// GitHub writes the address of its form once more into that of its sign-in page. Tried in a browser on 2026-12-27, 5,800
+// characters came through and 6,000 gave only an error: they count together with what else a browser sends, such as cookies.
+const LONGEST_ADDRESS = 5000;
 const LONGEST_TITLE = 80;
 const FIRST_LINES = 3;
 const SAYS_COPIED = 3000; // milliseconds
@@ -32,6 +33,7 @@ const NAMES = {
 
 let report = null;
 let copied = 0; // the timer that takes "Copied" back
+let refused = false; // whether this browser keeps the clipboard from the page
 
 // ---- what is sent, always in English but for what was written ----
 
@@ -99,22 +101,38 @@ function byHand(text) {
 function sayCopied(is) {
   clearTimeout(copied);
   copy.classList.toggle('done', is);
+  status.classList.add('for-readers');
   status.textContent = is ? words.copied : '';
   if (is) copied = setTimeout(sayCopied, SAYS_COPIED, false);
+}
+
+/** Copies what is sent; where the browser doesn't let it, the report is all there and chosen, to be copied by hand. */
+async function copyAll() {
+  if (await toClipboard(whole())) return true;
+  refused = true;
+  sayCopied(false);
+  status.classList.remove('for-readers');
+  status.textContent = words.refused;
+  showLines(true);
+  const chosen = document.createRange();
+  chosen.setStartBefore(facts);
+  chosen.setEndAfter(lines);
+  getSelection().removeAllRanges();
+  getSelection().addRange(chosen);
+  return false;
 }
 
 issue.addEventListener('click', async (event) => {
   if (asksFirst()) {
     event.preventDefault();
-  } else if (!addressIssue()) {
+  } else if (!addressIssue() && !refused) { // once it was, the report is there to be copied, and the form opens
     event.preventDefault();
-    if (await toClipboard(whole())) location.assign(issue.href);
-    else copy.focus();
+    if (await copyAll()) location.assign(issue.href);
   }
 });
 
 copy.addEventListener('click', async () => {
-  if (!asksFirst() && await toClipboard(whole())) sayCopied(true);
+  if (!asksFirst() && await copyAll()) sayCopied(true);
 });
 
 share.hidden = !navigator.share;
@@ -134,13 +152,17 @@ function showLines(all) {
   more.textContent = all ? words.less : words.all.replace('{count}', report.lines.length);
 }
 
-/** Each sentence that has a line of its own is one, so that its lines come out about as long as each other. */
+/**
+ * Each sentence that has a line of its own is one, so that its lines come out about as long as each other. A browser that is
+ * too old for a report gets here too.
+ */
 function showLead(text) {
-  lead.replaceChildren(...text.split('\n').flatMap((sentence) => {
+  lead.textContent = '';
+  for (const sentence of text.split('\n')) {
     const line = document.createElement('span');
     line.textContent = sentence;
-    return [line, ' '];
-  }));
+    lead.append(line, ' ');
+  }
 }
 
 function showReport() {
@@ -149,7 +171,7 @@ function showReport() {
   showLead(crash ? words.crashLead : words.problemLead);
   label.textContent = crash ? words.doing : words.wrong;
   field.placeholder = crash ? words.doingHint : words.wrongHint;
-  find('.says dl').replaceChildren(...report.facts.flatMap(([name, said]) => {
+  facts.replaceChildren(...report.facts.flatMap(([name, said]) => {
     const [term, fact] = [document.createElement('dt'), document.createElement('dd')];
     term.textContent = NAMES[name];
     fact.textContent = said;
