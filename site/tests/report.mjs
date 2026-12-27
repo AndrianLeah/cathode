@@ -56,8 +56,10 @@ function createReport(page) {
     /** The room that the bar to move them sideways takes: none where they fit, or where bars lie over the page. */
     bar: () => page.locator('.lines').evaluate((lines) => lines.offsetHeight - lines.clientHeight),
 
-    /** Opens the page with what comes after the #, and waits until it has read it. */
+    /** Opens the page anew with what comes after the #, and waits until it has read it. */
     async open(digits) {
+      // From one report to another the page would stay, and still show the one before for a moment.
+      await page.goto('about:blank');
       await page.goto(`./report/#${digits}`);
       await expect(page.locator('main')).toHaveAttribute('data-shows', /./);
     },

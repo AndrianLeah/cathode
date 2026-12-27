@@ -73,7 +73,6 @@ for (const [locale, language] of Object.entries(LANGUAGES)) {
         for (const digits of [CRASH.digits, named('an uncertain ending').digits, '']) {
           await report.open(digits);
           expect.soft(await outOfTheirBox(page), digits.slice(0, 6)).toEqual([]);
-          await page.goto('about:blank');
         }
       });
     }

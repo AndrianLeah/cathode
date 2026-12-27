@@ -38,7 +38,6 @@ for (const [size, device] of [['on a phone', PHONE], ['on a desktop', {}]]) {
         const found = await contrasts(page);
         expect(found.length, what).toBeGreaterThan(2);
         expect.soft(found.filter(({ contrast, needed }) => contrast < needed), `too faint with ${what}`).toEqual([]);
-        await page.goto('about:blank');
       }
     });
 
