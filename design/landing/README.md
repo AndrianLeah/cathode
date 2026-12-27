@@ -5,7 +5,7 @@ The drawing of Cathode's page, and what its pictures are made from. The page is 
 
 | File | What it is |
 |---|---|
-| `landing.figcraft` | FigCraft: the page's five parts at 1440 and at 390 pixels wide, its components, and every state |
+| `landing.figcraft` | FigCraft: the page's five parts at 1440 and at 390 pixels wide, the page a report from the TV opens, their components, and every state |
 | `room/` | The room, modelled in Blender, and the scripts that compute its light |
 | `capture.mjs` | Takes the pictures that the page itself makes: the still room, and the pictures that links to it and to the repository show |
 | `pictures.py` | Makes every other picture and the two fonts from what the repository already holds |
