@@ -3,6 +3,7 @@ package io.github.andrianleah.cathode.core.testing
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityManager
@@ -14,6 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Composer
 import androidx.compose.runtime.CompositionTracer
 import androidx.compose.runtime.InternalComposeTracingApi
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -23,6 +27,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.SubcomposeLayoutState
+import androidx.compose.ui.layout.SubcomposeSlotReusePolicy
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.platform.InspectableValue
 import androidx.compose.ui.platform.LocalContext
@@ -193,6 +200,37 @@ class TvRule(
         ShadowBuild.setFingerprint("a TV's")
         Class.forName("androidx.compose.foundation.lazy.layout.AndroidPrefetchScheduler").getDeclaredField("frameIntervalNs")
             .apply { isAccessible = true }.setLong(null, TimeUnit.SECONDS.toNanos(10))
+    }
+
+    /**
+     * Makes [first] ahead, as a list does with what is past the screen's edge, gives it up before it was measured, as when a
+     * slow TV has no time left in its frame, and shows [then], which Compose makes out of what is left of the first. In a test
+     * on Android 9 (`@Config(sdk = [28])`): there a layer may be a view, which closes the app for a number that is none.
+     */
+    fun <T : Any> showMadeOutOf(first: T, then: T, content: @Composable (T) -> Unit) {
+        layersAsViews()
+        val list = SubcomposeLayoutState(SubcomposeSlotReusePolicy(1))
+        var shown by mutableStateOf<T?>(null)
+        // Written once: Compose makes nothing out of what comes from another place of the code.
+        val made = { of: T -> @Composable { content(of) } }
+        show {
+            SubcomposeLayout(state = list) { room ->
+                val parts = shown?.let { subcompose("shown", made(it)) }.orEmpty().map { it.measure(room) }
+                layout(room.maxWidth, room.maxHeight) { parts.forEach { it.place(0, 0) } }
+            }
+        }
+        compose.runOnIdle {
+            list.precompose("ahead", made(first)).dispose()
+            shown = then
+        }
+        compose.waitForIdle()
+    }
+
+    /** As on the TVs with Android 9 that let Compose have nothing better. */
+    private fun layersAsViews() {
+        check(Build.VERSION.SDK_INT == Build.VERSION_CODES.P) { "Only on Android 9 are layers views that refuse such numbers" }
+        Class.forName("androidx.compose.ui.graphics.layer.GraphicsLayerV23").getDeclaredField("testFailCreateRenderNode")
+            .apply { isAccessible = true }.setBoolean(null, true)
     }
 
     /** How often Compose goes through everything on the screen for that service, during [moving]: time that frames need. */

@@ -34,6 +34,9 @@ python3 scripts/check-site.py
 # No size or colour written by hand outside the design system.
 scripts/check-values.sh
 
+# No layer scaled by a size that may not be measured yet.
+scripts/check-layers.sh
+
 # No name shared with the engine's resources, which could then show in place of ours.
 python3 scripts/check-resources.py
 

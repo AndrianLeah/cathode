@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.testTag
 import io.github.andrianleah.cathode.core.model.Phase
 import io.github.andrianleah.cathode.core.model.PlayerState
 import io.github.andrianleah.cathode.core.testing.PlayerSamples
@@ -16,6 +17,7 @@ import io.github.andrianleah.cathode.core.testing.assertNear
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
+import org.robolectric.annotation.Config
 
 class StageTest : PlayerScreenTest() {
     private val stage = Rect(64f, 96f, 1072f, 663f)
@@ -40,6 +42,15 @@ class StageTest : PlayerScreenTest() {
         tv.back()
         assertNear(screen, tv.bounds("video"))
         assertControls("settings")
+    }
+
+    @Test
+    @Config(sdk = [28])
+    fun `made out of one that was never measured it stands on Android 9, too`() {
+        tv.showMadeOutOf("before", then = "now") {
+            Stage<String>(null, aspect = 16f / 9, { video -> Box(video.testTag(it)) }, over = {}, caption = {}, under = {}, pane = {})
+        }
+        assertNear(screen, tv.bounds("now"))
     }
 
     @Test
