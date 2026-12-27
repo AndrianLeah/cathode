@@ -4,7 +4,7 @@
 a computer and a cable. Andrian asked for a way to send a crash log or open an issue, and that the sending happen on a
 phone, since writing on a TV is hard. Of the ways below Andrian chose the QR code to a page of our own ("sì, vai col QR
 e fammi i mockup"), had the page made for computers too ("anche da desktop si vedrà quel link"), and approved the
-drawings the same day. What is not in those words is Claude's call. **This document waits for Andrian's approval.**
+drawings the same day. What is not in those words is Claude's call. Andrian approved this document the same day.
 
 ## Goals
 
