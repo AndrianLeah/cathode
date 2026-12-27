@@ -68,9 +68,10 @@ screen. So a normal start reads one small file, and looks for more only when the
 - A page is named by its kind ("Channel"), never by which one. A native error keeps its signal and its libraries' names,
   without their folders. No serial number and no identifier of the TV.
 - **In the link** the report follows the `#`, which a browser sends to no server: a version, then the text packed with a
-  list of words that app and page share, written in digits, which a QR code holds best. A crash of 20 lines takes 65
-  modules a side instead of 89. A list that was released never changes; a better one is a new version, and the page
-  keeps both.
+  list of words that app and page share, written in digits, which a QR code holds best. The list is of what the shrunk
+  app really runs, seen on Android 8 with its pages and its player: 20 lines of a crash take 57 modules a side instead
+  of 81, and of 160 real places it could stop at, up to 230 lines deep, 96 % fit whole. A list that was released never
+  changes; a better one is a new version, and the page keeps both.
 
 **The lines need a key.** Checked on a release build: what makes the APK small also replaces the names of the files and
 the numbers of the lines, and nobody keeps the file that turns them back (81 MB, 6 packed). From now on the release

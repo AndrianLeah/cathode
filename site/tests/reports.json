@@ -30,7 +30,7 @@
       "at android.os.Looper.loop:193",
       "at android.app.ActivityThread.main:6718"
     ],
-    "link": "https://andrianleah.github.io/cathode/report/#138988468884576409498894328231514247326600100030547712656647652548088332265282036891887365938105022535224424983889313715328816298756603216178849571157876833044640943862888318499905168033793734352408271993762607409921098664760862207495771875416276325669847430879490559244457948799478763715099934413477047312268671573623439746103758518125830977049735444726830196942075261702770593521409"
+    "link": "https://andrianleah.github.io/cathode/report/#4981026397490069688999435243835594303284759681725386347804073728073202260498669879678077874480151593028236196819863673053910985421141038795961911623643905767408453549523755730130806278800588914902683075295553126967064948664539964760170988769268142571417503242530738665742234808974966119920310644974920908519218455307380708614017903751632334749529031668445648043930920252476561166669030579339104820054681558180757812656002682520755740414396912086050742552078619712865886710752470131360494"
   },
   {
     "name": "no crash",
@@ -40,7 +40,7 @@
       "Memory: 1204 MB free of 2.9 GB",
       "When: 3 Jan 2027, 21:40"
     ],
-    "link": "https://andrianleah.github.io/cathode/report/#37504455717753752874029844701890592306796530061876555639767600888927866980925440"
+    "link": "https://andrianleah.github.io/cathode/report/#37504823711451981422785549583786135827337220820629005114380598893979349023784960"
   },
   {
     "name": "an uncertain ending",
@@ -51,7 +51,7 @@
       "When: 27 Dec 2026, 08:16",
       "Last time: stopped on Home, no error found"
     ],
-    "link": "https://andrianleah.github.io/cathode/report/#760684727998971087348344671686164158838378697691148733196467157839243026938862764246117260987379290141858988032"
+    "link": "https://andrianleah.github.io/cathode/report/#11607127978977680445388204674410600749160565923295902158885275354305881184133773295540131590414826020864000"
   },
   {
     "name": "an error in native code",
@@ -68,7 +68,7 @@
       "at libhwui.so android::uirenderer::renderthread::RenderThread::threadLoop()+178",
       "at libutils.so android::Thread::_threadLoop(void*)+166"
     ],
-    "link": "https://andrianleah.github.io/cathode/report/#18020275920947971573392930717093007056863232615884255115246740960746491742229227039160058736697104256315633499867513210662339112256499875807121862764580403755108090193203743019148908615456144634645446836848724796363965917097651854570996794862148479965115623733684186931292967469415984854829607565477819674465040541864451703732305351219456"
+    "link": "https://andrianleah.github.io/cathode/report/#1344013598730733154911416379612479393293395078876947212537298589614559632856246137466002204091407578628926333860560497910219928512992581577561082338699059041622562059045962632067088640"
   },
   {
     "name": "one error inside another",
@@ -86,7 +86,7 @@
       "wrapped in java.lang.RuntimeException",
       "at com.example.Page.open:7"
     ],
-    "link": "https://andrianleah.github.io/cathode/report/#102877588920391034903986374584122406844035522106674402944297511243414040564235338286920287528606454984447911934134856839629952311201913436348840210514701965139503610947592426979108310744403683593129893479693781864869290995553893701236966021290888790206555889641779848823718599579821741090471130130029043311161410733145557388781843348042749620576520467429659690160876010916952191599360"
+    "link": "https://andrianleah.github.io/cathode/report/#14906023094747829996904096338524063608289739278458997062854126654924775970907120028737813576666403846077835973132352015191642591380289055922349868783766527130889950059718042284299865661187649791759197922842423952145280259238998402745866389476707259706748642191409875670953369853688522640913748822026722323134481152"
   },
   {
     "name": "lines left out",
@@ -299,7 +299,7 @@
       "at android.app.ActivityThread.main:6718",
       "at android.app.ActivityThread.main:6718"
     ],
-    "link": "https://andrianleah.github.io/cathode/report/#156858619692205030104598604532226398405552478672614836416671659830547102427943547540860126493014739076714093106737412318056702387277596363128361495522679023305382615579257266941813096050882047024135098337899582655559583679481342819500428585019265318423866831948211628397514501002515172746304758232571237823458811184039628945730256645525804036800077603263672664717793066479984501045551"
+    "link": "https://andrianleah.github.io/cathode/report/#1637719265046140806245800486675649214581950009233691858425170822546317446322447981834594733091964991076577922567752354646697508423105047660049700005398263606682767768548754553672856398961253327196780657474785992467072987773533971373821429100550894934857612800206313396112370099549289515739383586745146688184853102190046222212910445"
   },
   {
     "name": "no answer",
@@ -314,6 +314,106 @@
       "at android.os.BinderProxy.transactNative:native",
       "at android.os.BinderProxy.transact:540"
     ],
-    "link": "https://andrianleah.github.io/cathode/report/#24792544308450685477183633485405497060596654475967691016299165144099609523151954269407289144959845171482642525415444739278294570057238961878082551814265273980416207921442668595227334821772466491364869632"
+    "link": "https://andrianleah.github.io/cathode/report/#3592248443672588590063870556900584187948935123471900697718327614624505660866214428573892801489287490375689369229727729378482195595264"
+  },
+  {
+    "name": "a crash of the shrunk app",
+    "report": [
+      "Cathode 0.3.0",
+      "TV: Amazon AFTKA, Android 9, 32-bit",
+      "Memory: 214 MB free of 1.9 GB",
+      "Page: Home, 13 s after the start",
+      "When: 27 Dec 2026, 08:16",
+      "",
+      "java.lang.IllegalArgumentException",
+      "at java.util.ArrayList.add:1872",
+      "at coil3.ComponentRegistry$Builder.<init>:56",
+      "at androidx.compose.foundation.text.modifiers.MultiParagraphLayoutCache.setLayoutDirection:36",
+      "at androidx.compose.foundation.text.modifiers.MultiParagraphLayoutCache.layoutText-K40F9xA:55",
+      "at androidx.compose.foundation.text.modifiers.MultiParagraphLayoutCache.layoutWithConstraints-K40F9xA:60",
+      "at androidx.compose.foundation.text.modifiers.TextAnnotatedStringNode.measure-3p2s80s:50",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:30",
+      "at io.github.andrianleah.cathode.core.designsystem.component.ExactTextKt$$ExternalSyntheticLambda1.invoke:29",
+      "at androidx.compose.ui.layout.LayoutModifierImpl.measure-3p2s80s:33",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:55",
+      "at androidx.compose.foundation.layout.FillNode.measure-3p2s80s:38",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:13",
+      "at androidx.compose.ui.node.MeasurePassDelegate$$ExternalSyntheticLambda0.invoke:12",
+      "at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads:52",
+      "at androidx.compose.ui.node.MeasurePassDelegate.remeasure-BRTryo0:33",
+      "at androidx.compose.ui.node.MeasurePassDelegate.measure-BRTryo0:31",
+      "at androidx.compose.foundation.layout.OffsetKt.measure:41",
+      "at androidx.compose.foundation.layout.ColumnMeasurePolicy.measure-3p2s80s:40",
+      "at androidx.compose.ui.node.InnerNodeCoordinator.measure-BRTryo0:51",
+      "at androidx.compose.ui.graphics.BlockGraphicsLayerModifier.measure-3p2s80s:12",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:7",
+      "at androidx.compose.foundation.layout.SizeNode.measure-3p2s80s:29",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:20",
+      "at androidx.compose.foundation.layout.OffsetNode.measure-3p2s80s:10",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:6",
+      "at androidx.compose.foundation.layout.WrapContentNode.measure-3p2s80s:35",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:52",
+      "at androidx.compose.ui.node.MeasurePassDelegate$$ExternalSyntheticLambda0.invoke:57",
+      "at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads:45",
+      "at androidx.compose.ui.node.MeasurePassDelegate.remeasure-BRTryo0:41",
+      "at androidx.compose.ui.node.MeasurePassDelegate.measure-BRTryo0:3",
+      "at androidx.compose.foundation.layout.BoxMeasurePolicy.measure-3p2s80s:39",
+      "at androidx.compose.ui.node.InnerNodeCoordinator.measure-BRTryo0:26",
+      "at androidx.compose.foundation.layout.SizeNode.measure-3p2s80s:29",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:42",
+      "at androidx.compose.ui.graphics.BlockGraphicsLayerModifier.measure-3p2s80s:48",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:40",
+      "at androidx.compose.ui.node.MeasurePassDelegate$$ExternalSyntheticLambda0.invoke:42",
+      "at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads:11",
+      "at androidx.compose.ui.node.MeasurePassDelegate.remeasure-BRTryo0:40",
+      "at androidx.compose.ui.node.MeasurePassDelegate.measure-BRTryo0:1",
+      "at androidx.compose.foundation.lazy.LazyListKt$rememberLazyListMeasurePolicy$1$1$measuredItemProvider$1.getAndMeasure-0kLqBqw:54",
+      "at androidx.compose.material3.TextKt$$ExternalSyntheticLambda1.invoke:34",
+      "at androidx.compose.ui.layout.LayoutNodeSubcompositionsState$createMeasurePolicy$1.measure-3p2s80s:5",
+      "at androidx.compose.ui.node.InnerNodeCoordinator.measure-BRTryo0:4",
+      "at androidx.compose.ui.graphics.SimpleGraphicsLayerModifier.measure-3p2s80s:3",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:13",
+      "at androidx.compose.foundation.layout.SizeNode.measure-3p2s80s:57",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:16",
+      "at androidx.compose.foundation.layout.FillNode.measure-3p2s80s:39",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:2",
+      "at androidx.compose.foundation.layout.PaddingNode.measure-3p2s80s:50",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:30",
+      "at androidx.compose.ui.node.MeasurePassDelegate$$ExternalSyntheticLambda0.invoke:21",
+      "at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads:29",
+      "at androidx.compose.ui.node.MeasurePassDelegate.remeasure-BRTryo0:38",
+      "at androidx.compose.ui.node.MeasurePassDelegate.measure-BRTryo0:54",
+      "at androidx.compose.foundation.layout.OffsetKt.measure:13",
+      "at androidx.compose.foundation.layout.ColumnMeasurePolicy.measure-3p2s80s:34",
+      "at androidx.compose.ui.node.InnerNodeCoordinator.measure-BRTryo0:15",
+      "at androidx.compose.foundation.layout.SizeNode.measure-3p2s80s:41",
+      "at androidx.compose.ui.node.LayoutModifierNodeCoordinator.measure-BRTryo0:19",
+      "at androidx.compose.ui.node.MeasurePassDelegate$$ExternalSyntheticLambda0.invoke:32",
+      "at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads:1",
+      "at androidx.compose.ui.node.MeasurePassDelegate.remeasure-BRTryo0:43",
+      "at androidx.compose.ui.node.LayoutNode.remeasure-_Sx5XlM$androidx_compose_ui_ui:6",
+      "at okio.FileMetadata.doRemeasure-sdFAvZA:30",
+      "at okio.FileMetadata.measureAndLayout-0kLqBqw:42",
+      "at androidx.compose.ui.platform.AndroidComposeView.measureAndLayout-0kLqBqw:18",
+      "at androidx.compose.ui.node.LayoutNode.forceRemeasure:27",
+      "at io.github.andrianleah.cathode.core.feed.Turns$$ExternalSyntheticLambda0.invoke:36",
+      "at androidx.compose.runtime.BroadcastFrameClock$$ExternalSyntheticLambda0.invoke:60",
+      "at coil3.ComponentRegistry$Builder.flushAndDispatchAwaiters:54",
+      "at androidx.compose.runtime.Recomposer$runRecomposeAndApplyChanges$2$$ExternalSyntheticLambda0.invoke:6",
+      "at androidx.compose.ui.platform.AndroidUiFrameClock$withFrameNanos$2$callback$1.doFrame:46",
+      "at androidx.compose.ui.platform.AndroidUiDispatcher$dispatchCallback$1.doFrame:17",
+      "at android.view.Choreographer$CallbackRecord.run:1082",
+      "at android.view.Choreographer.doCallbacks:2276",
+      "at android.view.Choreographer.doFrame:979",
+      "at android.view.Choreographer$FrameDisplayEventReceiver.run:805",
+      "at android.os.Handler.handleCallback:1946",
+      "at android.os.Handler.dispatchMessage:2235",
+      "at android.os.Looper.loop:2271",
+      "at android.app.ActivityThread.main:1971",
+      "at java.lang.reflect.Method.invoke:1646",
+      "at com.android.internal.os.Zygote$MethodAndArgsCaller.run:636",
+      "at com.android.internal.os.ZygoteInit.main:969"
+    ],
+    "link": "https://andrianleah.github.io/cathode/report/#4575361867356918132473064762765641631801720210193739600680740908863237431405024130618164475477525178113471455255957976003745297517169666157141016907528802281056488221988628392178914192083330761876625522429543537576613728111486954854754183811408126588007514730133398427463598858128858954928084051069823657716387924006211041597480818231521711519953577563272044064618842058030117855285858213878342857650477391294037497180266510344051602526348296129634596382211135359150167540267706510248857576388869485541844695892828169671227637040571876586039307075777809177397805674854755735738621655073571002983263027058981404521683042436208896544464565176469852773184098515241180943569179106929498498887833131321213282906841129634960218826793907097655994940806297257702330170616825530517641594597182302789378727037965680393809362895790180761922881937816241022572077110912921932293184969828523439013275778334693826951031641024822615523581262278957654883978428655583310531393470107839422102837284284265637186232546904072698987457632921887073062114132756009119655579742661364622052827197594804263687447374791574209585817986376079255615035823799130724851395858157047017312520780860884646402"
   }
 ]
