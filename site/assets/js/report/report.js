@@ -165,19 +165,29 @@ function showReport() {
   main.dataset.shows = crash ? 'crash' : 'problem';
 }
 
-function showNothing() {
+function showNothing(why) {
   title.textContent = words.none;
-  showLead(canUnpack() ? words.noneLead : words.tooOld);
+  showLead(why);
   main.dataset.shows = 'nothing';
 }
 
 async function show() {
   const { hash } = location;
-  const found = canUnpack() ? await unpack(hash) : null;
+  let found = null;
+  let why = words.tooOld;
+  if (canUnpack()) {
+    main.dataset.shows = main.dataset.shows || ''; // from here on the page says what it is by itself, however long that takes
+    try {
+      found = await unpack(hash);
+      why = words.noneLead;
+    } catch (error) {
+      why = words.notLoaded;
+    }
+  }
   if (hash !== location.hash) return; // another link came meanwhile
   report = found;
   if (report) showReport();
-  else showNothing();
+  else showNothing(why);
   document.title = `${title.textContent} · Cathode`;
 }
 

@@ -22,10 +22,14 @@ main {
   gap: 24px;
   max-width: 560px;
 }
-/* What to show is known once the link is read. A browser whose scripts don't get that far shows the words of the page. */
-main:not([data-shows]) {
+/* What to show is known once the link is read. A browser whose scripts don't get as far as to try shows the words of the
+   page; on a slow connection they may only be late. */
+main:not([data-shows]),
+main[data-shows=""] {
   visibility: hidden;
-  animation: show 0s 1s forwards !important;
+}
+main:not([data-shows]) {
+  animation: show 0s 5s forwards !important;
 }
 @keyframes show {
   to {

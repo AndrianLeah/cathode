@@ -23,7 +23,7 @@ class FromSettingsTest {
         show(reports)
         tv.compose.onNodeWithText("Read the report there, then choose how to send it").assertExists()
         tv.compose.waitUntil(5_000) { reports.shown.isNotEmpty() }
-        assertEquals(listOf(FakeReports.CRASHED), reports.shown)
+        assertEquals(setOf(FakeReports.CRASHED), reports.shown)
     }
 
     @Test

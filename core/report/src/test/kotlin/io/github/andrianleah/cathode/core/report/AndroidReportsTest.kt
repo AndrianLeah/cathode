@@ -138,6 +138,45 @@ class AndroidReportsTest {
         assertNull(start(crash()).toShow())
     }
 
+    /** Every error that native code gives up on stops in the same place: who called says which it is. */
+    @Test
+    fun `two that stop in the same place are two when others had called it`() = runTest {
+        fun abort(caller: String) = fine.copy(trace = Trace(listOf("SIGABRT", "at libc.so abort+63", caller)))
+        start(abort("at libGLESv2_mtk.so 0001f3c2")).run { shown(toShow()!!) }
+        runCurrent()
+        assertContains(start(abort("at libwebviewchromium.so 00a1b2c3")).run { toShow().also { shown(it!!) } }.text, "webview")
+        runCurrent()
+        assertNull(start(abort("at libGLESv2_mtk.so 0001f3c2")).toShow())
+    }
+
+    @Test
+    fun `who had called long before makes no other`() = runTest {
+        fun deep(first: String) = fine.copy(trace = Trace(listOf("java.lang.Error") + (1..5).map { "at com.example.Card.draw:$it" } + first))
+        start(deep("at com.example.Home.show:1")).run { shown(toShow()!!) }
+        runCurrent()
+        assertNull(start(deep("at com.example.Search.show:1")).toShow())
+    }
+
+    @Test
+    fun `one that was shown makes way for other problems once the version changes`() = runTest {
+        start(crash(), version = "0.4.0").run {
+            shown(toShow()!!)
+            assertNotNull(last.value, "the run that showed it still has it")
+        }
+        runCurrent()
+        val next = start(fine.copy(version = "0.4.0"), version = "0.4.0")
+        assertContains(next.now().text, "Cathode 0.4.0")
+        assertNull(next.last.value)
+    }
+
+    @Test
+    fun `where looking fails the start goes on without a report`() = runTest {
+        val reports = start(cut) { throw SecurityException("Android says no") }
+        assertNull(reports.toShow())
+        assertNull(reports.last.value)
+        assertContains(reports.now().text, "Cathode 0.3.0")
+    }
+
     @Test
     fun `one from before an update says the version that crashed`() = runTest {
         assertContains(start(crash(), version = "0.4.0").toShow().text, "Cathode 0.3.0\n")

@@ -26,6 +26,12 @@ fun BeforeAll(reports: Reports, wanted: Boolean, app: @Composable () -> Unit) {
     }
     when (val crash = report) {
         null -> app()
-        else -> ReportPage(crash, afterCrash = true, onShown = { reports.shown(crash) }, onLeave = { report = null })
+        else -> ReportPage(
+            crash, afterCrash = true, onShown = { reports.shown(crash) },
+            onLeave = {
+                reports.shown(crash) // Its code may not be there yet.
+                report = null
+            },
+        )
     }
 }

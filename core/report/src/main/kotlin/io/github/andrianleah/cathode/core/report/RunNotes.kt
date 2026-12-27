@@ -22,7 +22,8 @@ data class LastRun(
 
 /**
  * What this run writes down for the next, in one small file of [folder]; and what the last one did, in [before]. Reading and
- * writing never fail: what can't be read is as if it weren't there. Called from several threads.
+ * writing never fail: what can't be read is as if it weren't there. Called from several threads, and only [save] and
+ * [crashed] wait for the disk.
  */
 class RunNotes(
     private val folder: File,
@@ -30,6 +31,9 @@ class RunNotes(
     private val elapsed: () -> Long,
 ) {
     private val file = File(folder, "run")
+
+    /** Held while the file is written. Whoever holds it may take this object's own lock, never the other way round. */
+    private val writing = Any()
     private var run: LastRun? = null
     private var began = 0L
     private var hasShown = false
@@ -57,7 +61,6 @@ class RunNotes(
     fun left() = change { it.copy(onScreen = false) }
 
     /** An error closes the app: it is written down at once, and nothing after it. */
-    @Synchronized
     fun crashed(trace: Trace, freeMb: Int) {
         change { it.copy(trace = trace, freeMb = freeMb) }
         save()
@@ -75,18 +78,22 @@ class RunNotes(
      * Whole or not at all: the TV may be unplugged at any time. A run that showed nothing, which Android starts for work of
      * its own, leaves the file as it is: the next one that a person opens has still to hear of the last that they saw.
      */
-    @Synchronized
     fun save() {
-        val run = run?.takeIf { hasShown || it.trace != null } ?: return
-        try {
-            folder.mkdirs()
-            val new = File(folder, "run.new")
-            new.writeText(textOf(run))
-            Files.move(new.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        } catch (_: IOException) {
-            // A full disk: the next start knows nothing of this run.
+        synchronized(writing) {
+            val run = worthSaving() ?: return
+            try {
+                folder.mkdirs()
+                val new = File(folder, "run.new")
+                new.writeText(textOf(run))
+                Files.move(new.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            } catch (_: IOException) {
+                // A full disk: the next start knows nothing of this run.
+            }
         }
     }
+
+    @Synchronized
+    private fun worthSaving() = run?.takeIf { hasShown || it.trace != null }
 }
 
 private const val FORM = "1"

@@ -63,6 +63,8 @@ Then give the report, as the issue or the message has it, to the script, which l
 scripts/read-report.sh report.txt
 ```
 
+It also gives the engine's classes their own names back, where the app wrote "theservice" instead of the video service.
+
 Without a file it reads what you paste, up to Ctrl+D. `--mapping <file>` takes another mapping, such as a build of your
 own has in `app/build/outputs/mapping/release/mapping.txt`; it fits only the build it was made with.
 

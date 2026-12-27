@@ -11,6 +11,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +40,7 @@ class AndroidReports internal constructor(
     private val clock: () -> Long,
     private val background: CoroutineScope,
 ) : Reports {
-    /** The last crash, once it was shown or needn't be; and before that. */
+    /** The last crash, once it was shown or needn't be, for as long as its version runs; and before that. */
     private val kept = File(folder, "last")
     private val toCome = File(folder, "new")
 
@@ -65,16 +66,25 @@ class AndroidReports internal constructor(
             // It was about to show and never did: whatever stopped it, this start isn't stopped too.
             toCome.takeIf(File::exists)?.let { seenNow(it) }
         }
-        val run = before?.takeIf { it.endedBadly }
-        when (val ending = run?.let { endingOf(it) }) {
+        try {
+            before?.takeIf { it.endedBadly }?.let { hearOf(it) }
+        } catch (gone: CancellationException) {
+            throw gone
+        } catch (_: Exception) {
+            // Android didn't answer. What looks for a crash must not be one.
+        }
+        if (crash.value == null) crash.value = (read(toCome) ?: read(kept)?.takeIf { it.version == version })?.report
+        trying.delete()
+    }
+
+    private suspend fun hearOf(run: LastRun) {
+        when (val ending = endingOf(run)) {
             is Ending.Crash -> keep(run, ending)
             Ending.Unknown -> if (run.version == version) {
                 lastTime = "stopped ${run.page?.let { "on $it" } ?: "before its first page"}, no error found"
             }
-            Ending.Meant, null -> Unit
+            Ending.Meant -> Unit
         }
-        if (crash.value == null) crash.value = (read(toCome) ?: read(kept))?.report
-        trying.delete()
     }
 
     private fun keep(run: LastRun, ending: Ending.Crash) {
@@ -155,14 +165,20 @@ internal val LastRun.endedBadly get() = onScreen || trace != null
 
 private fun localTime(at: Long) = LocalDateTime.ofInstant(Instant.ofEpochMilli(at), ZoneId.systemDefault())
 
-/** The same error in the same place, in the same version. What it says of itself changes: which index, how many bytes. */
+/**
+ * The same error in the same place, in the same version. The place is where it stopped and the few that had called it: every
+ * error that native code gives up on stops in the same one. What it says of itself changes: which index, how many bytes.
+ */
 private fun kindOf(run: LastRun, trace: Trace): String {
-    val place = trace.lines.firstOrNull { it.startsWith("at ") }.orEmpty()
-    return "${run.version} ${trace.lines.first().substringBefore(": ")} $place".trim()
+    val places = trace.lines.filter { it.startsWith("at ") }.take(PLACES_OF_KIND)
+    return (listOf(run.version, trace.lines.first().substringBefore(": ")) + places).joinToString(" ")
 }
+
+private const val PLACES_OF_KIND = 5
 
 /** A crash as it is written down: its [kind], when, and the link, which has all the rest. */
 private class Kept(val kind: String, val report: Report) {
+    val version get() = kind.substringBefore(' ')
     val text get() = "$FORM\n$kind\n${report.crashedAt?.toEpochMilli()}\n${report.link}"
 }
 

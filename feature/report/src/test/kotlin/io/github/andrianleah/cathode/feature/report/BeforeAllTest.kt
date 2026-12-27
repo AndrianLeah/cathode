@@ -6,6 +6,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
@@ -58,7 +59,7 @@ class BeforeAllTest {
         tv.compose.waitForIdle()
         tv.compose.onNodeWithText(TITLE).assertExists()
         tv.compose.waitUntil(5_000) { reports.shown.isNotEmpty() }
-        assertEquals(listOf(FakeReports.CRASHED), reports.shown)
+        assertEquals(setOf(FakeReports.CRASHED), reports.shown)
         assertEquals(0, made)
 
         tv.press(Key.DirectionCenter)
@@ -77,6 +78,19 @@ class BeforeAllTest {
         tv.back()
         tv.compose.waitForIdle()
         assertApp()
+    }
+
+    /** Or the next start would take it for a page that failed, and keep the next crash to itself. */
+    @Test
+    fun `left before its code is drawn it counts as shown`() {
+        val reports = FakeReports(waiting = true)
+        reports.found.complete(FakeReports.CRASHED)
+        tv.compose.mainClock.autoAdvance = false
+        show(reports)
+        repeat(20) { if (tv.compose.onAllNodesWithText(TITLE).fetchSemanticsNodes().isEmpty()) tv.compose.mainClock.advanceTimeByFrame() }
+        assertTrue(reports.shown.isEmpty(), "the code isn't there yet")
+        tv.back()
+        assertEquals(setOf(FakeReports.CRASHED), reports.shown)
     }
 
     @Test

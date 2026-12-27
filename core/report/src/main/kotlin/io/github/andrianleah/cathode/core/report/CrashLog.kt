@@ -6,11 +6,16 @@ private val FATAL = Regex("""Fatal signal \d+ \((SIG\w+)\).*""")
 private val SIGNAL = Regex("""signal \d+ \((SIG\w+)\).*""")
 private val PROCESS = Regex("""pid: (\d+), .*""")
 
-/** A place in native code: its address, the file it is in, and the function where Android knows it. */
+/**
+ * A place in native code: its address, the file it is in and the function, where Android knows it. What is only memory has a
+ * name that may be several words.
+ */
 private val PLACE = Regex(
-    """ *#\d+ pc ([0-9a-f]+) +(<[^>]*>|\[[^]]*]|\S+)(?: \(deleted\))?(?: \(offset \w+\))?(?: \((?!BuildId: )(.+?)\))?(?: \(BuildId: \w+\))?""",
+    """ *#\d+ pc ([0-9a-f]+) +(<[^>]*>|\[[^]]*]|/dev/ashmem/.+?(?= \(deleted\))|\S+)(?: \(deleted\))?(?: \(offset \w+\))?(?: \((?!BuildId: )(.+?)\))?(?: \(BuildId: \w+\))?""",
 )
-private val FILE = Regex("""[\w.+-]+""")
+
+/** The names that the page of the site takes for a file. */
+private val FILE = Regex("""[\w+-]+\.[\w.+-]+|(?:app_process|linker)\d*|dalvik-(?:zygote-)?jit-code-cache""")
 
 /**
  * The error in native code that closed the process [pid], from Android's [log] of crashes: its signal, then each place as

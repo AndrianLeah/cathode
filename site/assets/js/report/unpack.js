@@ -18,7 +18,7 @@ const LINES = [
   /^(?:wrapped in )?[\w$-]+(?:\.[\w$-]+)+(?:: .+)?$/,
   /^(?:SIG[A-Z]+|Signal \d+|Not answering|Closed for lack of memory)$/,
   /^at [\w$-]+(?:\.[\w$<>-]+)+(?::(?:\d+|native))?$/,
-  /^at (?:\[vdso\]|an unknown place|(?:app_process|linker)\d*|[\w+-]+\.[\w.+-]+) \S/,
+  /^at (?:\[vdso\]|an unknown place|(?:app_process|linker)\d*|dalvik-(?:zygote-)?jit-code-cache|[\w+-]+\.[\w.+-]+) \S/,
   /^… \d+ more lines?$/,
 ];
 
@@ -31,17 +31,21 @@ export function canUnpack() {
   }
 }
 
-/** The facts, each as its name and what it says, and the lines of the error; null when the link has no whole report. */
+/**
+ * The facts, each as its name and what it says, and the lines of the error; null when the link has no whole report. Fails
+ * when the words don't come, which is not the link's fault.
+ */
 export async function unpack(hash) {
   const digits = (/^#(?:%23)?(\d+)/.exec(hash) || [])[1]; // an app that finds a link in a text may add the text's full stop
   if (!digits || digits.length > MOST_DIGITS) return null;
   const packed = bytesOf(digits);
   const words = WORDS[packed[0]];
   if (!words) return null;
+  const answer = await fetch(new URL(words, import.meta.url));
+  if (!answer.ok) throw new Error(`${words}: ${answer.status}`);
+  const list = new Uint8Array(await answer.arrayBuffer());
   try {
-    const answer = await fetch(new URL(words, import.meta.url));
-    if (!answer.ok) return null;
-    return read(await textOf(packed.subarray(1), new Uint8Array(await answer.arrayBuffer())));
+    return read(await textOf(packed.subarray(1), list));
   } catch (error) {
     return null; // it was cut, or isn't one
   }

@@ -121,6 +121,8 @@
 - **A report says nothing of whoever watches:** an error's own message can hold a title, an address or a token, so only its
   class and its lines go in, with the few sentences Android writes about code alone (`Sentences.kt`, each in its exact
   shape). A page goes in by its kind (`Channel`), never by which one. A new fact is one the site's page knows as well.
+- **Nor does it name the video service,** which some of the engine's classes do: `ReportText.kt` writes "theservice" there,
+  and `scripts/read-report.sh` puts the name back before it looks for the line.
 - **What a released app wrote is read for good:** a report's link holds the number of the word list it was packed with. A
   list in `site/assets/report/`, which is also the app's assets, never changes once released; a better one is a new file
   with the next number, and the site keeps both.

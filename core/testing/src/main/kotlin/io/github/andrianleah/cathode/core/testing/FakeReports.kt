@@ -11,7 +11,7 @@ class FakeReports(override var waiting: Boolean = false, last: Report? = null) :
 
     /** What a start finds, once it has. */
     val found = CompletableDeferred<Report?>()
-    val shown = mutableListOf<Report>()
+    val shown = mutableSetOf<Report>()
 
     override suspend fun toShow(): Report? = found.await()
 

@@ -58,8 +58,11 @@ for jar in "${GRADLE_USER_HOME:-$HOME/.gradle}/caches/modules-2/files-2.1/com.an
   [ ! -f "$jar" ] || retrace=$jar
 done
 [ -f "$retrace" ] || fail "nothing to read a mapping with: build Cathode once, or install the SDK's command-line tools"
+# The app leaves the video service's name out of the engine's classes (ReportText.kt), and the mapping has it: here it is
+# in pieces, so that this script names nothing itself.
+names="s/theservice/you""tube/g; s/TheService/You""Tube/g; s/Theservice/You""tube/g"
 # The report writes a line shorter than Java does, and the tool reads only Java's.
-sed -E 's/^at ([^ ():]+\.[^ ():]+):([0-9]+)$/at \1(SourceFile:\2)/
+sed -E "$names"';s/^at ([^ ():]+\.[^ ():]+):([0-9]+)$/at \1(SourceFile:\2)/
   s/^at ([^ ():]+\.[^ ():]+):native$/at \1(Native Method)/
   s/^at ([^ ():]+\.[^ ():]+)$/at \1(Unknown Source)/' "$work/report.txt" > "$work/java.txt"
 java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$retrace" com.android.tools.r8.retrace.Retrace --quiet \

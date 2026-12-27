@@ -1,5 +1,6 @@
 // The page speaks the browser's language when Cathode has it, English otherwise. What it sends is in English.
 import { readFileSync } from 'node:fs';
+import { TEXTS } from '../assets/js/report/texts.js';
 import { PHONE } from './landing.mjs';
 import { CRASH, NO_CRASH, expect, named, test } from './report.mjs';
 
@@ -51,6 +52,19 @@ for (const [locale, language] of Object.entries(LANGUAGES)) {
           await expect(page.locator('main'), english).not.toContainText(english);
         }
       }
+    });
+
+    test.describe('when it did not load completely', () => {
+      test.use({ broken: /words-1\.txt|console: Failed to load resource/ });
+
+      test('says so in it, within its box', async ({ page, report }) => {
+        await page.route('**/words-1.txt', (route) => route.abort());
+        await page.setViewportSize({ width: 320, height: 640 });
+        await report.open(CRASH.digits);
+        await expect(report.lead).toHaveText(TEXTS[language].notLoaded.replace('\n', ' '));
+        if (language !== 'en') await expect(report.lead).not.toContainText('did not load');
+        expect(await outOfTheirBox(page)).toEqual([]);
+      });
     });
 
     for (const [size, viewport] of [['320 wide', { width: 320, height: 640 }], ['a phone', PHONE.viewport], ['a desktop', { width: 1440, height: 900 }]]) {

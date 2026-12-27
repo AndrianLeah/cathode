@@ -7,7 +7,7 @@ would, from its .html to every file that it, its styles and its scripts name. It
 - something is loaded from another site. A link may lead anywhere; the page's own address, in the canonical link and in
   what other sites show of the page (og: and twitter:), is written in full, always the same way;
 - a file that is named isn't there (small and capital letters count, as they do online), or a file is never named;
-- a page weighs 2 MB or more with all it loads, or the report's, which is opened on a phone, 160 kB (100 are the fonts);
+- a page weighs 2 MB or more with all it loads, or the report's, which is opened on a phone, 165 kB (98 are the fonts);
 - a line in a style or a script whose comment says "token <name>" has another value than design/tokens.json gives it.
   The comment stands beside the value; "in seconds" after the name is for a token in milliseconds;
 - an id is used twice or is named and isn't there, there isn't exactly one <h1>, or an <img> has no alt, or no size.
@@ -31,7 +31,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 HOME = "https://andrianleah.github.io/cathode/"
 LIMIT = 2_000_000
-LIMITS = {"report/index.html": 160_000}
+LIMITS = {"report/index.html": 165_000}
 
 ADDRESS = re.compile(
     r"""\b(?:https?|wss?|ftp)://[^\s"'`<>()]*"""

@@ -40,9 +40,20 @@ fun reportOf(facts: Facts, trace: Trace?, kept: Int = MOST_LINES): String = buil
     facts.lastTime?.let { add("Last time: $it") }
     if (trace != null) {
         add("")
-        addAll(trace.lines.keeping(kept).map { it.take(MOST_LETTERS) })
+        addAll(trace.lines.keeping(kept).map { it.withoutName().take(MOST_LETTERS) })
     }
 }.joinToString("\n")
+
+/**
+ * Some of the engine's classes carry the video service's name, and an issue is public: Cathode writes that name nowhere.
+ * scripts/read-report.sh gives it back to whoever looks for the line.
+ */
+private fun String.withoutName() = NAME.replace(this) {
+    val (first, second) = it.destructured
+    (if (first == "Y") "The" else "the") + if (second == "T") "Service" else "service"
+}
+
+private val NAME = Regex("([Yy])ou([Tt])ube")
 
 private val WHEN = DateTimeFormatter.ofPattern("d MMM uuuu, HH:mm", Locale.ENGLISH)
 

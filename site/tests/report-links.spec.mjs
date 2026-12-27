@@ -139,11 +139,47 @@ test('every kind of line the app writes looks like one', async ({ report }) => {
     'at linker64 __dl__ZN6soinfo17call_constructorsEv+4',
     'at [vdso] __kernel_vsyscall+9',
     'at an unknown place 00000004',
+    'at dalvik-jit-code-cache com.example.Card.draw+100',
+    'at dalvik-zygote-jit-code-cache 0001a2b4',
     '… 1 more line',
     '… 825 more lines',
   ];
   await report.open(whole(...lines));
   expect(await report.said()).toEqual(lines);
+});
+
+test.describe('on a slow connection', () => {
+  for (const [what, file] of [['its scripts', '**/report/report.js'], ['the words it unpacks with', '**/words-1.txt']]) {
+    test(`it says nothing until ${what} are there`, async ({ page, report }) => {
+      let come;
+      const slow = new Promise((then) => { come = then; });
+      await page.route(file, async (route) => {
+        await slow;
+        await route.continue();
+      });
+      await page.goto(`./report/#${CRASH.digits}`, { waitUntil: 'commit' });
+      await expect(report.brand).toBeVisible();
+      await page.waitForTimeout(1500);
+      await expect(page.locator('h1')).toBeHidden();
+      come();
+      await expect(report.title).toHaveText('Crash report');
+      await expect(report.title).toBeVisible();
+    });
+  }
+});
+
+test.describe('when the words it unpacks with do not come', () => {
+  test.use({ broken: /words-1\.txt|console: Failed to load resource/ });
+
+  test('it does not blame the link, and reads it once they do', async ({ page, report }) => {
+    await page.route('**/words-1.txt', (route) => route.abort());
+    await report.open(CRASH.digits);
+    await expect(report.title).toHaveText('No report here');
+    await expect(report.lead).toHaveText('This page did not load completely. Check the connection, then reload it.');
+    await page.unroute('**/words-1.txt');
+    await page.reload();
+    await expect(report.title).toHaveText('Crash report');
+  });
 });
 
 test.describe('in a browser that cannot unpack a report', () => {
@@ -174,8 +210,8 @@ test.describe('in a browser that cannot unpack a report', () => {
     test.use({ javaScriptEnabled: false, broken: /^csp: / }); // the scripts it asks for ahead aren't let in
     test('it is there after a moment', async ({ page }) => {
       await page.goto(`./report/#${CRASH.digits}`);
+      await expect(page.getByText('This browser is too old to read the report.')).toBeVisible({ timeout: 10_000 });
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('No report here');
-      await expect(page.getByText('This browser is too old to read the report.')).toBeVisible();
       await expect(page.getByRole('link', { name: 'About Cathode' })).toBeVisible();
       await expect(page.getByRole('textbox')).toBeHidden();
     });

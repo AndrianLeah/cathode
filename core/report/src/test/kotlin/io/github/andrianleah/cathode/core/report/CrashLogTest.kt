@@ -66,6 +66,27 @@ class CrashLogTest {
         )
     }
 
+    /** Android 8 and 9 give the memory it is in a name of its own, sometimes of several words. */
+    @Test
+    fun `what Android compiled as it ran keeps its place, whatever it calls the file`() {
+        fun place(it: String) = nativeTrace(
+            "12-27 09:05:47.983  3448  3470 F libc    : Fatal signal 6 (SIGABRT), code -6 in tid 3470 (main)\n" +
+                "12-27 09:05:47.995  3508  3508 F DEBUG   : pid: 3448, tid: 3470, name: main  >>> io.example <<<\n" +
+                "12-27 09:05:48.116  3508  3508 F DEBUG   :     #00 pc 0001a2b4  $it",
+            pid = 3448,
+        )!!.lines.drop(1)
+        assertEquals(
+            listOf("at dalvik-jit-code-cache com.example.Card.draw+100"),
+            place("/dev/ashmem/dalvik-jit-code-cache (deleted) (com.example.Card.draw+100)"),
+        )
+        assertEquals(
+            listOf("at base.apk com.example.Card.draw+12"),
+            place("/dev/ashmem/dalvik-classes.dex extracted in memory from /data/app/io.example-kPq3==/base.apk (deleted) (com.example.Card.draw+12)"),
+        )
+        assertEquals(listOf("at an unknown place 0001a2b4"), place("/dev/ashmem/dalvik-main space (region space) (deleted)"))
+        assertEquals(listOf("at an unknown place 0001a2b4"), place("/dev/mali0"), "the page knows only files that end in something")
+    }
+
     @Test
     fun `a log that stops half way gives what it has`() {
         assertEquals(listOf("SIGSEGV"), nativeTrace(eight.lines().take(3).joinToString("\n"), pid = 3448)?.lines)

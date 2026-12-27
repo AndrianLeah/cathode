@@ -62,6 +62,22 @@ assert_eq "$wanted" "$(read_report --mapping "$dir/mapping.txt" "$dir/report.txt
 assert_eq "$wanted" "$(read_report --mapping "$dir/mapping.txt.gz" < "$dir/report.txt")" \
   "from what is typed or pasted too, with the mapping as the release has it"
 
+# The app leaves the video service's name out of the engine's classes. The mapping has it, in pieces here too.
+service="you""tube" Service="You""Tube"
+cat > "$dir/named.txt" <<TXT
+# compiler: R8
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+com.example.${service}api.${Service}ServiceManager -> com.example.${service}api.${Service}ServiceManager:
+# {"id":"sourceFile","fileName":"Manager.java"}
+    4:4:void get():45:45 -> get
+TXT
+assert_eq "Cathode 0.3.0
+
+com.example.${service}api.Error
+at com.example.${service}api.${Service}ServiceManager.get(Manager.java:45)" \
+  "$(printf '%s\n' 'Cathode 0.3.0' '' com.example.theserviceapi.Error at\ com.example.theserviceapi.TheServiceServiceManager.get:4 |
+    read_report --mapping "$dir/named.txt")" "the engine's classes get their names back"
+
 # Without one it looks where it was put before, by the version the report names.
 export CATHODE_MAPPINGS=$dir/kept
 out=$(why "$dir/report.txt")

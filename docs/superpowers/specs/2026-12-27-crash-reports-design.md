@@ -27,10 +27,12 @@ Drawn in `design/cathode.figcraft`, on Screens, under "Crash reports".
 - **After a crash** the next start shows "Cathode closed unexpectedly" and the code in place of Home, which has not
   begun to load: a Home that crashes can't take the code away. "Continue", or Back, goes on to the app as at any start.
   It never comes over a video: a start for a cast or for a channel leaves it for the next one.
-- **Once for each kind:** the same error in the same place, in the same version, isn't shown by itself again. It counts
-  as shown when the code is on the screen.
+- **Once for each kind:** the same error in the same place, in the same version, isn't shown by itself again. The place is
+  where it stopped and the four that had called it, since all that native code gives up on stops in the same one. It
+  counts as shown when the code is on the screen, or when the page is left.
 - **Settings, "Report a problem",** a row before About: the last crash whenever you want it, or, without one, a report
-  with the version and the TV, for any other problem. The last crash is kept until another takes its place.
+  with the version and the TV, for any other problem. The last crash is kept until another takes its place or the
+  version changes: a crash of an old one would stand for whatever is wrong in the new.
 - **The code** is at most 89 modules a side, 8 pixels each on the 1920 of a drawing. A longer error loses lines from its
   middle, and says how many.
 - The texts are in the 15 languages, the report in English.
@@ -67,6 +69,8 @@ screen. So a normal start reads one small file, and looks for more only when the
   "…".
 - A page is named by its kind ("Channel"), never by which one. A native error keeps its signal and its libraries' names,
   without their folders. No serial number and no identifier of the TV.
+- **The engine's classes lose the video service's name,** which some carry and an issue would make public: it reads
+  "theservice", and the script that gives the lines back gives the name back too.
 - **In the link** the report follows the `#`, which a browser sends to no server: a version, then the text packed with a
   list of words that app and page share, written in digits, which a QR code holds best. The list is of what the shrunk
   app really runs, seen on Android 8 with its pages and its player: 20 lines of a crash take 57 modules a side instead
@@ -93,9 +97,9 @@ the right one.
 - **It trusts no link:** anybody can write one, so it shows only the facts it knows, short, and lines that look like
   lines, always as text. It loads nothing from other sites and keeps nothing.
 - A link cut on its way, or one of a later version, gets "No report here"; a browser too old to unpack it is told so in
-  the same place.
+  the same place, and so is a visitor whose connection didn't bring all of the page.
 - The site is 1.96 MB of the 2 it may weigh. That limit is for what one page loads, so `check-site.py` will count each
-  page by itself; this one stays under 60 KB besides the fonts.
+  page by itself; this one stays under 65 KB besides the fonts, a third of that as it travels.
 
 ## Approaches
 

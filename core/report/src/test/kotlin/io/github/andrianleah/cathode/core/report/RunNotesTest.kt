@@ -3,6 +3,9 @@ package io.github.andrianleah.cathode.core.report
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -95,6 +98,47 @@ class RunNotesTest {
         assertEquals(90, before.freeMb)
         assertTrue(before.onScreen)
         assertNull(start().before?.trace, "and is the last run's alone")
+    }
+
+    /** A folder on a disk that takes its time, until [go]; [busy] once it is asked for. */
+    private inner class SlowFolder : File(notes.path) {
+        val busy = CountDownLatch(1)
+        val go = CountDownLatch(1)
+
+        override fun mkdirs(): Boolean {
+            busy.countDown()
+            go.await(10, TimeUnit.SECONDS)
+            return super.mkdirs()
+        }
+    }
+
+    /** The main thread says what shows, and it may be moving a page. */
+    @Test
+    fun `what shows never waits for the disk`() {
+        val slow = SlowFolder()
+        val run = start(into = slow).apply { page("Home") }
+        val saving = thread { run.save() }
+        slow.busy.await()
+        val showing = thread { run.page("Player") }
+        showing.join(2_000)
+        val waits = showing.isAlive
+        slow.go.countDown()
+        listOf(saving, showing).forEach(Thread::join)
+        assertFalse(waits)
+        run.save()
+        assertEquals("Player", start().before?.page)
+    }
+
+    @Test
+    fun `an error that comes while something is being written stays`() {
+        val slow = SlowFolder()
+        val run = start(into = slow).apply { page("Home") }
+        val saving = thread { run.save() }
+        slow.busy.await()
+        val crashing = thread { run.crashed(Trace(listOf("java.lang.Error")), 90) }
+        slow.go.countDown()
+        listOf(saving, crashing).forEach(Thread::join)
+        assertEquals(listOf("java.lang.Error"), start().before?.trace?.lines)
     }
 
     @Test

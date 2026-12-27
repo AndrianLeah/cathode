@@ -69,6 +69,19 @@ class ReportTextTest {
         assertEquals(long.take(200), reportOf(FACTS, Trace(listOf("SIGSEGV", long))).lines().last())
     }
 
+    /** An issue is public, and Cathode names the service nowhere. The name is in pieces here too. */
+    @Test
+    fun `the engine's classes go without the name of the video service`() {
+        val named = listOf(
+            "com.example.${"you" + "tube"}api.Error", "at com.example.${"you" + "tube"}api.${"You" + "Tube"}ServiceManager.get:12",
+            "wrapped in com.example.${"You" + "tube"}Error",
+        )
+        assertEquals(
+            listOf("com.example.theserviceapi.Error", "at com.example.theserviceapi.TheServiceServiceManager.get:12", "wrapped in com.example.TheserviceError"),
+            reportOf(FACTS, Trace(named)).lines().drop(6),
+        )
+    }
+
     @Test
     fun `lines that go, go from the middle, and are counted`() {
         val trace = Trace(listOf("java.lang.Error") + (1..11).map { "at com.example.Card.draw:$it" })
