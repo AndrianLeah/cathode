@@ -53,6 +53,8 @@ function createReport(page) {
     ])),
     /** The lines, also those that a phone shows only when it is asked to. */
     said: async () => (await page.locator('.lines').textContent()).split('\n'),
+    /** The room that the bar to move them sideways takes: none where they fit, or where bars lie over the page. */
+    bar: () => page.locator('.lines').evaluate((lines) => lines.offsetHeight - lines.clientHeight),
 
     /** Opens the page with what comes after the #, and waits until it has read it. */
     async open(digits) {

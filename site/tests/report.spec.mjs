@@ -129,7 +129,9 @@ test.describe('on a desktop', () => {
     await expectAt(report.copy, { y: 551, width: 118, height: 62 }, 'Copy');
     await expectAt(report.note, { x: 56, y: 625 }, 'the note');
     await expectAt(report.heading, { x: 620, y: 159 }, "the report's heading");
-    await expectAt(report.card, { x: 620, y: 200, width: 764, height: 633 }, 'the report');
+    // drawn with Windows' letters, where every line fits: Linux has wider ones, and a bar under them
+    const height = 633 + await report.bar();
+    await expectAt(report.card, { x: 620, y: 200, width: 764, height }, 'the report');
     await expect(report.more).toBeHidden();
   });
 
