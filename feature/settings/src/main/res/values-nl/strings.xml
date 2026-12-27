@@ -63,6 +63,9 @@
     <string name="settings_updates_looking">Zoeken naar een nieuwe versie</string>
     <string name="settings_updates_none">Cathode is up-to-date.</string>
     <string name="settings_updates_no_answer">Geen antwoord. Controleer de verbinding van de tv en druk op OK om het opnieuw te proberen.</string>
+    <string name="settings_row_report">Probleem melden</string>
+    <string name="settings_report_body">Toont een code om met je telefoon te scannen. Het rapport opent daar, en jij kiest hoe je het verstuurt.</string>
+    <string name="settings_report_last">De laatste crash was op %1$s om %2$s.</string>
     <string name="settings_row_about">Over Cathode</string>
     <string name="settings_about_version">Cathode %1$s</string>
     <string name="settings_about_licence">Vrije software onder de GNU General Public License, versie 3 of later.</string>

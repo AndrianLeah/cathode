@@ -55,6 +55,15 @@ which also runs on the others.
 
 Cathode then finds newer releases by itself and installs them when you say so.
 
+## When something goes wrong
+
+If Cathode closes unexpectedly, the next time you open it, it shows a code. Scan it with your phone: you read the whole
+report there, then open an issue with it here, share it or copy it. For any other problem there is "Report a problem" in
+Settings.
+
+A report says which TV and version you have, what kind of page was open and where in the code it happened. It has nothing
+of your account, what you watch or what you search for, and nothing leaves the TV until you send it.
+
 ## How it is made
 
 Cathode is unofficial. It draws everything you see, and plays videos through the engine of

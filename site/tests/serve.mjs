@@ -1,4 +1,5 @@
-// Serves the built page as GitHub Pages does: plain files under /cathode/, and "not found" for anything else.
+// Serves the built site as GitHub Pages does: plain files under /cathode/, a folder by its index.html, and 404.html for
+// anything else.
 // Usage: node serve.mjs [port]. SITE_DIR is the folder, build/site when it isn't set.
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -13,6 +14,7 @@ const TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
 };
@@ -30,7 +32,7 @@ function fileOf(address) {
   try {
     const path = decodeURIComponent(address.split('?')[0]);
     if (!path.startsWith(BASE)) return null;
-    const file = resolve(root, path.slice(BASE.length) || 'index.html');
+    const file = resolve(root, path.slice(BASE.length), path.endsWith('/') ? 'index.html' : '');
     return file.startsWith(root + sep) && extname(file) in TYPES ? file : null;
   } catch {
     return null; // an address that can't be decoded
@@ -41,7 +43,8 @@ createServer(async (request, response) => {
   const file = fileOf(request.url);
   const body = file && await readFile(file).catch(() => null);
   if (!body) {
-    response.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
+    const missing = await readFile(join(root, '404.html')).catch(() => 'Not found');
+    response.writeHead(404, { 'content-type': TYPES['.html'] }).end(missing);
     return;
   }
   // Pages lets a browser keep a file for ten minutes

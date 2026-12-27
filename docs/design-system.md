@@ -387,6 +387,7 @@ A 4 px grid, with roles named for what they space; components and screens add th
 | `cathode.size.message` | 1120 | a message's widest text |
 | `cathode.size.dialog` | 1120 | a question's width (M3's widest dialog, 560 dp) |
 | `cathode.size.qr` | 592 | the square a phone scans: 29 modules of 16 and a margin of four on each side |
+| `cathode.size.qr-report` | 776 | the square a phone scans for a report: up to 89 modules of 8 and a margin of four on each side |
 | `cathode.size.preview/width` | 720 | a small screen that shows what a setting does, as wide as the pane |
 | `cathode.size.preview/height` | 405 | 16:9 |
 | `cathode.size.moment/width` | 320 | the picture of the moment you seek to, in a video without chapters: twice what the service gives (160 × 90), and larger shows its pixels |
@@ -518,7 +519,7 @@ never copies. Text that changes from copy to copy is a text property. In code ea
 | `Account` | `Kind=Person, Add` × `State=Rest, Focused`; `Kind=Person` × `State=Selected, Selected focused` | Name, Address | `account` wide: a `Page` avatar, with `extra-large` corners when in use, or the `Focused` one; to add one, `person_add` at `icon/message` on the same shapes in `surface-container-high`; the name in a pill `button/small` tall, title-medium; with the focus its address in body-small |
 | `Step` | | Number, Text | headline-small emphasized in `on-surface-variant` beside title-medium |
 | `Waiting` | | Label | a `Loading indicator` beside title-medium: Cathode goes on by itself once the phone is done |
-| `QR code` | | | `qr` square, `surface` on `on-surface` with `extra-large` corners: dark on light, since not every phone reads the opposite. In the app it holds the address the service sends with the code |
+| `QR code` | | | `qr` square, `surface` on `on-surface` with `extra-large` corners: dark on light, since not every phone reads the opposite. In the app it holds the address the service sends with the code. `Report code` is the same in a `qr-report` square, for the longer text of a report |
 | `Preview` | `Cards=3, 4` | | `preview/*`, `extra-large` corners in `outline-variant`: two rows of cards in `surface-container-high`, the one with the focus in white |
 | `Question` | `Kind=Text, Progress` | Title, Body | in place of a dialog, `dialog` wide from `page-start`, halfway down, on `surface`, which fades into the `scrim` over the page as the open rail does: headline-large emphasized, body-medium, and two `Button`s, the first with the focus: the one that changes nothing (Cancel, before Remove), or the action when it undoes nothing (Update now, filled). `Progress`, while what was asked for is on its way: under the title a `Wave` (`Size=Seek`) as wide as the question, `step/4` under it how far it is ("6 of 14 MB", the Body), and one `Button`, which stops it. Once nothing can stop it any more, as while Android installs, there is no `Button`: its place stays empty |
 | `Message` | `Kind=Offline, Error, Signed out, Empty` | Title, Body (and Button, on or off) | an M3E shape (Cookie9Sided, Sunny, Cookie7Sided, Cookie6Sided) at `message-shape` behind an icon at `icon/message`: `wifi_off`, `error`, or the page's own; display-small emphasized, body-medium, a `Button` with what to do |

@@ -11,11 +11,13 @@ import androidx.compose.ui.test.isFocused
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.AppVersion
 import io.github.andrianleah.cathode.core.model.Casting
+import io.github.andrianleah.cathode.core.model.Reports
 import io.github.andrianleah.cathode.core.model.Settings
 import io.github.andrianleah.cathode.core.model.Updates
 import io.github.andrianleah.cathode.core.testing.AccountSamples.maya
 import io.github.andrianleah.cathode.core.testing.FakeAccounts
 import io.github.andrianleah.cathode.core.testing.FakeCasting
+import io.github.andrianleah.cathode.core.testing.FakeReports
 import io.github.andrianleah.cathode.core.testing.FakeSettings
 import io.github.andrianleah.cathode.core.testing.FakeUpdates
 import io.github.andrianleah.cathode.core.testing.TvRule
@@ -27,10 +29,12 @@ internal fun Page(
     accounts: Accounts = remember { FakeAccounts(maya) },
     casting: Casting = remember { FakeCasting() },
     updates: Updates = remember { FakeUpdates() },
+    reports: Reports = remember { FakeReports() },
     version: String = "1.0",
     onOpen: (String) -> Unit = {},
 ) = SettingsPage(
-    settings, accounts, casting, updates, AppVersion(version), onAccounts = { onOpen("accounts") }, onSkipping = { onOpen("skipping") },
+    settings, accounts, casting, updates, reports, AppVersion(version),
+    onAccounts = { onOpen("accounts") }, onSkipping = { onOpen("skipping") }, onReport = { onOpen("report") },
 )
 
 /** Waits until what is made ahead is out of sight: for its first second it is drawn, though nobody sees it. */

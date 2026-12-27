@@ -27,6 +27,7 @@ import io.github.andrianleah.cathode.core.model.AccountsState
 import io.github.andrianleah.cathode.core.model.AppVersion
 import io.github.andrianleah.cathode.core.model.Casting
 import io.github.andrianleah.cathode.core.model.Language
+import io.github.andrianleah.cathode.core.model.Reports
 import io.github.andrianleah.cathode.core.model.SegmentKind
 import io.github.andrianleah.cathode.core.model.Settings
 import io.github.andrianleah.cathode.core.model.Updates
@@ -36,13 +37,13 @@ import io.github.andrianleah.cathode.core.navigation.LocalQuiet
 import kotlinx.coroutines.launch
 
 /** The rows of Settings, as they stand. */
-private enum class Setting { Accounts, Language, Compact, Skipping, Link, Wake, Updates, About }
+private enum class Setting { Accounts, Language, Compact, Skipping, Link, Wake, Updates, Report, About }
 
 /** What the account in use can set, the phones that cast to this TV, and what Cathode is. */
 @Composable
 internal fun SettingsPage(
-    settings: Settings, accounts: Accounts, casting: Casting, updates: Updates, version: AppVersion,
-    onAccounts: () -> Unit, onSkipping: () -> Unit,
+    settings: Settings, accounts: Accounts, casting: Casting, updates: Updates, reports: Reports, version: AppVersion,
+    onAccounts: () -> Unit, onSkipping: () -> Unit, onReport: () -> Unit,
 ) {
     val language by settings.language.collectAsStateWithLifecycle()
     val compact by settings.compactCards.collectAsStateWithLifecycle()
@@ -134,6 +135,7 @@ internal fun SettingsPage(
                     },
                     modifier,
                 )
+                Setting.Report -> ListRow(stringResource(R.string.settings_row_report), Trailing.Value(""), onReport, modifier)
                 Setting.About -> ListRow(stringResource(R.string.settings_row_about), Trailing.None, onPress = {}, modifier)
             }
         },
@@ -172,6 +174,7 @@ internal fun SettingsPage(
                     onNotNow = { rows.requestFocus() },
                 )
                 Setting.Updates -> UpdatesPane(updates, open = { on == Setting.Updates })
+                Setting.Report -> ReportPane(reports)
                 Setting.About -> AboutPane(version.name)
             }
         },

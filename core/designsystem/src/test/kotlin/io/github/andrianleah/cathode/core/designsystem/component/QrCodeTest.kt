@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.github.andrianleah.cathode.core.designsystem.theme.CathodeTheme
+import io.github.andrianleah.cathode.core.designsystem.token.Size
 import io.github.andrianleah.cathode.core.designsystem.token.SysColor
 import io.github.andrianleah.cathode.core.testing.TvRule
 import io.github.andrianleah.cathode.core.testing.assertNear
@@ -34,6 +35,38 @@ class QrCodeTest {
 
     private fun show() = tv.show {
         CathodeTheme { Box(Modifier.offset(600.dp, 122.dp)) { QrCode(text, Modifier.testTag("qr")) } }
+    }
+
+    /** The square of the report's code, where drawing 26262 has it, with the longest link there can be. */
+    @Test
+    fun `the code of a report holds its longest link in modules of eight`() {
+        val place = Rect(1016f, 152f, 1792f, 928f)
+        val link = "https://andrianleah.github.io/cathode/report/#" + "7".repeat(1_609)
+        tv.show {
+            CathodeTheme { Box(Modifier.offset(508.dp, 76.dp)) { QrCode(link, size = Size.qrReport, compact = true) } }
+        }
+        tv.compose.waitUntil(5_000) { runCatching { tv.drawn(place.deflate(24f)) { it == SysColor.surface } }.isSuccess }
+
+        assertEquals(link, tv.scan(place))
+        assertNear(place, tv.drawn(place.inflate(20f)) { it == SysColor.onSurface })
+        assertNear(place.deflate(4 * 8f), tv.drawn(place.deflate(24f)) { it == SysColor.surface })
+    }
+
+    @Test
+    fun `it says once that the code is on the screen, and not before`() {
+        var times = 0
+        tv.compose.mainClock.autoAdvance = false
+        tv.show {
+            CathodeTheme { Box(Modifier.offset(600.dp, 122.dp)) { QrCode(text, onShown = { times++ }) } }
+        }
+        assertEquals(0, times)
+        tv.compose.waitUntil(5_000) {
+            tv.compose.mainClock.advanceTimeByFrame()
+            times > 0
+        }
+        assertEquals(text, tv.scan(square))
+        tv.compose.mainClock.advanceTimeBy(1_000)
+        assertEquals(1, times)
     }
 
     private fun drawnModules() = tv.compose.waitUntil(5_000) { runCatching { modules() }.isSuccess }

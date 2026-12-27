@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Report · Cathode</title>
+<meta name="description" content="Shows the report that Cathode put in a link on a TV, and helps you send it.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://andrianleah.github.io/cathode/report/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/report.css">
+<link rel="modulepreload" href="../assets/js/report/texts.js">
+<link rel="modulepreload" href="../assets/js/report/unpack.js">
+<link rel="preload" href="../assets/report/words-1.txt" as="fetch" crossorigin>
+<script type="module" src="../assets/js/report/report.js"></script>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="40" height="40">Cathode</a>
+</header>
+
+<!-- The words here are for a browser that can't run the page's scripts, which shows them after a while. For any other,
+     report.js puts its own in their place, in the browser's language: they are in texts.js. -->
+<main>
+  <div class="send">
+    <div class="words">
+      <h1>No report here</h1>
+      <p class="lead">This browser is too old to read the report. Open the link in another one.</p>
+    </div>
+    <a class="get soft about" href="../">About Cathode</a>
+    <div class="ask">
+      <label for="written"></label>
+      <textarea id="written" rows="2"></textarea>
+    </div>
+    <div class="ways">
+      <a class="get issue" href="https://github.com/AndrianLeah/cathode/issues/new"></a>
+      <div class="others">
+        <button class="get soft share" type="button"></button>
+        <button class="get soft copy" type="button"><span class="before"></span><span class="after"></span></button>
+      </div>
+      <p class="note"></p>
+    </div>
+  </div>
+  <section class="says">
+    <h2></h2>
+    <div class="card">
+      <dl></dl>
+      <hr>
+      <pre class="lines" tabindex="0" role="region"><span class="first"></span><span class="rest"></span></pre>
+      <button class="more" type="button" aria-expanded="false"></button>
+    </div>
+  </section>
+  <p class="for-readers" role="status"></p>
+</main>
+
+</body>
+</html>

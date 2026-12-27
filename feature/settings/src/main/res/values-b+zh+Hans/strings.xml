@@ -63,6 +63,9 @@
     <string name="settings_updates_looking">正在检查新版本</string>
     <string name="settings_updates_none">Cathode 已是最新版本。</string>
     <string name="settings_updates_no_answer">没有响应。请检查电视的网络连接，然后按 OK 重试。</string>
+    <string name="settings_row_report">报告问题</string>
+    <string name="settings_report_body">显示一个用手机扫描的二维码。报告会在手机上打开，由你选择发送方式。</string>
+    <string name="settings_report_last">上次崩溃：%1$s %2$s</string>
     <string name="settings_row_about">关于 Cathode</string>
     <string name="settings_about_version">Cathode %1$s</string>
     <string name="settings_about_licence">自由软件，采用 GNU General Public License 第 3 版或更高版本许可。</string>

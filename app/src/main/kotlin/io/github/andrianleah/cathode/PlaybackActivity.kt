@@ -52,6 +52,7 @@ class PlaybackActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        (application as CathodeApp).run.page("Player")
         playback.onStart()
     }
 

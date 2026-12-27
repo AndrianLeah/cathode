@@ -26,6 +26,8 @@
     `:feature:settings` (what each account sets, casting from a phone, updates and About): the pages, one module each, on
     core modules only, never on another feature.
   - `:feature:update`: the question about a newer version. It has no page: it stands over whichever shows.
+  - `:feature:report`: what a phone reads after a crash, a code with the report in it. It stands before the whole app
+    (`BeforeAll`, in `:app`'s activity) at the start after one, and is a page that Settings leads to.
   - `:feature:player`: the player's screen, over any `Player` of `:core:model`, with what stands beside the video: a
     `Pane` for each `Showing` that is beside it. It has no `FeatureEntry`: no page navigates to it, the engine opens it
     in `:app`'s `PlaybackActivity`.
@@ -42,6 +44,8 @@
   - `:core:model`: the types and interfaces all of them speak, without Android. What stands in a row is a `Card`: a
     `Video`, a `Channel` or a `Playlist`; `NavController.open(card)` of `:core:navigation` leads to each.
   - `:core:engine`: the bridge.
+  - `:core:report`: how the last run ended, made into a report and packed into a link; it sees neither the engine nor a
+    page. `Catcher` is there before anything else of the app, so it needs nothing that can fail.
   - `:core:update`: newer versions of Cathode from its own GitHub releases; it sees neither the engine nor a page.
   - `:core:testing`: the remote, the screen and the sample videos of the tests.
 - **A new page** is a new `:feature:` module (plugin `cathode.android.feature`) with a Hilt module that gives its
@@ -114,6 +118,14 @@
   types it themself. Tests use `maya@example.com`, `service.example/activate` and `KVQ-TMB-RWX`.
 - **What people write goes in no log:** no comment, message of a chat or description, nor who wrote it, nor the name of a
   playlist. An error there logs its class only, and the smoke run says only how much there is.
+- **A report says nothing of whoever watches:** an error's own message can hold a title, an address or a token, so only its
+  class and its lines go in, with the few sentences Android writes about code alone (`Sentences.kt`, each in its exact
+  shape). A page goes in by its kind (`Channel`), never by which one. A new fact is one the site's page knows as well.
+- **Nor does it name the video service,** which some of the engine's classes do: `ReportText.kt` writes "theservice" there,
+  and `scripts/read-report.sh` puts the name back before it looks for the line.
+- **What a released app wrote is read for good:** a report's link holds the number of the word list it was packed with. A
+  list in `site/assets/report/`, which is also the app's assets, never changes once released; a better one is a new file
+  with the next number, and the site keeps both.
 - **What a script plays joins no history:** `EnginePlayback.open(context, videoId)` keeps it, and what plays after it until
   the player is left, out of the history of who is signed in. So the scripts close the app at their end.
 - **Not every service of the engine is used as it is:** some keep what is searched for, go on asking after they are left,
@@ -137,8 +149,13 @@
 - **No service names:** the code, the docs, the labels, the app's name and its icon name no video service; SmartTube
   appears only as the engine's source. Only the engine's own package and class names, inside `:core:engine`, carry
   one; its modules are published under neutral names (`scripts/check-names.sh` checks).
-- **The landing page is `site/`,** plain files with nothing to compile: `scripts/build-site.py` copies it for GitHub Pages,
+- **The site is `site/`,** plain files with nothing to compile: `scripts/build-site.py` copies it for GitHub Pages,
   `scripts/check-site.py` checks it, `npm test` in `site/tests/` uses it in Chrome, and a push to `main` that changes it
-  puts it online. All its words are in `index.html`, its pictures come from `design/landing/`, and a value the app has
-  too carries `token <name>` beside it, which the check compares with `design/tokens.json`.
+  puts it online. A value the app has too carries `token <name>` beside it, which the check compares with
+  `design/tokens.json`; what its pages share is in `base.css`. The landing page has all its words in `index.html` and its
+  pictures from `design/landing/`.
+- **The page a report's code leads to is `site/report/`,** its words in fifteen languages in `js/report/texts.js`. It sends
+  nothing by itself, and trusts no link: it shows only facts it knows and lines that look like lines, as text.
+  `site/tests/reports.json` holds the examples that app and page are both tested with. `404.html` brings a link whose `#`
+  was written as `%23` back to it.
 - **See also:** the design, `docs/superpowers/specs/2026-12-17-cathode-design.md`.

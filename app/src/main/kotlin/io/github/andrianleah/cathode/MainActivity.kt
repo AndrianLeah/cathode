@@ -13,12 +13,14 @@ import io.github.andrianleah.cathode.core.engine.DataSourceGuard
 import io.github.andrianleah.cathode.core.engine.EnginePlayback
 import io.github.andrianleah.cathode.core.model.Accounts
 import io.github.andrianleah.cathode.core.model.Language
+import io.github.andrianleah.cathode.core.model.Reports
 import io.github.andrianleah.cathode.core.model.Updates
 import io.github.andrianleah.cathode.core.navigation.AccountsCall
 import io.github.andrianleah.cathode.core.navigation.ChannelCall
 import io.github.andrianleah.cathode.core.navigation.FeatureEntry
 import io.github.andrianleah.cathode.core.navigation.SearchKey
 import io.github.andrianleah.cathode.di.KeptSettings
+import io.github.andrianleah.cathode.feature.report.BeforeAll
 import io.github.andrianleah.cathode.shell.Shell
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -26,7 +28,7 @@ import kotlinx.coroutines.launch
 /**
  * The app's screen: every page, and the opening over them. Intent extras of the scripts: [EXTRA_COMPACT] has Cathode in
  * English, its cards compact or not, until it stops, whatever is set, and keeps it from looking for a newer version by
- * itself, whose question would get the script's keys; [EXTRA_VIDEO_ID] plays a video at once, [EXTRA_SMOKE] starts the
+ * itself, whose question would get the script's keys, and from beginning with the report of a crash; [EXTRA_VIDEO_ID] plays a video at once, [EXTRA_SMOKE] starts the
  * smoke run, [EXTRA_DATA_SOURCE] stores a player data source without the guard first, as if SmartTube had stored it.
  */
 @AndroidEntryPoint
@@ -37,6 +39,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var channelCall: ChannelCall
     @Inject lateinit var accountsCall: AccountsCall
     @Inject lateinit var updates: Updates
+    @Inject lateinit var reports: Reports
     @Inject lateinit var language: AppLanguage
     @Inject internal lateinit var settings: KeptSettings
 
@@ -45,13 +48,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && beginAgain()) return
         if (savedInstanceState == null) handle(intent)
-        val showOpening = savedInstanceState == null && !intent.hasExtra(EXTRA_VIDEO_ID) &&
-            !intent.getBooleanExtra(EXTRA_SMOKE, false) && intent.channel == null
+        val showOpening = savedInstanceState == null && intent.opensPages
+        val mayReport = intent.mayBeginWithReport(restored = savedInstanceState != null, (application as CathodeApp).takeFirstPages())
         if (!intent.hasExtra(EXTRA_COMPACT)) lifecycleScope.launch { updates.lookAsShown(lifecycle) }
         setContent {
             AsSet(language, settings) {
-                Shell(features, accounts, language.locale, searchKey, channelCall, accountsCall)
-                if (showOpening) Opening()
+                BeforeAll(reports, mayReport) {
+                    Shell(features, accounts, language.locale, searchKey, channelCall, accountsCall, (application as CathodeApp).run::page)
+                    if (showOpening) Opening()
+                }
             }
         }
     }
@@ -86,6 +91,17 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_DATA_SOURCE = "dataSource"
     }
 }
+
+/** Whether it only opens Cathode, not a video, a channel or a script's run. */
+private val Intent.opensPages
+    get() = !hasExtra(MainActivity.EXTRA_VIDEO_ID) && !getBooleanExtra(MainActivity.EXTRA_SMOKE, false) && channel == null
+
+/**
+ * Whether the report of a crash may come before the pages. They may be [restored] ones: under a player that crashed
+ * Android brings them back by itself, as the [first] of a new process. Restored in the same one they only change.
+ */
+internal fun Intent.mayBeginWithReport(restored: Boolean, first: Boolean): Boolean =
+    opensPages && !hasExtra(MainActivity.EXTRA_COMPACT) && (!restored || first)
 
 /**
  * Whether these pages, opened over others of Cathode's, are closing for that. A cast may have opened the player with no

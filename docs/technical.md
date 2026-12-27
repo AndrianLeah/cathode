@@ -1,8 +1,8 @@
 # Cathode, the technical side
 
 How Cathode plays videos, how to build it, and what it is built on. What it does and how to install it are in the
-[README](../README.md); how a version is published is in [RELEASING.md](../RELEASING.md), the look in
-[design-system.md](design-system.md), and the rules for working on the code in [AGENTS.md](../AGENTS.md).
+[README](../README.md); how a version is published and a crash report read is in [RELEASING.md](../RELEASING.md), the
+look in [design-system.md](design-system.md), and the rules for working on the code in [AGENTS.md](../AGENTS.md).
 
 ## The engine
 

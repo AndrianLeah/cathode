@@ -63,6 +63,9 @@
     <string name="settings_updates_looking">새 버전 확인 중</string>
     <string name="settings_updates_none">Cathode가 최신 버전입니다.</string>
     <string name="settings_updates_no_answer">응답이 없습니다. TV의 인터넷 연결을 확인한 다음 OK를 눌러 다시 시도하세요.</string>
+    <string name="settings_row_report">문제 신고</string>
+    <string name="settings_report_body">휴대전화로 스캔할 코드를 표시합니다. 보고서는 휴대전화에서 열리고, 보낼 방법은 직접 선택합니다.</string>
+    <string name="settings_report_last">마지막 비정상 종료: %1$s %2$s</string>
     <string name="settings_row_about">Cathode 정보</string>
     <string name="settings_about_version">Cathode %1$s</string>
     <string name="settings_about_licence">GNU General Public License 버전 3 이상에 따라 배포되는 자유 소프트웨어입니다.</string>

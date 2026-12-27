@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""The landing page is whole: what it loads is its own, is there, is used and is light, and its values are the app's.
+"""The site is whole: what its pages load is its own, is there, is used and is light, and its values are the app's.
 
-A page online says nothing when a file is missing or another site is asked for one, so this reads it as a browser
-would, from index.html to every file that it, its styles and its scripts name. It fails when:
+A page online says nothing when a file is missing or another site is asked for one, so this reads each as a browser
+would, from its .html to every file that it, its styles and its scripts name. It fails when:
 
 - something is loaded from another site. A link may lead anywhere; the page's own address, in the canonical link and in
   what other sites show of the page (og: and twitter:), is written in full, always the same way;
 - a file that is named isn't there (small and capital letters count, as they do online), or a file is never named;
-- the page weighs 2 MB or more;
+- a page weighs 2 MB or more with all it loads, or the report's, which is opened on a phone, 165 kB (98 are the fonts);
 - a line in a style or a script whose comment says "token <name>" has another value than design/tokens.json gives it.
   The comment stands beside the value; "in seconds" after the name is for a token in milliseconds;
 - an id is used twice or is named and isn't there, there isn't exactly one <h1>, or an <img> has no alt, or no size.
   Its size is its width and height, or comes from a style, so that the page doesn't move when the picture comes.
 
-The page's own tests (site/tests) aren't put online and aren't read.
+The pages' own tests (site/tests) aren't put online and aren't read.
 
 Usage: python3 scripts/check-site.py [site] [export]   (defaults site, design/tokens.json)
 Prints "Site: OK (<n> files, <x> MB, <n> design tokens)", or one "FAIL site: <file>[:<line>]: <what>" line per problem
@@ -31,6 +31,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 HOME = "https://andrianleah.github.io/cathode/"
 LIMIT = 2_000_000
+LIMITS = {"report/index.html": 165_000}
 
 ADDRESS = re.compile(
     r"""\b(?:https?|wss?|ftp)://[^\s"'`<>()]*"""
@@ -46,7 +47,7 @@ HOLE = re.compile(r"\$\{(" + IN_HOLE + r")\}")
 REGEX = r"(?:(?<=[(,=>:\[!&|?{};])|(?<=\breturn))\s*/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+/"
 SCRIPT = re.compile(rf"(?P<comment>//[^\n]*|/\*.*?\*/)|(?P<text>{STRING}|{TEMPLATE})|{REGEX}", re.S)
 IMPORT = re.compile(r"""(?:\bimport\s*\(?|\b(?:import|export)\b[^'"`;]*?\bfrom)\s*['"]([^'"\n]+)['"]""")
-FILE = re.compile(r"(?:[\w.-]+/)*[\w-][\w.-]*\.(?:avif|css|gif|ico|jpe?g|js|json|mjs|mp4|png|svg|ttf|webm|webp|woff2?)")
+FILE = re.compile(r"(?:[\w.-]+/)*[\w-][\w.-]*\.(?:avif|css|gif|ico|jpe?g|js|json|mjs|mp4|png|svg|ttf|txt|webm|webp|woff2?)")
 
 STYLE_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 STYLE_FILE = re.compile(r"""(?:\burl\(\s*|@import\s+(?!url))(?:"([^"]*)"|'([^']*)'|([^\s"');]+))""")
@@ -394,16 +395,25 @@ def read(site: Path, file: str) -> Found:
 def check(site: Path, tokens: dict[str, str]) -> tuple[list[str], int, int, int]:
     """The problems, and how many files, bytes and tokens were looked at."""
     files = published(site)
+    pages = sorted(name for name in files if name.endswith(".html"))
     problems = []
     compared = 0
-    reached = ["index.html"]
-    for file in reached:  # it grows with what each file names
+    named: dict[str, list[str]] = {}  # what each file names of the site
+    waiting = [*pages]
+    while waiting:
+        file = waiting.pop(0)
+        if file in named:
+            continue
         found = read(site, file)
+        named[file] = []
         for line, name in found.files:
-            if name not in files:
+            if f"{name}/index.html" in files:  # a page is named by its folder
+                name += "/index.html"
+            if name in files:
+                named[file].append(name)
+            else:
                 found.problems.append((line, f"names {name}, which is not there"))
-            elif name not in reached:
-                reached.append(name)
+        waiting += named[file]
         for line, name, value, in_seconds in found.tokens:
             compared += 1
             problem = token_problem(tokens, name, value, in_seconds)
@@ -411,11 +421,15 @@ def check(site: Path, tokens: dict[str, str]) -> tuple[list[str], int, int, int]
                 found.problems.append((line, problem))
         problems += [f"{file}:{line}: {what}" if line else f"{file}: {what}"
                      for line, what in sorted(dict.fromkeys(found.problems))]
-    problems += [f"{file}: nothing the page loads names it" for file in sorted(files.keys() - set(reached))]
-    weight = sum(files.values())
-    if weight >= LIMIT:
-        problems.append(f"the whole site: weighs {weight:,} bytes, and must stay under {LIMIT:,}")
-    return problems, len(files), weight, compared
+    problems += [f"{file}: nothing the page loads names it" for file in sorted(files.keys() - named.keys())]
+    for page in pages:
+        loaded = [page]
+        for file in loaded:  # it grows with what each file names; to another page it only leads
+            loaded += dict.fromkeys(name for name in named[file] if name not in loaded and name not in pages)
+        weight, limit = sum(files[name] for name in loaded), LIMITS.get(page, LIMIT)
+        if weight >= limit:
+            problems.append(f"{page}: weighs {weight:,} bytes with what it loads, and must stay under {limit:,}")
+    return problems, len(files), sum(files.values()), compared
 
 
 def main(argv: list[str]) -> int:

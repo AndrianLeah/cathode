@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import io.github.andrianleah.cathode.core.designsystem.component.BackBeforeAll
@@ -70,7 +71,8 @@ import java.util.Locale
  * in the page used, and gives the focus back where it was. Nor do they know who is signed in, which its first item says,
  * nor of another [language] than the one they asked the service in: when either changes they start again. On any of them
  * [searchKey] shows Search, which then listens, [channelCall] the page of the channel that was asked for from the player,
- * and [accountsCall] Accounts, for a page that leads there. What a feature has to ask stands over all of it.
+ * and [accountsCall] Accounts, for a page that leads there. What a feature has to ask stands over all of it. [onPage] hears
+ * which page shows, by its kind alone, also as the pages come back from under the player.
  */
 @Composable
 fun Shell(
@@ -80,6 +82,7 @@ fun Shell(
     searchKey: SearchKey,
     channelCall: ChannelCall,
     accountsCall: AccountsCall,
+    onPage: (String) -> Unit,
 ) {
     val navController = rememberNavController()
     val rail = rememberRailState(
@@ -99,6 +102,11 @@ fun Shell(
         }
     }
     LaunchedEffect(lifecycle, quiet) { lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { quiet.count() } }
+    LaunchedEffect(lifecycle, navController, onPage) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            navController.currentBackStackEntryFlow.collect { onPage(it.destination.kind) }
+        }
+    }
     // One that comes while it is still being read who is signed in leads nowhere.
     LaunchedEffect(rail, accounts, accountsCall) {
         accountsCall.waiting.collect {
@@ -183,6 +191,10 @@ fun Shell(
         }
     }
 }
+
+/** "Channel" for `ChannelRoute`, whatever it was opened with. */
+private val NavDestination.kind
+    get() = route.orEmpty().substringBefore('/').substringBefore('?').substringAfterLast('.').removeSuffix("Route")
 
 /**
  * While the [rail] is open. On its own: what reads whether the rail is open is made again as it opens, and that frame has

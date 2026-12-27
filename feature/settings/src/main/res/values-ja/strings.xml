@@ -63,6 +63,9 @@
     <string name="settings_updates_looking">新しいバージョンを確認しています</string>
     <string name="settings_updates_none">Cathodeは最新の状態です。</string>
     <string name="settings_updates_no_answer">応答がありません。テレビのネットワーク接続を確認してから、決定ボタンを押してもう一度試してください。</string>
+    <string name="settings_row_report">問題を報告</string>
+    <string name="settings_report_body">スマートフォンでスキャンするコードを表示します。レポートはスマートフォンで開き、送信方法を選べます。</string>
+    <string name="settings_report_last">前回のクラッシュ：%1$s %2$s</string>
     <string name="settings_row_about">このアプリについて</string>
     <string name="settings_about_version">Cathode %1$s</string>
     <string name="settings_about_licence">GNU General Public License バージョン3以降に基づくフリーソフトウェアです。</string>
