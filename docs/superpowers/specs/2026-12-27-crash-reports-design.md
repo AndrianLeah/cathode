@@ -111,8 +111,9 @@ the right one.
 words), or a script of ours, which older browsers could run too but which is ours to keep right.
 
 **How the lines stay readable.** The key kept with each release (chosen), or real names and numbers left in the APK:
-easier to read at once, but what was merged into other code would still need the key. The plan tries the second as well,
-and takes it if the APK grows by less than 1 %.
+easier to read at once, but what was merged into other code would still need the key. The plan tried the second as well
+(2026-12-27): asked to keep the names of the files and the numbers of the lines, R8 makes the same APKs, byte for byte,
+since the lines it numbers anew are what it keeps. Only a build it doesn't shrink would have the source's.
 
 ## Left to the builder
 

@@ -22,7 +22,9 @@ class GitHubReleasesTest {
     private fun release(
         tag: String = "v1.2.0",
         body: Any = "- One\r\n- Two",
-        assets: List<JSONObject> = listOf(asset("cathode-armeabi-v7a.apk", 900), asset("cathode-arm64-v8a.apk")),
+        assets: List<JSONObject> = listOf(
+            asset("cathode-mapping.txt.gz"), asset("cathode-armeabi-v7a.apk", 900), asset("cathode-arm64-v8a.apk"),
+        ),
         draft: Boolean = false,
         preRelease: Boolean = false,
     ): Release? {

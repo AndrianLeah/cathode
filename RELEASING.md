@@ -34,9 +34,9 @@ and publishes them as a GitHub release; Cathode finds it and offers to install i
    git push origin v1.0.0
    ```
 
-5. The **Release** workflow publishes `cathode-arm64-v8a.apk` and `cathode-armeabi-v7a.apk`. Look at the release's page
-   and its notes. It refuses a tag that is not on `main`, not annotated, without a `- ` line, already released, or lower
-   than the last release.
+5. The **Release** workflow publishes `cathode-arm64-v8a.apk`, `cathode-armeabi-v7a.apk` and `cathode-mapping.txt.gz`,
+   which gives crash reports their lines back (below). Look at the release's page and its notes. It refuses a tag that is
+   not on `main`, not annotated, without a `- ` line, already released, or lower than the last release.
 
 The names never change, so `https://github.com/AndrianLeah/cathode/releases/latest/download/cathode-arm64-v8a.apk` is
 always the newest.
@@ -46,6 +46,25 @@ must be higher than the last. Drafts and pre-releases are never offered.
 
 An update that Cathode installs takes its compile profile along on Android 9 to 11. From Android 12 on it does not, and
 the TV compiles it when next idle, as after installing the APK by hand.
+
+## Read a crash report
+
+What makes the APK small also changes the numbers of the lines, so a report's own lines say little. Each release has
+its mapping, the file that turns them back. Get it once:
+
+```sh
+mkdir -p build/mappings
+gh release download v1.0.0 --repo AndrianLeah/cathode --pattern cathode-mapping.txt.gz --output build/mappings/1.0.0.txt.gz
+```
+
+Then give the report, as the issue or the message has it, to the script, which looks for its version's mapping there:
+
+```sh
+scripts/read-report.sh report.txt
+```
+
+Without a file it reads what you paste, up to Ctrl+D. `--mapping <file>` takes another mapping, such as a build of your
+own has in `app/build/outputs/mapping/release/mapping.txt`; it fits only the build it was made with.
 
 ## The release key
 
