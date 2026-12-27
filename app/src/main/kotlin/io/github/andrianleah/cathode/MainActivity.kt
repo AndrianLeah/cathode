@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
         if (!intent.hasExtra(EXTRA_COMPACT)) lifecycleScope.launch { updates.lookAsShown(lifecycle) }
         setContent {
             AsSet(language, settings) {
-                Shell(features, accounts, language.locale, searchKey, channelCall, accountsCall)
+                Shell(features, accounts, language.locale, searchKey, channelCall, accountsCall, (application as CathodeApp).run::page)
                 if (showOpening) Opening()
             }
         }

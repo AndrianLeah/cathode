@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode
 
 import android.app.Application
+import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import androidx.work.Configuration as WorkConfiguration
@@ -17,6 +18,9 @@ import io.github.andrianleah.cathode.core.model.Feeds
 import io.github.andrianleah.cathode.core.model.Lists
 import io.github.andrianleah.cathode.core.model.Search
 import io.github.andrianleah.cathode.core.model.Settings
+import io.github.andrianleah.cathode.core.report.RunWatch
+import io.github.andrianleah.cathode.core.report.watchRun
+import io.github.andrianleah.cathode.di.installedVersionName
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -36,6 +40,10 @@ class CathodeApp : Application(), WorkConfiguration.Provider, CastingHost {
     @Inject internal lateinit var casting: Lazy<EngineCasting>
     val smoke by lazy { SmokeRun(feeds.get(), accounts.get(), lists.get(), search.get(), channels.get()) }
 
+    /** How this run goes, for the next to tell. */
+    internal lateinit var run: RunWatch
+        private set
+
     override val waking get() = casting.get().waking
     override val spoken get() = language.locale
 
@@ -43,6 +51,12 @@ class CathodeApp : Application(), WorkConfiguration.Provider, CastingHost {
     // the manifest.
     override val workManagerConfiguration: WorkConfiguration
         get() = WorkConfiguration.Builder().build()
+
+    /** Before all else, so that an error in what starts Cathode is written down too. */
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        run = watchRun(this, installedVersionName(base))
+    }
 
     override fun onCreate() {
         super.onCreate()

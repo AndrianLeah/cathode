@@ -147,6 +147,7 @@ class ShellTest {
     private val searchKey = SearchKey()
     private val channelCall = ChannelCall()
     private val accountsCall = AccountsCall()
+    private val shows = mutableListOf<String>()
     private var homeUsesBack by mutableStateOf(false)
     private var listsCome by mutableStateOf(false)
     private var listsBacks = 0
@@ -223,7 +224,7 @@ class ShellTest {
 
     private fun show(vararg features: FeatureEntry = arrayOf(other, home, whole)) = tv.show {
         val speaks by language.collectAsState()
-        CathodeTheme { WithLanguage(speaks) { Shell(features.toSet(), accounts, language, searchKey, channelCall, accountsCall) } }
+        CathodeTheme { WithLanguage(speaks) { Shell(features.toSet(), accounts, language, searchKey, channelCall, accountsCall, shows::add) } }
     }
 
     /** Home at its fourth box, then the other page at its second, each as it was left. */
@@ -302,6 +303,21 @@ class ShellTest {
     }
 
     @Test
+    fun `it says which page shows, never whose, and again when it is back from under the player`() {
+        tv.show {
+            CompositionLocalProvider(LocalLifecycleOwner provides screen) {
+                CathodeTheme { Shell(setOf(other, home, channel), accounts, language, searchKey, channelCall, accountsCall, shows::add) }
+            }
+        }
+        call("one")
+        assertEquals(listOf("Home", "Channel"), shows)
+        tv.compose.runOnIdle { screen.leave() }
+        tv.compose.runOnIdle { screen.comeBack() }
+        tv.compose.waitForIdle()
+        assertEquals(listOf("Home", "Channel", "Channel"), shows)
+    }
+
+    @Test
     fun `one asked for while Android had stopped the pages opens as they come back`() {
         channelCall.call(Channel("one", "one", "", null))
         show(other, home, channel)
@@ -354,7 +370,7 @@ class ShellTest {
                 WithLanguage(Locale.ENGLISH) {
                     resources = LocalResources.current.let { remember { CountedResources(it) } }
                     CompositionLocalProvider(LocalResources provides resources) {
-                        Shell(setOf(other, home, whole, account), accounts, language, searchKey, channelCall, accountsCall)
+                        Shell(setOf(other, home, whole, account), accounts, language, searchKey, channelCall, accountsCall, shows::add)
                     }
                 }
             }
@@ -943,7 +959,7 @@ class ShellTest {
         }
         val clock = tv.compose.mainClock
         clock.autoAdvance = false // While it waits the page turns for ever.
-        tv.show { CathodeTheme { Shell(setOf(feature), accounts, language, searchKey, channelCall, accountsCall) } }
+        tv.show { CathodeTheme { Shell(setOf(feature), accounts, language, searchKey, channelCall, accountsCall, shows::add) } }
         clock.advanceTimeBy(1_000)
         assertFocused("feed")
         tv.press(Key.DirectionLeft)
@@ -1064,7 +1080,7 @@ class ShellTest {
     private fun showOnScreen() = tv.show {
         CathodeTheme {
             CompositionLocalProvider(LocalLifecycleOwner provides screen) {
-                Shell(setOf(other, home, asking), accounts, language, searchKey, channelCall, accountsCall)
+                Shell(setOf(other, home, asking), accounts, language, searchKey, channelCall, accountsCall, shows::add)
             }
         }
     }

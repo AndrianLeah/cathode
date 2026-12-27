@@ -32,6 +32,7 @@ include(
     ":core:feed",
     ":core:model",
     ":core:navigation",
+    ":core:report",
     ":core:testing",
     ":core:update",
     ":feature:account",
