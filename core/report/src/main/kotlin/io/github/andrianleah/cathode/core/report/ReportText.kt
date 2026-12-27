@@ -24,6 +24,9 @@ data class Facts(
 /** The most lines of an error in a report. The page of the site shows no more. */
 internal const val MOST_LINES = 200
 
+/** And of a line, which in native code may have the types of all that it takes. */
+private const val MOST_LETTERS = 200
+
 /**
  * The report, in English for whoever gets it, a fact on each line; then the lines of [trace], [kept] of them at most. Those
  * that go, go from the middle: the first say where it broke, the last who had called.
@@ -37,7 +40,7 @@ fun reportOf(facts: Facts, trace: Trace?, kept: Int = MOST_LINES): String = buil
     facts.lastTime?.let { add("Last time: $it") }
     if (trace != null) {
         add("")
-        addAll(trace.lines.keeping(kept))
+        addAll(trace.lines.keeping(kept).map { it.take(MOST_LETTERS) })
     }
 }.joinToString("\n")
 

@@ -28,6 +28,9 @@ class RunWatch(
     private val freeMb: () -> Int,
     private val background: CoroutineScope,
 ) {
+    /** Whether the last run may have crashed. Then [reportsOf] has to look before anything of this run shows and is written down. */
+    val lastMayHaveCrashed get() = notes.before?.endedBadly == true
+
     private var showing = 0
     private var asking: Job? = null
 
@@ -114,12 +117,15 @@ class RunWatch(
  * of [app], in its main process, with the [version] that runs.
  */
 fun watchRun(app: Application, version: String): RunWatch {
-    val notes = RunNotes(File(app.noBackupFilesDir, "report"), System::currentTimeMillis, SystemClock::elapsedRealtime)
+    val notes = RunNotes(reportFolder(app), System::currentTimeMillis, SystemClock::elapsedRealtime)
     notes.begin(Process.myPid(), version)
     val freeMb = { memoryOf(app).availMem.inMb() }
     Catcher(notes, freeMb).install()
     return RunWatch(notes, freeMb, CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))).also { it.follow(app) }
 }
+
+/** What Cathode keeps of how it ran: it stays on this TV. */
+internal fun reportFolder(context: Context) = File(context.noBackupFilesDir, "report")
 
 /** The TV's memory, not this app's share of it. */
 internal fun memoryOf(context: Context) =

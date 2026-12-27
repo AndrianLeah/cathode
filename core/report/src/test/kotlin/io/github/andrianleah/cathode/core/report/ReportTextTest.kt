@@ -64,6 +64,12 @@ class ReportTextTest {
         assertEquals("TV: Some TV, Android 9, 32-bit", reportOf(FACTS.copy(tv = " Some\n TV\t"), trace = null).lines()[1])
 
     @Test
+    fun `a line has no more letters than the page shows`() {
+        val long = "at libplayer.so " + "a".repeat(300)
+        assertEquals(long.take(200), reportOf(FACTS, Trace(listOf("SIGSEGV", long))).lines().last())
+    }
+
+    @Test
     fun `lines that go, go from the middle, and are counted`() {
         val trace = Trace(listOf("java.lang.Error") + (1..11).map { "at com.example.Card.draw:$it" })
         fun kept(count: Int) = reportOf(FACTS, trace, count).lines().drop(6)
