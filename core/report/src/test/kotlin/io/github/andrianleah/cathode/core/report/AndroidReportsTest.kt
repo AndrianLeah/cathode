@@ -16,6 +16,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -293,6 +294,17 @@ class AndroidReportsTest {
         assertNull(reports.toShow())
         slow = false
         late.forEach(Runnable::run)
+        runCurrent()
+        assertContains(start(fine).toShow().text, "java.lang.Error")
+    }
+
+    /** Cathode was left just as it was about to show: that says nothing against it either. */
+    @Test
+    fun `one that nobody waited for is shown by the next start`() = runTest {
+        val reports = start(crash())
+        runCurrent()
+        val opened = launch(start = CoroutineStart.UNDISPATCHED) { reports.toShow() }
+        opened.cancel()
         runCurrent()
         assertContains(start(fine).toShow().text, "java.lang.Error")
     }

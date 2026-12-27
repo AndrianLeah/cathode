@@ -17,7 +17,8 @@ import io.github.andrianleah.cathode.core.model.Reports
 @Composable
 fun BeforeAll(reports: Reports, wanted: Boolean, app: @Composable () -> Unit) {
     // Android makes the screen again when what the TV is plugged into changes, and the phone may be about to read the code.
-    var waits by rememberSaveable { mutableStateOf(wanted && reports.waiting) }
+    var shows by rememberSaveable { mutableStateOf(false) }
+    var waits by remember { mutableStateOf((wanted || shows) && reports.waiting) }
     if (!waits) {
         app()
         return
@@ -25,13 +26,15 @@ fun BeforeAll(reports: Reports, wanted: Boolean, app: @Composable () -> Unit) {
     var report by remember { mutableStateOf<Report?>(null) }
     LaunchedEffect(Unit) {
         report = reports.toShow()
-        waits = report != null
+        shows = report != null
+        waits = shows
     }
     report?.let { crash ->
         ReportPage(
             crash, afterCrash = true, onShown = { reports.shown(crash) },
             onLeave = {
                 reports.left(crash)
+                shows = false
                 waits = false
             },
         )

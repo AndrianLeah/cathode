@@ -96,6 +96,20 @@ class BeforeAllTest {
         assertNoPage()
     }
 
+    /** As when the player crashes over the pages: Android brings back those, with what they had saved. */
+    @Test
+    fun `it comes before pages that were there without one and are back in a new process`() {
+        var reports = FakeReports(waiting = false)
+        tv.show { CathodeTheme { BeforeAll(reports, wanted = true) { Box(Modifier.size(50.dp).testTag("app")) } } }
+        assertApp()
+
+        reports = FakeReports(waiting = true)
+        reports.found.complete(FakeReports.CRASHED)
+        tv.restore()
+        tv.compose.onNodeWithText(TITLE).assertExists()
+        tv.compose.onNodeWithTag("app").assertDoesNotExist()
+    }
+
     @Test
     fun `Back goes on to the app too`() {
         val reports = FakeReports(waiting = true)
