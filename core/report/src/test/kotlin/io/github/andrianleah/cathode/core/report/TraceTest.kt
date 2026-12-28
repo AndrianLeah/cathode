@@ -48,6 +48,14 @@ class TraceTest {
     fun `an error without places is its class`() = assertEquals(listOf("java.lang.StackOverflowError"), StackOverflowError().at().trace().lines)
 
     @Test
+    fun `of an endless recursion only the ends stay`() {
+        val lines = StackOverflowError().at(draw, *Array(200_000) { row }, loop).trace().lines
+        assertEquals(1_001, lines.size)
+        assertEquals("at com.example.Card.draw:12", lines[1])
+        assertEquals("at android.os.Looper.loop:193", lines.last())
+    }
+
+    @Test
     fun `two that are each other's cause come to an end`() {
         val one = IllegalStateException().at(draw)
         val other = IllegalArgumentException(one).at(row)
