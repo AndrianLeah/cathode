@@ -36,6 +36,35 @@ test('a click on it goes there', async ({ landing }) => {
   await expect(landing.clock).toHaveText('0:03');
 });
 
+test('it never moves by itself: not with the time, nor when it is used', async ({ page, landing }) => {
+  await landing.seek(3.5);
+  const bar = await landing.bar.boundingBox();
+  for (const seconds of [11.5, 20.5, 28.5]) {
+    await landing.seek(seconds);
+    expect(await landing.bar.boundingBox(), `at ${seconds} seconds`).toEqual(bar);
+  }
+  const { x, y } = await landing.pointOf(10);
+  await page.mouse.move(x, y);
+  await expect(landing.player).toHaveClass(/seeking/);
+  expect(await landing.bar.boundingBox(), 'under the mouse').toEqual(bar);
+});
+
+test('while it is used the title and the buttons leave, and come back after', async ({ page, landing }) => {
+  const { x, y } = await landing.pointOf(3);
+  await page.mouse.move(x, y);
+  for (const one of [landing.title, landing.buttons, landing.clock]) await expect(one).toHaveCSS('opacity', '0');
+  await page.mouse.move(x, 5);
+  for (const one of [landing.title, landing.buttons, landing.clock]) await expect(one).toHaveCSS('opacity', '1');
+});
+
+test('a button with the focus stays while the bar is used', async ({ page, landing }) => {
+  await landing.press('ArrowRight');
+  await expect(landing.buttons).toHaveCSS('opacity', '0');
+  await page.keyboard.press('Tab');
+  await expect(landing.previousChapter).toBeFocused();
+  await expect(landing.buttons).toHaveCSS('opacity', '1');
+});
+
 test('dragging moves the film with the hand, and letting go lets it play on', async ({ page, landing }) => {
   await landing.play.click();
   const time = page.locator('.pill');

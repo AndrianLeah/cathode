@@ -122,6 +122,11 @@ at the top, the captions stand under it, and the controls are at the bottom.
 
 - **Every control works:** play and pause, previous and next chapter, the seek bar with its chapters and their pictures,
   comments, captions, Skip. They look and move as the app's do.
+- **It is the app's lighter player** (Andrian, 2026-12-29; `2026-12-26-lighter-player-design.md` has its values): the title
+  in the top corner, the times beside the bar, smaller buttons lower down, the app's black behind them. Where the app has
+  the channel, left of play, the page has the chapter's name. While the bar is used the title and the buttons leave.
+  Beside the comments the title gives its place to the captions, and on a small TV to "Up next". On a phone nothing
+  covers the picture, there is no title, and the chapter's name stands over the bar.
 - It starts when the visitor arrives, pauses when they leave, and stays paused if they paused it.
 - **At the end:** "Up next", with Put it on your TV (to Install), Read the source code, and Watch this again.
 

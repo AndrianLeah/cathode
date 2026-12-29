@@ -3,8 +3,9 @@
 
 .player {
   --margin: 5cqw;
-  --foot: clamp(108px, 13.2cqw, 200px); /* the height the controls take */
-  --row: clamp(62px, 7.6cqw, 120px);
+  --row: clamp(56px, 5.83cqw, 112px); /* the play button */
+  --bar: calc(2.2cqw + var(--row) / 2 + max(5cqw, 50px)); /* the seek bar's middle, from below */
+  --foot: calc(var(--bar) + 1.5cqw); /* the height the controls take */
   position: fixed;
   inset: 0;
   z-index: 2;
@@ -53,25 +54,27 @@
 .touch {
   outline: 0;
 }
+/* the black behind the title and the controls, with the app's curves; player.js follows it with the room's light */
 .shade {
   position: absolute;
   left: 0;
   right: 0;
   pointer-events: none;
+  transition: opacity 0.12s, transform 0.12s;
 }
 .shade.up {
   top: 0;
-  height: 16%;
-  background: linear-gradient(#0009, #0000);
+  height: 25.9%;
+  background: linear-gradient(#000000e8, #000000ba 45%, #0000009c 56%, #0000004a 75%, #0000);
 }
 .shade.low {
   bottom: 0;
-  height: 40%;
-  background: linear-gradient(to top, #000 0, #000000e0 40%, #0000005c 74%, #0000);
+  height: 40.7%;
+  background: linear-gradient(to top, #000000f2, #000000de 40%, #000000c7 54%, #00000080 69%, #0000004f 80%, #0000);
   transform-origin: 50% 100%;
 }
 .seeking .shade.low {
-  transform: scaleY(1.75);
+  transform: scaleY(1.364);
 }
 
 /* the app's own screens, cut to their pane */
@@ -107,6 +110,26 @@
 }
 .here .over :is(button, a, .rail, .cards) {
   pointer-events: auto;
+}
+
+/* ---- the film's title; beside the comments the captions have its place ---- */
+
+.over > .title {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  top: 2.5cqw;
+  font: 800 clamp(20px, 2.5cqw, 48px) / 1.333 var(--display);
+  transition: opacity 0.12s;
+}
+:is(.beside, .seeking) .over > .title {
+  opacity: 0;
+}
+/* on a small TV Up next reaches up to it */
+@container (max-width: 800px) {
+  .up-next.on ~ .title {
+    opacity: 0;
+  }
 }
 
 /* ---- the captions ---- */
@@ -361,12 +384,37 @@
   inset: auto 0 0;
   height: 0;
 }
-.rail {
+/* the times on both sides of the bar are as wide as each other all through the film, so it never moves */
+.seek {
+  --high: max(44px, 4.2cqw);
+  --beside: max(12px, 1.67cqw);
   position: absolute;
-  left: calc(var(--margin) - 12px);
-  right: calc(var(--margin) - 12px);
-  bottom: calc(var(--foot) - 3.6cqw);
-  height: max(44px, 4.2cqw);
+  left: var(--margin);
+  right: var(--margin);
+  bottom: calc(var(--bar) - var(--high) / 2);
+  display: flex;
+  align-items: center;
+  height: var(--high);
+}
+.seek,
+.where {
+  font-size: clamp(15px, 1.46cqw, 28px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.43;
+  letter-spacing: 0.007em;
+}
+.clock {
+  transition: opacity 0.12s;
+}
+.seeking .clock {
+  opacity: 0; /* the pill has it */
+}
+.rail {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  margin: 0 calc(var(--beside) - 12px); /* the bar stands 12px in from its box */
   border-radius: 12px;
   cursor: pointer;
   touch-action: pan-y;
@@ -398,74 +446,54 @@
 .seeking .pill {
   opacity: 1;
 }
-.times {
-  position: absolute;
-  left: var(--margin);
-  right: var(--margin);
-  bottom: calc(var(--foot) - max(4.7cqw, 56px));
-  display: flex;
-  justify-content: space-between;
-  font-size: clamp(15px, 1.12cqw, 20px);
-  font-variant-numeric: tabular-nums;
-  line-height: 24px;
-  pointer-events: none;
-}
-.times > span {
-  transition: opacity 0.12s;
-}
-.times b {
-  font-weight: 600;
-}
-.where {
-  padding-left: 0.5em;
-  color: #cfcfcf;
-}
-.seeking .times > span:first-child {
-  opacity: 0;
-}
 
 .row {
   position: absolute;
   left: var(--margin);
   right: var(--margin);
-  bottom: 1.4cqw;
+  bottom: 2.2cqw;
   display: flex;
   align-items: center;
   gap: 20px;
   height: var(--row);
+  transition: opacity 0.12s;
 }
-.row .title,
+/* while the bar is used only the chapters stand with it, as in the app */
+.seeking .row {
+  opacity: 0;
+}
+.seeking .row:has(:focus-visible) {
+  opacity: 1;
+}
+.where,
 .beside-buttons {
   flex: 1 1 0;
   min-width: 0;
 }
-.row .title {
-  font-size: clamp(15px, 1.3cqw, 24px);
-  font-weight: 600;
-  line-height: 1.4;
-  text-wrap: balance;
+.where {
+  color: #cfcfcf;
 }
 .beside-buttons {
   display: flex;
   justify-content: flex-end;
-  gap: 0.6cqw;
+  gap: 1.25cqw;
 }
 .moves {
   display: flex;
   align-items: center;
-  gap: 1.6cqw;
+  gap: 1.25cqw;
 }
 .icon-button {
   display: grid;
   place-items: center;
-  width: clamp(48px, 4cqw, 64px);
-  height: clamp(48px, 4cqw, 64px);
-  border-radius: 32px;
+  width: clamp(48px, 4.17cqw, 80px);
+  height: clamp(48px, 4.17cqw, 80px);
+  border-radius: 40px;
   transition: border-radius 0.4s var(--spring);
 }
 .icon-button svg {
-  width: 56%;
-  height: 56%;
+  width: 60%;
+  height: 60%;
 }
 .icon-button[aria-pressed="true"] {
   border-radius: 26%;
@@ -493,9 +521,9 @@
 }
 .play .sign {
   position: absolute;
-  inset: 30%;
-  width: 40%;
-  height: 40%;
+  inset: 28.57%;
+  width: 42.86%;
+  height: 42.86%;
 }
 .when-paused,
 .paused .when-playing {
@@ -608,8 +636,13 @@
 @media (max-aspect-ratio: 13/10) {
   .player {
     --margin: 20px;
-    --foot: 172px;
-    --row: 72px;
+    --row: 64px;
+    --bar: 116px;
+    --foot: 142px;
+  }
+  .shade,
+  .over > .title {
+    display: none;
   }
 
   .player .cue {
@@ -673,20 +706,20 @@
     visibility: visible;
   }
 
-  .rail {
-    bottom: calc(var(--foot) - 50px);
-    height: 48px;
-  }
-  .times {
-    bottom: calc(var(--foot) - 72px);
+  .seek {
+    --high: 48px;
+    --beside: 12px;
   }
   .row {
     bottom: 16px;
     justify-content: space-between;
     gap: 8px;
   }
-  .row .title {
-    display: none;
+  .where {
+    position: absolute;
+    left: 0;
+    bottom: 124px; /* over the bar */
+    line-height: 24px;
   }
   .moves {
     gap: 6px;
@@ -718,25 +751,13 @@
   }
 }
 
-/* ---- a TV's own browser, 960 by 540 ---- */
-
-@media (max-height: 640px) and (min-aspect-ratio: 13/10) {
-  .player {
-    --foot: 134px;
-  }
-  .row .title {
-    visibility: hidden; /* it keeps its place, so that play stays in the middle */
-    overflow: hidden;
-    white-space: nowrap;
-  }
-}
-
 /* ---- a phone held sideways ---- */
 
 @media (max-height: 520px) and (min-aspect-ratio: 13/10) {
   .player {
-    --foot: 92px;
-    --row: 52px;
+    --row: 48px;
+    --bar: 74px;
+    --foot: 90px;
   }
   .sub {
     font-size: 16px;
@@ -744,27 +765,13 @@
   .skip {
     height: 46px;
   }
-  .chapters span,
-  .where,
-  .row .title {
+  .chapters span {
     display: none;
   }
-  .rail {
-    bottom: 50px;
-    height: 40px;
-  }
-  .times {
-    bottom: 24px;
+  .seek {
+    --high: 40px;
   }
   .row {
     bottom: 6px;
-    justify-content: space-between;
-  }
-  .row .moves {
-    flex: none;
-    margin-left: 88px;
-  }
-  .beside-buttons {
-    flex: none;
   }
 }

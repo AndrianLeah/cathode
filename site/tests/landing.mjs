@@ -40,6 +40,8 @@ function createLanding(page) {
     player,
     clock: player.locator('.clock'),
     chapter: player.locator('.where'),
+    title: player.locator('.over > .title'),
+    buttons: player.locator('.row'),
     bar: player.getByRole('slider', { name: 'Seek' }),
     play: player.locator('.play'),
     playing: player.getByRole('button', { name: 'Pause', exact: true }),
