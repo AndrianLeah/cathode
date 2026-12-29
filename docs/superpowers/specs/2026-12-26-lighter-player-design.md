@@ -23,7 +23,8 @@ page.
 - The buttons, their order and what each key does stay as they are.
 - What stands beside the video (settings, comments, live chat…) stays as it is, the stage's own seek bar too.
 - The setting stays off at first. Subscriptions and the Library are always compact, as now.
-- The landing page and the README keep their pictures of the 0.1.0 player: new ones are a change of their own.
+- The landing page and the README keep their pictures of the 0.1.0 player: new ones are a change of their own
+  (made on 2026-12-29, with the page's own player: `2026-12-25-landing-design.md`).
 
 ## The player
 

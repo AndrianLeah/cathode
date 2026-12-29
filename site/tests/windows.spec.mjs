@@ -24,7 +24,7 @@ for (const { width, height, ...device } of WINDOWS) {
         const outside = await page.evaluate((id) => {
           const right = document.documentElement.clientWidth;
           const found = document.documentElement.scrollWidth > right ? ['the page'] : [];
-          for (const element of document.querySelectorAll(`#${id} :is(a, button, h1, h2, p, li, .rail, .times, .row)`)) {
+          for (const element of document.querySelectorAll(`#${id} :is(a, button, h1, h2, p, li, .seek, .row)`)) {
             const box = element.getBoundingClientRect();
             const shows = box.width > 1 && element.checkVisibility({ visibilityProperty: true });
             if (shows && (box.left < -1 || box.right > right + 1)) found.push(element.textContent.trim() || element.className);
@@ -110,6 +110,26 @@ for (const [width, height] of [[1920, 950], [1440, 900], [1024, 768], [960, 540]
       return [line.textContent, Math.max(...[...words.getClientRects()].map(({ right }) => right))];
     }));
     for (const [line, end] of ends) expect.soft(tv.x - end, line).toBeGreaterThan(20);
+  });
+}
+
+for (const [width, height] of [[1920, 950], [1440, 900], [1024, 768], [960, 540], [844, 390]]) {
+  test(`the film's title stands clear of what is under it, ${width} by ${height}`, async ({ page, landing }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await landing.visit({ at: 'play' });
+    const room = async (under) => {
+      if (await landing.title.evaluate((title) => getComputedStyle(title).opacity) === '0') return Infinity;
+      const title = await landing.title.boundingBox();
+      return (await page.locator(under).first().boundingBox()).y - title.y - title.height;
+    };
+    await landing.seek(3.5);
+    await expect(landing.title).toHaveCSS('opacity', '1');
+    expect.soft(await room('.cue.now .line'), 'the captions').toBeGreaterThan(4);
+    await landing.press('End');
+    await expect(landing.upNext).toBeVisible();
+    await expect(landing.player).not.toHaveClass(/seeking/);
+    expect.soft(await room('.up-next .title'), 'Up next').toBeGreaterThan(4);
   });
 }
 

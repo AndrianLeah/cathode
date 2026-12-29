@@ -15,8 +15,8 @@ const REPLAY = 14; // seconds after the end before the film starts over
 const EDGE = 12; // the bar is this much shorter than its canvas on both sides, as seek-bar.js draws it
 const CAMERA_TIME = 27.5; // where the northern lights are in their drift when the film starts
 
-// What the shade under the controls leaves of the picture's light, row by row.
-const SHADE = [0.8, 1, 1, 1, 1, 0.7, 0.35, 0.12, 0.06];
+// What the shade behind the title and the controls leaves of the picture's light, row by row.
+const SHADE = [0.18, 0.53, 0.97, 1, 1, 0.91, 0.48, 0.15, 0.08];
 
 /** `weak` draws the film without the graphics card. */
 export function createPlayer(root, { isTall, weak }) {
@@ -193,7 +193,7 @@ export function createPlayer(root, { isTall, weak }) {
     const moving = playing || dragging;
     root.classList.toggle('seeking', seeking);
     root.classList.toggle('beside', standsAside());
-    shade.up.style.opacity = 1 - beside.value;
+    shade.up.style.opacity = seeking ? 0 : 1 - beside.value;
     shade.low.style.opacity = ended ? 0 : Math.max(1 - beside.value, seeking ? 1 : 0);
 
     if (moving) phase += dt * (3.4 + Math.min(20, pull * 2));
@@ -492,13 +492,14 @@ export function createPlayer(root, { isTall, weak }) {
       height: at(1, spot.height / size.height),
     };
     for (let row = 0; row < ROWS; row++) {
+      const left = isTall() ? 1 : at(SHADE[row], 1); // there is no shade beside the comments, nor on a tall screen
       for (let column = 0; column < COLUMNS; column++) {
         const x = ((column + 0.5) / COLUMNS - box.left) / box.width;
         const y = ((row + 0.5) / ROWS - box.top) / box.height;
         const inside = x >= 0 && x < 1 && y >= 0 && y < 1;
         const from = (Math.floor(y * ROWS) * COLUMNS + Math.floor(x * COLUMNS)) * 3;
         const to = (row * COLUMNS + column) * 3;
-        for (let c = 0; c < 3; c++) sum[to + c] += (inside ? own[from + c] : 0.006) * SHADE[row] * share;
+        for (let c = 0; c < 3; c++) sum[to + c] += (inside ? own[from + c] : 0.006) * left * share;
       }
     }
   }
