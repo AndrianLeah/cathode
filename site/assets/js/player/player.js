@@ -194,7 +194,7 @@ export function createPlayer(root, { isTall, weak }) {
   }
 
   function drawControls(dt) {
-    const seeking = dragging || hovering || peek > 0;
+    const seeking = dragging || ((hovering || peek > 0) && !ended); // at the end "Up next" has the chapters' place
     const moving = playing || dragging;
     root.classList.toggle('seeking', seeking);
     root.classList.toggle('beside', standsAside());
@@ -208,7 +208,7 @@ export function createPlayer(root, { isTall, weak }) {
       time: clamp(reach(played, time, dt), 0, LENGTH),
       wave: reach(wave, moving ? 1 + Math.min(1.3, pull * 0.09) : 0, dt),
       phase,
-      handle: reach(handle, dragging ? 1.12 : seeking || rail.matches(':focus-visible') ? 1 : 0.62, dt),
+      handle: reach(handle, dragging ? 1.12 : seeking || hovering || rail.matches(':focus-visible') ? 1 : 0.62, dt),
       scale: clamp(size.width / 1920, 0.5, 1.4),
     });
     pill.textContent = clock(time);
