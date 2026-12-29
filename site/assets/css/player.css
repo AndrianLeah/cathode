@@ -765,6 +765,14 @@
   .skip {
     height: 46px;
   }
+  /* on both sides as much room as Skip takes, so the words stay in the middle and the large ones stand over it */
+  .player:not(.beside) .beside-skip .sub {
+    max-width: calc(100cqw - 2 * (var(--margin) + 132px));
+  }
+  /* never narrower than its name */
+  .card:not(.on) {
+    width: max(24.4cqw, 170px);
+  }
   .chapters span {
     display: none;
   }

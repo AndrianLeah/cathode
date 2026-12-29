@@ -106,10 +106,15 @@ export function createPlayer(root, { isTall, weak }) {
 
     // the app's measures, as parts of the screen's width
     const tall = isTall();
-    const top = width * 0.046;
     const small = width * 0.505;
-    spot = { left: width * (tall ? 0.0333 : 0.05), top, width: small, height: (small * 9) / 16, radius: width * 0.029 };
-    root.style.setProperty('--under-video', tall ? '0px' : `${top + spot.height + width * 0.014}px`);
+    const high = (small * 9) / 16;
+    const gap = width * 0.014;
+    // on a small screen the video stands higher, so that the words under it end before the times
+    const times = part('.clock').getBoundingClientRect().top - glass.getBoundingClientRect().top;
+    const room = times - part('.cue.under').offsetHeight - gap - high;
+    const top = tall ? width * 0.046 : Math.min(width * 0.046, room);
+    spot = { left: width * (tall ? 0.0333 : 0.05), top, width: small, height: high, radius: width * 0.029 };
+    root.style.setProperty('--under-video', tall ? '0px' : `${top + high + gap}px`);
     const foot = tall ? height : height - parseFloat(getComputedStyle(strip).bottom) - 6;
     Object.assign(pane.style, {
       left: `${width * 0.592}px`,

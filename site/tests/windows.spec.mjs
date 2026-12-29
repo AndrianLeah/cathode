@@ -133,6 +133,48 @@ for (const [width, height] of [[1920, 950], [1440, 900], [1024, 768], [960, 540]
   });
 }
 
+for (const [width, height] of [[960, 540], [932, 430], [844, 390], [667, 375], [640, 360]]) {
+  test(`the film's words never run into one another, ${width} by ${height}`, async ({ page, landing }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await landing.visit({ at: 'play' });
+
+    for (const beside of [8.5, 12.5]) {
+      await landing.seek(beside);
+      await expect(page.locator('.cue.now.under .sub')).toHaveClass(/\bon\b/);
+      const under = await page.locator('.cue.now .sub').evaluate((sub) => {
+        const words = document.createRange();
+        words.selectNodeContents(sub);
+        return words.getBoundingClientRect().bottom;
+      });
+      expect.soft((await landing.clock.boundingBox()).y - under, `the time and the words at ${beside} seconds`).toBeGreaterThan(5);
+    }
+
+    await landing.seek(20.5);
+    await expect(landing.skip).toBeVisible();
+    await expect(page.locator('.cue.now .sub')).toHaveClass(/\bon\b/);
+    const skip = await landing.skip.boundingBox();
+    for (const words of await page.locator('.cue.now :is(.line, .sub)').all()) {
+      const { x, y, width: wide, height: high } = await words.boundingBox();
+      expect.soft(Math.max(skip.x - x - wide, skip.y - y - high), `Skip and "${await words.textContent()}"`).toBeGreaterThan(4);
+    }
+
+    await landing.press('End');
+    await expect(landing.upNext).toBeVisible();
+    const names = await page.locator('.card b').evaluateAll((all) => all.map((name) => {
+      const words = document.createRange();
+      words.selectNodeContents(name);
+      const { left, right } = words.getBoundingClientRect();
+      return { text: name.textContent, left, right };
+    }));
+    const glass = await page.locator('.glass').boundingBox();
+    names.push({ text: 'the edge of the TV', left: glass.x + glass.width });
+    for (let i = 1; i < names.length; i++) {
+      expect.soft(names[i].left - names[i - 1].right, `"${names[i - 1].text}" and ${names[i].text}`).toBeGreaterThan(10);
+    }
+  });
+}
+
 test('a phone held sideways keeps the words clear of its camera', async ({ page, landing }) => {
   await page.setViewportSize({ width: 852, height: 393 });
   const device = await page.context().newCDPSession(page);
