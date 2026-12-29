@@ -129,6 +129,7 @@ at the top, the captions stand under it, and the controls are at the bottom.
   covers the picture, there is no title, and the chapter's name stands over the bar.
 - It starts when the visitor arrives, pauses when they leave, and stays paused if they paused it.
 - **At the end:** "Up next", with Put it on your TV (to Install), Read the source code, and Watch this again.
+  It stands where the bar's chapters do: at the end those show only while the bar is dragged.
 
 ### 4. The lights are out
 

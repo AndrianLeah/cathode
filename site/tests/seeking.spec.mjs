@@ -107,6 +107,41 @@ test('letting go at the end ends the film', async ({ page, landing }) => {
   await expect(landing.upNext).toBeVisible();
 });
 
+test.describe('at the end the chapters leave "Up next" alone', () => {
+  /** Looks at every frame for a while: were the chapters and "Up next" ever up together? */
+  const together = (page) => page.evaluate(() => new Promise((then) => {
+    const from = performance.now();
+    let both = false;
+    (function look() {
+      both ||= Boolean(document.querySelector('.player.seeking .up-next.on'));
+      if (performance.now() - from < 600) requestAnimationFrame(look);
+      else then(both);
+    })();
+  }));
+
+  test('under a mouse that stays on the bar', async ({ page, landing }) => {
+    const { x, y } = await landing.pointOf(35.5);
+    await page.mouse.click(x, y);
+    expect(await together(page)).toBe(false);
+    await expect(landing.upNext).toBeVisible();
+    await expect(page.locator('.chapters')).toBeHidden();
+
+    // from the bar up to a card
+    await landing.upNext.getByRole('button', { name: 'Watch this again' }).click();
+    await expect(landing.playing).toBeVisible();
+  });
+
+  test('after its keys', async ({ page, landing }) => {
+    const looking = together(page);
+    await landing.press('PageUp', 'End');
+    expect(await looking).toBe(false);
+    await expect(landing.upNext).toBeVisible();
+    await landing.press('ArrowLeft');
+    await expect(landing.upNext).toBeHidden();
+    await expect(page.locator('.chapters')).toBeVisible();
+  });
+});
+
 test('under the mouse it brings the chapters, each with its picture, and a click goes to one', async ({ page, landing }) => {
   const chapters = page.locator('.chapters button');
   await expect(chapters.first()).toBeHidden();
