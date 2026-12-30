@@ -64,6 +64,15 @@ Settings.
 A report says which TV and version you have, what kind of page was open and where in the code it happened. It has nothing
 of your account, what you watch or what you search for, and nothing leaves the TV until you send it.
 
+## More for your TV
+
+Made by the same person, free and open source too:
+
+- **[Lanternfish Launcher](https://github.com/AndrianLeah/lanternfish-launcher)** is a home screen you fill yourself,
+  where the app you're on lights up in its own colour and shape.
+- **[Xtra TV](https://github.com/AndrianLeah/xtra-tv)** is a Twitch app made for the remote, with the chat beside the
+  video or over it.
+
 ## How it is made
 
 Cathode is unofficial. It draws everything you see, and plays videos through the engine of
