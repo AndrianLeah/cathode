@@ -9,10 +9,8 @@
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-# The files that may, each with why.
-_app=app/src/main/kotlin/io/github/andrianleah/cathode
-VALUES_EXEMPT="\
-$_app/Opening.kt the icon's own art, drawn in light: its sizes are opening_point.xml's"
+# The files that may, one on a line, each followed by why. None does now.
+VALUES_EXEMPT=""
 
 # Prints <file>:<line> for each line of the given files that writes a value by hand.
 value_hits() {
@@ -37,7 +35,7 @@ check_values() {
   cd "$(cathode_root)"
   local files hits
   files=$(repository_files 'app/src/main/kotlin/*.kt' 'core/*/src/main/kotlin/*.kt' 'feature/*/src/main/kotlin/*.kt')
-  mapfile -t files <<<"$files"
+  lines_into files "$files"
   hits=$(value_hits "${files[@]}")
   if [ -n "$hits" ]; then
     sed 's/^/FAIL values: /' <<<"$hits"

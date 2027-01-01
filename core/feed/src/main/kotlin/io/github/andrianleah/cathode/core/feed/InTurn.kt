@@ -1,5 +1,6 @@
 package io.github.andrianleah.cathode.core.feed
 
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,7 +43,8 @@ internal fun <T : Any> InTurn(
 
 /**
  * What [feed] has to show: its [rows], or that they are on their way, or why there are none, in what begins at [start]. All
- * but the rows stands in the [room] there is for it.
+ * but the rows stands in the [room] there is for it. Once it is any of these but on its way, the page says that it shows
+ * (`ReportDrawnWhen`): Android then knows that Cathode has started, and the opening over the first page leaves.
  */
 @Composable
 internal fun <T : Card> FeedInTurn(
@@ -56,6 +58,7 @@ internal fun <T : Card> FeedInTurn(
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_START) { feed.onShown() }
     val shown by feed.state.collectAsStateWithLifecycle()
+    ReportDrawnWhen { shown != FeedState.Loading }
     InTurn(shown, modifier, hasFocus) { now, takesFocus ->
         if (now is FeedState.Rows) rows(now.rows, takesFocus)
         else Box(room) {

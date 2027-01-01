@@ -1,5 +1,8 @@
 package io.github.andrianleah.cathode.core.feed
 
+import androidx.activity.FullyDrawnReporter
+import androidx.activity.FullyDrawnReporterOwner
+import androidx.activity.compose.LocalFullyDrawnReporterOwner
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -56,6 +59,11 @@ class FeedPageTest {
 
     private val screen = FakeScreen()
 
+    /** What hears that the page shows, as the app's screen does. */
+    private val drawn = object : FullyDrawnReporterOwner {
+        override val fullyDrawnReporter = FullyDrawnReporter({ it.run() }) {}
+    }
+
     /** How large what is around the page has its cards. */
     private var cards by mutableStateOf(CardSize.Default)
 
@@ -69,7 +77,9 @@ class FeedPageTest {
     private fun show(state: @Composable () -> RowsState) {
         loader = load()
         tv.show {
-            CompositionLocalProvider(LocalLifecycleOwner provides screen, LocalCardSize provides cards) {
+            CompositionLocalProvider(
+                LocalLifecycleOwner provides screen, LocalCardSize provides cards, LocalFullyDrawnReporterOwner provides drawn,
+            ) {
                 CathodeTheme {
                     FeedPage(loader, onOpen = { opened += it }, state = state())
                     Box(Modifier.size(10.dp).focusRequester(aside).focusable().testTag("aside"))
@@ -103,6 +113,21 @@ class FeedPageTest {
         tv.press(Key.DirectionCenter)
         tv.compose.mainClock.advanceTimeBy(100)
         assertEquals(listOf("0 0"), opened.map { it.id })
+    }
+
+    /** Android waits for this to know that Cathode has started, and so does the opening over the first page. */
+    @Test
+    fun `it says that it shows once its rows are there, not while they are on their way`() = waiting {
+        assertEquals(false, drawn.fullyDrawnReporter.isFullyDrawnReported)
+
+        send(rows)
+        assertEquals(true, drawn.fullyDrawnReporter.isFullyDrawnReported)
+    }
+
+    @Test
+    fun `it says so too when there is nothing to show`() = waiting {
+        send(null)
+        assertEquals(true, drawn.fullyDrawnReporter.isFullyDrawnReported)
     }
 
     /** How wide the cards are that are there and at rest. */

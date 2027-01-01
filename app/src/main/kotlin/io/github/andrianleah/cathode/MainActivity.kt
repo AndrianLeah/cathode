@@ -26,10 +26,11 @@ import io.github.andrianleah.cathode.shell.Shell
 import javax.inject.Inject
 
 /**
- * The app's screen: every page, and the opening over them. Intent extras of the scripts: [EXTRA_COMPACT] has Cathode in
- * English, its cards compact or not, until it stops, whatever is set, and keeps it from looking for a newer version by
- * itself, whose question would get the script's keys, and from beginning with the report of a crash; [EXTRA_VIDEO_ID] plays a video at once, [EXTRA_SMOKE] starts the
- * smoke run, [EXTRA_DATA_SOURCE] stores a player data source without the guard first, as if SmartTube had stored it.
+ * The app's screen: every page, and the opening over them until the first has what it shows. Intent extras of the
+ * scripts: [EXTRA_COMPACT] has Cathode in English, its cards compact or not, until it stops, whatever is set, and keeps
+ * it from looking for a newer version by itself, whose question would get the script's keys, and from beginning with the
+ * report of a crash; [EXTRA_VIDEO_ID] plays a video at once, [EXTRA_SMOKE] starts the smoke run, [EXTRA_DATA_SOURCE]
+ * stores a player data source without the guard first, as if SmartTube had stored it.
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -50,22 +51,32 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && beginAgain()) return
         if (savedInstanceState == null) handle(intent)
-        val showOpening = savedInstanceState == null && intent.opensPages
-        val mayReport = intent.mayBeginWithReport(restored = savedInstanceState != null, (application as CathodeApp).takeFirstPages())
+        val restored = savedInstanceState != null
+        val first = (application as CathodeApp).takeFirstPages()
+        val showOpening = intent.showsOpening(restored, first)
+        val mayReport = intent.mayBeginWithReport(restored, first)
         val looksForUpdates = !intent.hasExtra(EXTRA_COMPACT)
+        // Android draws this window before anything of Cathode's is on it, and nothing is while the report of a crash is
+        // looked for: until the opening has drawn itself the window shows its picture, as the one Android showed before
+        // did. Black would flash between the two.
+        if (showOpening) window.setBackgroundDrawableResource(R.drawable.opening_window)
         setContent {
             AsSet(language, settings) {
                 BeforeAll(reports, mayReport) {
-                    Shell(
-                        features.get(), accounts.get(), language.locale, searchKey.get(), channelCall.get(), accountsCall.get(),
-                        (application as CathodeApp).run::page,
-                    )
-                    if (showOpening) Opening()
+                    UnderOpening(showOpening, onLeaving = ::blackWindow) {
+                        Shell(
+                            features.get(), accounts.get(), language.locale, searchKey.get(), channelCall.get(), accountsCall.get(),
+                            (application as CathodeApp).run::page,
+                        )
+                    }
                     if (looksForUpdates) LaunchedEffect(Unit) { updates.get().lookAsShown(lifecycle) }
                 }
             }
         }
     }
+
+    /** The window as it is under every page: the opening's picture has left it. */
+    private fun blackWindow() = window.setBackgroundDrawableResource(android.R.color.black)
 
     /** Android may have refused the service from behind: from here it lets it. */
     override fun onStart() {
@@ -101,6 +112,14 @@ class MainActivity : ComponentActivity() {
 /** Whether it only opens Cathode, not a video, a channel or a script's run. */
 private val Intent.opensPages
     get() = !hasExtra(MainActivity.EXTRA_VIDEO_ID) && !getBooleanExtra(MainActivity.EXTRA_SMOKE, false) && channel == null
+
+/**
+ * Whether the opening comes over the pages: whenever Android has shown its window first, with the opening's picture. It
+ * does for pages it makes for whoever opens Cathode, also [restored] ones, as the [first] of a new process: it had ended
+ * Cathode behind another app, which on a TV is how most runs end. Restored in the same process they only change, as with
+ * the size of the screen, and Android shows nothing.
+ */
+internal fun Intent.showsOpening(restored: Boolean, first: Boolean): Boolean = opensPages && (!restored || first)
 
 /**
  * Whether the report of a crash may come before the pages. They may be [restored] ones: under a player that crashed

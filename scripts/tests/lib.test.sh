@@ -26,6 +26,14 @@ assert_contains "$error" "Try again && again." "fail_on_error prints its hint af
 error=$(bash -c "source '$here/../lib.sh'; set -euo pipefail; fail_on_error demo; x=\$(false | cat)" 2>&1 > /dev/null)
 assert_eq 1 "$(grep -c FAIL <<<"$error")" "fail_on_error prints one FAIL line for a failing command substitution"
 
+lines_into read $'a b\nc'
+assert_eq "2 a b" "${#read[@]} ${read[0]}" "lines_into reads a text into an array, line by line"
+# As long as bash takes to fit a pipe, and it does not: a here-string of it is where the check of the names stood still.
+long=$(head -c 65536 /dev/zero | tr '\0' a)
+assert_eq 65536 "$(timeout 20 bash -c 'source "$1/../lib.sh"; lines_into got "$2"; echo ${#got[0]}' - "$here" "$long")" \
+  "lines_into reads a text of 64 KB, which a here-string under Git Bash never does"
+assert_eq "" "$(grep -n 'mapfile.*<<<' "$here"/../*.sh)" "and no script reads a list from a here-string"
+
 assert_eq yes "$([ -f "$(cathode_root)/scripts/lib.sh" ] && echo yes)" "cathode_root holds scripts/lib.sh"
 
 # As Compose gives a card: the focus on one node, its name on the first inside it.

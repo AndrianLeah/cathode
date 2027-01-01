@@ -18,6 +18,13 @@ repository_files() {
   git ls-files --cached --others --exclude-standard -- "$@"
 }
 
+# Reads the lines of a text into an array. Usage: lines_into <array> <text>
+# Never with a here-string (<<<): bash writes one of about 64 KB into a pipe that nobody reads yet, and under Git Bash it
+# then waits for good. The list of the repository's files is that long.
+lines_into() {
+  mapfile -t "$1" < <(printf '%s\n' "$2")
+}
+
 android_sdk() {
   echo "${ANDROID_HOME:-F:/Android/Sdk}"
 }

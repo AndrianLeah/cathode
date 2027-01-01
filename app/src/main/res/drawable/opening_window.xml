@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Written by design/opening/light.py with the rest of the opening: change it there, not here.
+    The window Android shows as soon as Cathode is opened, before any of its code runs: the three beams across the whole
+    screen, the play and the name. Then the app's `Opening` draws the same picture, and opens it. See design/opening.
+-->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@android:color/black" />
-    <item android:gravity="center" android:drawable="@drawable/opening_point" />
+    <item>
+        <bitmap android:filter="true" android:gravity="fill" android:src="@drawable/opening_still" />
+    </item>
+    <item
+        android:id="@+id/opening_mark"
+        android:width="585dp"
+        android:height="200dp"
+        android:drawable="@drawable/opening_mark"
+        android:gravity="left|top"
+        android:left="176dp"
+        android:top="170dp" />
 </layer-list>

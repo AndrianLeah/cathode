@@ -1,9 +1,12 @@
 package io.github.andrianleah.cathode.feature.report
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -45,6 +48,23 @@ class BeforeAllTest {
         tv.compose.mainClock.autoAdvance = false
         show(FakeReports(waiting = false))
         assertApp()
+    }
+
+    /** Under it is the window, which has the opening's picture until the opening leaves. */
+    @Test
+    fun `the report stands on black of its own, whatever the window shows`() {
+        val reports = FakeReports(waiting = true)
+        tv.show {
+            Box(Modifier.fillMaxSize().background(Color(0xFF004000)))
+            CathodeTheme { BeforeAll(reports, wanted = true) {} }
+        }
+        tv.compose.waitForIdle()
+        assertEquals(Color(0xFF004000), tv.screen()[4, 4], "while it looks, nothing is drawn over the window")
+
+        reports.found.complete(FakeReports.CRASHED)
+        tv.compose.waitForIdle()
+        tv.compose.onNodeWithText(TITLE).assertExists()
+        assertEquals(Color.Black, tv.screen()[4, 4])
     }
 
     @Test

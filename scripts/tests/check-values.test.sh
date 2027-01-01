@@ -28,5 +28,7 @@ assert_eq "" "$(hits_in core/designsystem/src/main/kotlin/Card.kt 'Color(0xFF930
 
 assert_eq "" "$(hits_in core/testing/src/main/kotlin/TvRule.kt 'background(Color.Black)')" "nor is what only tests use"
 
-exempt=$(sed -n 's/^\([^ ]*\) .*/\1/p' <<<"$VALUES_EXEMPT" | head -1)
-assert_eq "" "$(hits_in "$exempt" '48.dp')" "an exempt file is not a hit"
+art=app/src/main/kotlin/Art.kt
+assert_eq "$art:1" "$(hits_in $art '48.dp')" "a file of the app is read"
+VALUES_EXEMPT="$art the icon's own art"
+assert_eq "" "$(hits_in $art '48.dp')" "an exempt file is not a hit"

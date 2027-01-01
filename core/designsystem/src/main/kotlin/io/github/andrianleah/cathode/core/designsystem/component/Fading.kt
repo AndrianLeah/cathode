@@ -19,10 +19,10 @@ import io.github.andrianleah.cathode.core.designsystem.token.Springs
 import kotlinx.coroutines.delay
 
 /** Two of the 255 steps of a colour: nobody sees it, but with less Android would draw nothing. */
-private const val FAINTEST = 2 / 255f
+const val FAINTEST = 2 / 255f
 
 /** One step less than full, for which Android has other programs than for what fades. */
-private const val STRONGEST = 254 / 255f
+const val STRONGEST = 254 / 255f
 
 /** How long what is ready is drawn at its faintest: until the pictures in it are there, too. */
 private const val FAINT_MS = 1_000L
