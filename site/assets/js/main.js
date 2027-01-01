@@ -3,6 +3,7 @@
 import './too-old.js';
 import { clamp, find, findAll, isStill, mix, onStill, spring, toScreen, words } from './kit.js';
 import { INSTALL, PARTS, PLAY, REST, TOP, WHAT, isTall, measure } from './layout.js';
+import { createOpening } from './opening.js';
 import { onPicture, picture } from './pictures.js';
 import { createPlayer } from './player/player.js';
 import { SCREENS, VIDEOS } from './programmes.js';
@@ -24,7 +25,9 @@ const weak = isWeak();
 
 const FILM = VIDEOS.length + SCREENS.length;
 const player = createPlayer(playerElement, { isTall, weak });
+const opening = createOpening(find('.plain-tv canvas'), weak ? 960 : 1600); // as wide as the pictures, or it costs less
 const tv = createTV({
+  opening,
   programmes: [...VIDEOS, ...SCREENS, { now: player.now, light: player.light }],
   round: VIDEOS.length,
   onChange: (index) => {
@@ -269,11 +272,11 @@ function frame(dt) {
   else if (Math.abs(goal - walk) < 0.0005) walk = goal;
   else walk += (goal - walk) * (1 - Math.exp(-dt * 9));
   if (Math.round(walk) !== part) enter(Math.round(walk));
-  playerElement.classList.toggle('here', Math.abs(walk - PLAY) < 0.03);
 
   if (part === WHAT) moveTour(dt);
-  if (part === PLAY) player.tick(dt);
+  if (part === PLAY && (tv.opened === 1 || isStill())) player.tick(dt); // the film starts once the TV has opened
   tv.step(dt);
+  playerElement.classList.toggle('here', Math.abs(walk - PLAY) < 0.03 && tv.opened === 1);
   lean.x.step(dt || 0.016);
   lean.y.step(dt || 0.016);
 
@@ -288,8 +291,9 @@ function frame(dt) {
   lightTheWords(colour);
 
   const place = layout.placeAt(walk);
+  const opens = tv.opened < 1 && tv.screen > 0;
   if (!live) {
-    drawStills?.({ box: layout.boxOf(place), tv, colour, night });
+    drawStills?.({ box: layout.boxOf(place), tv, opens, colour, night });
     return;
   }
   const gain = tv.gain();
@@ -301,7 +305,8 @@ function frame(dt) {
     gain,
     sky: [0.33 * sky, 0.5 * sky, sky],
     moon: MOON.map((value) => (sky ? (value * night * night) / gain : 0)),
-    standby: tv.on ? 0 : clamp(1 - tv.opening / 0.05),
+    opening: opens ? opening : null,
+    standby: tv.on ? 0 : 1 - tv.screen,
     // the shelf under the TV mirrors the film less while it stands aside
     mirror: film ? (film.dark ? 0 : 0.3 * (1 - film.aside)) : 1,
     dusk: place.dusk,
@@ -344,6 +349,7 @@ async function start() {
   nameTheTV();
   showLine(0);
   lay();
+  const opens = isStill() ? picture(VIDEOS[0].shots[0].picture).ready : opening.load();
   await document.fonts.ready;
   lay();
 
@@ -358,8 +364,8 @@ async function start() {
   canvas.addEventListener('webglcontextlost', useStills);
 
   walk = layout.walked(scrollY);
-  // the TV comes on with its picture, not before it; a slow connection gets the room first
-  await Promise.race([picture(VIDEOS[0].shots[0].picture).ready, new Promise((resolve) => setTimeout(resolve, 2500))]);
+  // the TV comes on with the opening, which then waits for the picture; a slow connection gets the room first
+  await Promise.race([opens, new Promise((resolve) => setTimeout(resolve, 2500))]);
   ready = true;
   frame(0);
   requestAnimationFrame(run);

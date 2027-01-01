@@ -271,9 +271,7 @@ what covers part of the screen, slow for what changes all of it.
 
 | Token | Value | Used for |
 |---|---|---|
-| `cathode.motion.opening/beams` | 900 | ms: the opening's beams turning away, as the play opens onto the first page |
-| `cathode.motion.opening/line` | 185 | ms: the landing page's TV switching on, its point of light stretched into a line |
-| `cathode.motion.opening/screen` | 520 | ms: the landing page's TV, the line opened into the picture |
+| `cathode.motion.opening/beams` | 900 | ms: the opening's beams turning away, as the play opens onto the first page, in the app and on the landing page's TV |
 
 ## cathode.opacity
 

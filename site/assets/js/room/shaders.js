@@ -42,7 +42,9 @@ uniform sampler2D sky, moon;          // the light that comes through the window
 uniform sampler2D pictureA, pictureB; // what is on the TV, and what was
 uniform vec4 partA, partB;            // the part of each that shows: left, top, width, height
 uniform float mixAB;
-uniform vec3 opening;                 // how wide and how tall the picture is open, and how far from white to itself
+uniform sampler2D opening;            // the opening, which shows in their place while the TV switches on
+uniform bool opens;
+uniform float screen;                 // how bright the TV's screen is
 uniform vec2 pixels;                  // the canvas
 uniform vec4 frame;                   // the part of the wall it shows: left, top, width, height
 uniform vec4 frontWall;               // the part of the wall the front layer's picture shows
@@ -61,7 +63,6 @@ const float WALL_AT = ${number(DISTANCE.wall)}, SCREEN_AT = ${number(DISTANCE.sc
 const vec4 WALL = vec4(${vec2(WALL.left, WALL.top)}, ${vec2(WALL.width, WALL.height)});
 const vec2 TV_CORNER = ${vec2(TV.left, TV.top)}, TV_SIZE = ${vec2(TV.width, TV.height)};
 const float SIDE = ${number(BORDER.side)}, FOOT = ${number(BORDER.foot)};
-const vec3 PHOSPHOR = vec3(1, .93, .78);
 
 // The pictures of light keep its cube root, which spends their 8 bits where the eye sees them.
 vec3 cube(vec3 v) { return v * v * v; }
@@ -114,19 +115,23 @@ vec3 seen(vec3 light) {
   return most > 1. ? x / most : x;
 }
 
-// The TV's picture, read at four points of each pixel so that it doesn't flicker as the camera moves.
+// The TV's picture, read at four points of each pixel so that it doesn't flicker as the camera moves. It is read inside a
+// branch, where the slopes that say how fine to read it are undefined at the picture's edges: so they are given.
 vec3 video(sampler2D image, vec4 part, vec2 at, vec2 pixel) {
-  vec3 sum = toLight(texture(image, part.xy + (at + vec2(.125, -.375) * pixel) * part.zw, -1.1).rgb);
-  sum += toLight(texture(image, part.xy + (at + vec2(-.375, -.125) * pixel) * part.zw, -1.1).rgb);
-  sum += toLight(texture(image, part.xy + (at + vec2(.375, .125) * pixel) * part.zw, -1.1).rgb);
-  sum += toLight(texture(image, part.xy + (at + vec2(-.125, .375) * pixel) * part.zw, -1.1).rgb);
+  vec2 corner = part.xy + at * part.zw, size = pixel * part.zw, fine = size * .47; // a little sharper than a pixel is
+  vec2 slopeX = vec2(fine.x, 0), slopeY = vec2(0, fine.y);
+  vec3 sum = toLight(textureGrad(image, corner + vec2(.125, -.375) * size, slopeX, slopeY).rgb);
+  sum += toLight(textureGrad(image, corner + vec2(-.375, -.125) * size, slopeX, slopeY).rgb);
+  sum += toLight(textureGrad(image, corner + vec2(.375, .125) * size, slopeX, slopeY).rgb);
+  sum += toLight(textureGrad(image, corner + vec2(-.125, .375) * size, slopeX, slopeY).rgb);
   return sum * .25;
 }
 
 vec3 onScreen(vec2 at, vec2 pixel) {
+  if (opens) return video(opening, vec4(0, 0, 1, 1), at, pixel);
   vec3 now = video(pictureB, partB, at, pixel);
   if (mixAB < 1.) now = mix(video(pictureA, partA, at, pixel), now, mixAB);
-  return mix(PHOSPHOR, now, opening.z);
+  return now;
 }
 
 // The shelf under the TV mirrors the foot of the picture, which the folded light is too coarse to tell.
@@ -138,7 +143,8 @@ vec3 withShelf(vec3 tint, vec2 tv) {
   vec2 at = vec2(clamp(tv.x, 0., 1.), .9);
   vec3 foot = toLight(textureLod(pictureB, partB.xy + at * partB.zw, 6.).rgb);
   if (mixAB < 1.) foot = mix(toLight(textureLod(pictureA, partA.xy + at * partA.zw, 6.).rgb), foot, mixAB);
-  return mix(tint, mix(PHOSPHOR, foot, opening.z) * step(.0005, opening.x) * mirror, shelf);
+  if (opens) foot = toLight(textureLod(opening, at, 6.).rgb);
+  return mix(tint, foot * screen * mirror, shelf);
 }
 
 vec3 withTV(vec3 colour, vec2 tv) {
@@ -153,8 +159,8 @@ vec3 withTV(vec3 colour, vec2 tv) {
   vec3 border = vec3(.0016) + colour * .10 * ramp(-line * 1.6 - .002, 0., edge);
   colour = mix(colour, border, ramp(line * .7, -line * .7, edge));
 
-  vec2 open = min(opening.xy, vec2(1)) * .5, inside = ramp(open + pixel * .7, open - pixel * .7, abs(tv - .5));
-  float lit = inside.x * inside.y * step(.0005, opening.x);
+  vec2 inside = ramp(.5 + pixel * .7, .5 - pixel * .7, abs(tv - .5));
+  float lit = inside.x * inside.y * screen;
   if (lit > 0.) colour = mix(colour, onScreen(clamp(tv, 0., 1.), pixel), lit);
 
   if (standby > 0.) {

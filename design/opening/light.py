@@ -3,8 +3,8 @@ with the play where they cross and the name beside it, as in the launcher's bann
 
     python design/opening/light.py
 
-Plain Python with Pillow, about a minute. It writes all of the opening that is drawn, into app/src/main, so that the
-pictures and the numbers always agree:
+Plain Python with Pillow, about a minute. It writes all of the opening that is drawn, for the app and for the TV of the
+landing page, so that the pictures and the numbers always agree. Into app/src/main:
 
 - res/drawable-nodpi/opening_steep, _flat, _rising, _cross (.webp): the three beams and what is lit where they cross, each
   a light of its own that `Opening` adds up and turns. A quarter of the screen's size, with PAD px more on every side for
@@ -13,6 +13,13 @@ pictures and the numbers always agree:
 - res/drawable/opening_mark.xml: the play and the name, sharp, over the light.
 - res/drawable/opening_window.xml: that window.
 - kotlin/.../OpeningLight.kt: where each beam's rays come from, where its sharp side points and how far it turns.
+
+Into site/assets, the same for the page's opening.js:
+
+- opening/steep, flat, rising, cross (.webp): the same lights, lighter to download: the page has to stay under 2 MB, and
+  its TV is seen from across a room.
+- opening/mark.svg: the play and the name.
+- js/opening-light.js: the numbers, and where the play and the name stand.
 
 Coordinates are px at 1920 x 1080, which is 960 x 540 dp.
 """
@@ -26,6 +33,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 MAIN = ROOT / "app/src/main"
 PICTURES = MAIN / "res/drawable-nodpi"
+SITE = ROOT / "site/assets"
 WRITTEN = "Written by design/opening/light.py with the rest of the opening: change it there, not here."
 
 W, H, PAD, STEP = 1920, 1080, 320, 4
@@ -39,6 +47,8 @@ GAP, NAME_WIDTH = 165, 660
 NAME_X, NAME_W, NAME_MID = 357.6, 360, 217.9
 # How far outside the screen a beam's rays come from, how bright the light is, and the most a beam turns, in degrees.
 MARGIN, GAIN, TURN_MOST = 220, 2.0, 62
+# How well the page's copies of the lights are kept, of 100.
+PAGE_QUALITY = 86
 
 # The icon's colours, along each beam from where it enters (design/icon/README.md).
 STOPS = {
@@ -205,21 +215,39 @@ def number(v, digits=2):
     return f"{round(v, digits):g}"
 
 
+def short_path(path):
+    """
+    The same outlines in fewer letters, for the page: each point from the one before, to a tenth of a unit, which is a
+    fifth of a pixel. It knows the letters the banner uses: M, L, C and Z.
+    """
+    short, last, first = "", (0, 0), (0, 0)
+    for letter, values in re.findall(r"([A-Z])([^A-Z]*)", path):
+        points = [round(float(v) * 10) for v in re.findall(r"-?[\d.]+", values)]
+        assert letter in "MLCZ" and len(points) == {"M": 2, "L": 2, "C": 6, "Z": 0}[letter], letter + values
+        steps = [re.sub(r"^(-?)0\.", r"\1.", number((v - last[i % 2]) / 10, 1)) for i, v in enumerate(points)]
+        short += letter.lower() + " ".join(steps).replace(" -", "-")
+        last = tuple(points[-2:]) or first
+        if letter == "M": first = last
+    return short
+
+
 def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def mark(tip, top, bottom):
-    """The play and the name as a vector, and where its box stands on the screen, in px."""
+    """Writes the play and the name as a vector, for the app and for the page. Returns where its box stands, in px."""
     banner = (MAIN / "res/drawable/delta_banner.xml").read_text(encoding="utf-8")
     name = re.search(rf'android:fillColor="{NAME}" android:pathData="([^"]+)"', banner).group(1)
     s = NAME_WIDTH / NAME_W
     left, upper = even(top[0], up=False), even(top[1], up=False)
     width, height = even(tip[0] + GAP + NAME_WIDTH, up=True) - left, even(bottom[1], up=True) - upper
     play = "".join(f"{c}{number(p[0] - left)},{number(p[1] - upper)}" for c, p in zip("MLL", (tip, top, bottom))) + "Z"
-    stops = "\n".join(
-        f'                <item android:offset="{number(n / (len(PLAY) - 1))}" android:color="{c}" />' for n, c in enumerate(PLAY)
-    )
+    from_y, to_y = number(top[1] - upper), number(bottom[1] - upper)
+    name_x, name_y = number(tip[0] + GAP - NAME_X * s - left), number(CY - NAME_MID * s - upper)
+    offsets = [(number(n / (len(PLAY) - 1)), colour) for n, colour in enumerate(PLAY)]
+    stops = "\n".join(f'                <item android:offset="{at}" android:color="{c}" />' for at, c in offsets)
     write(MAIN / "res/drawable/opening_mark.xml", f"""<?xml version="1.0" encoding="utf-8"?>
 <!-- {WRITTEN} The play where the beams cross, and the banner's name beside it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -228,17 +256,25 @@ def mark(tip, top, bottom):
     android:viewportWidth="{width}" android:viewportHeight="{height}">
     <path android:pathData="{play}">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="0" android:startY="{number(top[1] - upper)}"
-                android:endX="0" android:endY="{number(bottom[1] - upper)}">
+            <gradient android:type="linear" android:startX="0" android:startY="{from_y}"
+                android:endX="0" android:endY="{to_y}">
 {stops}
             </gradient>
         </aapt:attr>
     </path>
     <group android:scaleX="{number(s, 4)}" android:scaleY="{number(s, 4)}"
-        android:translateX="{number(tip[0] + GAP - NAME_X * s - left)}" android:translateY="{number(CY - NAME_MID * s - upper)}">
+        android:translateX="{name_x}" android:translateY="{name_y}">
         <path android:fillColor="{NAME}" android:pathData="{name}" />
     </group>
 </vector>
+""")
+    stops = "".join(f'<stop offset="{at}" stop-color="{c}"/>' for at, c in offsets)
+    write(SITE / "opening/mark.svg", f"""<!-- {WRITTEN} -->
+<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
+<linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{from_y}" y2="{to_y}">{stops}</linearGradient>
+<path fill="url(#lit)" d="{play}"/>
+<path fill="{NAME}" transform="translate({name_x} {name_y}) scale({number(s, 4)})" d="{short_path(name)}"/>
+</svg>
 """)
     return left, upper, width, height
 
@@ -296,15 +332,44 @@ internal object OpeningLight {{
 """)
 
 
+def page_numbers(beams, left, upper, width, height):
+    rows = "\n".join(
+        f"  {{ picture: 'opening/{b.name}.webp', x: {number(b.source[0])}, y: {number(b.source[1])}, "
+        f"side: {number(math.degrees(b.side))}, turn: {number(math.degrees(b.turn))} }},"
+        for b in beams
+    )
+    write(SITE / "js/opening-light.js", f"""// {WRITTEN}
+
+/** The screen these numbers are for, and how far the lights' pictures reach past it on every side. */
+export const WIDTH = {W};
+export const HEIGHT = {H};
+export const PAD = {PAD};
+
+/**
+ * The opening's lights. The rays of each come from `x`, `y`, outside the screen. Its sharp side leaves from there at
+ * `side` degrees, with the dark beside it, on the side the beam turns to: by `turn` degrees as the opening leaves.
+ */
+export const BEAMS = [
+{rows}
+];
+/** What is lit where the beams cross. */
+export const CROSS = 'opening/cross.webp';
+/** The play and the name, and where they stand. */
+export const MARK = {{ picture: 'opening/mark.svg', x: {left}, y: {upper}, width: {width}, height: {height} }};
+""")
+
+
 def picture(levels, size=(BW, BH)):
     return Image.frombytes("RGB", size, bytes(levels))
 
 
 if __name__ == "__main__":
     pictures, beams, corners = lights()
-    PICTURES.mkdir(parents=True, exist_ok=True)
+    for folder in (PICTURES, SITE / "opening"):
+        folder.mkdir(parents=True, exist_ok=True)
     for levels, name in zip(pictures, [b.name for b in beams] + ["cross"]):
         picture(levels).save(PICTURES / f"opening_{name}.webp", lossless=True, quality=100, method=6)
+        picture(levels).save(SITE / "opening" / f"{name}.webp", quality=PAGE_QUALITY, method=6)
     # The window shows what the app then adds up: the same levels, so going from one to the other is not seen.
     still = bytearray()
     edge = PAD // STEP
@@ -313,8 +378,10 @@ if __name__ == "__main__":
             p = (j * BW + i) * 3
             still += bytes(min(255, sum(levels[p + c] for levels in pictures)) for c in range(3))
     picture(still, (W // STEP, H // STEP)).save(PICTURES / "opening_still.webp", lossless=True, quality=100, method=6)
-    window(*mark(*corners))
+    box = mark(*corners)
+    window(*box)
     numbers(beams)
+    page_numbers(beams, *box)
     for b in beams:
         print(b.name, "from", [round(v, 1) for v in b.source], "side", round(math.degrees(b.side), 1),
               "turns", round(math.degrees(b.turn), 1))

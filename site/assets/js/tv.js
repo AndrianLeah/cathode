@@ -1,25 +1,23 @@
-// One TV: what is on, how its picture opens and closes, and the light it gives the room.
+// One TV: what is on, how it switches on and off, and the light it gives the room.
 import { clamp, isStill, mix, smooth } from './kit.js';
 import { COLUMNS, ROWS, addLight, picture } from './pictures.js';
 
-// Cathode's own opening: a point grows into a line, and the line into the picture.
-const LINE = 0.185; // token cathode.motion.opening.line, in seconds
-const SCREEN = 0.52; // token cathode.motion.opening.screen, in seconds
-const PHOSPHOR = [1, 0.915, 0.7];
+// It switches on as the app opens: a still picture, which stands until there is something to show, opens onto that.
+const STANDS = 0.7; // seconds it stands at least, for it to be seen
+const OPENS = 0.9; // token cathode.motion.opening.beams, in seconds
+const GOES = 0.3; // seconds the screen takes to go dark; page.css has the same for the still room
 
 const NUMBERS = COLUMNS * ROWS * 3;
 const PAST = 12; // frames of light that are remembered
 const LATE = 0.13; // seconds after which the light reaches the corners of the room
 const LAMPS = { stiffness: 190, damping: 0.82 };
 
-const easeOut = (t) => 1 - (1 - t) ** 3;
-
 /**
  * `programmes` is what can be on. Each has `shots`, or `now` and `light` when somebody else moves its picture (the
  * player does): now() says which picture and which part of it, light(sum, share) adds the light it gives.
- * The first `round` programmes follow each other while `auto` is true.
+ * The first `round` programmes follow each other while `auto` is true. `opening` is what the TV switches on with.
  */
-export function createTV({ programmes, round, onChange }) {
+export function createTV({ programmes, round, opening, onChange }) {
   const zeros = () => new Float32Array(NUMBERS);
   const goal = zeros();
   const speed = zeros();
@@ -29,10 +27,10 @@ export function createTV({ programmes, round, onChange }) {
     on: false,
     auto: false,
     index: 0,
-    /** seconds of the opening that have gone by */
-    opening: 0,
-    /** how wide and how tall the picture is open, and how far it is from white to itself */
-    open: [0, 0, 0],
+    /** how bright the screen is, 0 to 1 */
+    screen: 0,
+    /** how much of the opening has gone by: until it is 1 the screen shows the opening */
+    opened: 0,
     /** the picture before, the one now, and how far one has turned into the other */
     from: null,
     to: null,
@@ -44,7 +42,7 @@ export function createTV({ programmes, round, onChange }) {
     used: 0.12,
     go,
     step,
-    power: (on) => { tv.on = on; },
+    power,
     /** The eye gets used to the light: a dark video opens it. */
     gain: () => 95 * (0.12 / Math.max(tv.used, 0.012)) ** 0.55,
   };
@@ -54,6 +52,7 @@ export function createTV({ programmes, round, onChange }) {
   let fade = 0; // how long the last change takes, and how long ago it was
   let fadeTime = 1;
   let waiting = false;
+  let stood = 0; // how long the still picture has stood
   let latest = 0;
 
   const programme = () => programmes[tv.index];
@@ -63,8 +62,13 @@ export function createTV({ programmes, round, onChange }) {
     const next = shots()[shot];
     if (tv.to?.picture.bitmap) tv.from = tv.to; // one that never came was never seen
     tv.to = { picture: picture(next.picture), part: { ...next.from } };
-    fade = isStill() || !tv.opening ? 0 : seconds; // a TV that is off has nothing to fade from
+    fade = isStill() || tv.opened < 1 ? 0 : seconds; // until the TV has opened there is nothing to fade from
     fadeTime = 0;
+  }
+
+  function power(on) {
+    if (on && !tv.on) tv.opened = stood = 0;
+    tv.on = on;
   }
 
   /** Puts a programme on. */
@@ -111,26 +115,15 @@ export function createTV({ programmes, round, onChange }) {
 
   /** The light the screen should give now. */
   function aim() {
-    const [wide, tall, own] = tv.open;
     goal.fill(0);
-    if (!wide) return;
-    if (own > 0) {
-      if (programme().light) {
-        programme().light(goal, own);
-      } else {
-        addLight(goal, tv.to, own * tv.mix);
-        if (tv.mix < 1 && tv.from) addLight(goal, tv.from, own * (1 - tv.mix));
-      }
-    }
-    if (wide > 1 && tall > 1) return;
-    const share = (i, count, size) =>
-      clamp((Math.min((i + 1) / count, 0.5 + size / 2) - Math.max(i / count, 0.5 - size / 2)) * count);
-    for (let row = 0; row < ROWS; row++) {
-      for (let column = 0; column < COLUMNS; column++) {
-        const covered = share(column, COLUMNS, wide) * share(row, ROWS, tall);
-        const at = (row * COLUMNS + column) * 3;
-        for (let c = 0; c < 3; c++) goal[at + c] = (goal[at + c] + PHOSPHOR[c] * (1 - own)) * covered;
-      }
+    if (!tv.screen) return;
+    if (tv.opened < 1) {
+      opening.light(goal, tv.screen);
+    } else if (programme().light) {
+      programme().light(goal, tv.screen);
+    } else {
+      addLight(goal, tv.to, tv.screen * tv.mix);
+      if (tv.mix < 1 && tv.from) addLight(goal, tv.from, tv.screen * (1 - tv.mix));
     }
   }
 
@@ -168,8 +161,22 @@ export function createTV({ programmes, round, onChange }) {
     else tv.used += (tv.brightness - tv.used) * (1 - Math.exp(-dt / (tv.brightness < tv.used ? 1.4 : 0.55)));
   }
 
-  function step(seconds) {
-    let dt = seconds;
+  /** Switches on with the opening, which waits for the picture, or goes dark. `here`: the picture has come. */
+  function wake(dt, here) {
+    if (!tv.on) {
+      tv.screen = isStill() ? 0 : Math.max(0, tv.screen - dt / GOES);
+      return;
+    }
+    tv.screen = 1;
+    if (isStill() || !opening.loaded) tv.opened = 1;
+    if (tv.opened === 1) return;
+    stood += dt;
+    // once it moves it doesn't stop, not even for a programme whose picture has yet to come
+    if (tv.opened || (here && stood > STANDS)) tv.opened = Math.min(1, tv.opened + dt / OPENS);
+    if (tv.opened < 1) opening.draw(here ? tv.to : tv.from, tv.opened);
+  }
+
+  function step(dt) {
     if (programme().now) {
       tv.from = null;
       tv.to = programme().now();
@@ -177,32 +184,25 @@ export function createTV({ programmes, round, onChange }) {
       cut(0);
     }
 
-    // until a picture has come the one before stays; before the first of all, the TV waits to open
+    // until a picture has come the one before stays
     const here = Boolean(tv.to.picture.bitmap);
     const before = Boolean(tv.from?.picture.bitmap);
     if (!here) {
       waiting = true;
-      if (before) fadeTime = 0;
-      else dt = 0;
+      fadeTime = 0;
     } else if (waiting) {
       waiting = false;
       if (shots()) lookAhead();
     }
 
-    if (isStill()) tv.opening = tv.on ? SCREEN : 0;
-    else tv.opening = clamp(tv.opening + (tv.on ? dt : -dt * 1.5), 0, SCREEN);
-    if (tv.on && tv.opening >= SCREEN && here) {
+    wake(dt, here);
+    if (tv.on && tv.opened === 1 && here) {
       fadeTime += dt;
       if (shots()) playShots(dt);
     }
 
     if (!here && before) tv.mix = 0;
     else tv.mix = fade ? smooth(fadeTime / fade) : 1;
-    const line = clamp(tv.opening / LINE);
-    const screen = clamp((tv.opening - LINE) / (SCREEN - LINE));
-    tv.open = tv.opening <= 0
-      ? [0, 0, 0]
-      : [mix(0.006, 1.02, easeOut(line)), mix(0.012, 1.02, easeOut(screen)), smooth((tv.opening - 0.2) / 0.2)];
 
     aim();
     follow(dt);

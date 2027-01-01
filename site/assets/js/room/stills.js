@@ -24,10 +24,11 @@ export function createStills({ room, lit, moonlit, screen }) {
   lit.querySelector('img').addEventListener('load', () => { lit.style.visibility = ''; });
   room.querySelectorAll('[data-src]').forEach((picture) => { picture.src = picture.dataset.src; });
 
-  /** `box` is where the TV hangs in the window, `colour` the light it gives, `night` how dark the room is, 0 to 1. */
-  return function draw({ box, tv, colour, night }) {
+  /** `opens` while the opening is on the TV. `box` is where the TV hangs in the window, `colour` the light it gives, `night` how dark the room is, 0 to 1. */
+  return function draw({ box, tv, opens, colour, night }) {
     for (const side of ['left', 'top', 'width', 'height']) screen.style[side] = `${box[side]}px`;
     screen.classList.toggle('off', !tv.on);
+    screen.classList.toggle('opening', opens);
     const picture = asset(tv.to.picture.path);
     if (tv.to.picture.bitmap && image.src !== picture) image.src = picture;
 
