@@ -74,7 +74,7 @@ The light of the beams belongs to the icon, the banner, the splash and the openi
 | `cathode.light.beam` | #FF6136 | the beams' orange |
 | `cathode.light.flare` | #FFB59A | where beams overlap |
 | `cathode.light.core` | #FFF5DA | the play triangle |
-| `cathode.light.hot` | #FFF8ED | the opening's point of light |
+| `cathode.light.hot` | #FFF8ED | light at its hottest, almost white: in the drawings only |
 
 ## md.sys.color (Dark)
 
@@ -271,8 +271,9 @@ what covers part of the screen, slow for what changes all of it.
 
 | Token | Value | Used for |
 |---|---|---|
-| `cathode.motion.opening/line` | 185 | ms: the opening's point of light stretched into a line |
-| `cathode.motion.opening/screen` | 520 | ms: the line opened into the first screen |
+| `cathode.motion.opening/beams` | 900 | ms: the opening's beams turning away, as the play opens onto the first page |
+| `cathode.motion.opening/line` | 185 | ms: the landing page's TV switching on, its point of light stretched into a line |
+| `cathode.motion.opening/screen` | 520 | ms: the landing page's TV, the line opened into the picture |
 
 ## cathode.opacity
 

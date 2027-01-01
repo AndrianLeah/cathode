@@ -6,6 +6,7 @@
         <item name="android:colorAccent">@color/delta_accent</item>
     </style>
 
+    <!-- While Cathode starts: the opening, which Android shows at once. MainActivity then wears Theme.Cathode, and draws it itself. -->
     <style name="Theme.Cathode.Opening">
         <item name="android:windowBackground">@drawable/opening_window</item>
     </style>

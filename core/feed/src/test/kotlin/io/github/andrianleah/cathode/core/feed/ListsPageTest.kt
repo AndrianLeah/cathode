@@ -1,6 +1,9 @@
 package io.github.andrianleah.cathode.core.feed
 
 import androidx.compose.foundation.focusGroup
+import androidx.activity.FullyDrawnReporter
+import androidx.activity.FullyDrawnReporterOwner
+import androidx.activity.compose.LocalFullyDrawnReporterOwner
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,6 +70,11 @@ class ListsPageTest {
     private val outdated = MutableSharedFlow<Kind>(extraBufferCapacity = 1)
     private val connection = FakeConnection()
     private val opened = mutableListOf<String>()
+
+    /** What hears that the page shows, as the app's screen does. */
+    private val drawn = object : FullyDrawnReporterOwner {
+        override val fullyDrawnReporter = FullyDrawnReporter({ it.run() }) {}
+    }
     private val passed = mutableListOf<Key>()
     private val aside = FocusRequester()
     private val page = FocusRequester()
@@ -88,7 +96,7 @@ class ListsPageTest {
             now = { 0 },
         )
         tv.show {
-            CompositionLocalProvider(LocalLifecycleOwner provides screen) {
+            CompositionLocalProvider(LocalLifecycleOwner provides screen, LocalFullyDrawnReporterOwner provides drawn) {
                 CathodeTheme {
                     Box(
                         Modifier
@@ -426,6 +434,19 @@ class ListsPageTest {
         answer.complete(lists)
         settle()
         assertFocused("card 0 0")
+    }
+
+    /** Android waits for this to know that Cathode has started, and so does the opening over the first page. */
+    @Test
+    fun `it says that it shows once the lists are there, not while they are on their way`() {
+        val answer = CompletableDeferred<List<VideoList>>()
+        readLists = { answer.await() }
+        show()
+        assertEquals(false, drawn.fullyDrawnReporter.isFullyDrawnReported)
+
+        answer.complete(lists)
+        settle()
+        assertEquals(true, drawn.fullyDrawnReporter.isFullyDrawnReported)
     }
 
     @Test

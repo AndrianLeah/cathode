@@ -10,5 +10,6 @@ dependencies {
     api(libs.serialization.json)
     api(project(":core:model"))
     implementation(project(":core:designsystem"))
+    implementation(libs.activity.compose)
     testImplementation(project(":core:testing"))
 }

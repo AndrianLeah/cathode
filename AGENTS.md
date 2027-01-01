@@ -16,6 +16,8 @@
   `gradle/linkage-allowed.txt`, under a comment that says why.
 - **Each piece of logic in one place:** shell helpers live in `scripts/lib.sh`, and `scripts/check.sh` is the one list
   of checks, run both locally and by CI.
+- **A list never goes through a here-string** (`<<<`): one of about 64 KB, as the list of the repository's files is,
+  stops Git Bash for good. `lines_into` of `scripts/lib.sh` reads it into an array.
 - **Between commits `scripts/check.sh --quick`** (the tests and every check but the release build's); the whole
   `scripts/check.sh` before a push.
 - **Modules:**
@@ -83,6 +85,15 @@
   gets a program for it ready, for up to 0.16 s, and what it keeps from one start to the next is little. So `DrawnAhead`
   draws one of each under the black, and opens the fonts of other alphabets; a page that draws what it does not have yet
   adds it there.
+- **The opening moves only over a page that is there:** while Cathode starts it is a still picture, the same in the window
+  Android shows, in the app's own window until the opening has drawn itself (black there flashes between the two, as
+  while the report of a crash is looked for) and in the opening's first frames; what moves while the app starts stutters.
+  It comes whenever Android has shown that window, so also over pages Android makes again in a new process
+  (`showsOpening`). It leaves once the first page says that it shows, which is also how Android hears that Cathode has
+  started: every page does as soon as it is there (`page<Route>`), and one that loads what it shows, as a feed or an
+  account's lists, once it has it (`ReportDrawnWhen`); and once the frames are drawn in time (`UnderOpening`). What only
+  comes as it moves is drawn once before, unseen, and nothing in it is a vector that changes. All of it that is drawn
+  is written by `design/opening/light.py`: change a picture or a number there.
 - **What fades is `faded`**, never a layer's own `alpha`: for that Android draws it on a picture apart first, at each
   frame. For the same reason a page (`page<Route>` of `:core:navigation`, never `composable`) comes out of the black, and
   does not fade into the one before.

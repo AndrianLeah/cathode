@@ -24,7 +24,7 @@ check_layers() {
   cd "$(cathode_root)"
   local files hits
   files=$(repository_files 'app/src/main/kotlin/*.kt' 'core/*/src/main/kotlin/*.kt' 'feature/*/src/main/kotlin/*.kt')
-  mapfile -t files <<<"$files"
+  lines_into files "$files"
   hits=$(layer_hits "${files[@]}")
   if [ -n "$hits" ]; then
     sed 's/^/FAIL layers: /' <<<"$hits"

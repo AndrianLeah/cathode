@@ -57,7 +57,7 @@ check_names() {
   fi
   hits=$(repository_files | path_hits)
   if [ -n "$files" ]; then
-    mapfile -t files <<<"$files"
+    lines_into files "$files"
     hits+=$'\n'$(name_hits "${files[@]}")
   fi
   hits=$(sed '/^$/d' <<<"$hits")

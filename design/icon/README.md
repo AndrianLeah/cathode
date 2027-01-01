@@ -55,9 +55,6 @@ In one colour there is no tile: the beams are white at 40 %, their overlaps whit
 full white. The debug banner turns each colour into the grey of its luminance (Rec. 709 weights on linear sRGB,
 encoded back to sRGB), keeping its alpha.
 
-## The splash and the opening
+## The opening
 
-The splash is pure black with a point of light: `opening_point.xml`, a 10 dp dot in a 64 dp halo
-(`drawable-nodpi/phosphor.webp`), is the Android 12 splash's icon and, on black, the window background before it
-(`opening_window.xml`). The opening (`Opening.kt`) is an old TV switching on: from that point and halo, the light
-stretches into a line, then opens into the first screen. The halo's source is `design/phosphor.pcraft`.
+The same three beams across the whole screen, as light, with the play and the banner's name: `design/opening/README.md`.

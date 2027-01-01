@@ -156,9 +156,10 @@ R8 on, with keep rules for every engine package and for what the engine reaches 
 - **Light** (the beams) belongs to the icon, the splash and the opening only; screens are solid surfaces.
 - **Brand:** the name Cathode comes from the cathode-ray tube that drew the picture on old TVs. The icon is three red
   beams on black that cross; the play triangle is where they cross, brighter where they overlap; the beams reach the
-  tile's edges, as in Xtra TV's two-beam mark. The opening is an old TV switching on: a point of light stretches into a
-  line, then opens into the first screen, with no wait added. The splash is pure black with that point of light, so the
-  system splash hands over without a jump. Package `io.github.andrianleah.cathode`.
+  tile's edges, as in Xtra TV's two-beam mark. The opening is those beams across the whole screen, as light, with the
+  play where they cross and the name beside it: a still picture while Cathode starts, which Android shows at once; then
+  the play opens onto the first page, once that has what it shows (since 2027-01-01; before, an old TV switching on,
+  which moved while the app was still starting, and stuttered). Package `io.github.andrianleah.cathode`.
 
 ## Screens
 

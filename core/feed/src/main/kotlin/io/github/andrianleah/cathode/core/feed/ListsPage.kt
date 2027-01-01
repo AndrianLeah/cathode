@@ -1,6 +1,7 @@
 package io.github.andrianleah.cathode.core.feed
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.BringIntoViewSpec
@@ -71,6 +72,7 @@ private const val NAMES_AT_ONCE = 3
 /**
  * A page of [lists] in a column, and beside it the videos of the one you are on. It opens among the videos of the first;
  * each list keeps its place, and waits, fails or is empty by itself. A page may divide a list's videos in [sections].
+ * Once the lists are there, or it is known why not, the page says that it shows, as a page of a feed does.
  */
 @Composable
 fun ListsPage(
@@ -81,6 +83,7 @@ fun ListsPage(
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_START) { lists.onShown() }
     val shown by lists.state.collectAsStateWithLifecycle()
+    ReportDrawnWhen { shown != ListsState.Loading }
     val hasFocus = remember { mutableStateOf(true) }
     InTurn(shown, hasFocus = hasFocus) { now, takesFocus ->
         when (now) {
