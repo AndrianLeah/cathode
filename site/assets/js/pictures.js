@@ -5,7 +5,8 @@ import { clamp, loadBitmap } from './kit.js';
 export const COLUMNS = 16;
 export const ROWS = 9;
 
-const SMALL = { width: 64, height: 36 };
+/** A picture is this small when its light is read. */
+export const SMALL = { width: 64, height: 36 };
 const TRIES = 5;
 
 // what a byte of a picture's colour is worth as light
@@ -20,6 +21,16 @@ const listeners = [];
 /** Calls `listener` whenever a picture has come. */
 export const onPicture = (listener) => listeners.push(listener);
 
+/** What is on a canvas of SMALL's size, as light. */
+export function lightOn(context) {
+  const { data } = context.getImageData(0, 0, SMALL.width, SMALL.height);
+  const colours = new Float32Array(SMALL.width * SMALL.height * 3);
+  for (let i = 0; i < SMALL.width * SMALL.height; i++) {
+    for (let c = 0; c < 3; c++) colours[i * 3 + c] = LIGHT[data[i * 4 + c]];
+  }
+  return colours;
+}
+
 /** The picture as light, in 64 by 36 colours. */
 function shrink(bitmap) {
   const canvas = document.createElement('canvas');
@@ -27,12 +38,7 @@ function shrink(bitmap) {
   const context = canvas.getContext('2d', { willReadFrequently: true });
   context.imageSmoothingQuality = 'high';
   context.drawImage(bitmap, 0, 0, SMALL.width, SMALL.height);
-  const { data } = context.getImageData(0, 0, SMALL.width, SMALL.height);
-  const colours = new Float32Array(SMALL.width * SMALL.height * 3);
-  for (let i = 0; i < SMALL.width * SMALL.height; i++) {
-    for (let c = 0; c < 3; c++) colours[i * 3 + c] = LIGHT[data[i * 4 + c]];
-  }
-  return colours;
+  return lightOn(context);
 }
 
 /** A picture of assets/, asked for once. `bitmap` and `colours` are there when `ready` settles. */

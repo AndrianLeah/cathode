@@ -9,13 +9,19 @@ always agree:
 
     python design/opening/light.py
 
-| It writes, in `app/src/main` | Used by |
+| It writes, in `app/src/main` for the app | Used by |
 |---|---|
 | `res/drawable-nodpi/opening_steep`, `_flat`, `_rising`, `_cross` (.webp) | `Opening`, which adds these lights up and turns them |
 | `res/drawable-nodpi/opening_still.webp` | `opening_window`: their sum, level for level |
 | `res/drawable/opening_mark.xml` | the play and the name, sharp, over the light; the name's outlines are read from `delta_banner.xml` |
 | `res/drawable/opening_window.xml` | the window Android shows while Cathode starts, before any of its code runs |
 | `kotlin/.../OpeningLight.kt` | `Opening`: where each beam's rays come from, where its sharp side points, how far it turns |
+
+| And in `site/assets` for the landing page's TV | Used by |
+|---|---|
+| `opening/steep`, `flat`, `rising`, `cross` (.webp) | `js/opening.js`: the same lights, smaller files |
+| `opening/mark.svg` | the play and the name |
+| `js/opening-light.js` | the numbers of `OpeningLight.kt` |
 
 ## The picture
 
@@ -34,5 +40,8 @@ in time, the play opens onto it in `cathode.motion.opening/beams`: the play and 
 play stays dark, one half of the screen beside each beam's sharp side, and the three turn away around where their rays
 come from, while the light goes out. The graphics chip only turns three pictures and three rectangles; the play and the
 name fade as a picture made once from their vector, which Android would otherwise draw anew at every step.
+
+The landing page's TV opens the same way: the still stands at least 0.7 s (`STANDS` in `site/assets/js/tv.js`), and until
+its picture has loaded.
 
 The drawing it was approved on, and its four moments, are on the Delta page of `design/cathode.figcraft`.

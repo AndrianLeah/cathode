@@ -53,7 +53,7 @@ function drawRoom(light) {
         scene.moon = [0.042, 0.062, 0.11].map((value) => value / gain);
       }
       const screen = new Float32Array(16 * 9 * 3).fill(at === 'day' ? 0.32 : 0);
-      room.draw({ light: screen, lateLight: screen, open: [0, 0, 0] }, scene);
+      room.draw({ light: screen, lateLight: screen, screen: 0 }, scene);
       return canvas.toDataURL('image/png');
     }, light);
     return Buffer.from(address.split(',')[1], 'base64');

@@ -90,7 +90,7 @@ The words are in English and final unless Andrian changes them. Sizes, colours a
   explained: it never said that there is something to watch.
 - "Cathode is a free, open-source app for watching videos on your Android TV, with nothing but the remote."
 - **Get Cathode** goes to Install. On a phone the header's Install does that job, and the large button is Sit down.
-- **The TV** switches on as Cathode does, a point, a line, a picture, and shows Home. It then goes by itself through five
+- **The TV** switches on as Cathode opens (`design/opening/README.md`), onto Home. It then goes by itself through five
   invented videos, each colouring the room, until the visitor takes over.
 - **Its remote,** bottom right: what is on, **Sit down** (to the player), previous, next, power. With the TV focused, left
   and right change what is on. Power off leaves the room in moonlight.

@@ -61,13 +61,14 @@
   <symbol id="sign-power" viewBox="0 0 24 24"><path d="M12 3.5v8M7.2 6.6a7 7 0 1 0 9.6 0"/></symbol>
 </svg>
 
-<!-- The room, behind the whole page: drawn live, or, for a device that can't, two pictures and the TV over them. -->
+<!-- The room, behind the whole page: drawn live, or, for a device that can't, two pictures and the TV over them. The TV's
+     canvas has the opening, for both. -->
 <canvas class="room" aria-hidden="true"></canvas>
 <div class="stills" aria-hidden="true">
   <div class="lit"><img data-src="assets/light/room-lit.webp" alt=""></div>
   <img class="moonlit" data-src="assets/light/room-moonlit.webp" alt="">
 </div>
-<div class="plain-tv" aria-hidden="true"><img alt=""></div>
+<div class="plain-tv" aria-hidden="true"><img alt=""><canvas></canvas></div>
 
 <main>
 

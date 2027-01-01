@@ -14,6 +14,7 @@ test('the film starts when the visitor arrives, and waits for them while they ar
   await landing.stopTime();
   await landing.pass(8);
   await landing.goTo('play');
+  await landing.pass(1.5); // the TV opens first
   await expect(landing.playing).toBeVisible();
   await expect(landing.chapter).toHaveText('Beside the video'); // with those 8 seconds it would be the next one
   await expect(landing.clock).not.toHaveText('0:06');

@@ -68,13 +68,21 @@
   background: var(--black);
   box-shadow: 0 0 0 0.55vw var(--tv-border);
 }
-.plain-tv img {
+.plain-tv img,
+.plain-tv canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  transition: opacity 0.3s;
 }
-.plain-tv.off img {
+/* the opening has the picture in it */
+.plain-tv.opening img,
+.plain-tv:not(.opening) canvas {
+  visibility: hidden;
+}
+.plain-tv.off :is(img, canvas) {
   opacity: 0;
+  transition: opacity 0.3s; /* it goes dark as tv.js has it, and is there at once when it switches on */
 }
 
 /* ---- the parts of the page ---- */

@@ -92,8 +92,8 @@
   (`showsOpening`). It leaves once the first page says that it shows, which is also how Android hears that Cathode has
   started: every page does as soon as it is there (`page<Route>`), and one that loads what it shows, as a feed or an
   account's lists, once it has it (`ReportDrawnWhen`); and once the frames are drawn in time (`UnderOpening`). What only
-  comes as it moves is drawn once before, unseen, and nothing in it is a vector that changes. All of it that is drawn
-  is written by `design/opening/light.py`: change a picture or a number there.
+  comes as it moves is drawn once before, unseen, and nothing in it is a vector that changes. All of it that is drawn,
+  here and on the landing page's TV, is written by `design/opening/light.py`: change a picture or a number there.
 - **What fades is `faded`**, never a layer's own `alpha`: for that Android draws it on a picture apart first, at each
   frame. For the same reason a page (`page<Route>` of `:core:navigation`, never `composable`) comes out of the black, and
   does not fade into the one before.

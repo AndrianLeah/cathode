@@ -152,8 +152,25 @@ export async function createRoom(canvas) {
     gl.uniform4f(partUniform, x - width / 2, y - width / 2, width, width);
   }
 
+  let openingTexture = null;
+  let openingChanges = 0;
+
+  /** Gives the room the opening's canvas, which is uploaded each time it has changed. */
+  function bindOpening(unit, opening, uniform) {
+    if (opening && !openingTexture) {
+      openingTexture = texture(gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR);
+      const { width, height } = opening.canvas;
+      gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(width, height))) + 1, gl.RGBA8, width, height);
+    }
+    bind(unit, openingTexture ?? black, uniform);
+    if (!opening || opening.changes === openingChanges) return;
+    openingChanges = opening.changes;
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, opening.canvas);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+
   /**
-   * Draws one frame. `frame` is the part of the wall the canvas shows, `camera` where the camera stands ({x, z,
+   * Draws one frame. `opening` is there while the TV shows it, `frame` is the part of the wall the canvas shows, `camera` where the camera stands ({x, z,
    * forward}), `sky` and `moon` the colours of the light from the window; the rest are numbers with a use of their own
    * in shaders.js. Returns false until the room has come.
    */
@@ -164,7 +181,7 @@ export async function createRoom(canvas) {
     drawTint(front, tv);
 
     const { uniforms: u } = room;
-    const { frame, camera = { ...EYE, forward: 0 }, lean = [0, 0], fade = [0, 0] } = scene;
+    const { frame, camera = { ...EYE, forward: 0 }, lean = [0, 0], fade = [0, 0], opening = null } = scene;
     const { cut } = front;
     gl.useProgram(room.program);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -176,8 +193,10 @@ export async function createRoom(canvas) {
     bind(5, moon.image, u.moon);
     bindPicture(6, tv.from, u.pictureA, u.partA);
     bindPicture(7, tv.to, u.pictureB, u.partB);
+    bindOpening(8, opening, u.opening);
+    gl.uniform1i(u.opens, Number(Boolean(opening)));
     gl.uniform1f(u.mixAB, tv.from ? tv.mix : 1);
-    gl.uniform3f(u.opening, ...tv.open);
+    gl.uniform1f(u.screen, tv.screen);
     gl.uniform2f(u.pixels, canvas.width, canvas.height);
     gl.uniform4f(u.frame, frame.left, frame.top, frame.width, frame.height);
     gl.uniform4f(u.frontWall, cut.x0, cut.z1, cut.x1 - cut.x0, cut.z1 - cut.z0);
